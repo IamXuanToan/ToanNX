@@ -283,7 +283,7 @@ component trong `common/` bên dưới; chỉ dùng thẳng `ui/*` khi `common/`
 | `LanguageSwitcher` | `components/layout/language-switcher.tsx` | Đổi ngôn ngữ giữ trang hiện tại                          |
 | `ThemeSwitcher`    | `components/layout/theme-switcher.tsx`    | Đổi Sáng/Tối/Hệ thống                                    |
 | `AppProviders`     | `components/providers/app-providers.tsx`  | Provider gốc: theme, React Query, tooltip, toast         |
-| `AppAnalytics`     | `components/analytics/app-analytics.tsx`  | Nhúng Umami Analytics và Vercel Analytics vào layout gốc |
+| `AppAnalytics`     | `components/analytics/app-analytics.tsx`  | Nhúng Umami Analytics, Google Tag Manager (`NEXT_PUBLIC_GTM_ID`) và Vercel Analytics vào layout gốc; chỉ trang công khai |
 
 ### 4.6 Hook dùng chung — `hooks/`
 

@@ -40,18 +40,41 @@ const BEFORE_SEND_SCRIPT = `
   };
 `;
 
+/** Chỉ nhận mã container GTM hợp lệ để không chèn chuỗi lạ vào URL script. */
+const GTM_ID_PATTERN = /^GTM-[A-Z0-9]+$/;
+
+const GTM_SCRIPT_URL = "https://www.googletagmanager.com/gtm.js";
+
+/** Khởi tạo `dataLayer`/`gtag` và phát sự kiện `gtm.js` để trigger "All Pages" của container chạy. */
+const GTM_INIT_SCRIPT = `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){window.dataLayer.push(arguments);}
+  gtag('js', new Date());
+  window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+`;
+
 /**
- * Nhúng các công cụ phân tích truy cập và số liệu hiệu năng (Umami Analytics & Vercel Analytics).
- * Chỉ theo dõi các trang công khai; bật Umami khi có `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (để trống ở local nếu muốn tắt).
+ * Nhúng các công cụ phân tích truy cập và số liệu hiệu năng (Umami Analytics, Google Tag Manager & Vercel
+ * Analytics). Chỉ theo dõi các trang công khai; bật Umami khi có `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, bật GTM khi có
+ * `NEXT_PUBLIC_GTM_ID` (để trống ở local nếu muốn tắt).
  *
  * @returns Các script và component phân tích web.
  */
 export function AppAnalytics() {
   const pathname = usePathname();
   const isExcluded = isExcludedPath(pathname);
+  const gtmId = GTM_ID_PATTERN.test(env.gtmId) ? env.gtmId : "";
 
   return (
     <>
+      {gtmId && !isExcluded ? (
+        <>
+          <Script id="gtm-init" strategy="afterInteractive">
+            {GTM_INIT_SCRIPT}
+          </Script>
+          <Script async src={`${GTM_SCRIPT_URL}?id=${gtmId}`} strategy="afterInteractive" />
+        </>
+      ) : null}
       {env.umamiWebsiteId && !isExcluded ? (
         <>
           <script dangerouslySetInnerHTML={{ __html: BEFORE_SEND_SCRIPT }} />

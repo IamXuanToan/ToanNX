@@ -93,6 +93,8 @@ Biến môi trường (Vercel → Settings → Environment Variables):
 
 Frontend (project Vercel của FE): `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`,
 `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `NEXT_PUBLIC_FIREBASE_VAPID_KEY` (công khai).
+Phân tích (công khai, để trống thì tắt): `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, `NEXT_PUBLIC_GTM_ID` (`GTM-TTLTVKHS`;
+chỉ nhúng trên trang công khai, CSP đã mở `*.googletagmanager.com`, `*.google-analytics.com`, `*.analytics.google.com`).
 
 Backend luôn đứng sau proxy (Next rewrite / Vercel) và bật `USE_X_FORWARDED_HOST` + `SECURE_PROXY_SSL_HEADER`
 để dựng URL tuyệt đối (file, icon) theo đúng domain trình duyệt đang dùng. Vì vậy host được Django kiểm tra là
