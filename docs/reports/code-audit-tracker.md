@@ -1,7 +1,7 @@
 # Sổ theo dõi rà soát code toàn hệ thống (Code / Security / i18n / Permission)
 
-- **Cập nhật lần cuối**: `2026-11-29 09:12`
-- **Tổng file theo dõi**: `3488` · **PASS**: `3028` · **FIXED**: `22` · **NEEDS_CHECK**: `438`
+- **Cập nhật lần cuối**: `2026-11-29 10:07`
+- **Tổng file theo dõi**: `3488` · **PASS**: `3023` · **FIXED**: `22` · **NEEDS_CHECK**: `443`
 - **Script đồng bộ & truy vấn**: [`scripts/audit_tracker.py`](../../scripts/audit_tracker.py)
 
 ## Quy trình vận hành với các skill
@@ -37,7 +37,7 @@
 | Backend · Finance (`backend/app/finance`) | 160 | 159 | 0 | 1 | 159/160 | 155/156 | 1/1 | 45/46 |
 | Backend · Workspace (`backend/app/workspace`) | 269 | 152 | 4 | 113 | 157/269 | 149/258 | 0/1 | 41/69 |
 | Backend · Config & Root (`backend/config`, env, pyproject) | 16 | 12 | 0 | 4 | 12/16 | 6/9 | N/A | N/A |
-| Frontend · Shares (`frontend/src/shares`) | 217 | 197 | 0 | 20 | 197/217 | 197/216 | 191/210 | 7/7 |
+| Frontend · Shares (`frontend/src/shares`) | 217 | 195 | 0 | 22 | 195/217 | 195/216 | 189/210 | 7/7 |
 | Frontend · System (`frontend/src/modules/system`) | 360 | 304 | 0 | 56 | 305/360 | 304/358 | 272/321 | 94/108 |
 | Frontend · Utilities (`frontend/src/modules/utilities`) | 192 | 138 | 0 | 54 | 138/192 | 138/190 | 126/175 | 34/42 |
 | Frontend · Novel (`frontend/src/modules/novel`) | 144 | 144 | 0 | 0 | 144/144 | 142/142 | 128/128 | 37/37 |
@@ -48,18 +48,18 @@
 | Frontend · Manage App (`frontend/src/modules/manage-app`) | 31 | 31 | 0 | 0 | 31/31 | 29/29 | 31/31 | 31/31 |
 | Frontend · Core I18n, Proxy & Messages (`frontend/src/i18n`, `messages`, `proxy.ts`) | 10 | 8 | 0 | 2 | 8/10 | 8/8 | 8/10 | 1/1 |
 | Frontend · App Router (`frontend/src/app`) | 152 | 137 | 0 | 15 | 137/152 | 137/151 | 136/150 | 3/3 |
-| Frontend · Tests (`frontend/tests`) | 92 | 84 | 0 | 8 | 84/92 | 84/92 | 2/2 | 6/6 |
-| Frontend · Config & Public (`frontend/*.ts`, `.env.example`, `public/`) | 17 | 16 | 1 | 0 | 17/17 | 3/3 | N/A | N/A |
+| Frontend · Tests (`frontend/tests`) | 92 | 83 | 0 | 9 | 83/92 | 83/92 | 2/2 | 6/6 |
+| Frontend · Config & Public (`frontend/*.ts`, `.env.example`, `public/`) | 17 | 14 | 1 | 2 | 15/17 | 1/3 | N/A | N/A |
 | Scripts & CI (`scripts/`, `.github/`) | 10 | 9 | 0 | 1 | 9/10 | 9/10 | N/A | N/A |
 | Rules, Skills & Prompts (`.agents/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md`) | 384 | 362 | 12 | 10 | 374/384 | 1/1 | N/A | N/A |
 | Tài liệu hệ thống (`docs/`) | 65 | 44 | 3 | 18 | 47/65 | N/A | N/A | N/A |
-| **TỔNG CỘNG** | **3488** | **3028** | **22** | **438** | — | — | — | — |
+| **TỔNG CỘNG** | **3488** | **3023** | **22** | **443** | — | — | — | — |
 <!-- AUDIT_SUMMARY:END -->
 
 ## 2. Hàng đợi file cần rà soát lại (`NEEDS_CHECK`)
 
 <!-- AUDIT_QUEUE:START -->
-Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần nhất hoặc mới tạo):
+Hiện có **443** file cần rà soát lại (đã sửa sau lần kiểm gần nhất hoặc mới tạo):
 
 | File | Nhóm | Thay đổi gần nhất | Nguồn | Trục chờ check | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
@@ -74,10 +74,10 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `README.md` | rules-skills | 2026-11-29 | a020a29 | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `SYSTEM_CONTEXT.md` | rules-skills | 2026-11-29 | a020a29 | code | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/.env.example` | backend/config | 2026-11-29 | 137d2ce | code, security | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
-| `backend/app/core/tests/helpers/seed_data_snapshot.py` | backend/core | 2026-11-29 | working-tree (??) | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `backend/app/core/tests/helpers/seed_data_snapshot.py` | backend/core | 2026-11-29 | 3b78ec9 | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/app/core/tests/test_endpoint_access.py` | backend/core | 2026-11-29 | 137d2ce | code, security, permission | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `backend/app/core/tests/test_list_query_count.py` | backend/core | 2026-11-29 | 137d2ce | code, security | Đã rà soát đủ 4 trục (2026-11-27) |
-| `backend/app/core/tests/test_transactional_seed_restore.py` | backend/core | 2026-11-29 | working-tree (??) | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `backend/app/core/tests/test_transactional_seed_restore.py` | backend/core | 2026-11-29 | 3b78ec9 | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/app/finance/services/finance_report_service.py` | backend/finance | 2026-11-29 | 137d2ce | code, security, permission | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `backend/app/system/apps.py` | backend/system | 2026-11-29 | 137d2ce | code, security | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `backend/app/system/constants/email_template_error_code.py` | backend/system | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
@@ -290,14 +290,14 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `backend/app/workspace/views/assistant_compose_view.py` | backend/workspace | 2026-11-29 | 137d2ce | code, security, permission | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `backend/app/workspace/views/reminder_topic_view_set.py` | backend/workspace | 2026-11-29 | 137d2ce | code, security, permission | — |
 | `backend/config/settings.py` | backend/config | 2026-11-29 | 137d2ce | code, security | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
-| `backend/conftest.py` | backend/config | 2026-11-29 | working-tree (M) | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `backend/conftest.py` | backend/config | 2026-11-29 | 3b78ec9 | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/pyproject.toml` | backend/config | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/README.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/architecture/infrastructure.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `docs/architecture/testing.md` | docs | 2026-11-29 | working-tree (M) | code | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
-| `docs/common-catalog.md` | docs | 2026-11-29 | working-tree (M) | code | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `docs/architecture/testing.md` | docs | 2026-11-29 | 3b78ec9 | code | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `docs/common-catalog.md` | docs | 2026-11-29 | working-tree (M) | code | Thêm Google Tag Manager vào AppAnalytics |
 | `docs/features/assistant-ai.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
-| `docs/guides/deployment.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `docs/guides/deployment.md` | docs | 2026-11-29 | working-tree (M) | code | Thêm Google Tag Manager vào AppAnalytics |
 | `docs/guides/telegram-webhook.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/modules/system/README.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `docs/modules/utilities/README.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
@@ -310,6 +310,8 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `docs/rules/backend.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `docs/rules/common.md` | docs | 2026-11-29 | a020a29 | code | Đạt 227 test BE, 520 test FE (one-unit-per-file, code-conventions, module-structure, messages, portal-calendar), sync-ai-rules & check-workflow-skills. |
 | `docs/rules/frontend.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `frontend/.env.example` | frontend/config | 2026-11-29 | working-tree (M) | code, security | Thêm Google Tag Manager vào AppAnalytics |
+| `frontend/next.config.ts` | frontend/config | 2026-11-29 | working-tree (M) | code, security | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/src/app/[locale]/(admin)/admin/email-templates/[id]/page.tsx` | frontend/app-routes | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/src/app/[locale]/(admin)/admin/email-templates/new/page.tsx` | frontend/app-routes | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/src/app/[locale]/(admin)/admin/email-templates/page.tsx` | frontend/app-routes | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
@@ -472,6 +474,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/src/modules/workspace/types/assistant.types.ts` | frontend/workspace | 2026-11-29 | 137d2ce | code, security | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/modules/workspace/types/reminder-topic.types.ts` | frontend/workspace | 2026-11-29 | 137d2ce | code, security | — |
 | `frontend/src/modules/workspace/types/reminder.types.ts` | frontend/workspace | 2026-11-29 | 137d2ce | code, security | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
+| `frontend/src/shares/components/analytics/app-analytics.tsx` | frontend/shares | 2026-11-29 | working-tree (M) | code, security, i18n | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/src/shares/components/common/date-picker.tsx` | frontend/shares | 2026-11-29 | a020a29 | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/hooks/use-tiptap-ai.ts` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/src/shares/components/common/hooks/use-tiptap-editor.ts` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
@@ -489,10 +492,12 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/src/shares/components/common/tiptap-editor.types.ts` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/src/shares/components/common/tiptap-toolbar.tsx` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/shares/components/ui/tooltip.tsx` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `frontend/src/shares/config/env.ts` | frontend/shares | 2026-11-29 | working-tree (M) | code, security, i18n | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/src/shares/lib/markdown.ts` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/shares/services/tiptap-ai.service.ts` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/shares/types/api-schema.gen.ts` | frontend/shares | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/tests/unit/affiliate-platforms.test.ts` | frontend/tests | 2026-11-29 | 137d2ce | code, security | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
+| `frontend/tests/unit/app-analytics.test.tsx` | frontend/tests | 2026-11-29 | working-tree (M) | code, security | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/tests/unit/assistant-chat.test.tsx` | frontend/tests | 2026-11-29 | 137d2ce | code, security | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/tests/unit/assistant-popup.test.tsx` | frontend/tests | 2026-11-29 | 137d2ce | code, security | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/tests/unit/assistant-quick-replies.test.tsx` | frontend/tests | 2026-11-29 | 137d2ce | code, security | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
@@ -611,7 +616,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `backend/app/core/tests/base/base_api_test_case.py` | test | 2026-11-14 | fb23efa | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/helpers/__init__.py` | test | 2026-11-22 | 1b3e870 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/helpers/fake_redis.py` | test | 2026-11-26 | 03dfab1 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `backend/app/core/tests/helpers/seed_data_snapshot.py` | test | 2026-11-29 | working-tree (??) | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `backend/app/core/tests/helpers/seed_data_snapshot.py` | test | 2026-11-29 | 3b78ec9 | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/app/core/tests/test_cache_service.py` | test | 2026-11-26 | 03dfab1 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/test_core_crud_service.py` | test | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/test_core_repository.py` | test | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -632,7 +637,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `backend/app/core/tests/test_safe_http_client.py` | test | 2026-11-26 | 6d46e0f | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/test_settings.py` | test | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/test_step_timer.py` | test | 2026-11-22 | 1b3e870 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `backend/app/core/tests/test_transactional_seed_restore.py` | test | 2026-11-29 | working-tree (??) | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `backend/app/core/tests/test_transactional_seed_restore.py` | test | 2026-11-29 | 3b78ec9 | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/app/core/tests/test_user_context.py` | test | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tracking/__init__.py` | be-module | 2026-11-15 | a0e6900 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tracking/change_recorder.py` | be-module | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -1998,7 +2003,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `backend/config/settings.py` | settings | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `backend/config/urls.py` | urls | 2026-11-26 | 03dfab1 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/config/wsgi.py` | be-module | 2026-11-14 | fb23efa | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `backend/conftest.py` | be-module | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `backend/conftest.py` | be-module | 2026-11-29 | 3b78ec9 | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/manage.py` | be-module | 2026-11-14 | fb23efa | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/pyproject.toml` | be-module | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `backend/requirements.txt` | be-module | 2026-11-22 | 1b3e870 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -2008,7 +2013,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 
 | File | Loại | Thay đổi gần nhất | Thay đổi bởi / Commit | Code | Security | i18n | Permission | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `frontend/src/shares/components/analytics/app-analytics.tsx` | component | 2026-11-28 | 69dc537 | 2026-11-28 | 2026-11-28 | 2026-11-28 | N/A | PASS | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `frontend/src/shares/components/analytics/app-analytics.tsx` | component | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | NEEDS_CHECK | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/src/shares/components/common/activity-change-row.tsx` | component | 2026-11-27 | fc7b309 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
 | `frontend/src/shares/components/common/activity-change-value.tsx` | component | 2026-11-27 | fc7b309 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
 | `frontend/src/shares/components/common/activity-timeline-item.tsx` | component | 2026-11-27 | fc7b309 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
@@ -2171,7 +2176,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/src/shares/components/ui/tabs.tsx` | component | 2026-11-25 | 35091cb | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/ui/textarea.tsx` | component | 2026-11-15 | 0fb19eb | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/ui/tooltip.tsx` | component | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `frontend/src/shares/config/env.ts` | fe-module | 2026-11-28 | 69dc537 | 2026-11-28 | 2026-11-28 | 2026-11-28 | N/A | PASS | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `frontend/src/shares/config/env.ts` | fe-module | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | NEEDS_CHECK | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/src/shares/constants/auth-error-codes.ts` | constant | 2026-11-26 | 6d46e0f | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/constants/auth-session.ts` | constant | 2026-11-25 | 37e3f80 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/constants/currency.ts` | constant | 2026-11-25 | 37e3f80 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -3555,7 +3560,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/tests/unit/affiliate-platforms.test.ts` | test | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/tests/unit/api-client-cancel.test.ts` | test | 2026-11-22 | be17cfe | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/tests/unit/api-contract.test.ts` | test | 2026-11-27 | 44f39cc | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
-| `frontend/tests/unit/app-analytics.test.tsx` | test | 2026-11-28 | 69dc537 | 2026-11-28 | 2026-11-28 | N/A | N/A | PASS | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `frontend/tests/unit/app-analytics.test.tsx` | test | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/tests/unit/asset-warranty-claim.test.tsx` | test | 2026-11-27 | 87f3761 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
 | `frontend/tests/unit/assistant-admin.test.tsx` | test | 2026-11-27 | 87f3761 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
 | `frontend/tests/unit/assistant-chat.test.tsx` | test | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
@@ -3633,7 +3638,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 
 | File | Loại | Thay đổi gần nhất | Thay đổi bởi / Commit | Code | Security | i18n | Permission | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `frontend/.env.example` | fe-config | 2026-11-22 | 4ac3ac8 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/.env.example` | fe-config | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | N/A | NEEDS_CHECK | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/.gitignore` | fe-config | 2026-11-17 | 8b3bb14 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/.prettierignore` | fe-config | 2026-11-27 | 644cb17 | 2026-11-27 | N/A | N/A | N/A | FIXED | Đạt 227 test BE, 520 test FE (one-unit-per-file, code-conventions, module-structure, messages, portal-calendar), sync-ai-rules & check-workflow-skills. |
 | `frontend/.prettierrc.json` | fe-config | 2026-11-14 | fb23efa | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -3641,7 +3646,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/README.md` | fe-config | 2026-11-22 | 4ac3ac8 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/components.json` | fe-config | 2026-11-14 | fb23efa | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/eslint.config.mjs` | fe-config | 2026-11-15 | 58e5782 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `frontend/next.config.ts` | fe-config | 2026-11-26 | 296a57a | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/next.config.ts` | fe-config | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | N/A | NEEDS_CHECK | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/package.json` | fe-config | 2026-11-24 | eb32524 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/playwright.config.ts` | fe-config | 2026-11-26 | 507f42d | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/pnpm-workspace.yaml` | fe-config | 2026-11-22 | a6a6347 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -4065,10 +4070,10 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `docs/architecture/authorization.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/architecture/i18n.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/architecture/infrastructure.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `docs/architecture/testing.md` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `docs/architecture/testing.md` | doc | 2026-11-29 | 3b78ec9 | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `docs/audit/free-tier-optimization-handoff.md` | doc | 2026-11-26 | 296a57a | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/audit/infrastructure-free-tier-audit.md` | doc | 2026-11-26 | 296a57a | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `docs/common-catalog.md` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `docs/common-catalog.md` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Thêm Google Tag Manager vào AppAnalytics |
 | `docs/features/admin-navigation.md` | doc | 2026-11-22 | 1b3e870 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/features/assistant-ai.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `docs/features/attachment-visibility.md` | doc | 2026-11-26 | 296a57a | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -4077,7 +4082,7 @@ Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `docs/features/table-actions.md` | doc | 2026-11-27 | 644cb17 | 2026-11-27 | N/A | N/A | N/A | FIXED | Đạt 227 test BE, 520 test FE (one-unit-per-file, code-conventions, module-structure, messages, portal-calendar), sync-ai-rules & check-workflow-skills. |
 | `docs/features/web-push.md` | doc | 2026-11-26 | 296a57a | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/guides/cloudflare-r2.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `docs/guides/deployment.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `docs/guides/deployment.md` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Thêm Google Tag Manager vào AppAnalytics |
 | `docs/guides/finance-setup.md` | doc | 2026-11-26 | a427f8d | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/guides/notification-setup.md` | doc | 2026-11-27 | 44f39cc | 2026-11-27 | N/A | N/A | N/A | FIXED | Đạt 227 test BE, 520 test FE (one-unit-per-file, code-conventions, module-structure, messages, portal-calendar), sync-ai-rules & check-workflow-skills. |
 | `docs/guides/oauth.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |

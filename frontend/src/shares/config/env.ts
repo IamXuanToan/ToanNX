@@ -20,4 +20,6 @@ export const env = {
   isProduction: process.env.NODE_ENV === "production",
   /** Mã định danh website Umami Analytics (công khai). Để trống nếu không dùng. */
   umamiWebsiteId: (process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID ?? "").trim(),
+  /** Mã container Google Tag Manager (công khai, dạng `GTM-XXXX`). Để trống nếu không dùng. */
+  gtmId: (process.env.NEXT_PUBLIC_GTM_ID ?? "").trim(),
 } as const;
