@@ -1,9 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { useRouter } from "@/i18n/navigation";
@@ -11,16 +10,15 @@ import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options"
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
 
-import { financeKeys } from "../../../constants/query-keys";
 import { useClassificationRules } from "../../../hooks/use-classification-rules";
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
 import { useSavePlatform } from "../../../hooks/use-save-platform";
+import { useCreatePlatformDraftRules } from "../../../hooks/use-create-platform-draft-rules";
 import {
   PLATFORM_FORM_FIELDS,
   platformSchema,
   type PlatformFormValues,
 } from "../../../schemas/platform.schema";
-import { classificationRuleService } from "../../../services/classification-rule.service";
 import type { DraftClassificationRule } from "../../../types/classification-rule.types";
 import type { Platform } from "../../../types/platform.types";
 
@@ -31,12 +29,22 @@ import type { Platform } from "../../../types/platform.types";
  * @param canReadRules - Có quyền xem danh sách quy tắc phân loại hay không.
  * @returns Form, submit, lựa chọn tiền tệ & state dialog quy tắc phân loại.
  */
-export function usePlatformForm(platform?: Platform, canReadRules = true) {
+export function usePlatformForm(
+  platform?: Platform,
+  canReadRules = true,
+  options: {
+    onSaved?: (platform: Platform) => void;
+    ownerId?: string;
+    onPendingChange?: (pending: boolean) => void;
+  } = {},
+) {
   const t = useTranslations("finance.validation");
+  const tPlatform = useTranslations("finance.platforms");
   const router = useRouter();
   const routes = useFinanceRoutes();
-  const queryClient = useQueryClient();
-  const save = useSavePlatform(platform?.id);
+  const createDraftRules = useCreatePlatformDraftRules();
+  const [createdPlatform, setCreatedPlatform] = useState<Platform | null>(null);
+  const save = useSavePlatform(platform?.id ?? createdPlatform?.id);
   const errorMessage = useApiErrorMessage();
   const currencies = useCurrencyOptions();
   const schema = useMemo(() => platformSchema(t), [t]);
@@ -93,37 +101,53 @@ export function usePlatformForm(platform?: Platform, canReadRules = true) {
   }, [canReadRules]);
 
   const onSubmit = form.handleSubmit(async (values) => {
+    let saved: Platform;
     try {
-      const saved = await save.mutateAsync(values);
-      if (!platform && draftRules.length > 0) {
-        for (const draft of draftRules) {
-          await classificationRuleService.create({
-            name: draft.name,
-            platformId: saved.id,
-            pattern: draft.pattern,
-            priority: draft.priority,
-            isActive: draft.isActive,
-          });
-        }
-        await queryClient.invalidateQueries({ queryKey: financeKeys.all });
-      }
-      if (!platform) router.push(routes.platformDetail(saved.id));
+      saved = await save.mutateAsync({
+        ...values,
+        ...(!platform && !createdPlatform && options.ownerId ? { ownerId: options.ownerId } : {}),
+      });
+      if (!platform) setCreatedPlatform(saved);
     } catch (error) {
       const fields = isApiError(error) ? error.fieldErrors() : {};
       const matched = PLATFORM_FORM_FIELDS.filter((name) => fields[name]);
       for (const name of matched) form.setError(name, { message: fields[name] });
       if (!matched.length) form.setError("root", { message: errorMessage(error) });
+      return;
     }
+    if (!platform && draftRules.length > 0) {
+      try {
+        await createDraftRules.mutateAsync({
+          platformId: saved.id,
+          drafts: draftRules,
+          onCreated: (id) =>
+            setDraftRules((pending) => pending.filter((draft) => draft.localId !== id)),
+        });
+      } catch {
+        form.setError("root", { message: tPlatform("draftRulesRetry") });
+        return;
+      }
+    }
+    if (options.onSaved) options.onSaved(saved);
+    else if (!platform) router.push(routes.platformDetail(saved.id));
   });
 
   const currencyOptions = (currencies.data ?? [])
     .filter((currency) => currency.isActive || currency.id === platform?.defaultCurrencyId)
     .map((currency) => ({ value: currency.id, label: `${currency.code} · ${currency.name}` }));
 
+  const onPendingChange = options.onPendingChange;
+  useEffect(() => {
+    onPendingChange?.(form.formState.isSubmitting);
+  }, [form.formState.isSubmitting, onPendingChange]);
+
   return {
     form,
-    onSubmit,
-    isSubmitting: save.isPending,
+    onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.stopPropagation();
+      return onSubmit(event);
+    },
+    isSubmitting: save.isPending || createDraftRules.isPending,
     currencyOptions,
     platformName: platformName ?? platform?.name ?? "",
     rulesDialogOpen,

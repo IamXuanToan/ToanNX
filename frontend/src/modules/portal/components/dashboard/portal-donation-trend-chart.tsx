@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { usePortalDonationTrendChart } from "./hooks/use-portal-donation-trend-chart";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import type { DonationDailyTrend } from "@/modules/utilities/types/donation.types";
@@ -37,7 +37,7 @@ export type PortalDonationTrendChartProps = {
  */
 export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonationTrendChartProps) {
   const t = useTranslations("portal.dashboard");
-  const [viewMode, setViewMode] = useState<"both" | "amount" | "count">("both");
+  const { viewMode, setViewMode, formattedData } = usePortalDonationTrendChart(data);
 
   const chartConfig = {
     amount: {
@@ -50,25 +50,8 @@ export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonatio
     },
   } satisfies ChartConfig;
 
-  // Định dạng ngày hiển thị dd/MM
-  const formattedData = useMemo(() => {
-    return data.map((item) => {
-      let label = item.date;
-      if (item.date) {
-        const parts = item.date.split("-");
-        if (parts.length === 3) {
-          label = `${parts[2]}/${parts[1]}`;
-        }
-      }
-      return {
-        ...item,
-        label,
-      };
-    });
-  }, [data]);
-
   return (
-    <Card className="border-border bg-card rounded-2xl shadow-2xs">
+    <Card className="border-border bg-card min-w-0 rounded-2xl shadow-2xs">
       <CardHeader className="flex flex-wrap items-start justify-between gap-2.5 pb-3">
         <div className="min-w-44 flex-1">
           <CardTitle className="text-foreground text-sm font-bold">
@@ -84,7 +67,7 @@ export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonatio
             variant={viewMode === "both" ? "default" : "outline"}
             size="sm"
             onClick={() => setViewMode("both")}
-            className="h-7 px-2 text-[11px]"
+            className="h-10 px-2 text-[11px]"
           >
             {t("charts.filterAll")}
           </Button>
@@ -93,7 +76,7 @@ export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonatio
             variant={viewMode === "amount" ? "default" : "outline"}
             size="sm"
             onClick={() => setViewMode("amount")}
-            className="h-7 px-2 text-[11px]"
+            className="h-10 px-2 text-[11px]"
           >
             {t("charts.filterAmount")}
           </Button>
@@ -102,7 +85,7 @@ export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonatio
             variant={viewMode === "count" ? "default" : "outline"}
             size="sm"
             onClick={() => setViewMode("count")}
-            className="h-7 px-2 text-[11px]"
+            className="h-10 px-2 text-[11px]"
           >
             {t("charts.filterCount")}
           </Button>
@@ -118,16 +101,6 @@ export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonatio
         ) : (
           <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full">
             <AreaChart data={formattedData} margin={{ left: 8, right: 8, top: 12, bottom: 4 }}>
-              <defs>
-                <linearGradient id="donationAmountGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0.0} />
-                </linearGradient>
-                <linearGradient id="donationCountGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--color-chart-2)" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="var(--color-chart-2)" stopOpacity={0.0} />
-                </linearGradient>
-              </defs>
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
               {(viewMode === "both" || viewMode === "amount") && (
@@ -186,7 +159,8 @@ export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonatio
                   dataKey="amount"
                   stroke="var(--color-chart-1)"
                   strokeWidth={2}
-                  fill="url(#donationAmountGrad)"
+                  fill="var(--color-chart-1)"
+                  fillOpacity={0.16}
                 />
               )}
               {(viewMode === "both" || viewMode === "count") && (
@@ -196,7 +170,8 @@ export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonatio
                   dataKey="count"
                   stroke="var(--color-chart-2)"
                   strokeWidth={2}
-                  fill="url(#donationCountGrad)"
+                  fill="var(--color-chart-2)"
+                  fillOpacity={0.12}
                 />
               )}
             </AreaChart>

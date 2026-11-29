@@ -11,3 +11,10 @@ cuối; giải mã cần quyền `vault_item.reveal` và được ghi nhật ký
 - Sửa mục vừa thêm ("đổi tên đăng nhập", "cập nhật mật khẩu mới"): `update_vault_item` với ID vừa thao tác. Xem lại `/ca-nhan/ket-sat/<id>`.
 - Xóa: `delete_personal_record` với `resource_type="vault_item"`, xác nhận 2 bước.
 - Không nhắc lại mã bí mật trong nhóm Telegram; ở nhóm, dữ liệu riêng tư gửi qua tin nhắn riêng nếu bật.
+
+## Phân loại cá nhân
+Phân loại có nút CRUD ngay cạnh ô chọn; tên tùy chỉnh ánh xạ sang mã nghiệp vụ cũ. Không đưa nội dung bí mật vào danh mục. Tắt danh mục vẫn giữ tên trên bản ghi cũ; thay thế có kiểm quyền cập nhật két sắt.
+
+Danh mục có shortcut chung chỉ một icon `+` cạnh ô chọn. Bấm mở một màn danh sách có thêm/sửa trực tiếp; trong danh sách có Sửa/Xóa từng dòng theo quyền. Tạo xong chọn mục mới, sửa/xóa mục khác không thay mục đang chọn của form cha.
+
+Danh mục shortcode là danh mục dùng chung toàn hệ thống, ai có quyền CRUD tương ứng thì thao tác, không chia phạm vi cá nhân/hệ thống. Các bản ghi nghiệp vụ gắn danh mục vẫn riêng theo owner. Ô thêm/sửa và nút chung một hàng khi đủ chỗ; lưu xong giữ popup và focus về ô tên.

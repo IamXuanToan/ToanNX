@@ -1,5 +1,9 @@
 /** Endpoint API của module Workspace (tương đối với `env.apiBasePath`, khớp `/api/v1/workspace/...`). */
 export const WORKSPACE_API_ENDPOINTS = {
+  subscriptionProviders: "/workspace/subscription-providers",
+  subscriptionProviderReplace: (id: string) => `/workspace/subscription-providers/${id}/replace`,
+  workspaceOptions: "/workspace/workspace-options",
+  workspaceOptionReplace: (id: string) => `/workspace/workspace-options/${id}/replace`,
   assets: "/workspace/assets",
   warrantyClaims: "/workspace/warranty-claims",
   subscriptions: "/workspace/subscriptions",
@@ -13,6 +17,7 @@ export const WORKSPACE_API_ENDPOINTS = {
   settingsByOwner: (ownerId: string) => `/workspace/settings/${ownerId}`,
   dashboardSummary: "/workspace/dashboard/summary",
   calendar: "/workspace/calendar",
+  calendarConvertDate: "/workspace/calendar/convert-date",
   assistantChat: "/workspace/assistant/chat",
   assistantConfig: "/workspace/assistant/config",
   assistantBotProfile: "/workspace/assistant/bot-profile",

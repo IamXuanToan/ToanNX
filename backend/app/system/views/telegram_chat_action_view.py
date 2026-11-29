@@ -17,16 +17,18 @@ from app.system.serializers.responses.telegram_chat_response_serializer import T
 from app.system.serializers.responses.telegram_registration_response_serializer import (
     TelegramRegistrationResponseSerializer,
 )
+from app.system.serializers.responses.telegram_test_response_serializer import TelegramTestResponseSerializer
 from app.system.serializers.validates.telegram_registration_validate_serializer import (
     TelegramRegistrationValidateSerializer,
 )
+from app.system.serializers.validates.telegram_test_validate_serializer import TelegramTestValidateSerializer
 from app.system.services.telegram_chat_service import TelegramChatService
 
 ACTIONS = ("verify", "test")
 
 
 class TelegramChatActionView(CoreApiView):
-    """Tạo mã đăng ký với bot riêng của người dùng."""
+    """Tạo mã đăng ký với Bot chung toàn hệ thống."""
 
     def __init__(self, **kwargs: Any) -> None:
         """Khởi tạo service."""
@@ -53,17 +55,20 @@ class TelegramChatActionObjectView(CoreApiView):
         super().__init__(**kwargs)
         self.telegram_chat_service = TelegramChatService()
 
-    @extend_schema(request=None, responses=TelegramChatResponseSerializer)
+    @extend_schema(responses=TelegramTestResponseSerializer)
     @require_permission(TelegramChatPermission.UPDATE, TelegramChatPermission.CREATE)
     @rate_limit(SystemRateLimitKey.TELEGRAM_CALL)
-    def post(self, request: Request, pk: Any, action: str) -> CoreResponse:
+    @validate_request(TelegramTestValidateSerializer)
+    def post(self, request: Request, pk: Any, action: str, validated_data: dict[str, Any]) -> CoreResponse:
         """`verify` hoặc `test`."""
         if action not in ACTIONS:
             raise NotFoundError()
         actor = self.get_actor(request)
-        chat = (
-            self.telegram_chat_service.verify(actor, pk)
-            if action == "verify"
-            else self.telegram_chat_service.send_test(actor, pk)
-        )
-        return CoreResponse(TelegramChatResponseSerializer(chat).data)
+        if action == "verify":
+            return CoreResponse(
+                TelegramChatResponseSerializer(self.telegram_chat_service.verify(actor, pk)).data
+            )
+        result = self.telegram_chat_service.send_test(actor, pk, validated_data.get("idempotency_key"))
+        data = dict(TelegramChatResponseSerializer(result["chat"]).data)
+        data.update(delivery_id=str(result["delivery_id"]), delivery_status=result["delivery_status"])
+        return CoreResponse(data)

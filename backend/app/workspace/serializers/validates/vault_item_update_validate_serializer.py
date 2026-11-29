@@ -28,3 +28,7 @@ class VaultItemUpdateValidateSerializer(CoreValidateSerializer):
     tags = serializers.ListField(
         child=serializers.CharField(max_length=50), required=False, help_text="Danh sách thẻ."
     )
+
+    category_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục category của chủ sở hữu."
+    )

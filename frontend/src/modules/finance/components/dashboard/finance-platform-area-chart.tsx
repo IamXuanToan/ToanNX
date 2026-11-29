@@ -43,7 +43,7 @@ export function FinancePlatformAreaChart({
     ...Object.fromEntries(platforms.map((name, index) => [keys[index], row[name] ?? 0])),
   }));
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t("charts.platforms")}</CardTitle>
       </CardHeader>

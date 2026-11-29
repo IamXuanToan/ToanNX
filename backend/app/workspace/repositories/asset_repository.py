@@ -53,7 +53,15 @@ class AssetRepository(CoreRepository[Asset]):
         return (
             super()
             .get_queryset()
-            .select_related("owner", "currency")
+            .select_related(
+                "owner",
+                "currency",
+                "brand_ref",
+                "category_ref",
+                "status_ref",
+                "purchase_channel_ref",
+                "warranty_type_ref",
+            )
             .prefetch_related("invoice_attachments")
             .annotate(
                 warranty_claim_count=Coalesce(Subquery(warranty_count_sq), Value(0)),

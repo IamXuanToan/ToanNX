@@ -12,6 +12,7 @@ from app.core.exceptions.validation_error import ValidationError
 from app.core.services.core_crud_service import CoreCrudService
 from app.system.models.attachment import Attachment
 from app.system.services.attachment_service import AttachmentService
+from app.workspace.constants.option_semantics import SUBSCRIPTION_OPTION_BINDINGS
 from app.workspace.constants.workspace_defaults import AI_TOOL_ITEM_LIMIT
 from app.workspace.constants.workspace_error_code import WorkspaceErrorCode
 from app.workspace.models.subscription import Subscription
@@ -21,6 +22,7 @@ from app.workspace.repositories.subscription_payment_repository import Subscript
 from app.workspace.repositories.subscription_repository import SubscriptionRepository
 from app.workspace.services.workspace_alerts_cache_service import WorkspaceAlertsCacheService
 from app.workspace.services.workspace_exchange_service import WorkspaceExchangeService
+from app.workspace.services.workspace_option_reference_service import WorkspaceOptionReferenceService
 from app.workspace.services.workspace_timezone_service import WorkspaceTimezoneService
 from app.workspace.utils.date_math import add_months_clamped
 
@@ -43,6 +45,7 @@ class SubscriptionService(CoreCrudService[Subscription, SubscriptionRepository])
     ) -> None:
         """Khởi tạo phụ thuộc repository thanh toán, tỷ giá, file đính kèm và lịch."""
         super().__init__(repository or SubscriptionRepository())
+        self.option_reference_service = WorkspaceOptionReferenceService()
         self.payment_repository = payment_repository or SubscriptionPaymentRepository()
         self.exchange_service = exchange_service or WorkspaceExchangeService()
         self.attachment_service = attachment_service or AttachmentService()
@@ -53,6 +56,7 @@ class SubscriptionService(CoreCrudService[Subscription, SubscriptionRepository])
     def create(self, actor: Any, data: dict[str, Any]) -> Subscription:
         """Tạo dịch vụ định kỳ mới kèm anchor_day & quy đổi VNĐ."""
         payload = dict(data)
+        self.option_reference_service.apply(actor.pk, payload, None, SUBSCRIPTION_OPTION_BINDINGS)
         self._validate_cycle(
             payload.get("billing_cycle", Subscription.BillingCycle.MONTHLY),
             payload.get("custom_cycle_days"),
@@ -83,6 +87,9 @@ class SubscriptionService(CoreCrudService[Subscription, SubscriptionRepository])
         """Cập nhật dịch vụ định kỳ và làm mới mốc cảnh báo W4."""
         subscription = self.get_for_write(actor, pk)
         payload = dict(data)
+        self.option_reference_service.apply(
+            subscription.owner_id, payload, subscription, SUBSCRIPTION_OPTION_BINDINGS
+        )
 
         cycle = payload.get("billing_cycle", subscription.billing_cycle)
         custom_days = payload.get("custom_cycle_days", subscription.custom_cycle_days)

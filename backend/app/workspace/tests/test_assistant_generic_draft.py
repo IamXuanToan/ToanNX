@@ -83,16 +83,25 @@ class TestReminderDraft:
         tomorrow = (timezone.localdate() + timedelta(days=1)).isoformat()
         results, llm_calls = _run(
             actor,
-            ["Tôi muốn tạo 1 nhắc lịch", "Họp team dự án", "Ngày mai", "14:30", "15 phút", "Không lặp"],
+            [
+                "Tôi muốn tạo 1 nhắc lịch",
+                "Họp team dự án",
+                "Dương lịch",
+                "Ngày mai",
+                "14:30",
+                "15 phút",
+                "Không lặp",
+            ],
             [_tool_call("create_quick_reminder", '{"title": "Nhắc lịch"}')],
         )
-        ask_title, ask_date, ask_time, ask_before, ask_repeat, done = results
+        ask_title, ask_calendar, ask_date, ask_time, ask_before, ask_repeat, done = results
 
         assert llm_calls == 1
         # Tiêu đề chung chung model tự đặt ("Nhắc lịch") không được coi là người dùng đã nêu.
         assert "**Bạn muốn nhắc việc gì?**" in ask_title["reply"]
         assert "Nhắc lịch" not in ask_title["reply"].split("**Bạn muốn")[0]
         assert ask_title["message"].metadata["quick_input"]["kind"] == "text"
+        assert _captions(ask_calendar) == [label for _, label in Reminder.CalendarType.choices]
         assert _captions(ask_date) == ["Hôm nay", "Ngày mai", "Ngày kia", "Tuần sau"]
         assert "**Nhắc lúc mấy giờ?**" in ask_time["reply"]
         assert _captions(ask_time)[0] == "Cả ngày (không giờ)"
@@ -116,7 +125,7 @@ class TestReminderDraft:
     def test_reminder_today_at_11h_only_asks_what_and_options(self, actor: Any) -> None:
         results, _ = _run(
             actor,
-            ["Tạo tôi 1 nhắc lịch ngày hôm nay lúc 11h", "Gọi điện cho khách", "1", "1"],
+            ["Tạo tôi 1 nhắc lịch dương lịch ngày hôm nay lúc 11h", "Gọi điện cho khách", "1", "1"],
             [_tool_call("create_quick_reminder", '{"title": "Nhắc lịch", "due_time": "11:00"}')],
         )
         assert "**Bạn muốn nhắc việc gì?**" in results[0]["reply"]
@@ -131,7 +140,7 @@ class TestReminderDraft:
     def test_options_stated_upfront_create_directly(self, actor: Any) -> None:
         results, _ = _run(
             actor,
-            ["Nhắc tôi họp team lúc 11h, nhắc trước 1 tiếng, lặp hàng tuần"],
+            ["Nhắc tôi họp team dương lịch lúc 11h, nhắc trước 1 tiếng, lặp hàng tuần"],
             [
                 _tool_call(
                     "create_quick_reminder",
@@ -154,7 +163,7 @@ class TestReminderDraft:
         results, _ = _run(
             actor,
             [
-                "Nhắc tôi đóng tiền điện ngày 2026-12-05",
+                "Nhắc tôi đóng tiền điện dương lịch ngày 2026-12-05",
                 "Cả ngày (không giờ)",
                 "Trước 3, 1 ngày",
                 "Hàng tháng",
@@ -190,7 +199,7 @@ class TestReminderDraft:
             patch.object(svc.xkiro_client, "is_configured", return_value=True),
             patch.object(svc.xkiro_client, "chat_completion", side_effect=first_turn),
         ):
-            svc.chat(actor, "Nhắc tôi họp team lúc 11h hôm nay, đúng giờ, không lặp", channel=WEB)
+            svc.chat(actor, "Nhắc tôi họp team dương lịch lúc 11h hôm nay, đúng giờ, không lặp", channel=WEB)
         reminder = Reminder.objects.get(owner=actor, title="Họp team")
 
         def rename_turn(messages: Any, **kwargs: Any) -> dict[str, Any]:
@@ -323,6 +332,17 @@ class TestAssetAndClaimDraft:
 
 
 class TestTextDetection:
+    def test_lunar_options_require_lunar_calendar_selection(self) -> None:
+        draft = AssistantDraftService()
+        spec = draft.spec_for("create_quick_reminder")
+        assert spec is not None
+        text = "ngày 2026-12-05, không lặp lại"
+        for args in ({}, {"calendar_type": "SOLAR"}):
+            chosen = draft.detect_from_text(spec, text, args)
+            assert not any(key.startswith("lunar_") for key in chosen)
+        chosen = draft.detect_from_text(spec, text, {"calendar_type": "LUNAR"})
+        assert chosen["lunar_is_leap_month"] is False
+
     def test_hour_of_appointment_is_not_mistaken_for_notify_before(self) -> None:
         draft = AssistantDraftService()
         spec = draft.spec_for("create_quick_reminder")

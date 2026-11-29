@@ -835,7 +835,14 @@
         "unreachable": "Không gửi được",
         "removed": "Bot đã bị xóa"
       },
-      "remove": "Xóa"
+      "remove": "Xóa",
+      "queued": "Đã xếp hàng gửi thử",
+      "sent": "Telegram đã nhận tin thử",
+      "failed": "Không gửi được tin thử",
+      "waiting": "Đang chờ kết quả. Hãy tải lại sau.",
+      "refresh": "Tải lại trạng thái",
+      "expired": "Mã đã hết hạn. Hãy tạo liên kết mới.",
+      "loading": "Đang tải nơi nhận…"
     },
     "preferences": {
       "event": "Sự kiện",

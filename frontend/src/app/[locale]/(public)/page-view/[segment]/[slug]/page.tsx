@@ -1,4 +1,7 @@
 import { PublicPageView } from "@/modules/utilities/views/page/public-page-view";
+import { createPublicPageMetadata } from "@/modules/utilities/lib/public-page-metadata";
+
+export const generateMetadata = createPublicPageMetadata("pages");
 
 type Params = { locale: string; segment: string; slug: string };
 

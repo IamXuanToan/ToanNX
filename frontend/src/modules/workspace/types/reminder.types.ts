@@ -16,6 +16,13 @@ export interface Reminder {
   title: string;
   description: string;
   dueDate: string;
+  calendarType?: "SOLAR" | "LUNAR";
+  lunarDay?: number | null;
+  lunarMonth?: number | null;
+  lunarYear?: number | null;
+  lunarIsLeapMonth?: boolean;
+  lunarMissingDayPolicy?: "LAST_DAY" | "SKIP";
+  lunarLeapPolicy?: "LEAP_ONLY" | "REGULAR_FALLBACK";
   dueTime: string | null;
   notifyMinutesBefore: number;
   reminderDaysBefore: number[];
@@ -48,6 +55,13 @@ export interface ReminderInput {
   title: string;
   description?: string;
   dueDate: string;
+  calendarType?: "SOLAR" | "LUNAR";
+  lunarDay?: number | null;
+  lunarMonth?: number | null;
+  lunarYear?: number | null;
+  lunarIsLeapMonth?: boolean;
+  lunarMissingDayPolicy?: "LAST_DAY" | "SKIP";
+  lunarLeapPolicy?: "LEAP_ONLY" | "REGULAR_FALLBACK";
   dueTime?: string | null;
   notifyMinutesBefore?: number;
   reminderDaysBefore?: number[];

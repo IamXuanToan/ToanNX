@@ -1,6 +1,6 @@
 """Factory người dùng thường."""
 
-from typing import Any
+from typing import Any, cast
 
 import factory
 
@@ -24,6 +24,7 @@ class UserFactory(factory.django.DjangoModelFactory):
     @factory.post_generation
     def password(self, create: bool, extracted: str | None, **kwargs: Any) -> None:
         """Đặt mật khẩu đã băm."""
-        self.set_password(extracted or DEFAULT_PASSWORD)
+        user = cast(User, self)
+        user.set_password(extracted or DEFAULT_PASSWORD)
         if create:
-            self.save(update_fields=["password"])
+            user.save(update_fields=["password"])

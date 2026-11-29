@@ -37,7 +37,7 @@ export function FinanceShareDonut({
   }));
   const hasData = data.some((item) => item.value > 0);
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>

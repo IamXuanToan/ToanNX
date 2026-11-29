@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { cn } from "cn";
 
 import {
   Dialog,
@@ -27,25 +28,43 @@ export function FormDialog({
   title,
   description,
   children,
+  fixedHeight = false,
+  onCloseAutoFocus,
+  testId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
   description?: ReactNode;
   children: ReactNode;
+  fixedHeight?: boolean;
+  onCloseAutoFocus?: (event: Event) => void;
+  testId?: string;
 }) {
   const { slot, setSlot } = useFormDialog();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90svh] flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-w-4xl">
+      <DialogContent
+        data-testid={testId}
+        onCloseAutoFocus={onCloseAutoFocus}
+        className={cn(
+          "flex max-h-[90svh] flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-w-4xl",
+          fixedHeight && "h-[85svh]",
+        )}
+      >
         <DialogHeader className="shrink-0 border-b px-6 py-4 pr-12">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className={description ? undefined : "sr-only"}>
             {description ?? title}
           </DialogDescription>
         </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+        <div
+          className={cn(
+            "min-h-0 flex-1 px-6 py-4",
+            fixedHeight ? "overflow-hidden" : "overflow-y-auto",
+          )}
+        >
           <FormPageActionsContext.Provider value={slot}>{children}</FormPageActionsContext.Provider>
         </div>
         <div

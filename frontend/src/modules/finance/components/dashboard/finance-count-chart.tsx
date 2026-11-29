@@ -26,7 +26,7 @@ export function FinanceCountChart({ points }: { points: MonthPoint[] }) {
     average: { label: t("average"), color: "var(--chart-1)" },
   } satisfies ChartConfig;
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t("charts.count")}</CardTitle>
       </CardHeader>

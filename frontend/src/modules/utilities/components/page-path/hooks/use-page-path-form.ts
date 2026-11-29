@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 
 import { useRouter } from "@/i18n/navigation";
@@ -32,9 +32,11 @@ import type { PagePath } from "../../../types/page-path.types";
 export function usePagePathForm({
   path,
   onSaved,
+  onPendingChange,
 }: {
   path?: PagePath;
   onSaved?: (path: PagePath) => unknown;
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const t = useTranslations("utilities.customPages.validation");
   const router = useRouter();
@@ -65,5 +67,15 @@ export function usePagePathForm({
     else if (!path) router.push(UTILITIES_ROUTES.pagePathDetail(saved.id));
   });
 
-  return { form, onSubmit, isSubmitting: form.formState.isSubmitting };
+  useEffect(() => {
+    onPendingChange?.(form.formState.isSubmitting);
+  }, [form.formState.isSubmitting, onPendingChange]);
+  return {
+    form,
+    onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.stopPropagation();
+      return onSubmit(event);
+    },
+    isSubmitting: form.formState.isSubmitting,
+  };
 }

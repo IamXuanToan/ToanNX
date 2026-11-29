@@ -80,9 +80,9 @@
     },
     "landing": {
       "title": "Chuyển hướng liên kết",
-      "subtitle": "Đang chuẩn bị điều hướng bạn đến trang đích an toàn.",
+      "subtitle": "Chuẩn bị mở trang đích.",
       "home": "Về trang chủ ToanNX",
-      "eyebrow": "Liên kết đã xác thực an toàn",
+      "eyebrow": "Liên kết rút gọn",
       "destination": "Trang đích",
       "copyAction": "Sao chép",
       "passwordLabel": "Nhập mật khẩu để tiếp tục",
@@ -90,7 +90,7 @@
       "unlock": "Mở khóa liên kết",
       "unlocking": "Đang kiểm tra...",
       "continue": "Mở liên kết ngay",
-      "manual": "Sẵn sàng chuyển tiếp đến trang đích an toàn.",
+      "manual": "Sẵn sàng mở trang đích.",
       "autoSeconds": "Tự động chuyển tiếp sau {seconds} giây",
       "countdown": "Tự động chuyển tiếp sau {seconds} giây. Bạn có thể nhấn mở ngay.",
       "paused": "Đã tạm dừng ở {seconds} giây.",
@@ -100,9 +100,9 @@
       "previewNotice": "Chế độ xem trước — nút mở liên kết không chuyển trang.",
       "invalidPassword": "Mật khẩu không đúng. Vui lòng thử lại.",
       "unlockError": "Không thể mở liên kết. Vui lòng thử lại sau.",
-      "safeShield": "Bảo vệ bởi ToanNX · Kiểm duyệt an toàn",
-      "safeGateway": "Cổng an toàn",
-      "verifiedLink": "Liên kết xác thực"
+      "safeShield": "Được tạo bằng ToanNX",
+      "safeGateway": "Liên kết rút gọn",
+      "verifiedLink": "Trang đích"
     },
     "unavailable": {
       "home": "Về trang chủ",
@@ -410,7 +410,7 @@
             "bottom": "Hiển thị cuối trang",
             "hidden": "Ẩn"
           },
-          "showVerifiedBadge": "Hiện huy hiệu xác thực",
+          "showVerifiedBadge": "Huy hiệu trang trí",
           "coverFade": "Làm mờ đáy ảnh bìa hòa vào nền",
           "showShareButton": "Hiện nút Chia sẻ góc trên"
         },
@@ -741,7 +741,10 @@
         "duplicateCodeError": "Shortcode này đã tồn tại trong trang hoặc trùng với 'custom'.",
         "invalidRegexError": "Biểu thức Regex URL không hợp lệ.",
         "testUrlLabel": "Kiểm thử nhận diện URL theo cấu hình của trang",
-        "testUrlPlaceholder": "Dán thử URL sản phẩm vào đây để kiểm tra..."
+        "testUrlPlaceholder": "Dán thử URL sản phẩm vào đây để kiểm tra...",
+        "color": "Màu nơi bán",
+        "websiteUrl": "Website (tự lấy favicon)",
+        "iconUrl": "Liên kết ảnh riêng (ưu tiên)"
       },
       "itemsEditor": {
         "total": "Tổng cộng {count} sản phẩm / liên kết",
@@ -1002,7 +1005,7 @@
       "pricePlaceholder": "Ví dụ: 1950000",
       "originalPricePlaceholder": "Ví dụ: 2490000 (gạch ngang)",
       "priceDisabledHint": "Đã tắt hiển thị giá. Nút mua hàng sẽ hiển thị “Xem giá tại sàn” hoặc nhãn tương ứng.",
-      "badgeHint": "Chọn nhãn nổi bật có sẵn (hoặc chọn “Không dùng nhãn” để tắt):",
+      "badgeHint": "Nhập nhãn riêng hoặc chọn một gợi ý bên dưới.",
       "preview": "Xem trước:",
       "noBadge": "Không dùng nhãn",
       "paletteFor": "Phối màu nhanh cho nhãn “{badge}”:",
@@ -1029,7 +1032,16 @@
         "purple": "Tím",
         "black": "Đen",
         "light": "Sáng"
-      }
+      },
+      "descriptionLabel": "Mô tả sản phẩm",
+      "customBadgePlaceholder": "Nhập nhãn riêng (tối đa 40 ký tự)",
+      "buttonLabel": "Chữ trên nút mua hàng",
+      "openInNewTab": "Mở liên kết trong tab mới",
+      "isVisible": "Hiển thị sản phẩm",
+      "currencyLabel": "Tiền tệ",
+      "unsupportedCurrency": "Tiền tệ từ liên kết chưa được hỗ trợ. Hãy nhập giá và chọn tiền tệ.",
+      "invalidImageUrl": "Đường dẫn ảnh không hợp lệ.",
+      "invalidPrice": "Giá phải là số không âm trong giới hạn cho phép."
     },
     "storefront": {
       "searchPlaceholder": "Tìm kiếm sản phẩm theo tên, mô tả…",
@@ -1284,7 +1296,9 @@
       "commentSampleReply": "ToanNX",
       "showToolbarLabel": "Hiện thanh công cụ",
       "hideToolbarLabel": "Ẩn thanh công cụ (chế độ Notion thuần)"
-    }
+    },
+    "decorativeBadge": "Huy hiệu trang trí",
+    "poweredBy": "Tạo với ToanNX"
   },
   "navSections": {
     "overview": "Tổng quan",

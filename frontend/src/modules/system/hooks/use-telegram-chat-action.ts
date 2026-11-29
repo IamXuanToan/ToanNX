@@ -7,8 +7,12 @@ import { telegramChatService } from "../services/telegram-chat.service";
 
 /** @returns Mutation xác minh / gửi thử. */
 export function useTelegramChatAction() {
-  return useResourceMutation<{ id: string; action: "verify" | "test" }, unknown>({
-    mutationFn: ({ id, action }) => telegramChatService.action(id, action),
+  return useResourceMutation<
+    { id: string; action: "verify" | "test"; idempotencyKey?: string },
+    Awaited<ReturnType<typeof telegramChatService.action>>
+  >({
+    mutationFn: ({ id, action, idempotencyKey }) =>
+      telegramChatService.action(id, action, idempotencyKey),
     invalidate: [notificationKeys.all],
     success: "saved",
   });

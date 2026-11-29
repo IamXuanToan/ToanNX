@@ -18,7 +18,5 @@ class ClassificationRuleRepository(CoreRepository[ClassificationRule]):
         return super().get_queryset().select_related("owner", "platform")
 
     def active_for(self, owner_id: Any) -> list[ClassificationRule]:
-        """Quy tắc đang bật của một người theo thứ tự ưu tiên."""
-        return list(
-            self.get_queryset().filter(owner_id=owner_id, is_active=True).order_by("-priority", "created_at")
-        )
+        """Quy tắc dùng chung đang bật theo thứ tự ưu tiên."""
+        return list(self.get_queryset().filter(is_active=True).order_by("-priority", "created_at"))

@@ -1,3 +1,4 @@
+import type { ApiModel } from "@/shares/types/api-schema";
 import type { ListParams } from "@/shares/types/api.types";
 
 import type { VAULT_CATEGORIES } from "../constants/defaults";
@@ -6,6 +7,7 @@ export type VaultCategory = (typeof VAULT_CATEGORIES)[number];
 
 /** Mục két sắt bí mật (không bao giờ trả secret rõ khi list/retrieve; khớp `VaultItemResponse`). */
 export type VaultItem = {
+  categoryRef?: ApiModel<"WorkspaceOptionResponse"> | null;
   id: string;
   ownerId: string;
   ownerEmail: string;
@@ -42,6 +44,7 @@ export type VaultItemReveal = {
 
 /** Đầu vào tạo mục két sắt. */
 export type VaultItemCreateInput = {
+  categoryRefId?: string | null;
   title: string;
   category?: VaultCategory;
   username?: string;
@@ -53,6 +56,7 @@ export type VaultItemCreateInput = {
 
 /** Đầu vào cập nhật mục két sắt (chỉ đổi secret khi nhập giá trị mới). */
 export type VaultItemUpdateInput = {
+  categoryRefId?: string | null;
   title?: string;
   category?: VaultCategory;
   username?: string;

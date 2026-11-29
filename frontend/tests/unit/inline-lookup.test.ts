@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+import { act, renderHook } from "@testing-library/react";
+import type { FormEvent } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import { useInlineLookupSelect } from "@/shares/components/common/hooks/use-inline-lookup-select";
+import { ApiError } from "@/shares/lib/api/api-error";
+import type { InlineLookupSelectProps } from "@/shares/components/common/inline-lookup-select.types";
+
+vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("@/shares/hooks/use-api-error-message", () => ({
+  useApiErrorMessage: () => (error: Error) => error.message,
+}));
+
+function props(): InlineLookupSelectProps {
+  return {
+    label: "Nhà cung cấp",
+    value: "",
+    options: [],
+    entries: [],
+    can: { read: true, create: true, update: true, delete: true },
+    onValueChange: vi.fn(),
+    onSave: vi.fn().mockResolvedValue({ id: "new", name: "Mới", isActive: true }),
+    onSaved: vi.fn(),
+    onDelete: vi.fn(),
+    onDeleted: vi.fn(),
+  };
+}
+
+describe("CRUD danh mục trong form cha", () => {
+  it("xóa một dòng khác dùng ID dòng đó, không dùng ID đang chọn", async () => {
+    const input = props();
+    input.selected = { id: "selected", name: "Đang chọn", isActive: true };
+    const target = { id: "other", name: "Dòng khác", isActive: true };
+    const { result } = renderHook(() => useInlineLookupSelect(input));
+    act(() => result.current.openDelete(target));
+    await act(() => result.current.remove());
+    expect(input.onDelete).toHaveBeenCalledWith("other");
+    expect(input.onDeleted).toHaveBeenCalledWith("other");
+  });
+  it("submit danh mục không gửi form cha, trim tên và giữ URL quản lý", async () => {
+    const input = props();
+    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as FormEvent;
+    const { result } = renderHook(() => useInlineLookupSelect(input));
+    act(() => result.current.open("create"));
+    act(() => {
+      result.current.setName("  Mới  ");
+      result.current.setDefaultManageUrl("https://example.com/manage");
+    });
+    await act(() => result.current.submit(event));
+    expect(event.stopPropagation).toHaveBeenCalledOnce();
+    expect(input.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Mới", defaultManageUrl: "https://example.com/manage" }),
+      undefined,
+    );
+    expect(input.onSaved).toHaveBeenCalledOnce();
+    expect(result.current.mode).toBe("create");
+  });
+
+  it("lỗi xóa giữ dialog; cho thay thế rồi mới đóng và cập nhật lựa chọn", async () => {
+    const input = props();
+    input.selected = { id: "old", name: "Cũ", isActive: true };
+    input.onDelete = vi
+      .fn()
+      .mockRejectedValue(new ApiError({ status: 409, code: "CONFLICT", message: "Đang sử dụng" }));
+    input.onReplace = vi.fn().mockResolvedValue(undefined);
+    input.onReplaced = vi.fn();
+    const { result } = renderHook(() => useInlineLookupSelect(input));
+    act(() => result.current.openDelete());
+    await act(() => result.current.remove());
+    expect(result.current.deleting).toBe(true);
+    expect(result.current.error).toBe("Đang sử dụng");
+    expect(input.onDeleted).not.toHaveBeenCalled();
+    act(() => result.current.setReplacementId("replacement"));
+    await act(() => result.current.remove());
+    expect(input.onReplace).toHaveBeenCalledWith("old", "replacement");
+    expect(input.onReplaced).toHaveBeenCalledWith("old", "replacement");
+    expect(result.current.deleting).toBe(false);
+  });
+});

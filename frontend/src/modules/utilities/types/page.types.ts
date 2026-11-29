@@ -91,6 +91,9 @@ export type AffiliatePlatformConfig = {
   code: string;
   name: string;
   urlPattern: string;
+  color?: string;
+  websiteUrl?: string;
+  iconUrl?: string;
   sortOrder: number;
   isVisible: boolean;
 };

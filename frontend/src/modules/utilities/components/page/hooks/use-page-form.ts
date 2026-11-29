@@ -288,7 +288,12 @@ export function usePageForm({
 
   const updatePlatform = (
     platId: string,
-    patch: Partial<Pick<AffiliatePlatformConfig, "name" | "code" | "urlPattern" | "isVisible">>,
+    patch: Partial<
+      Pick<
+        AffiliatePlatformConfig,
+        "name" | "code" | "urlPattern" | "isVisible" | "color" | "websiteUrl" | "iconUrl"
+      >
+    >,
   ) => {
     const updated = {
       ...(contentConfig ?? {}),

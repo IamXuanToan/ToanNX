@@ -21,7 +21,7 @@ class InvoiceRepository(CoreRepository[Invoice]):
         return (
             super()
             .get_queryset()
-            .select_related("owner", "platform", "currency")
+            .select_related("owner", "platform", "currency", "doc_type_ref")
             .prefetch_related(
                 Prefetch("attachments", queryset=attachments),
                 Prefetch(

@@ -1,5 +1,8 @@
 "use client";
 
+import { usePermission } from "@/modules/system/hooks/use-permission";
+import { useInvoiceTypes } from "../../../hooks/use-invoice-types";
+import { INVOICE_TYPE_PERMISSIONS } from "../../../permissions/invoice-type-permission";
 import { useRouter } from "@/i18n/navigation";
 import { useTableState } from "@/shares/hooks/use-table-state";
 import { withEditMode } from "@/shares/lib/edit-mode";
@@ -38,10 +41,13 @@ export function useInvoiceTable() {
     { enabled: ownerFilter.scopeReady },
   );
   const platforms = usePlatformOptions();
+  const canReadTypes = usePermission(INVOICE_TYPE_PERMISSIONS.read);
+  const types = useInvoiceTypes({}, canReadTypes);
   const remove = useDeleteInvoice();
   const bulkDelete = useBulkDeleteInvoices();
   return {
     table,
+    typeOptions: (types.data ?? []).map((entry) => ({ value: entry.id, label: entry.name })),
     query,
     canManageAll: ownerFilter.canManageAll,
     canFilterOwner: ownerFilter.canFilterOwner,

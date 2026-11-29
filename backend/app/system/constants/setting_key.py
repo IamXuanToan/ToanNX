@@ -10,6 +10,8 @@ class SettingKey(StrEnum):
     AUTH_GITHUB_ENABLED = "auth_github_enabled"
     WORKSPACE_ASSISTANT_CONFIG = "workspace_assistant_config"
     SUPPORTED_LANGUAGES = "supported_languages"
+    PUBLIC_FEEDBACK_CONFIG = "public_feedback_config"
+    PUBLIC_FEEDBACK_AVATAR_URL = "public_feedback_avatar_url"
 
     @classmethod
     def social_login(cls, provider: str) -> str:

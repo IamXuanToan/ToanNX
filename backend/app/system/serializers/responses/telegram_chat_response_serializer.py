@@ -19,6 +19,8 @@ class TelegramChatResponseSerializer(serializers.ModelSerializer[TelegramChat]):
             "is_active",
             "group_reply_mode",
             "registration_expires_at",
+            "registration_code",
+            "registration_kind",
             "last_verified_at",
             "last_error_code",
             "created_at",

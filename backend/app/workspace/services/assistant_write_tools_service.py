@@ -10,10 +10,12 @@ from django.utils import timezone as dj_timezone
 
 from app.core.constants.defaults import DEFAULT_TIMEZONE
 from app.core.context.user_context import get_current_request
+from app.core.serializers.core_validate_serializer import CoreValidateSerializer
 from app.core.utils.text import ascii_slug
 from app.finance.models.platform import Platform
 from app.finance.services.income_service import IncomeService
 from app.finance.services.invoice_service import InvoiceService
+from app.finance.services.invoice_type_service import InvoiceTypeService
 from app.finance.services.platform_service import PlatformService
 from app.system.services.attachment_service import AttachmentService
 from app.system.services.currency_service import CurrencyService
@@ -28,20 +30,57 @@ from app.utilities.services.page_service import PageService
 from app.utilities.services.qr_code_service import QrCodeService
 from app.utilities.services.short_link_service import ShortLinkService
 from app.utilities.utils.qr_content import validate_qr_content
+from app.workspace.constants.option_semantics import (
+    ASSET_OPTION_BINDINGS,
+    SUBSCRIPTION_OPTION_BINDINGS,
+    VAULT_OPTION_BINDINGS,
+)
 from app.workspace.constants.workspace_defaults import ASSISTANT_SLUG_SUGGESTION_LIMIT
 from app.workspace.models.asset import Asset
 from app.workspace.models.asset_warranty_claim import AssetWarrantyClaim
 from app.workspace.models.reminder import Reminder
 from app.workspace.models.subscription import Subscription
+from app.workspace.serializers.validates.asset_create_validate_serializer import AssetCreateValidateSerializer
+from app.workspace.serializers.validates.asset_update_validate_serializer import AssetUpdateValidateSerializer
+from app.workspace.serializers.validates.reminder_create_validate_serializer import (
+    ReminderCreateValidateSerializer,
+)
+from app.workspace.serializers.validates.reminder_update_validate_serializer import (
+    ReminderUpdateValidateSerializer,
+)
+from app.workspace.serializers.validates.subscription_create_validate_serializer import (
+    SubscriptionCreateValidateSerializer,
+)
+from app.workspace.serializers.validates.subscription_update_validate_serializer import (
+    SubscriptionUpdateValidateSerializer,
+)
+from app.workspace.serializers.validates.vault_item_create_validate_serializer import (
+    VaultItemCreateValidateSerializer,
+)
+from app.workspace.serializers.validates.vault_item_update_validate_serializer import (
+    VaultItemUpdateValidateSerializer,
+)
 from app.workspace.services.asset_service import AssetService
 from app.workspace.services.asset_warranty_claim_service import AssetWarrantyClaimService
 from app.workspace.services.assistant_confirmation_service import AssistantConfirmationService
 from app.workspace.services.reminder_service import ReminderService
 from app.workspace.services.reminder_topic_service import ReminderTopicService
 from app.workspace.services.subscription_payment_service import SubscriptionPaymentService
+from app.workspace.services.subscription_provider_service import SubscriptionProviderService
 from app.workspace.services.subscription_service import SubscriptionService
 from app.workspace.services.vault_item_service import VaultItemService
+from app.workspace.services.workspace_option_service import WorkspaceOptionService
 from app.workspace.services.workspace_timezone_service import WorkspaceTimezoneService
+
+_REMINDER_CALENDAR_FIELDS = (
+    "calendar_type",
+    "lunar_day",
+    "lunar_month",
+    "lunar_year",
+    "lunar_is_leap_month",
+    "lunar_missing_day_policy",
+    "lunar_leap_policy",
+)
 
 
 class AssistantWriteToolsService:
@@ -70,6 +109,9 @@ class AssistantWriteToolsService:
         reminder_topic_service: ReminderTopicService | None = None,
     ) -> None:
         """Khởi tạo các service nghiệp vụ và bộ xác nhận xóa 2 bước."""
+        self.workspace_option_service = WorkspaceOptionService()
+        self.subscription_provider_service = SubscriptionProviderService()
+        self.invoice_type_service = InvoiceTypeService()
         self.reminder_service = reminder_service or ReminderService()
         self.reminder_topic_service = reminder_topic_service or ReminderTopicService()
         self.income_service = income_service or IncomeService()
@@ -114,17 +156,21 @@ class AssistantWriteToolsService:
         secret = str(args.get("secret") or "")
         if not title or not secret:
             return {"ok": False, "error": "Tiêu đề và mã bí mật không được để trống."}
-        created = self.vault_item_service.create(
-            actor,
-            {
-                "title": title[:200],
-                "secret": secret,
-                "username": str(args.get("username") or "").strip()[:150],
-                "category": str(args.get("category") or "").strip()[:80],
-                "url": str(args.get("url") or "").strip()[:500],
-                "notes": str(args.get("notes") or "").strip()[:1000],
-            },
+        payload: dict[str, Any] = {
+            "title": title[:200],
+            "secret": secret,
+            "username": str(args.get("username") or "").strip()[:150],
+            **({"category": str(args["category"]).strip().upper()} if args.get("category") else {}),
+            "url": str(args.get("url") or "").strip()[:500],
+            "notes": str(args.get("notes") or "").strip()[:1000],
+        }
+        self._apply_lookup_inputs(
+            payload, args, VaultItemUpdateValidateSerializer, tuple(VAULT_OPTION_BINDINGS)
         )
+        created = self.vault_item_service.create(
+            actor, VaultItemCreateValidateSerializer.validate_data(payload)
+        )
+
         return {
             "ok": True,
             "created": {
@@ -156,6 +202,9 @@ class AssistantWriteToolsService:
                 payload[field_name] = str(args[field_name]).strip()[:max_len]
         if args.get("secret"):
             payload["secret"] = str(args["secret"])
+        self._apply_lookup_inputs(
+            payload, args, VaultItemUpdateValidateSerializer, tuple(VAULT_OPTION_BINDINGS)
+        )
         if not payload:
             return {"ok": False, "error": "Chưa có trường nào cần cập nhật."}
         updated = self.vault_item_service.update(actor, item.pk, payload)
@@ -210,7 +259,10 @@ class AssistantWriteToolsService:
             matched_topic = self.reminder_topic_service.resolve_for_actor(actor, raw_topic.strip())
             if matched_topic is not None:
                 payload["topic_id"] = str(matched_topic.pk)
-        created = self.reminder_service.create(actor, payload)
+        payload.update({name: args[name] for name in _REMINDER_CALENDAR_FIELDS if name in args})
+        if payload.get("calendar_type") == Reminder.CalendarType.LUNAR and "due_date" not in args:
+            payload.pop("due_date", None)
+        created = self.reminder_service.create(actor, ReminderCreateValidateSerializer.validate_data(payload))
         return {
             "ok": True,
             "created": {
@@ -272,9 +324,12 @@ class AssistantWriteToolsService:
                 matched_topic = self.reminder_topic_service.resolve_for_actor(actor, raw_topic.strip())
                 if matched_topic is not None:
                     payload["topic_id"] = str(matched_topic.pk)
+        payload.update({name: args[name] for name in _REMINDER_CALENDAR_FIELDS if name in args})
         if not payload:
             return {"ok": False, "error": "Không có trường nào để cập nhật."}
-        updated = self.reminder_service.update(actor, rem.pk, payload)
+        updated = self.reminder_service.update(
+            actor, rem.pk, ReminderUpdateValidateSerializer.validate_data(payload)
+        )
         return {
             "ok": True,
             "updated": {
@@ -480,25 +535,25 @@ class AssistantWriteToolsService:
         category = str(args.get("category") or Asset.Category.OTHER).strip().upper()
         if category not in Asset.Category.values:
             category = Asset.Category.OTHER
-        created = self.asset_service.create(
-            actor,
-            {
-                "name": name[:200],
-                "category": category,
-                "brand": str(args.get("brand") or "").strip()[:100],
-                "model_code": str(args.get("model_code") or "").strip()[:100],
-                "serial_number": str(args.get("serial_number") or "").strip()[:120],
-                "imei": str(args.get("imei") or "").strip()[:60],
-                "purchase_date": purchase_date,
-                "purchase_price": price,
-                "currency_id": currency.pk,
-                "warranty_months": max(0, min(240, warranty_months)),
-                "warranty_provider": str(args.get("warranty_provider") or "").strip()[:150],
-                "warranty_note": str(args.get("warranty_note") or "").strip()[:500],
-                "purchase_store": str(args.get("purchase_store") or "").strip()[:200],
-                "notes": str(args.get("notes") or "").strip()[:1000],
-            },
-        )
+        payload: dict[str, Any] = {
+            "name": name[:200],
+            "category": category,
+            "brand": str(args.get("brand") or "").strip()[:100],
+            "model_code": str(args.get("model_code") or "").strip()[:100],
+            "serial_number": str(args.get("serial_number") or "").strip()[:100],
+            "imei": str(args.get("imei") or "").strip()[:50],
+            "purchase_date": purchase_date,
+            "purchase_price": price,
+            "currency_id": currency.pk,
+            "warranty_months": max(0, min(240, warranty_months)),
+            "warranty_provider": str(args.get("warranty_provider") or "").strip()[:150],
+            "warranty_note": str(args.get("warranty_note") or "").strip()[:500],
+            "purchase_store": str(args.get("purchase_store") or "").strip()[:150],
+            "notes": str(args.get("notes") or "").strip()[:1000],
+        }
+        self._apply_lookup_inputs(payload, args, AssetUpdateValidateSerializer, tuple(ASSET_OPTION_BINDINGS))
+        created = self.asset_service.create(actor, AssetCreateValidateSerializer.validate_data(payload))
+
         return {
             "ok": True,
             "created": {
@@ -594,8 +649,8 @@ class AssistantWriteToolsService:
         )
         sub_payload: dict[str, Any] = {
             "name": name[:200],
-            "provider": str(args.get("provider") or "").strip()[:200],
-            "category": str(args.get("category") or "").strip()[:80],
+            "provider": str(args.get("provider") or "").strip()[:150],
+            **({"category": str(args["category"]).strip().upper()} if args.get("category") else {}),
             "billing_cycle": cycle,
             "currency_id": currency.pk,
             "amount": amount,
@@ -609,7 +664,14 @@ class AssistantWriteToolsService:
             sub_payload["reminder_days_before"] = [
                 max(0, min(int(d), 365)) for d in args["reminder_days_before"][:10]
             ]
-        created = self.subscription_service.create(actor, sub_payload)
+        if "manage_url" in args:
+            sub_payload["manage_url"] = str(args["manage_url"] or "")
+        self._apply_lookup_inputs(
+            sub_payload, args, SubscriptionUpdateValidateSerializer, tuple(SUBSCRIPTION_OPTION_BINDINGS)
+        )
+        created = self.subscription_service.create(
+            actor, SubscriptionCreateValidateSerializer.validate_data(sub_payload)
+        )
         return {
             "ok": True,
             "created": {
@@ -766,6 +828,7 @@ class AssistantWriteToolsService:
             payload["purchase_price"] = self._parse_amount(args["purchase_price"])
         if args.get("warranty_months") is not None:
             payload["warranty_months"] = max(0, min(int(args["warranty_months"]), 240))
+        self._apply_lookup_inputs(payload, args, AssetUpdateValidateSerializer, tuple(ASSET_OPTION_BINDINGS))
         if not payload:
             return {"ok": False, "error": "Chưa có trường nào cần cập nhật."}
         updated = self.asset_service.update(actor, asset.pk, payload)
@@ -840,6 +903,9 @@ class AssistantWriteToolsService:
             payload["reminder_days_before"] = [
                 max(0, min(int(d), 365)) for d in args["reminder_days_before"][:10]
             ]
+        self._apply_lookup_inputs(
+            payload, args, SubscriptionUpdateValidateSerializer, tuple(SUBSCRIPTION_OPTION_BINDINGS)
+        )
         if not payload:
             return {"ok": False, "error": "Chưa có trường nào cần cập nhật."}
         updated = self.subscription_service.update(actor, sub.pk, payload)
@@ -1128,8 +1194,27 @@ class AssistantWriteToolsService:
             },
         }
 
+    def _apply_lookup_inputs(
+        self,
+        payload: dict[str, Any],
+        args: dict[str, Any],
+        serializer: type[CoreValidateSerializer],
+        fields: tuple[str, ...],
+    ) -> None:
+        """FK đi qua serializer API; không để giá trị mặc định giả tạo xung đột với FK được chọn."""
+        values = {f"{field}_ref_id": args[f"{field}_ref_id"] for field in fields if f"{field}_ref_id" in args}
+        if not values:
+            return
+        for field in fields:
+            if f"{field}_ref_id" in values and field not in args:
+                payload.pop(field, None)
+        payload.update(serializer.validate_data(values))
+
     def _resolve_deletable(self, actor: Any, resource_type: str, record_id: str) -> tuple[Any | None, str]:
         service_map: dict[str, Any] = {
+            "workspace_option": self.workspace_option_service,
+            "subscription_provider": self.subscription_provider_service,
+            "invoice_type": self.invoice_type_service,
             "reminder": self.reminder_service,
             "income": self.income_service,
             "asset": self.asset_service,

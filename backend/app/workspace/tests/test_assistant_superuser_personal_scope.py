@@ -110,7 +110,18 @@ READ_TOOLS: list[tuple[str, dict[str, Any]]] = [
     ("get_upcoming_events", {"days_ahead": 30}),
     ("get_finance_income_summary", {"days": 7}),
     ("get_personal_statistics", {}),
-    *[("list_my_records", {"resource": key}) for key in ("invoice", "platform", "file", "donation")],
+    *[
+        ("list_my_records", {"resource": key})
+        for key in (
+            "invoice",
+            "platform",
+            "file",
+            "donation",
+            "workspace_option",
+            "subscription_provider",
+            "invoice_type",
+        )
+    ],
     ("list_my_records", {"resource": "subscription_payment"}),
 ]
 

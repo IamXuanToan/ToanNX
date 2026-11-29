@@ -499,6 +499,30 @@
     },
     "sortable": {
       "dragAriaLabel": "Drag and drop to reorder"
+    },
+    "inlineLookup": {
+      "create": "Add",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "unavailable": "You do not have permission or this entry is protected.",
+      "name": "Category name",
+      "nameRequired": "Enter a category name.",
+      "semantic": "Underlying category",
+      "semanticHint": "Its meaning is fixed after creation. You can rename or disable it.",
+      "manageUrl": "Service management URL",
+      "active": "Available for new records",
+      "loadError": "Unable to load categories. Please try again.",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteDescription": "Categories in use must be replaced or disabled first.",
+      "openFullPage": "Open full management page",
+      "replacement": "Replace with category",
+      "replaceAndDelete": "Replace and delete",
+      "manage": "Manage",
+      "list": "List",
+      "empty": "No entries yet.",
+      "loading": "Loading…",
+      "inactive": "Inactive"
     }
   },
   "errors": {

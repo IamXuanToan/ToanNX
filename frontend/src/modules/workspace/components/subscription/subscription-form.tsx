@@ -1,6 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { WorkspaceOptionSelect } from "../workspace-option/workspace-option-select";
+import { SubscriptionProviderSelect } from "../subscription-provider/subscription-provider-select";
 import { Controller } from "react-hook-form";
 
 import { DatePicker } from "@/shares/components/common/date-picker";
@@ -58,21 +60,37 @@ export function SubscriptionForm({
             </FormField>
           </div>
           <FormField control={form.control} name="provider" label={t("fields.provider")}>
-            {(field) => <Input {...field} disabled={locked} className="h-10" />}
+            {(field) => (
+              <SubscriptionProviderSelect
+                id={field.id}
+                label={t("fields.provider")}
+                referenceId={state.lookupRefIds.provider}
+                legacyValue={field.value}
+                currentReference={subscription?.providerRef}
+                ownerId={subscription?.ownerId}
+                disabled={locked}
+                invalid={field["aria-invalid"]}
+                onSelectionChange={(entry, value) => state.selectLookup("provider", entry, value)}
+              />
+            )}
           </FormField>
           <FormField control={form.control} name="category" label={t("fields.category")}>
             {(field) => (
-              <SelectField
+              <WorkspaceOptionSelect
                 id={field.id}
-                value={field.value}
-                onValueChange={field.onChange}
-                disabled={locked}
-                searchable
-                invalid={field["aria-invalid"]}
-                options={SUBSCRIPTION_CATEGORIES.map((c) => ({
-                  value: c,
-                  label: t(`categories.${c}`),
+                label={t("fields.category")}
+                kind="SUBSCRIPTION_CATEGORY"
+                referenceId={state.lookupRefIds.category}
+                legacyValue={field.value}
+                currentReference={subscription?.categoryRef}
+                ownerId={subscription?.ownerId}
+                legacyOptions={SUBSCRIPTION_CATEGORIES.map((value) => ({
+                  value,
+                  label: t(`categories.${value}`),
                 }))}
+                disabled={locked}
+                invalid={field["aria-invalid"]}
+                onSelectionChange={(entry, value) => state.selectLookup("category", entry, value)}
               />
             )}
           </FormField>

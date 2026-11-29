@@ -62,7 +62,11 @@ export function VaultItemTable({
     {
       id: "category",
       header: t("fields.category"),
-      cell: (item) => <Badge variant="secondary">{t(`categories.${item.category}`)}</Badge>,
+      cell: (item) => (
+        <Badge variant="secondary">
+          {item.categoryRef?.name || t(`categories.${item.category}`)}
+        </Badge>
+      ),
     },
     {
       id: "secretLast4",
@@ -116,7 +120,10 @@ export function VaultItemTable({
               label={t("fields.category")}
               value={table.getFilterValues("category")}
               onValueChange={(values) => table.setFilterValues("category", values)}
-              options={VAULT_CATEGORIES.map((c) => ({ value: c, label: t(`categories.${c}`) }))}
+              options={[
+                ...VAULT_CATEGORIES.map((c) => ({ value: c, label: t(`categories.${c}`) })),
+                ...state.lookupOptions("VAULT_CATEGORY"),
+              ]}
             />
             {state.canFilterOwner ? (
               <FilterSelect

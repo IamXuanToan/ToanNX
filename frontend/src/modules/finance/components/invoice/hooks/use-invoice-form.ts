@@ -9,6 +9,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
+import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup-select.types";
 
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
 import { useIncomeOptions } from "../../../hooks/use-income-options";
@@ -25,6 +26,7 @@ import type { InvoiceAttachment } from "../../../types/invoice-attachment.types"
 function fromInvoice(invoice: Invoice): InvoiceFormValues {
   return {
     docType: invoice.docType,
+    docTypeRefId: invoice.docTypeRef?.id ?? "",
     number: invoice.number,
     issuer: invoice.issuer,
     issuerTaxCode: invoice.issuerTaxCode,
@@ -61,6 +63,7 @@ export function useInvoiceForm(invoice?: Invoice) {
   const base = currencies.data?.find((currency) => currency.isBase);
   const [files, setFiles] = useState<InvoiceAttachment[]>(invoice?.attachments ?? []);
   const empty: InvoiceFormValues = {
+    docTypeRefId: "",
     docType: "WITHHOLDING_CERTIFICATE",
     number: "",
     issuer: "",
@@ -84,6 +87,11 @@ export function useInvoiceForm(invoice?: Invoice) {
     values: invoice ? fromInvoice(invoice) : base ? empty : undefined,
   });
   const platformId = useWatch({ control: form.control, name: "platformId" });
+  const docTypeRefId = useWatch({ control: form.control, name: "docTypeRefId" });
+  const selectDocType = (entry: InlineLookupEntry | null, value: string) => {
+    form.setValue("docTypeRefId", entry?.id ?? "", { shouldDirty: true });
+    form.setValue("docType", value as InvoiceFormValues["docType"], { shouldDirty: true });
+  };
   const issuedOn = useWatch({ control: form.control, name: "issuedOn" });
   const currencyId = useWatch({ control: form.control, name: "currencyId" });
   const year = issuedOn ? Number(issuedOn.slice(0, 4)) : undefined;
@@ -96,6 +104,7 @@ export function useInvoiceForm(invoice?: Invoice) {
   const onSubmit = form.handleSubmit(async (values) => {
     const input: InvoiceInput = {
       ...values,
+      docTypeRefId: values.docTypeRefId || null,
       periodFrom: values.periodFrom || null,
       periodTo: values.periodTo || null,
       platformId: values.platformId || null,
@@ -113,6 +122,8 @@ export function useInvoiceForm(invoice?: Invoice) {
     }
   });
   return {
+    docTypeRefId,
+    selectDocType,
     form,
     onSubmit,
     isSubmitting: save.isPending,

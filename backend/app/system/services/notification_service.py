@@ -35,15 +35,19 @@ from app.system.constants.notification_level import NotificationLevel
 from app.system.constants.system_notification_event import SystemNotificationEvent
 from app.system.models.notification import Notification
 from app.system.models.notification_delivery import NotificationDelivery
+from app.system.models.telegram_chat import TelegramChat
 from app.system.repositories.notification_delivery_repository import NotificationDeliveryRepository
 from app.system.repositories.notification_repository import NotificationRepository
 from app.system.repositories.push_device_repository import PushDeviceRepository
+from app.system.repositories.telegram_chat_repository import TelegramChatRepository
 from app.system.repositories.user_repository import UserRepository
 from app.system.services.notification_dispatcher import NotificationDispatcher
 from app.system.services.notification_kick_service import NotificationKickService
 from app.system.services.notification_preference_service import NotificationPreferenceService
 from app.system.services.push_device_service import PushDeviceService
 from app.system.types.notification_payload import NotificationPayload
+from app.system.types.resolved_channels import ResolvedChannels
+from app.system.types.telegram_delivery_target import TelegramDeliveryTarget
 
 logger = logging.getLogger(__name__)
 Channel = NotificationChannel
@@ -76,6 +80,7 @@ class NotificationService:
         self.registry = registry or module_registry
         self.push_device_service = PushDeviceService(self.push_device_repository)
         self.kick_service = kick_service or NotificationKickService()
+        self.telegram_chat_repository = TelegramChatRepository()
         self._kick_scheduled = False
         self._pending_kick = False
 
@@ -89,6 +94,7 @@ class NotificationService:
         recipient: Any | None = None,
         recipients: list[Any] | None = None,
         kick: bool = True,
+        telegram_target: TelegramDeliveryTarget | None = None,
     ) -> int:
         """Tạo thông báo cho người nhận của sự kiện; sau commit đá việc gửi (không gửi trong request).
 
@@ -111,10 +117,20 @@ class NotificationService:
             raise ImproperlyConfigured(f"Sự kiện thông báo chưa khai: {event_code!r}")
         if event.audience == "OWNER" and recipient is None and recipients is None:
             raise ImproperlyConfigured(f"Sự kiện {event_code!r} (OWNER) phải truyền recipient.")
+        special = event_code in (
+            SystemNotificationEvent.TELEGRAM_LINKED,
+            SystemNotificationEvent.TELEGRAM_TEST_REQUESTED,
+        )
+        if special != (telegram_target is not None):
+            raise ImproperlyConfigured("Sự kiện Telegram nội bộ phải có đích chính xác.")
+        if telegram_target is not None and (
+            telegram_target.purpose != event_code or recipient is None or recipients is not None
+        ):
+            raise ImproperlyConfigured("Đích Telegram không khớp sự kiện/người nhận.")
         try:
             with transaction.atomic():
                 users = self._recipients(event, recipient, recipients)
-                created, delivery_ids = self._create(event, users, dedup_key, payload)
+                created, delivery_ids = self._create(event, users, dedup_key, payload, telegram_target)
         except Exception:  # noqa: BLE001 - thông báo lỗi không được làm hỏng nghiệp vụ gọi nó
             logger.exception("notification.notify_failed %s", event_code)
             return 0
@@ -268,6 +284,7 @@ class NotificationService:
         users: list[Any],
         dedup_key: str,
         payload: NotificationPayload,
+        telegram_target: TelegramDeliveryTarget | None = None,
     ) -> tuple[int, list[Any]]:
         if not users:
             return 0, []
@@ -285,7 +302,20 @@ class NotificationService:
             if not pending_users:
                 continue
 
-            resolved_map = self.preference_service.resolve(pending_users, event, level)
+            if telegram_target is None:
+                resolved_map = self.preference_service.resolve(pending_users, event, level)
+            else:
+                chat = self.telegram_chat_repository.find_by_id(telegram_target.chat_id)
+                if (
+                    chat is None
+                    or not chat.is_active
+                    or not chat.chat_id
+                    or chat.status not in (TelegramChat.Status.ACTIVE, TelegramChat.Status.UNREACHABLE)
+                    or len(pending_users) != 1
+                    or chat.owner_id != pending_users[0].pk
+                ):
+                    return 0, []
+                resolved_map = {pending_users[0].pk: ResolvedChannels(chat_ids=[chat.pk])}
             notifications: list[Notification] = []
             for user in pending_users:
                 resolved = resolved_map[user.pk]

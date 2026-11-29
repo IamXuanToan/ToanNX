@@ -10,12 +10,14 @@ from django.utils import timezone
 from app.core.services.core_crud_service import CoreCrudService
 from app.system.models.attachment import Attachment
 from app.system.services.attachment_service import AttachmentService
+from app.workspace.constants.option_semantics import ASSET_OPTION_BINDINGS
 from app.workspace.constants.workspace_defaults import AI_TOOL_ITEM_LIMIT
 from app.workspace.models.asset import Asset
 from app.workspace.permissions.asset_permission import AssetPermission
 from app.workspace.repositories.asset_repository import AssetRepository
 from app.workspace.services.workspace_alerts_cache_service import WorkspaceAlertsCacheService
 from app.workspace.services.workspace_exchange_service import WorkspaceExchangeService
+from app.workspace.services.workspace_option_reference_service import WorkspaceOptionReferenceService
 from app.workspace.utils.date_math import add_months_clamped
 
 
@@ -35,6 +37,7 @@ class AssetService(CoreCrudService[Asset, AssetRepository]):
     ) -> None:
         """Khởi tạo phụ thuộc quy đổi tỷ giá, file đính kèm và cache lịch."""
         super().__init__(repository or AssetRepository())
+        self.option_reference_service = WorkspaceOptionReferenceService()
         self.exchange_service = exchange_service or WorkspaceExchangeService()
         self.attachment_service = attachment_service or AttachmentService()
         self.alerts_cache_service = alerts_cache_service or WorkspaceAlertsCacheService()
@@ -43,6 +46,7 @@ class AssetService(CoreCrudService[Asset, AssetRepository]):
     def create(self, actor: Any, data: dict[str, Any]) -> Asset:
         """Tạo thiết bị mới: kiểm tỷ giá ngoại tệ, tính hạn BH và gắn hóa đơn riêng tư."""
         payload = dict(data)
+        self.option_reference_service.apply(actor.pk, payload, None, ASSET_OPTION_BINDINGS)
         invoice_ids = payload.pop("invoice_attachment_ids", [])
         explicit_rate = payload.pop("exchange_rate", None)
 
@@ -74,6 +78,7 @@ class AssetService(CoreCrudService[Asset, AssetRepository]):
         """Cập nhật thiết bị: tính lại tỷ giá nếu đổi tiền tệ/ngày/giá, cập nhật hóa đơn."""
         asset = self.get_for_write(actor, pk)
         payload = dict(data)
+        self.option_reference_service.apply(asset.owner_id, payload, asset, ASSET_OPTION_BINDINGS)
         invoice_ids = payload.pop("invoice_attachment_ids", None)
 
         money_keys = {"currency_id", "purchase_price", "purchase_date", "exchange_rate"}
@@ -122,7 +127,7 @@ class AssetService(CoreCrudService[Asset, AssetRepository]):
         """Đồng bộ trạng thái từ phiếu bảo hành (không để service khác chạm ORM Asset)."""
         if asset.status == new_status:
             return asset
-        return self.repository.update(asset, actor=actor, status=new_status)
+        return self.update(actor, asset.pk, {"status": new_status})
 
     def search_with_warranty_summary(
         self, actor: Any, query: str = "", status: str = ""

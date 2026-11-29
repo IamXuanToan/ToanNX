@@ -835,7 +835,14 @@
         "unreachable": "Unreachable",
         "removed": "Bot removed"
       },
-      "remove": "Delete"
+      "remove": "Delete",
+      "queued": "Test queued",
+      "sent": "Telegram accepted the test message",
+      "failed": "Test delivery failed",
+      "waiting": "Result pending. Refresh later.",
+      "refresh": "Refresh status",
+      "expired": "Code expired. Create a new link.",
+      "loading": "Loading destinations…"
     },
     "preferences": {
       "event": "Event",

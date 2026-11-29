@@ -69,6 +69,57 @@ class Asset(JournalTracker, CoreModel):
         EXTENDED = "EXTENDED", "Bảo hành mở rộng"
         NONE = "NONE", "Không bảo hành"
 
+    brand_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục hãng sản xuất",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục hãng sản xuất",
+    )
+    category_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục phân loại",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục phân loại",
+    )
+    status_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục trạng thái",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục trạng thái",
+    )
+    purchase_channel_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục kênh mua",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục kênh mua",
+    )
+    warranty_type_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục loại bảo hành",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục loại bảo hành",
+    )
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

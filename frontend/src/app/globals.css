@@ -305,19 +305,19 @@
   0%,
   82%,
   100% {
-    transform: rotate(0deg);
+    rotate: 0deg;
   }
   85% {
-    transform: rotate(-1.2deg);
+    rotate: -1.2deg;
   }
   89% {
-    transform: rotate(1.2deg);
+    rotate: 1.2deg;
   }
   93% {
-    transform: rotate(-0.8deg);
+    rotate: -0.8deg;
   }
   97% {
-    transform: rotate(0.6deg);
+    rotate: 0.6deg;
   }
 }
 
@@ -358,35 +358,35 @@
 
 .page-hover-lift {
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 220ms ease,
     border-color 220ms ease;
 }
 .page-hover-lift:hover {
-  transform: translateY(-3px);
+  translate: 0 -3px;
   box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--foreground) 22%, transparent);
 }
 
 .page-hover-scale {
   transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 200ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 200ms ease;
 }
 .page-hover-scale:hover {
-  transform: scale(1.02);
+  scale: 1.02;
 }
 .page-hover-scale:active {
-  transform: scale(0.99);
+  scale: 0.99;
 }
 
 .page-hover-glow {
   transition:
     box-shadow 240ms ease,
     border-color 240ms ease,
-    transform 220ms ease;
+    translate 220ms ease;
 }
 .page-hover-glow:hover {
-  transform: translateY(-1px);
+  translate: 0 -1px;
   border-color: color-mix(in srgb, var(--primary) 65%, transparent);
   box-shadow: 0 0 24px -4px color-mix(in srgb, var(--primary) 45%, transparent);
 }
@@ -395,7 +395,7 @@
   position: relative;
   overflow: hidden;
   transition:
-    transform 220ms ease,
+    translate 220ms ease,
     border-color 220ms ease;
 }
 .page-hover-shine::after {
@@ -417,20 +417,20 @@
   transform: translateX(260%) skewX(-18deg);
 }
 .page-hover-shine:hover {
-  transform: translateY(-1px);
+  translate: 0 -1px;
 }
 
 .page-hover-hard_push {
   transition:
-    transform 140ms ease,
+    translate 140ms ease,
     box-shadow 140ms ease;
 }
 .page-hover-hard_push:hover {
-  transform: translate(2px, 2px);
+  translate: 2px 2px;
   box-shadow: 1px 1px 0 0 var(--foreground);
 }
 .page-hover-hard_push:active {
-  transform: translate(3px, 3px);
+  translate: 3px 3px;
   box-shadow: none;
 }
 
@@ -440,24 +440,31 @@
   box-shadow: 4px 4px 0 0 var(--foreground);
 }
 
+.page-enter-fade_up,
+.page-enter-scale_in,
+.page-enter-blur_in,
+.page-highlight-wiggle,
+.page-highlight-pulse_ring {
+  animation: var(--page-enter-animation, none), var(--page-highlight-animation, none);
+}
 .page-enter-fade_up {
-  animation: pageFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--enter-delay, 0ms);
+  --page-enter-animation: pageFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms)
+    backwards;
 }
 .page-enter-scale_in {
-  animation: pageScaleIn 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--enter-delay, 0ms);
+  --page-enter-animation: pageScaleIn 400ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms)
+    backwards;
 }
 .page-enter-blur_in {
-  animation: pageBlurIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--enter-delay, 0ms);
+  --page-enter-animation: pageBlurIn 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms)
+    backwards;
 }
 
 .page-highlight-wiggle {
-  animation: pageWiggle 4.2s ease-in-out infinite;
+  --page-highlight-animation: pageWiggle 4.2s ease-in-out infinite;
 }
 .page-highlight-pulse_ring {
-  animation: pagePulseRing 2.6s ease-in-out infinite;
+  --page-highlight-animation: pagePulseRing 2.6s ease-in-out infinite;
 }
 .page-highlight-shimmer {
   position: relative;

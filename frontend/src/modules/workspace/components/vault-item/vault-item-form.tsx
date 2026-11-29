@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { WorkspaceOptionSelect } from "../workspace-option/workspace-option-select";
 
 import { Form } from "@/shares/components/common/form";
 import { FormActions } from "@/shares/components/common/form-actions";
@@ -9,7 +10,6 @@ import { FormField } from "@/shares/components/common/form-field";
 import { FormSection } from "@/shares/components/common/form-section";
 import { FormSubmitButton } from "@/shares/components/common/form-submit-button";
 import { PasswordInput } from "@/shares/components/common/password-input";
-import { SelectField } from "@/shares/components/common/select-field";
 import { TagsInput } from "@/shares/components/common/tags-input";
 import { Input } from "@/shares/components/ui/input";
 import { Textarea } from "@/shares/components/ui/textarea";
@@ -55,14 +55,21 @@ export function VaultItemForm({
           </FormField>
           <FormField control={form.control} name="category" label={t("fields.category")}>
             {(field) => (
-              <SelectField
-                value={field.value}
-                onValueChange={field.onChange}
-                disabled={locked}
-                options={VAULT_CATEGORIES.map((c) => ({
-                  value: c,
-                  label: t(`categories.${c}`),
+              <WorkspaceOptionSelect
+                id={field.id}
+                label={t("fields.category")}
+                kind="VAULT_CATEGORY"
+                referenceId={state.lookupRefIds.category}
+                legacyValue={field.value}
+                currentReference={item?.categoryRef}
+                ownerId={item?.ownerId}
+                legacyOptions={VAULT_CATEGORIES.map((value) => ({
+                  value,
+                  label: t(`categories.${value}`),
                 }))}
+                disabled={locked}
+                invalid={field["aria-invalid"]}
+                onSelectionChange={(entry, value) => state.selectLookup("category", entry, value)}
               />
             )}
           </FormField>

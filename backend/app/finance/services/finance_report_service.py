@@ -13,6 +13,7 @@ from django.db.models.functions import Coalesce, ExtractMonth
 
 from app.finance.models.income import Income
 from app.finance.services.income_service import IncomeService
+from app.finance.services.report_query_service import ReportQueryService
 
 ZERO = Value(Decimal(0), output_field=DecimalField(max_digits=18, decimal_places=4))
 MONTHS = 12
@@ -42,12 +43,19 @@ class FinanceReportService:
     def __init__(self, income_service: IncomeService | None = None) -> None:
         """Khởi tạo phụ thuộc."""
         self.income_service = income_service or IncomeService()
+        self.report_query_service = ReportQueryService(self.income_service)
 
     def summary(
-        self, actor: Any, year: int, month: int | None, owner_ids: list[Any] | None = None
+        self,
+        actor: Any,
+        year: int,
+        month: int | None,
+        owner_ids: list[Any] | None = None,
+        *,
+        filters: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Thẻ tổng + theo nền tảng (dòng con theo %) + theo tháng + theo tiền tệ."""
-        scoped = self._period(actor, year, month, owner_ids)
+        scoped = self._period(actor, year, month, owner_ids, filters)
         ok = scoped.filter(amount_status=Income.AmountStatus.OK)
         totals = ok.aggregate(**_totals())
         totals["needs_review"] = scoped.filter(NEEDS_REVIEW).count()
@@ -144,10 +152,21 @@ class FinanceReportService:
             ],
         }
 
-    def monthly(self, actor: Any, year: int, owner_ids: list[Any] | None = None) -> dict[str, Any]:
+    def monthly(
+        self,
+        actor: Any,
+        year: int,
+        owner_ids: list[Any] | None = None,
+        *,
+        filters: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """12 tháng năm chọn và năm trước + thu theo nền tảng từng tháng (dashboard)."""
-        current = self._period(actor, year, None, owner_ids).filter(amount_status=Income.AmountStatus.OK)
-        previous = self._period(actor, year - 1, None, owner_ids).filter(amount_status=Income.AmountStatus.OK)
+        current = self._period(actor, year, None, owner_ids, filters).filter(
+            amount_status=Income.AmountStatus.OK
+        )
+        previous = self._period(actor, year - 1, None, owner_ids, filters).filter(
+            amount_status=Income.AmountStatus.OK
+        )
         platforms = (
             current.annotate(month=ExtractMonth("received_date"))
             .values("month", "platform__name", "platform__color")
@@ -170,12 +189,17 @@ class FinanceReportService:
         }
 
     def _period(
-        self, actor: Any, year: int, month: int | None, owner_ids: list[Any] | None = None
+        self,
+        actor: Any,
+        year: int,
+        month: int | None,
+        owner_ids: list[Any] | None = None,
+        filters: dict[str, Any] | None = None,
     ) -> QuerySet[Income]:
-        queryset = self.income_service.get_queryset_for(actor).filter(received_date__year=year)
+        params = {**(filters or {}), "year": year, "month": month}
         if owner_ids:
-            queryset = queryset.filter(owner_id__in=owner_ids)
-        return queryset.filter(received_date__month=month) if month else queryset
+            params["owner"] = owner_ids
+        return self.report_query_service.queryset(actor, params)
 
     def _months(self, queryset: QuerySet[Income]) -> list[dict[str, Any]]:
         """Đủ 12 tháng (tháng không có giao dịch = 0)."""

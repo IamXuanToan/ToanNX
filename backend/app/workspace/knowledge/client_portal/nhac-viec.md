@@ -9,9 +9,8 @@ Hồ sơ → Thông báo (Website, Telegram, Email, Push). Xem danh sách và l�
 ## Chủ đề nhắc việc (`ReminderTopic`)
 - Nhắc việc phân loại theo **Chủ đề** (thay cho nhãn tự do), có các chủ đề mặc định sẵn của hệ thống:
   **Công việc**, **Ngày kỷ niệm**, **Ngày giỗ**, **Gia đình**, **Sinh nhật**, **Sức khỏe**, **Tài chính**.
-- Người dùng có thể **tạo, sửa màu/tên hoặc xóa chủ đề cá nhân** trực tiếp ngay trong form Tạo / Sửa nhắc việc
-  bằng nút mở hộp thoại quản lý Chủ đề (không cần chuyển menu khác). Các chủ đề mặc định hệ thống được bảo vệ
-  để mọi người dùng đều sử dụng ổn định.
+- Người dùng có thể **tạo, sửa màu/tên hoặc xóa chủ đề dùng chung** trực tiếp ngay trong form Tạo / Sửa nhắc việc
+  bằng nút mở hộp thoại quản lý Chủ đề (không cần chuyển menu khác). Các chủ đề mặc định cũng dùng quyền Sửa/Xóa chủ đề như các mục khác.
 - Trên bảng danh sách Nhắc việc có bộ lọc theo **Chủ đề** và hiển thị huy hiệu màu chủ đề ngay trên từng dòng.
 
 ## Tạo nhắc việc, nhắc lịch, đặt lịch hẹn qua chat
@@ -39,3 +38,11 @@ khi hoàn thành tự sinh lần kế tiếp (giữ nguyên chủ đề).
 - Xem: `get_pending_reminders` với `scope` = today (hôm nay), overdue (quá hạn), week (tuần này), all (tất cả). Lệnh nhanh
   `/hom_nay`, `/nhac_viec`.
 - Xóa: `delete_personal_record` với `resource_type="reminder"`, luôn xác nhận 2 bước.
+
+## Nhập âm lịch hoặc dương lịch
+Form có lựa chọn `SOLAR`/`LUNAR`. Khi chọn âm lịch nhập ngày, tháng, năm âm và đánh dấu tháng nhuận nếu chọn lần nhuận; luôn xem được ngày dương tương ứng UTC+7. Backend dùng thư viện `lunar-vn` chạy nội bộ, không gọi API lịch ngoài, không tự viết công thức thiên văn. Hỗ trợ ngày dương 1900–2100; ngày âm chuyển sang ngoài khoảng này sẽ báo lỗi nhập liệu.
+Lặp tháng/năm tính cả tháng thường và tháng nhuận cùng số, có thể nhắc hai lần trong năm nhuận. Không cần chọn chính sách chỉ lặp tháng nhuận. Ngày 30 thiếu thì mặc định nhắc ngày cuối tháng và giữ ngày 30 cho kỳ sau. Hoàn thành việc mới sinh kỳ kế tiếp theo luồng hiện có.
+Công cụ nhận `calendar_type`, `lunar_day`, `lunar_month`, `lunar_year`, `lunar_is_leap_month`; không hỏi chính sách ngày thiếu/tháng nhuận. Không suy ngày âm theo lịch Trung Quốc UTC+8.
+Chủ đề chọn trong form có một icon `+` mở một màn thêm/sửa và danh sách; trong danh sách có Sửa/Xóa từng dòng, chủ đề mặc định cũng sửa/xóa theo quyền tương ứng. Tạo xong tự chọn chủ đề mới.
+
+Danh mục shortcode là danh mục dùng chung toàn hệ thống, ai có quyền CRUD tương ứng thì thao tác, không chia phạm vi cá nhân/hệ thống. Các bản ghi nghiệp vụ gắn danh mục vẫn riêng theo owner. Ô thêm/sửa và nút chung một hàng khi đủ chỗ; lưu xong giữ popup và focus về ô tên.

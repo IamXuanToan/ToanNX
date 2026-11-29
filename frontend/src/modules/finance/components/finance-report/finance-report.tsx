@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/shares/components/ui/button";
+import { FinanceReportChart } from "./finance-report-chart";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { usePermission } from "@/modules/system/hooks/use-permission";
@@ -49,11 +51,23 @@ export function FinanceReport() {
     })),
   ];
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <PageHeader
         title={t("title")}
         actions={
           <div className="flex flex-wrap gap-2">
+            {canReadIncomes
+              ? (["xlsx", "docx"] as const).map((format) => (
+                  <Button
+                    key={format}
+                    variant="outline"
+                    disabled={state.exportReport.isPending || state.query.isPending}
+                    onClick={() => state.exportReport.mutate(format)}
+                  >
+                    {t(format === "xlsx" ? "exportExcel" : "exportWord")}
+                  </Button>
+                ))
+              : null}
             {state.canFilterOwner ? (
               <FilterSelect
                 label={t("owner")}
@@ -130,7 +144,8 @@ export function FinanceReport() {
               </CardContent>
             </Card>
           </div>
-          <Card>
+          <FinanceReportChart data={data} />
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle className="text-base">{t("byPlatform")}</CardTitle>
             </CardHeader>
@@ -178,7 +193,7 @@ export function FinanceReport() {
               </Table>
             </CardContent>
           </Card>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid min-w-0 gap-4">
             {data.byMonth.length ? (
               <Card>
                 <CardHeader>

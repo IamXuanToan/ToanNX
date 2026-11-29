@@ -63,8 +63,8 @@ export type DonationStats = {
   censoredCount: number;
   hiddenCount: number;
   byGift: Array<{
-    gift_type: string;
-    gift_label: string;
+    giftType: string;
+    giftLabel: string;
     count: number;
     total: number;
   }>;

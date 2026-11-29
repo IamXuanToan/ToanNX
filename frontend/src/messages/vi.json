@@ -499,6 +499,30 @@
     },
     "sortable": {
       "dragAriaLabel": "Kéo thả để sắp xếp thứ tự"
+    },
+    "inlineLookup": {
+      "create": "Thêm",
+      "view": "Xem",
+      "edit": "Sửa",
+      "delete": "Xóa",
+      "unavailable": "Không có quyền thao tác hoặc mục này được bảo vệ.",
+      "name": "Tên danh mục",
+      "nameRequired": "Vui lòng nhập tên danh mục.",
+      "semantic": "Nhóm nghiệp vụ tương ứng",
+      "semanticHint": "Ý nghĩa nghiệp vụ không đổi sau tạo; có thể đổi tên hoặc tắt sử dụng.",
+      "manageUrl": "Trang quản lý dịch vụ",
+      "active": "Cho phép chọn vào bản ghi mới",
+      "loadError": "Không tải được danh mục. Vui lòng thử lại.",
+      "deleteTitle": "Xóa “{name}”?",
+      "deleteDescription": "Danh mục đang được sử dụng sẽ cần thay thế hoặc tắt sử dụng trước.",
+      "openFullPage": "Mở trang quản lý đầy đủ",
+      "replacement": "Thay bằng danh mục",
+      "replaceAndDelete": "Thay thế rồi xóa",
+      "manage": "Quản lý",
+      "list": "Danh sách",
+      "empty": "Chưa có danh mục.",
+      "loading": "Đang tải…",
+      "inactive": "Đã tắt"
     }
   },
   "errors": {

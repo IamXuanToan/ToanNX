@@ -33,3 +33,5 @@ dùng đồng ý tạo khi chưa có). Nội dung, giao diện, ảnh đại di�
 khai, `UNPUBLISHED` Ngừng công khai) và `path_segment`. "Công khai trang đó" → `status="PUBLISHED"`; "ẩn trang", "gỡ
 trang" → `status="UNPUBLISHED"` (không xóa). Xem danh sách: `list_pages`; trang lâu chưa cập nhật:
 `get_stale_projects`. Xóa: `delete_personal_record(resource_type="page")`, xác nhận 2 bước.
+
+Ô chọn Đường dẫn giữa chỉ có một icon `+` mở Thêm/Danh sách bằng common. Dùng form đường dẫn đầy đủ; danh sách có Sửa/Xóa theo quyền. Đường dẫn còn trang không được xóa. Tạo xong tự chọn đường dẫn mới và giữ dữ liệu trang đang nhập.

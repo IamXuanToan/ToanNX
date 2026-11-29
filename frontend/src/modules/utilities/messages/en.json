@@ -80,9 +80,9 @@
     },
     "landing": {
       "title": "Link Redirection",
-      "subtitle": "Preparing to safely navigate you to the destination page.",
+      "subtitle": "Preparing to open the destination.",
       "home": "Back to ToanNX Home",
-      "eyebrow": "Verified Secure Link",
+      "eyebrow": "Short link",
       "destination": "Destination",
       "copyAction": "Copy",
       "passwordLabel": "Enter password to proceed",
@@ -90,7 +90,7 @@
       "unlock": "Unlock Link",
       "unlocking": "Verifying...",
       "continue": "Open Link Now",
-      "manual": "Ready to safely redirect to the destination.",
+      "manual": "Ready to open the destination.",
       "autoSeconds": "Automatically redirecting in {seconds}s",
       "countdown": "Redirecting in {seconds} seconds. You can also click below.",
       "paused": "Paused at {seconds} seconds.",
@@ -100,9 +100,9 @@
       "previewNotice": "Preview mode — destination button will not navigate.",
       "invalidPassword": "Incorrect password. Please try again.",
       "unlockError": "Unable to unlock link. Please try again later.",
-      "safeShield": "Protected by ToanNX · Safe & Verified",
-      "safeGateway": "Safe Gateway",
-      "verifiedLink": "Verified Link"
+      "safeShield": "Created with ToanNX",
+      "safeGateway": "Short link",
+      "verifiedLink": "Destination"
     },
     "unavailable": {
       "home": "Back to home",
@@ -410,7 +410,7 @@
             "bottom": "Bottom footer",
             "hidden": "Hidden"
           },
-          "showVerifiedBadge": "Show verified badge",
+          "showVerifiedBadge": "Decorative badge",
           "coverFade": "Fade bottom edge of cover",
           "showShareButton": "Show floating Share button"
         },
@@ -741,7 +741,10 @@
         "duplicateCodeError": "This shortcode already exists on this page or is reserved ('custom').",
         "invalidRegexError": "Invalid URL Regex expression.",
         "testUrlLabel": "Test URL auto-detection for this page",
-        "testUrlPlaceholder": "Paste a product URL here to test..."
+        "testUrlPlaceholder": "Paste a product URL here to test...",
+        "color": "Store color",
+        "websiteUrl": "Website (automatic favicon)",
+        "iconUrl": "Custom image URL (preferred)"
       },
       "itemsEditor": {
         "total": "Total {count} items / links",
@@ -1002,7 +1005,7 @@
       "pricePlaceholder": "e.g. 1950000",
       "originalPricePlaceholder": "e.g. 2490000 (struck-through)",
       "priceDisabledHint": "Price display is turned off. Buy button will show \"Check price at store\" or custom label.",
-      "badgeHint": "Choose an available badge preset (or choose \"No badge\" to turn off):",
+      "badgeHint": "Enter a custom label or choose a suggestion below.",
       "preview": "Preview:",
       "noBadge": "No badge",
       "paletteFor": "Quick color palette for badge “{badge}”:",
@@ -1029,7 +1032,16 @@
         "purple": "Purple",
         "black": "Black",
         "light": "Light"
-      }
+      },
+      "descriptionLabel": "Product description",
+      "customBadgePlaceholder": "Custom label (up to 40 characters)",
+      "buttonLabel": "Purchase button text",
+      "openInNewTab": "Open link in a new tab",
+      "isVisible": "Show product",
+      "currencyLabel": "Currency",
+      "unsupportedCurrency": "Unsupported currency. Enter a price and choose its currency.",
+      "invalidImageUrl": "Invalid image URL.",
+      "invalidPrice": "Price must be nonnegative and within the supported range."
     },
     "storefront": {
       "searchPlaceholder": "Search products by name, description…",
@@ -1284,7 +1296,9 @@
       "commentSampleReply": "ToanNX",
       "showToolbarLabel": "Show toolbar",
       "hideToolbarLabel": "Hide toolbar (pure Notion mode)"
-    }
+    },
+    "decorativeBadge": "Decorative badge",
+    "poweredBy": "Created with ToanNX"
   },
   "navSections": {
     "overview": "Overview",

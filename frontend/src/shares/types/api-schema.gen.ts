@@ -143,6 +143,111 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/finance/invoice-types": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    get: operations["finance_invoice_types_list"];
+    put?: never;
+    /** @description Tạo bản ghi (201). */
+    post: operations["finance_invoice_types_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/finance/invoice-types/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Chi tiết bản ghi. */
+    get: operations["finance_invoice_types_retrieve"];
+    put?: never;
+    post?: never;
+    /** @description Xóa bản ghi (204 không body). */
+    delete: operations["finance_invoice_types_destroy"];
+    options?: never;
+    head?: never;
+    /** @description Cập nhật một phần (PATCH). */
+    patch: operations["finance_invoice_types_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/finance/invoice-types/{id}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    get: operations["finance_invoice_types_history_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/finance/invoice-types/{id}/replace": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi. */
+    post: operations["finance_invoice_types_replace_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/finance/invoice-types/bulk-delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    post: operations["finance_invoice_types_bulk_delete_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/finance/invoice-types/bulk-update": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    post: operations["finance_invoice_types_bulk_update_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/finance/invoices": {
     parameters: {
       query?: never;
@@ -366,6 +471,23 @@ export interface paths {
     put?: never;
     /** @description Số nền tảng mới tạo. */
     post: operations["finance_platforms_seed_defaults_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/finance/reports/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Tối đa 10.000 dòng Excel/1.000 dòng Word và 10 MB. */
+    get: operations["finance_reports_export_retrieve"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3222,6 +3344,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/system/telegram-chats/{id}/test-status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Tìm delivery trong phạm vi nơi nhận đã được phép truy cập. */
+    get: operations["system_telegram_chats_test_status_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/system/telegram-chats/register": {
     parameters: {
       query?: never;
@@ -4020,6 +4159,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/utilities/public/seo/pages/{segment}/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Đọc metadata không có nội dung trang, URL đích hoặc dữ liệu owner. */
+    get: operations["utilities_public_seo_pages_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/utilities/public/seo/short-links/{slug}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Đọc metadata không có nội dung trang, URL đích hoặc dữ liệu owner. */
+    get: operations["utilities_public_seo_short_links_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/utilities/public/sitemap.xml": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description XML index hoặc phần URL, không chứa liên kết riêng tư/khóa/hết hạn. */
+    get: operations["utilities_public_sitemap.xml_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/utilities/public/sitemap/{kind}/{page}.xml": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description XML index hoặc phần URL, không chứa liên kết riêng tư/khóa/hết hạn. */
+    get: operations["utilities_public_sitemap_.xml_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/utilities/qr-codes": {
     parameters: {
       query?: never;
@@ -4460,6 +4667,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/workspace/calendar/convert-date": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Trả cặp ngày âm/dương; lịch âm luôn tính theo giờ Việt Nam. */
+    get: operations["workspace_calendar_convert_date_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/workspace/cron/dispatch-due": {
     parameters: {
       query?: never;
@@ -4700,6 +4924,111 @@ export interface paths {
     put?: never;
     /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
     post: operations["workspace_subscription_payments_bulk_delete_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/subscription-providers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    get: operations["workspace_subscription_providers_list"];
+    put?: never;
+    /** @description Tạo bản ghi (201). */
+    post: operations["workspace_subscription_providers_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/subscription-providers/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Chi tiết bản ghi. */
+    get: operations["workspace_subscription_providers_retrieve"];
+    put?: never;
+    post?: never;
+    /** @description Xóa bản ghi (204 không body). */
+    delete: operations["workspace_subscription_providers_destroy"];
+    options?: never;
+    head?: never;
+    /** @description Cập nhật một phần (PATCH). */
+    patch: operations["workspace_subscription_providers_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/workspace/subscription-providers/{id}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    get: operations["workspace_subscription_providers_history_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/subscription-providers/{id}/replace": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi. */
+    post: operations["workspace_subscription_providers_replace_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/subscription-providers/bulk-delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    post: operations["workspace_subscription_providers_bulk_delete_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/subscription-providers/bulk-update": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    post: operations["workspace_subscription_providers_bulk_update_create"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4970,6 +5299,111 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/workspace/workspace-options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    get: operations["workspace_workspace_options_list"];
+    put?: never;
+    /** @description Tạo bản ghi (201). */
+    post: operations["workspace_workspace_options_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/workspace-options/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Chi tiết bản ghi. */
+    get: operations["workspace_workspace_options_retrieve"];
+    put?: never;
+    post?: never;
+    /** @description Xóa bản ghi (204 không body). */
+    delete: operations["workspace_workspace_options_destroy"];
+    options?: never;
+    head?: never;
+    /** @description Cập nhật một phần (PATCH). */
+    patch: operations["workspace_workspace_options_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/workspace/workspace-options/{id}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    get: operations["workspace_workspace_options_history_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/workspace-options/{id}/replace": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi. */
+    post: operations["workspace_workspace_options_replace_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/workspace-options/bulk-delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    post: operations["workspace_workspace_options_bulk_delete_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/workspace-options/bulk-update": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    post: operations["workspace_workspace_options_bulk_update_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5115,11 +5549,8 @@ export interface components {
     AssetCreateValidateRequest: {
       /** @description Tên nhận diện thiết bị. */
       name: string;
-      /**
-       * @description Hãng sản xuất.
-       * @default
-       */
-      brand: string;
+      /** @description Hãng sản xuất. */
+      brand?: string;
       /**
        * @description Mã model.
        * @default
@@ -5137,9 +5568,8 @@ export interface components {
        *     * `NETWORK` - Thiết bị mạng
        *     * `CAMERA` - Máy ảnh
        *     * `OTHER` - Khác
-       * @default OTHER
        */
-      category: components["schemas"]["WorkspaceAssetCategoryEnum"];
+      category?: components["schemas"]["WorkspaceAssetCategoryEnum"];
       /**
        * @description Số Serial.
        * @default
@@ -5163,9 +5593,8 @@ export interface components {
        *     * `IN_REPAIR` - Đang sửa chữa
        *     * `SOLD` - Đã bán
        *     * `BROKEN` - Đã hỏng
-       * @default IN_USE
        */
-      status: components["schemas"]["WorkspaceAssetStatusEnum"];
+      status?: components["schemas"]["WorkspaceAssetStatusEnum"];
       /**
        * Format: date
        * @description Ngày mua thiết bị (YYYY-MM-DD).
@@ -5201,9 +5630,8 @@ export interface components {
        *     * `SECOND_HAND` - Mua lại / Cũ
        *     * `COMPANY` - Công ty cấp
        *     * `GIFT` - Được tặng
-       * @default RETAILER
        */
-      purchase_channel: components["schemas"]["WorkspaceAssetPurchaseChannelEnum"];
+      purchase_channel?: components["schemas"]["WorkspaceAssetPurchaseChannelEnum"];
       /**
        * @description Địa chỉ chi nhánh mua.
        * @default
@@ -5228,9 +5656,8 @@ export interface components {
        *     * `STORE` - Bảo hành cửa hàng
        *     * `EXTENDED` - Bảo hành mở rộng
        *     * `NONE` - Không bảo hành
-       * @default MANUFACTURER
        */
-      warranty_type: components["schemas"]["WorkspaceAssetWarrantyTypeEnum"];
+      warranty_type?: components["schemas"]["WorkspaceAssetWarrantyTypeEnum"];
       /** @description Số tháng bảo hành. */
       warranty_months?: number | null;
       /**
@@ -5260,6 +5687,31 @@ export interface components {
        * @default
        */
       notes: string;
+      /**
+       * Format: uuid
+       * @description ID danh mục brand của chủ sở hữu.
+       */
+      brand_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục category của chủ sở hữu.
+       */
+      category_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục status của chủ sở hữu.
+       */
+      status_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục purchase_channel của chủ sở hữu.
+       */
+      purchase_channel_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục warranty_type của chủ sở hữu.
+       */
+      warranty_type_ref_id?: string | null;
     };
     /** @description Chi tiết/danh sách thiết bị (annotations từ AssetRepository, 0 N+1). */
     AssetResponse: {
@@ -5493,6 +5945,11 @@ export interface components {
        * @description Ngày gửi bảo hành/sửa chữa gần nhất.
        */
       readonly last_claim_date: string | null;
+      readonly brand_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
+      readonly category_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
+      readonly status_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
+      readonly purchase_channel_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
+      readonly warranty_type_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
       /**
        * Thời điểm tạo
        * Format: date-time
@@ -6384,6 +6841,21 @@ export interface components {
      * @enum {string}
      */
     AutoGrantEnum: "none" | "all" | "read_only";
+    /** @description Một cặp ngày đã được backend xác thực. */
+    CalendarConvertDateResponse: {
+      /** Format: date */
+      due_date: string;
+      lunar_day: number;
+      lunar_month: number;
+      lunar_year: number;
+      lunar_is_leap_month: boolean;
+    };
+    /**
+     * @description * `SOLAR` - Dương lịch
+     *     * `LUNAR` - Âm lịch Việt Nam
+     * @enum {string}
+     */
+    CalendarTypeEnum: "SOLAR" | "LUNAR";
     /** @description Một URL callback của hệ thống. */
     CallbackResponse: {
       /** @description Mã `<module>.<tên>`. */
@@ -6843,15 +7315,6 @@ export interface components {
      * @enum {string}
      */
     CustomPageStatusEnum: "DRAFT" | "PUBLISHED" | "UNPUBLISHED";
-    /**
-     * @description * `WITHHOLDING_CERTIFICATE` - Chứng từ khấu trừ thuế
-     *     * `INVOICE` - Hóa đơn / invoice
-     *     * `STATEMENT` - Sao kê / bảng thanh toán
-     *     * `CONTRACT` - Hợp đồng
-     *     * `OTHER` - Khác
-     * @enum {string}
-     */
-    DocTypeEnum: "WITHHOLDING_CERTIFICATE" | "INVOICE" | "STATEMENT" | "CONTRACT" | "OTHER";
     /** @description Cập nhật cờ `is_hidden` của nhiều bản ghi quyên góp cùng lúc. */
     DonationBulkUpdateValidateRequest: {
       /** @description Id các bản ghi cần thao tác (tối đa 100). */
@@ -7532,6 +7995,16 @@ export interface components {
      */
     FeedbackTypeEnum: "BROKEN_LINK" | "WRONG_INFO" | "BUG" | "SUGGESTION" | "OTHER";
     /**
+     * @description * `WITHHOLDING_CERTIFICATE` - Chứng từ khấu trừ thuế
+     *     * `INVOICE` - Hóa đơn / invoice
+     *     * `STATEMENT` - Sao kê / bảng thanh toán
+     *     * `CONTRACT` - Hợp đồng
+     *     * `OTHER` - Khác
+     * @enum {string}
+     */
+    FinanceInvoiceDocTypeEnum:
+      "WITHHOLDING_CERTIFICATE" | "INVOICE" | "STATEMENT" | "CONTRACT" | "OTHER";
+    /**
      * @description * `API` - Tự động (Vietcombank)
      *     * `MANUAL` - Nhập tay
      * @enum {string}
@@ -7945,7 +8418,7 @@ export interface components {
        *     * `CONTRACT` - Hợp đồng
        *     * `OTHER` - Khác
        */
-      readonly doc_type: components["schemas"]["DocTypeEnum"];
+      readonly doc_type: components["schemas"]["FinanceInvoiceDocTypeEnum"];
       /**
        * Số
        * @description Số hóa đơn/chứng từ.
@@ -8058,6 +8531,73 @@ export interface components {
        * @description Ghi chú.
        */
       readonly note: string;
+      readonly doc_type_ref: components["schemas"]["InvoiceTypeResponse"] | null;
+      /**
+       * Thời điểm tạo
+       * Format: date-time
+       * @description Thời điểm bản ghi được tạo (tự động).
+       */
+      readonly created_at: string;
+      /**
+       * Thời điểm cập nhật
+       * Format: date-time
+       * @description Thời điểm bản ghi được sửa gần nhất (tự động).
+       */
+      readonly updated_at: string;
+    };
+    /** @description Đổi cờ sử dụng mà không thay ngữ nghĩa. */
+    InvoiceTypeBulkUpdateValidateRequest: {
+      /** @description Id các bản ghi cần thao tác (tối đa 100). */
+      ids: string[];
+      is_active: boolean;
+    };
+    /** @description Tên có thể sửa, ngữ nghĩa được khóa từ lúc tạo. */
+    InvoiceTypeCreateValidateRequest: {
+      name: string;
+      is_active?: boolean;
+      sort_order?: number;
+      /** @default OTHER */
+      semantic_code: components["schemas"]["FinanceInvoiceDocTypeEnum"];
+      /**
+       * Format: uuid
+       * @description Đầu vào tương thích cũ; danh mục dùng chung ghi nhận người tạo hiện tại.
+       */
+      owner_id?: string | null;
+    };
+    /** @description Thông tin danh mục cá nhân, không chứa dữ liệu nhạy cảm. */
+    InvoiceTypeResponse: {
+      /**
+       * Mã định danh
+       * Format: uuid
+       * @description Định danh UUID do hệ thống sinh, không đổi.
+       */
+      readonly id: string;
+      /**
+       * Chủ sở hữu
+       * Format: uuid
+       * @description Người sở hữu danh mục.
+       */
+      readonly owner_id: string;
+      /**
+       * Tên
+       * @description Tên hiển thị của danh mục.
+       */
+      readonly name: string;
+      /**
+       * Đang sử dụng
+       * @description Tắt để không chọn vào bản ghi mới.
+       */
+      readonly is_active: boolean;
+      /**
+       * Thứ tự
+       * @description Thứ tự hiển thị trong ô chọn.
+       */
+      readonly sort_order: number;
+      /**
+       * Ý nghĩa nghiệp vụ
+       * @description Mã nền bất biến, tên có thể tùy chỉnh.
+       */
+      readonly semantic_code: string;
       /**
        * Thời điểm tạo
        * Format: date-time
@@ -8082,7 +8622,7 @@ export interface components {
        *     * `CONTRACT` - Hợp đồng
        *     * `OTHER` - Khác
        */
-      doc_type: components["schemas"]["DocTypeEnum"];
+      doc_type?: components["schemas"]["FinanceInvoiceDocTypeEnum"];
       /**
        * @description Số.
        * @default
@@ -8152,6 +8692,11 @@ export interface components {
        * @default
        */
       note: string;
+      /**
+       * Format: uuid
+       * @description ID loại hóa đơn của chủ sở hữu.
+       */
+      doc_type_ref_id?: string | null;
     };
     /** @description Một model kế thừa JournalTracker. */
     JournalResourceResponse: {
@@ -8269,6 +8814,18 @@ export interface components {
       /** @description Số phiên đã bị thu hồi. */
       revoked_sessions: number;
     };
+    /**
+     * @description * `LEAP_ONLY` - Chỉ năm có đúng tháng nhuận
+     *     * `REGULAR_FALLBACK` - Dùng tháng thường khi không có tháng nhuận
+     * @enum {string}
+     */
+    LunarLeapPolicyEnum: "LEAP_ONLY" | "REGULAR_FALLBACK";
+    /**
+     * @description * `LAST_DAY` - Ngày cuối tháng
+     *     * `SKIP` - Bỏ qua kỳ đó
+     * @enum {string}
+     */
+    LunarMissingDayPolicyEnum: "LAST_DAY" | "SKIP";
     /**
      * @description * `generate` - Tạo nội dung mới
      *     * `rewrite` - Viết lại văn phong
@@ -10138,6 +10695,31 @@ export interface components {
         };
       };
     };
+    PaginatedInvoiceTypeResponseList: {
+      /** @description Luôn true với response thành công. */
+      success: boolean;
+      data: components["schemas"]["InvoiceTypeResponse"][];
+      meta: {
+        /** @description Id request (khớp header X-Request-ID). */
+        request_id: string;
+        /**
+         * Format: date-time
+         * @description Thời điểm phản hồi.
+         */
+        timestamp: string;
+        /** @description Thông tin phân trang. */
+        pagination: {
+          /** @description Trang hiện tại (bắt đầu từ 1). */
+          page: number;
+          /** @description Số phần tử mỗi trang. */
+          page_size: number;
+          /** @description Tổng số phần tử. */
+          total: number;
+          /** @description Tổng số trang. */
+          total_pages: number;
+        };
+      };
+    };
     PaginatedLanguageResponseList: {
       /** @description Luôn true với response thành công. */
       success: boolean;
@@ -10513,6 +11095,31 @@ export interface components {
         };
       };
     };
+    PaginatedSubscriptionProviderResponseList: {
+      /** @description Luôn true với response thành công. */
+      success: boolean;
+      data: components["schemas"]["SubscriptionProviderResponse"][];
+      meta: {
+        /** @description Id request (khớp header X-Request-ID). */
+        request_id: string;
+        /**
+         * Format: date-time
+         * @description Thời điểm phản hồi.
+         */
+        timestamp: string;
+        /** @description Thông tin phân trang. */
+        pagination: {
+          /** @description Trang hiện tại (bắt đầu từ 1). */
+          page: number;
+          /** @description Số phần tử mỗi trang. */
+          page_size: number;
+          /** @description Tổng số phần tử. */
+          total: number;
+          /** @description Tổng số trang. */
+          total_pages: number;
+        };
+      };
+    };
     PaginatedSubscriptionResponseList: {
       /** @description Luôn true với response thành công. */
       success: boolean;
@@ -10642,6 +11249,31 @@ export interface components {
       /** @description Luôn true với response thành công. */
       success: boolean;
       data: components["schemas"]["VaultItemResponse"][];
+      meta: {
+        /** @description Id request (khớp header X-Request-ID). */
+        request_id: string;
+        /**
+         * Format: date-time
+         * @description Thời điểm phản hồi.
+         */
+        timestamp: string;
+        /** @description Thông tin phân trang. */
+        pagination: {
+          /** @description Trang hiện tại (bắt đầu từ 1). */
+          page: number;
+          /** @description Số phần tử mỗi trang. */
+          page_size: number;
+          /** @description Tổng số phần tử. */
+          total: number;
+          /** @description Tổng số trang. */
+          total_pages: number;
+        };
+      };
+    };
+    PaginatedWorkspaceOptionResponseList: {
+      /** @description Luôn true với response thành công. */
+      success: boolean;
+      data: components["schemas"]["WorkspaceOptionResponse"][];
       meta: {
         /** @description Id request (khớp header X-Request-ID). */
         request_id: string;
@@ -10813,6 +11445,31 @@ export interface components {
       invoice_attachment_ids?: string[];
       /** @description Ghi chú chung. */
       notes?: string;
+      /**
+       * Format: uuid
+       * @description ID danh mục brand của chủ sở hữu.
+       */
+      brand_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục category của chủ sở hữu.
+       */
+      category_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục status của chủ sở hữu.
+       */
+      status_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục purchase_channel của chủ sở hữu.
+       */
+      purchase_channel_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục warranty_type của chủ sở hữu.
+       */
+      warranty_type_ref_id?: string | null;
     };
     /** @description Đầu vào PATCH phiếu bảo hành/sửa chữa. */
     PatchedAssetWarrantyClaimUpdateValidateRequest: {
@@ -11130,6 +11787,12 @@ export interface components {
        */
       tax_amount?: string | null;
     };
+    /** @description Tên có thể sửa, ngữ nghĩa được khóa từ lúc tạo. */
+    PatchedInvoiceTypeUpdateValidateRequest: {
+      name?: string;
+      is_active?: boolean;
+      sort_order?: number;
+    };
     /** @description Mọi field tùy chọn; gửi `attachment_ids`/`income_ids` thì đồng bộ lại. */
     PatchedInvoiceUpdateValidateRequest: {
       /**
@@ -11141,7 +11804,7 @@ export interface components {
        *     * `CONTRACT` - Hợp đồng
        *     * `OTHER` - Khác
        */
-      doc_type?: components["schemas"]["DocTypeEnum"];
+      doc_type?: components["schemas"]["FinanceInvoiceDocTypeEnum"];
       /** @description Số. */
       number?: string;
       /** @description Bên phát hành. */
@@ -11201,6 +11864,11 @@ export interface components {
       income_ids?: string[];
       /** @description Ghi chú. */
       note?: string;
+      /**
+       * Format: uuid
+       * @description ID loại hóa đơn của chủ sở hữu.
+       */
+      doc_type_ref_id?: string | null;
     };
     /** @description Input cập nhật từng phần ngôn ngữ. */
     PatchedLanguageUpdateValidateRequest: {
@@ -11464,6 +12132,35 @@ export interface components {
        * @description ID chủ đề nhắc việc; null để gỡ.
        */
       topic_id?: string | null;
+      /**
+       * @description Loại lịch nhập ngày.
+       *
+       *     * `SOLAR` - Dương lịch
+       *     * `LUNAR` - Âm lịch Việt Nam
+       */
+      calendar_type?: components["schemas"]["CalendarTypeEnum"];
+      /** @description Ngày âm. */
+      lunar_day?: number | null;
+      /** @description Tháng âm. */
+      lunar_month?: number | null;
+      /** @description Năm âm. */
+      lunar_year?: number | null;
+      /** @description Tháng nhuận. */
+      lunar_is_leap_month?: boolean;
+      /**
+       * @description Cách lặp khi thiếu ngày 30.
+       *
+       *     * `LAST_DAY` - Ngày cuối tháng
+       *     * `SKIP` - Bỏ qua kỳ đó
+       */
+      lunar_missing_day_policy?: components["schemas"]["LunarMissingDayPolicyEnum"];
+      /**
+       * @description Cách lặp hàng năm cho tháng nhuận.
+       *
+       *     * `LEAP_ONLY` - Chỉ năm có đúng tháng nhuận
+       *     * `REGULAR_FALLBACK` - Dùng tháng thường khi không có tháng nhuận
+       */
+      lunar_leap_policy?: components["schemas"]["LunarLeapPolicyEnum"];
     };
     /** @description Dữ liệu cập nhật vai trò (mã vai trò không đổi được). */
     PatchedRoleUpdateValidateRequest: {
@@ -11514,6 +12211,13 @@ export interface components {
        * @description Thời điểm hết hạn.
        */
       expires_at?: string | null;
+    };
+    /** @description Tên có thể sửa, ngữ nghĩa được khóa từ lúc tạo. */
+    PatchedSubscriptionProviderUpdateValidateRequest: {
+      name?: string;
+      is_active?: boolean;
+      sort_order?: number;
+      default_manage_url?: string;
     };
     /** @description Đầu vào PATCH dịch vụ định kỳ. */
     PatchedSubscriptionUpdateValidateRequest: {
@@ -11579,6 +12283,16 @@ export interface components {
       is_active?: boolean;
       /** @description Ghi chú. */
       notes?: string;
+      /**
+       * Format: uuid
+       * @description ID danh mục provider của chủ sở hữu.
+       */
+      provider_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục category của chủ sở hữu.
+       */
+      category_ref_id?: string | null;
     };
     /** @description Input cập nhật thẻ. */
     PatchedTagUpdateValidateRequest: {
@@ -11651,6 +12365,17 @@ export interface components {
       notes?: string;
       /** @description Danh sách thẻ. */
       tags?: string[];
+      /**
+       * Format: uuid
+       * @description ID danh mục category của chủ sở hữu.
+       */
+      category_ref_id?: string | null;
+    };
+    /** @description Tên có thể sửa, ngữ nghĩa được khóa từ lúc tạo. */
+    PatchedWorkspaceOptionUpdateValidateRequest: {
+      name?: string;
+      is_active?: boolean;
+      sort_order?: number;
     };
     /** @description Thông tin quyền kèm mô tả công dụng. */
     PermissionListResponse: {
@@ -11839,6 +12564,11 @@ export interface components {
     PlatformValidateRequest: {
       /** @description Tên. */
       name: string;
+      /**
+       * Format: uuid
+       * @description Đầu vào tương thích cũ; danh mục dùng chung ghi nhận người tạo hiện tại.
+       */
+      owner_id?: string | null;
       /** @description Mã ngắn. */
       code: string;
       /**
@@ -11858,6 +12588,14 @@ export interface components {
        * @default
        */
       note: string;
+    };
+    /** @description Hợp đồng metadata công khai cho SEO và chia sẻ mạng xã hội. */
+    PublicSeoResponse: {
+      title: string;
+      description: string;
+      /** Format: uri */
+      canonical_url: string;
+      indexable: boolean;
     };
     /** @description Thông tin các tham số cấu hình công khai cho client. */
     PublicSettingResponse: {
@@ -12164,6 +12902,12 @@ export interface components {
        */
       readonly last_read_at: string;
     };
+    /**
+     * @description * `group` - Nhóm
+     *     * `private` - Cá nhân
+     * @enum {string}
+     */
+    RegistrationKindEnum: "group" | "private";
     /** @description Đánh dấu hoàn thành / chưa hoàn thành nhiều nhắc việc. */
     ReminderBulkUpdateValidateRequest: {
       /** @description Id các bản ghi cần thao tác (tối đa 100). */
@@ -12184,7 +12928,7 @@ export interface components {
        * Format: date
        * @description Ngày đến hạn (YYYY-MM-DD).
        */
-      due_date: string;
+      due_date?: string;
       /**
        * Format: time
        * @description Giờ đến hạn (HH:MM).
@@ -12223,6 +12967,35 @@ export interface components {
        * @description ID chủ đề nhắc việc (mặc định hệ thống hoặc của chủ sở hữu).
        */
       topic_id?: string | null;
+      /**
+       * @description Loại lịch nhập ngày.
+       *
+       *     * `SOLAR` - Dương lịch
+       *     * `LUNAR` - Âm lịch Việt Nam
+       */
+      calendar_type?: components["schemas"]["CalendarTypeEnum"];
+      /** @description Ngày âm. */
+      lunar_day?: number | null;
+      /** @description Tháng âm. */
+      lunar_month?: number | null;
+      /** @description Năm âm. */
+      lunar_year?: number | null;
+      /** @description Tháng nhuận. */
+      lunar_is_leap_month?: boolean;
+      /**
+       * @description Cách lặp khi thiếu ngày 30.
+       *
+       *     * `LAST_DAY` - Ngày cuối tháng
+       *     * `SKIP` - Bỏ qua kỳ đó
+       */
+      lunar_missing_day_policy?: components["schemas"]["LunarMissingDayPolicyEnum"];
+      /**
+       * @description Cách lặp hàng năm cho tháng nhuận.
+       *
+       *     * `LEAP_ONLY` - Chỉ năm có đúng tháng nhuận
+       *     * `REGULAR_FALLBACK` - Dùng tháng thường khi không có tháng nhuận
+       */
+      lunar_leap_policy?: components["schemas"]["LunarLeapPolicyEnum"];
     };
     /** @description Chi tiết/danh sách nhắc việc cá nhân. */
     ReminderResponse: {
@@ -12266,6 +13039,50 @@ export interface components {
        * @description Ngày thực hiện công việc.
        */
       readonly due_date: string;
+      /**
+       * Loại lịch
+       * @description Chọn nhập ngày âm hoặc ngày dương.
+       *
+       *     * `SOLAR` - Dương lịch
+       *     * `LUNAR` - Âm lịch Việt Nam
+       */
+      readonly calendar_type: components["schemas"]["CalendarTypeEnum"];
+      /**
+       * Ngày âm
+       * @description Ngày âm từ 1 đến 30.
+       */
+      readonly lunar_day: number | null;
+      /**
+       * Tháng âm
+       * @description Tháng âm từ 1 đến 12.
+       */
+      readonly lunar_month: number | null;
+      /**
+       * Năm âm
+       * @description Năm âm từ 1900 đến 2100.
+       */
+      readonly lunar_year: number | null;
+      /**
+       * Tháng nhuận
+       * @description Phân biệt tháng thường và tháng nhuận cùng số.
+       */
+      readonly lunar_is_leap_month: boolean;
+      /**
+       * Khi thiếu ngày
+       * @description Cách xử lý tháng chỉ có 29 ngày khi lặp ngày 30.
+       *
+       *     * `LAST_DAY` - Ngày cuối tháng
+       *     * `SKIP` - Bỏ qua kỳ đó
+       */
+      readonly lunar_missing_day_policy: components["schemas"]["LunarMissingDayPolicyEnum"];
+      /**
+       * Lặp tháng nhuận
+       * @description Chính sách lặp hàng năm từ tháng nhuận.
+       *
+       *     * `LEAP_ONLY` - Chỉ năm có đúng tháng nhuận
+       *     * `REGULAR_FALLBACK` - Dùng tháng thường khi không có tháng nhuận
+       */
+      readonly lunar_leap_policy: components["schemas"]["LunarLeapPolicyEnum"];
       /**
        * Giờ đến hạn
        * Format: time
@@ -13338,11 +14155,8 @@ export interface components {
     SubscriptionCreateValidateRequest: {
       /** @description Tên dịch vụ hoặc tên miền. */
       name: string;
-      /**
-       * @description Nhà cung cấp.
-       * @default
-       */
-      provider: string;
+      /** @description Nhà cung cấp. */
+      provider?: string;
       /**
        * @description Nhóm dịch vụ.
        *
@@ -13352,9 +14166,8 @@ export interface components {
        *     * `ENTERTAINMENT` - Giải trí
        *     * `TELECOM` - Viễn thông / Internet
        *     * `OTHER` - Khác
-       * @default SAAS_TOOL
        */
-      category: components["schemas"]["WorkspaceSubscriptionCategoryEnum"];
+      category?: components["schemas"]["WorkspaceSubscriptionCategoryEnum"];
       /**
        * @description Chu kỳ gia hạn.
        *
@@ -13416,6 +14229,16 @@ export interface components {
        * @default
        */
       notes: string;
+      /**
+       * Format: uuid
+       * @description ID danh mục provider của chủ sở hữu.
+       */
+      provider_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục category của chủ sở hữu.
+       */
+      category_ref_id?: string | null;
     };
     /** @description Chi tiết một kỳ thanh toán gia hạn (bao gồm tỷ giá lịch sử và biên lai riêng tư). */
     SubscriptionPaymentResponse: {
@@ -13517,6 +14340,72 @@ export interface components {
        * @description Ghi chú cho kỳ gia hạn này.
        */
       readonly note: string;
+      /**
+       * Thời điểm tạo
+       * Format: date-time
+       * @description Thời điểm bản ghi được tạo (tự động).
+       */
+      readonly created_at: string;
+      /**
+       * Thời điểm cập nhật
+       * Format: date-time
+       * @description Thời điểm bản ghi được sửa gần nhất (tự động).
+       */
+      readonly updated_at: string;
+    };
+    /** @description Đổi cờ sử dụng mà không thay ngữ nghĩa. */
+    SubscriptionProviderBulkUpdateValidateRequest: {
+      /** @description Id các bản ghi cần thao tác (tối đa 100). */
+      ids: string[];
+      is_active: boolean;
+    };
+    /** @description Tên có thể sửa, ngữ nghĩa được khóa từ lúc tạo. */
+    SubscriptionProviderCreateValidateRequest: {
+      name: string;
+      is_active?: boolean;
+      sort_order?: number;
+      default_manage_url?: string;
+      /**
+       * Format: uuid
+       * @description Đầu vào tương thích cũ; danh mục dùng chung ghi nhận người tạo hiện tại.
+       */
+      owner_id?: string | null;
+    };
+    /** @description Thông tin danh mục cá nhân, không chứa dữ liệu nhạy cảm. */
+    SubscriptionProviderResponse: {
+      /**
+       * Mã định danh
+       * Format: uuid
+       * @description Định danh UUID do hệ thống sinh, không đổi.
+       */
+      readonly id: string;
+      /**
+       * Chủ sở hữu
+       * Format: uuid
+       * @description Người sở hữu danh mục.
+       */
+      readonly owner_id: string;
+      /**
+       * Tên
+       * @description Tên hiển thị của danh mục.
+       */
+      readonly name: string;
+      /**
+       * Đang sử dụng
+       * @description Tắt để không chọn vào bản ghi mới.
+       */
+      readonly is_active: boolean;
+      /**
+       * Thứ tự
+       * @description Thứ tự hiển thị trong ô chọn.
+       */
+      readonly sort_order: number;
+      /**
+       * Trang quản lý dịch vụ
+       * Format: uri
+       * @description URL HTTP/HTTPS gợi ý khi chọn nhà cung cấp.
+       */
+      readonly default_manage_url: string;
       /**
        * Thời điểm tạo
        * Format: date-time
@@ -13708,6 +14597,8 @@ export interface components {
        * @description Ghi chú gói cước hoặc tài khoản đăng ký.
        */
       readonly notes: string;
+      readonly provider_ref: components["schemas"]["SubscriptionProviderResponse"] | null;
+      readonly category_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
       /**
        * Thời điểm tạo
        * Format: date-time
@@ -13943,7 +14834,7 @@ export interface components {
        *     * `unreachable` - Không gửi được
        *     * `removed` - Bot đã bị xóa
        */
-      readonly status: components["schemas"]["TelegramChatResponseStatusEnum"];
+      readonly status: components["schemas"]["TelegramChatStatusEnum"];
       /**
        * Đang bật
        * @description Tắt để ngừng gửi.
@@ -13963,6 +14854,19 @@ export interface components {
        * @description Hạn mã đăng ký.
        */
       readonly registration_expires_at: string | null;
+      /**
+       * Mã đăng ký
+       * @description Mã gửi kèm /start.
+       */
+      readonly registration_code: string | null;
+      /**
+       * Kiểu đăng ký
+       * @description Kiểu deep link dùng để tiếp tục đăng ký.
+       *
+       *     * `group` - Nhóm
+       *     * `private` - Cá nhân
+       */
+      readonly registration_kind: components["schemas"]["RegistrationKindEnum"];
       /**
        * Xác minh lần cuối
        * Format: date-time
@@ -13994,7 +14898,7 @@ export interface components {
      *     * `removed` - Bot đã bị xóa
      * @enum {string}
      */
-    TelegramChatResponseStatusEnum: "pending" | "active" | "unreachable" | "removed";
+    TelegramChatStatusEnum: "pending" | "active" | "unreachable" | "removed";
     /** @description Mã + link thêm bot vào nhóm (`startgroup`). */
     TelegramRegistrationResponse: {
       /** @description Bản chờ xác minh. */
@@ -14020,6 +14924,107 @@ export interface components {
        * @default group
        */
       kind: components["schemas"]["TelegramRegistrationValidateKindEnum"];
+    };
+    /** @description Hai trường bổ sung chỉ có khi gửi thử. */
+    TelegramTestResponse: {
+      /**
+       * Mã định danh
+       * Format: uuid
+       * @description Định danh UUID do hệ thống sinh, không đổi.
+       */
+      readonly id: string;
+      /** @description Id chat Telegram (có sau khi xác minh). */
+      readonly chat_id: string | null;
+      /**
+       * Tên
+       * @description Tên nhóm.
+       */
+      readonly title: string;
+      /**
+       * Loại
+       * @description group/supergroup/private.
+       */
+      readonly chat_type: string;
+      /**
+       * Trạng thái
+       * @description Trạng thái.
+       *
+       *     * `pending` - Chờ thêm bot
+       *     * `active` - Hoạt động
+       *     * `unreachable` - Không gửi được
+       *     * `removed` - Bot đã bị xóa
+       */
+      readonly status: components["schemas"]["TelegramChatStatusEnum"];
+      /**
+       * Đang bật
+       * @description Tắt để ngừng gửi.
+       */
+      readonly is_active: boolean;
+      /**
+       * Chế độ trả lời nhóm
+       * @description Chế độ phản hồi AI trong nhóm: chỉ @mention hoặc đọc mọi tin nhắn.
+       *
+       *     * `mention_only` - Chỉ trả lời khi @mention / reply / lệnh
+       *     * `all_messages` - Đọc và trả lời mọi tin nhắn
+       */
+      readonly group_reply_mode: components["schemas"]["GroupReplyModeEnum"];
+      /**
+       * Mã hết hạn
+       * Format: date-time
+       * @description Hạn mã đăng ký.
+       */
+      readonly registration_expires_at: string | null;
+      /**
+       * Mã đăng ký
+       * @description Mã gửi kèm /start.
+       */
+      readonly registration_code: string | null;
+      /**
+       * Kiểu đăng ký
+       * @description Kiểu deep link dùng để tiếp tục đăng ký.
+       *
+       *     * `group` - Nhóm
+       *     * `private` - Cá nhân
+       */
+      readonly registration_kind: components["schemas"]["RegistrationKindEnum"];
+      /**
+       * Xác minh lần cuối
+       * Format: date-time
+       * @description Lần cuối xác minh.
+       */
+      readonly last_verified_at: string | null;
+      /**
+       * Lỗi gần nhất
+       * @description Mã lỗi gần nhất.
+       */
+      readonly last_error_code: string;
+      /**
+       * Thời điểm tạo
+       * Format: date-time
+       * @description Thời điểm bản ghi được tạo (tự động).
+       */
+      readonly created_at: string;
+      /**
+       * Thời điểm cập nhật
+       * Format: date-time
+       * @description Thời điểm bản ghi được sửa gần nhất (tự động).
+       */
+      readonly updated_at: string;
+      /** Format: uuid */
+      delivery_id?: string;
+      delivery_status?: string;
+    };
+    /** @description Trạng thái outbox. */
+    TelegramTestStatusResponse: {
+      /** Format: uuid */
+      delivery_id: string;
+      status: string;
+      last_error_code: string;
+    };
+    /** @description Không nhận chat Telegram bên ngoài hay nội dung tùy ý. */
+    TelegramTestValidateRequest: {
+      /** Format: uuid */
+      idempotency_key?: string;
     };
     /**
      * @description * `blank` - blank
@@ -14309,9 +15314,8 @@ export interface components {
        *     * `SNIPPET` - Đoạn mã / Khóa
        *     * `ENV_CONFIG` - Cấu hình ENV
        *     * `OTHER` - Khác
-       * @default ACCOUNT
        */
-      category: components["schemas"]["WorkspaceVaultCategoryEnum"];
+      category?: components["schemas"]["WorkspaceVaultCategoryEnum"];
       /**
        * @description Tên đăng nhập / Prefix.
        * @default
@@ -14331,6 +15335,11 @@ export interface components {
       notes: string;
       /** @description Danh sách thẻ phân loại. */
       tags?: string[];
+      /**
+       * Format: uuid
+       * @description ID danh mục category của chủ sở hữu.
+       */
+      category_ref_id?: string | null;
     };
     /** @description Thông tin mục két sắt che toàn bộ bí mật gốc; giải mã chỉ qua `/reveal`. */
     VaultItemResponse: {
@@ -14424,6 +15433,7 @@ export interface components {
        * @default
        */
       readonly last_revealed_by_username: string | null;
+      readonly category_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
       /**
        * Thời điểm tạo
        * Format: date-time
@@ -14732,6 +15742,103 @@ export interface components {
      * @enum {string}
      */
     WorkspaceGroupToolPolicyEnum: "DISABLED" | "OWNER_ONLY" | "ALL_MEMBERS";
+    /** @description Đổi cờ sử dụng mà không thay ngữ nghĩa. */
+    WorkspaceOptionBulkUpdateValidateRequest: {
+      /** @description Id các bản ghi cần thao tác (tối đa 100). */
+      ids: string[];
+      is_active: boolean;
+    };
+    /** @description Tên có thể sửa, ngữ nghĩa được khóa từ lúc tạo. */
+    WorkspaceOptionCreateValidateRequest: {
+      name: string;
+      is_active?: boolean;
+      sort_order?: number;
+      kind: components["schemas"]["WorkspaceOptionKindEnum"];
+      semantic_code?: string;
+      /**
+       * Format: uuid
+       * @description Đầu vào tương thích cũ; danh mục dùng chung ghi nhận người tạo hiện tại.
+       */
+      owner_id?: string | null;
+    };
+    /**
+     * @description * `SUBSCRIPTION_CATEGORY` - Nhóm dịch vụ
+     *     * `ASSET_BRAND` - Hãng sản xuất
+     *     * `ASSET_CATEGORY` - Phân loại thiết bị
+     *     * `ASSET_STATUS` - Trạng thái thiết bị
+     *     * `ASSET_PURCHASE_CHANNEL` - Kênh mua
+     *     * `ASSET_WARRANTY_TYPE` - Loại bảo hành
+     *     * `VAULT_CATEGORY` - Phân loại két sắt
+     * @enum {string}
+     */
+    WorkspaceOptionKindEnum:
+      | "SUBSCRIPTION_CATEGORY"
+      | "ASSET_BRAND"
+      | "ASSET_CATEGORY"
+      | "ASSET_STATUS"
+      | "ASSET_PURCHASE_CHANNEL"
+      | "ASSET_WARRANTY_TYPE"
+      | "VAULT_CATEGORY";
+    /** @description Thông tin danh mục cá nhân, không chứa dữ liệu nhạy cảm. */
+    WorkspaceOptionResponse: {
+      /**
+       * Mã định danh
+       * Format: uuid
+       * @description Định danh UUID do hệ thống sinh, không đổi.
+       */
+      readonly id: string;
+      /**
+       * Chủ sở hữu
+       * Format: uuid
+       * @description Người sở hữu danh mục.
+       */
+      readonly owner_id: string;
+      /**
+       * Tên
+       * @description Tên hiển thị của danh mục.
+       */
+      readonly name: string;
+      /**
+       * Đang sử dụng
+       * @description Tắt để không chọn vào bản ghi mới.
+       */
+      readonly is_active: boolean;
+      /**
+       * Thứ tự
+       * @description Thứ tự hiển thị trong ô chọn.
+       */
+      readonly sort_order: number;
+      /**
+       * Nhóm danh mục
+       * @description Nhóm danh mục, không đổi sau tạo.
+       *
+       *     * `SUBSCRIPTION_CATEGORY` - Nhóm dịch vụ
+       *     * `ASSET_BRAND` - Hãng sản xuất
+       *     * `ASSET_CATEGORY` - Phân loại thiết bị
+       *     * `ASSET_STATUS` - Trạng thái thiết bị
+       *     * `ASSET_PURCHASE_CHANNEL` - Kênh mua
+       *     * `ASSET_WARRANTY_TYPE` - Loại bảo hành
+       *     * `VAULT_CATEGORY` - Phân loại két sắt
+       */
+      readonly kind: components["schemas"]["WorkspaceOptionKindEnum"];
+      /**
+       * Ý nghĩa nghiệp vụ
+       * @description Mã nền bất biến, tên có thể tùy chỉnh.
+       */
+      readonly semantic_code: string;
+      /**
+       * Thời điểm tạo
+       * Format: date-time
+       * @description Thời điểm bản ghi được tạo (tự động).
+       */
+      readonly created_at: string;
+      /**
+       * Thời điểm cập nhật
+       * Format: date-time
+       * @description Thời điểm bản ghi được sửa gần nhất (tự động).
+       */
+      readonly updated_at: string;
+    };
     /**
      * @description * `LOW` - Thấp
      *     * `MEDIUM` - Trung bình
@@ -15258,19 +16365,323 @@ export interface operations {
       };
     };
   };
-  finance_invoices_list: {
+  finance_invoice_types_list: {
     parameters: {
       query?: {
         /**
-         * @description Loại; nhiều giá trị.
+         * @description Multiple values may be separated by commas.
          *
-         *     * `WITHHOLDING_CERTIFICATE` - Chứng từ khấu trừ thuế
-         *     * `INVOICE` - Hóa đơn / invoice
-         *     * `STATEMENT` - Sao kê / bảng thanh toán
-         *     * `CONTRACT` - Hợp đồng
-         *     * `OTHER` - Khác
+         *     * `true` - true
+         *     * `false` - false
          */
-        doc_type?: ("CONTRACT" | "INVOICE" | "OTHER" | "STATEMENT" | "WITHHOLDING_CERTIFICATE")[];
+        is_active?: ("false" | "true")[];
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description Multiple values may be separated by commas. */
+        owner?: string[];
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedInvoiceTypeResponseList"];
+        };
+      };
+    };
+  };
+  finance_invoice_types_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InvoiceTypeCreateValidateRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["InvoiceTypeResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  finance_invoice_types_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["InvoiceTypeResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  finance_invoice_types_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No response body */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  finance_invoice_types_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedInvoiceTypeUpdateValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["InvoiceTypeResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  finance_invoice_types_history_list: {
+    parameters: {
+      query?: {
+        /**
+         * @description Multiple values may be separated by commas.
+         *
+         *     * `true` - true
+         *     * `false` - false
+         */
+        is_active?: ("false" | "true")[];
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description Multiple values may be separated by commas. */
+        owner?: string[];
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedCoreJournalEntryResponseList"];
+        };
+      };
+    };
+  };
+  finance_invoice_types_replace_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  finance_invoice_types_bulk_delete_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CoreBulkIdsValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  finance_invoice_types_bulk_update_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InvoiceTypeBulkUpdateValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  finance_invoices_list: {
+    parameters: {
+      query?: {
+        /** @description Loại; nhiều giá trị. */
+        doc_type?: string[];
+        /** @description Loại hóa đơn cá nhân. */
+        doc_type_ref?: string[];
         /** @description Which field to use when ordering the results. */
         ordering?: string;
         /** @description Người dùng sở hữu; nhiều giá trị. */
@@ -15433,16 +16844,10 @@ export interface operations {
   finance_invoices_history_list: {
     parameters: {
       query?: {
-        /**
-         * @description Loại; nhiều giá trị.
-         *
-         *     * `WITHHOLDING_CERTIFICATE` - Chứng từ khấu trừ thuế
-         *     * `INVOICE` - Hóa đơn / invoice
-         *     * `STATEMENT` - Sao kê / bảng thanh toán
-         *     * `CONTRACT` - Hợp đồng
-         *     * `OTHER` - Khác
-         */
-        doc_type?: ("CONTRACT" | "INVOICE" | "OTHER" | "STATEMENT" | "WITHHOLDING_CERTIFICATE")[];
+        /** @description Loại; nhiều giá trị. */
+        doc_type?: string[];
+        /** @description Loại hóa đơn cá nhân. */
+        doc_type_ref?: string[];
         /** @description Which field to use when ordering the results. */
         ordering?: string;
         /** @description Người dùng sở hữu; nhiều giá trị. */
@@ -15989,11 +17394,98 @@ export interface operations {
       };
     };
   };
+  finance_reports_export_retrieve: {
+    parameters: {
+      query: {
+        amount_status?: string;
+        currency?: string;
+        /**
+         * @description * `xlsx` - xlsx
+         *     * `docx` - docx
+         */
+        export_format: "xlsx" | "docx";
+        has_invoice?: boolean | null;
+        /** @description Tháng. */
+        month?: number | null;
+        needs_review?: boolean | null;
+        /** @description Lọc theo người dùng sở hữu (nhiều UUID phân tách dấu phẩy). */
+        owner?: string;
+        platform?: string;
+        /**
+         * @description * `PERSONAL` - PERSONAL
+         *     * `ADMIN` - ADMIN
+         */
+        scope?: "PERSONAL" | "ADMIN";
+        search?: string;
+        source?: string;
+        tax_status?: string;
+        /** @description Năm. */
+        year: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Excel */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            /** Format: binary */
+            data: string;
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            /** Format: binary */
+            data: string;
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
   finance_reports_monthly_retrieve: {
     parameters: {
       query: {
+        amount_status?: string;
+        currency?: string;
+        has_invoice?: boolean | null;
+        needs_review?: boolean | null;
         /** @description Lọc theo người dùng sở hữu (nhiều UUID phân tách dấu phẩy). */
         owner?: string;
+        platform?: string;
+        /**
+         * @description * `PERSONAL` - PERSONAL
+         *     * `ADMIN` - ADMIN
+         */
+        scope?: "PERSONAL" | "ADMIN" | null;
+        search?: string;
+        source?: string;
+        tax_status?: string;
         /** @description Năm. */
         year: number;
       };
@@ -16029,10 +17521,23 @@ export interface operations {
   finance_reports_summary_retrieve: {
     parameters: {
       query: {
+        amount_status?: string;
+        currency?: string;
+        has_invoice?: boolean | null;
         /** @description Tháng. */
         month?: number | null;
+        needs_review?: boolean | null;
         /** @description Lọc theo người dùng sở hữu (nhiều UUID phân tách dấu phẩy). */
         owner?: string;
+        platform?: string;
+        /**
+         * @description * `PERSONAL` - PERSONAL
+         *     * `ADMIN` - ADMIN
+         */
+        scope?: "PERSONAL" | "ADMIN" | null;
+        search?: string;
+        source?: string;
+        tax_status?: string;
         /** @description Năm. */
         year: number;
       };
@@ -22922,6 +24427,46 @@ export interface operations {
       };
       cookie?: never;
     };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["TelegramTestValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["TelegramTestResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  system_telegram_chats_test_status_retrieve: {
+    parameters: {
+      query: {
+        delivery_id: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
     requestBody?: never;
     responses: {
       200: {
@@ -22932,7 +24477,7 @@ export interface operations {
           "application/json": {
             /** @description Luôn true với response thành công. */
             success: boolean;
-            data: components["schemas"]["TelegramChatResponse"];
+            data: components["schemas"]["TelegramTestStatusResponse"];
             meta: {
               /** @description Id request (khớp header X-Request-ID). */
               request_id: string;
@@ -25079,6 +26624,142 @@ export interface operations {
       };
     };
   };
+  utilities_public_seo_pages_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        segment: string;
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["PublicSeoResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  utilities_public_seo_short_links_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["PublicSeoResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  "utilities_public_sitemap.xml_retrieve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/xml": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: string;
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  "utilities_public_sitemap_.xml_retrieve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: string;
+        page: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/xml": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: string;
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
   utilities_qr_codes_list: {
     parameters: {
       query?: {
@@ -25742,30 +27423,12 @@ export interface operations {
   workspace_assets_list: {
     parameters: {
       query?: {
-        /**
-         * @description Nhóm thiết bị (nhiều giá trị phân tách dấu phẩy).
-         *
-         *     * `LAPTOP` - Laptop
-         *     * `PHONE` - Điện thoại
-         *     * `TABLET` - Máy tính bảng
-         *     * `MONITOR` - Màn hình
-         *     * `PERIPHERAL` - Phụ kiện
-         *     * `AUDIO` - Âm thanh
-         *     * `NETWORK` - Thiết bị mạng
-         *     * `CAMERA` - Máy ảnh
-         *     * `OTHER` - Khác
-         */
-        category?: (
-          | "AUDIO"
-          | "CAMERA"
-          | "LAPTOP"
-          | "MONITOR"
-          | "NETWORK"
-          | "OTHER"
-          | "PERIPHERAL"
-          | "PHONE"
-          | "TABLET"
-        )[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        brand_ref?: string[];
+        /** @description Nhóm thiết bị (nhiều giá trị phân tách dấu phẩy). */
+        category?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        category_ref?: string[];
         /** @description Which field to use when ordering the results. */
         ordering?: string;
         /** @description ID chủ sở hữu (chỉ áp dụng khi có quyền manage_all). */
@@ -25774,41 +27437,20 @@ export interface operations {
         page?: number;
         /** @description Number of results to return per page. */
         page_size?: number;
-        /**
-         * @description Kênh mua hàng (nhiều giá trị phân tách dấu phẩy).
-         *
-         *     * `OFFICIAL_STORE` - Hãng chính thức
-         *     * `RETAILER` - Đại lý / Cửa hàng
-         *     * `ECOMMERCE` - Sàn TMĐT
-         *     * `SECOND_HAND` - Mua lại / Cũ
-         *     * `COMPANY` - Công ty cấp
-         *     * `GIFT` - Được tặng
-         */
-        purchase_channel?: (
-          "COMPANY" | "ECOMMERCE" | "GIFT" | "OFFICIAL_STORE" | "RETAILER" | "SECOND_HAND"
-        )[];
+        /** @description Kênh mua hàng (nhiều giá trị phân tách dấu phẩy). */
+        purchase_channel?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        purchase_channel_ref?: string[];
         /** @description A search term. */
         search?: string;
-        /**
-         * @description Trạng thái thiết bị (nhiều giá trị phân tách dấu phẩy).
-         *
-         *     * `IN_USE` - Đang dùng
-         *     * `BACKUP` - Dự phòng
-         *     * `IN_WARRANTY` - Đang bảo hành
-         *     * `IN_REPAIR` - Đang sửa chữa
-         *     * `SOLD` - Đã bán
-         *     * `BROKEN` - Đã hỏng
-         */
-        status?: ("BACKUP" | "BROKEN" | "IN_REPAIR" | "IN_USE" | "IN_WARRANTY" | "SOLD")[];
-        /**
-         * @description Loại bảo hành (nhiều giá trị phân tách dấu phẩy).
-         *
-         *     * `MANUFACTURER` - Bảo hành hãng
-         *     * `STORE` - Bảo hành cửa hàng
-         *     * `EXTENDED` - Bảo hành mở rộng
-         *     * `NONE` - Không bảo hành
-         */
-        warranty_type?: ("EXTENDED" | "MANUFACTURER" | "NONE" | "STORE")[];
+        /** @description Trạng thái thiết bị (nhiều giá trị phân tách dấu phẩy). */
+        status?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        status_ref?: string[];
+        /** @description Loại bảo hành (nhiều giá trị phân tách dấu phẩy). */
+        warranty_type?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        warranty_type_ref?: string[];
       };
       header?: never;
       path?: never;
@@ -25957,30 +27599,12 @@ export interface operations {
   workspace_assets_history_list: {
     parameters: {
       query?: {
-        /**
-         * @description Nhóm thiết bị (nhiều giá trị phân tách dấu phẩy).
-         *
-         *     * `LAPTOP` - Laptop
-         *     * `PHONE` - Điện thoại
-         *     * `TABLET` - Máy tính bảng
-         *     * `MONITOR` - Màn hình
-         *     * `PERIPHERAL` - Phụ kiện
-         *     * `AUDIO` - Âm thanh
-         *     * `NETWORK` - Thiết bị mạng
-         *     * `CAMERA` - Máy ảnh
-         *     * `OTHER` - Khác
-         */
-        category?: (
-          | "AUDIO"
-          | "CAMERA"
-          | "LAPTOP"
-          | "MONITOR"
-          | "NETWORK"
-          | "OTHER"
-          | "PERIPHERAL"
-          | "PHONE"
-          | "TABLET"
-        )[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        brand_ref?: string[];
+        /** @description Nhóm thiết bị (nhiều giá trị phân tách dấu phẩy). */
+        category?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        category_ref?: string[];
         /** @description Which field to use when ordering the results. */
         ordering?: string;
         /** @description ID chủ sở hữu (chỉ áp dụng khi có quyền manage_all). */
@@ -25989,41 +27613,20 @@ export interface operations {
         page?: number;
         /** @description Number of results to return per page. */
         page_size?: number;
-        /**
-         * @description Kênh mua hàng (nhiều giá trị phân tách dấu phẩy).
-         *
-         *     * `OFFICIAL_STORE` - Hãng chính thức
-         *     * `RETAILER` - Đại lý / Cửa hàng
-         *     * `ECOMMERCE` - Sàn TMĐT
-         *     * `SECOND_HAND` - Mua lại / Cũ
-         *     * `COMPANY` - Công ty cấp
-         *     * `GIFT` - Được tặng
-         */
-        purchase_channel?: (
-          "COMPANY" | "ECOMMERCE" | "GIFT" | "OFFICIAL_STORE" | "RETAILER" | "SECOND_HAND"
-        )[];
+        /** @description Kênh mua hàng (nhiều giá trị phân tách dấu phẩy). */
+        purchase_channel?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        purchase_channel_ref?: string[];
         /** @description A search term. */
         search?: string;
-        /**
-         * @description Trạng thái thiết bị (nhiều giá trị phân tách dấu phẩy).
-         *
-         *     * `IN_USE` - Đang dùng
-         *     * `BACKUP` - Dự phòng
-         *     * `IN_WARRANTY` - Đang bảo hành
-         *     * `IN_REPAIR` - Đang sửa chữa
-         *     * `SOLD` - Đã bán
-         *     * `BROKEN` - Đã hỏng
-         */
-        status?: ("BACKUP" | "BROKEN" | "IN_REPAIR" | "IN_USE" | "IN_WARRANTY" | "SOLD")[];
-        /**
-         * @description Loại bảo hành (nhiều giá trị phân tách dấu phẩy).
-         *
-         *     * `MANUFACTURER` - Bảo hành hãng
-         *     * `STORE` - Bảo hành cửa hàng
-         *     * `EXTENDED` - Bảo hành mở rộng
-         *     * `NONE` - Không bảo hành
-         */
-        warranty_type?: ("EXTENDED" | "MANUFACTURER" | "NONE" | "STORE")[];
+        /** @description Trạng thái thiết bị (nhiều giá trị phân tách dấu phẩy). */
+        status?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        status_ref?: string[];
+        /** @description Loại bảo hành (nhiều giá trị phân tách dấu phẩy). */
+        warranty_type?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        warranty_type_ref?: string[];
       };
       header?: never;
       path: {
@@ -26415,6 +28018,67 @@ export interface operations {
             /** @description Luôn true với response thành công. */
             success: boolean;
             data: components["schemas"]["WorkspaceCalendarResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_calendar_convert_date_retrieve: {
+    parameters: {
+      query: {
+        /**
+         * @description * `SOLAR` - Dương lịch
+         *     * `LUNAR` - Âm lịch Việt Nam
+         */
+        calendar_type: "SOLAR" | "LUNAR";
+        due_date?: string;
+        lunar_day?: number;
+        lunar_is_leap_month?: boolean;
+        /**
+         * @description * `LEAP_ONLY` - Chỉ năm có đúng tháng nhuận
+         *     * `REGULAR_FALLBACK` - Dùng tháng thường khi không có tháng nhuận
+         */
+        lunar_leap_policy?: "LEAP_ONLY" | "REGULAR_FALLBACK";
+        /**
+         * @description * `LAST_DAY` - Ngày cuối tháng
+         *     * `SKIP` - Bỏ qua kỳ đó
+         */
+        lunar_missing_day_policy?: "LAST_DAY" | "SKIP";
+        lunar_month?: number;
+        lunar_year?: number;
+        /**
+         * @description * `NONE` - Không lặp
+         *     * `DAILY` - Hàng ngày
+         *     * `WEEKLY` - Hàng tuần
+         *     * `MONTHLY` - Hàng tháng
+         *     * `YEARLY` - Hàng năm
+         */
+        recurrence?: "NONE" | "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CalendarConvertDateResponse"];
             meta: {
               /** @description Id request (khớp header X-Request-ID). */
               request_id: string;
@@ -27209,6 +28873,316 @@ export interface operations {
       };
     };
   };
+  workspace_subscription_providers_list: {
+    parameters: {
+      query?: {
+        /**
+         * @description Multiple values may be separated by commas.
+         *
+         *     * `true` - true
+         *     * `false` - false
+         */
+        is_active?: ("false" | "true")[];
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description Multiple values may be separated by commas. */
+        owner?: string[];
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedSubscriptionProviderResponseList"];
+        };
+      };
+    };
+  };
+  workspace_subscription_providers_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubscriptionProviderCreateValidateRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["SubscriptionProviderResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_subscription_providers_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["SubscriptionProviderResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_subscription_providers_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No response body */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  workspace_subscription_providers_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedSubscriptionProviderUpdateValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["SubscriptionProviderResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_subscription_providers_history_list: {
+    parameters: {
+      query?: {
+        /**
+         * @description Multiple values may be separated by commas.
+         *
+         *     * `true` - true
+         *     * `false` - false
+         */
+        is_active?: ("false" | "true")[];
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description Multiple values may be separated by commas. */
+        owner?: string[];
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedCoreJournalEntryResponseList"];
+        };
+      };
+    };
+  };
+  workspace_subscription_providers_replace_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_subscription_providers_bulk_delete_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CoreBulkIdsValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_subscription_providers_bulk_update_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubscriptionProviderBulkUpdateValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
   workspace_subscriptions_list: {
     parameters: {
       query?: {
@@ -27232,19 +29206,10 @@ export interface operations {
         billing_cycle?: (
           "CUSTOM_DAYS" | "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "WEEKLY" | "YEARLY"
         )[];
-        /**
-         * @description Nhóm dịch vụ (DOMAIN, HOSTING_VPS, SAAS_TOOL...).
-         *
-         *     * `DOMAIN` - Tên miền
-         *     * `HOSTING_VPS` - Hosting / VPS
-         *     * `SAAS_TOOL` - Công cụ SaaS / AI
-         *     * `ENTERTAINMENT` - Giải trí
-         *     * `TELECOM` - Viễn thông / Internet
-         *     * `OTHER` - Khác
-         */
-        category?: (
-          "DOMAIN" | "ENTERTAINMENT" | "HOSTING_VPS" | "OTHER" | "SAAS_TOOL" | "TELECOM"
-        )[];
+        /** @description Nhóm dịch vụ (DOMAIN, HOSTING_VPS, SAAS_TOOL...). */
+        category?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        category_ref?: string[];
         /**
          * @description Đang theo dõi (`true`/`false`).
          *
@@ -27260,6 +29225,8 @@ export interface operations {
         page?: number;
         /** @description Number of results to return per page. */
         page_size?: number;
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        provider_ref?: string[];
         /** @description A search term. */
         search?: string;
       };
@@ -27430,19 +29397,10 @@ export interface operations {
         billing_cycle?: (
           "CUSTOM_DAYS" | "MONTHLY" | "QUARTERLY" | "SEMI_ANNUAL" | "WEEKLY" | "YEARLY"
         )[];
-        /**
-         * @description Nhóm dịch vụ (DOMAIN, HOSTING_VPS, SAAS_TOOL...).
-         *
-         *     * `DOMAIN` - Tên miền
-         *     * `HOSTING_VPS` - Hosting / VPS
-         *     * `SAAS_TOOL` - Công cụ SaaS / AI
-         *     * `ENTERTAINMENT` - Giải trí
-         *     * `TELECOM` - Viễn thông / Internet
-         *     * `OTHER` - Khác
-         */
-        category?: (
-          "DOMAIN" | "ENTERTAINMENT" | "HOSTING_VPS" | "OTHER" | "SAAS_TOOL" | "TELECOM"
-        )[];
+        /** @description Nhóm dịch vụ (DOMAIN, HOSTING_VPS, SAAS_TOOL...). */
+        category?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        category_ref?: string[];
         /**
          * @description Đang theo dõi (`true`/`false`).
          *
@@ -27458,6 +29416,8 @@ export interface operations {
         page?: number;
         /** @description Number of results to return per page. */
         page_size?: number;
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        provider_ref?: string[];
         /** @description A search term. */
         search?: string;
       };
@@ -27592,17 +29552,10 @@ export interface operations {
   workspace_vault_items_list: {
     parameters: {
       query?: {
-        /**
-         * @description Phân loại bí mật (SERVER, API_KEY, ACCOUNT...).
-         *
-         *     * `SERVER` - Máy chủ / SSH
-         *     * `API_KEY` - API Key
-         *     * `ACCOUNT` - Tài khoản
-         *     * `SNIPPET` - Đoạn mã / Khóa
-         *     * `ENV_CONFIG` - Cấu hình ENV
-         *     * `OTHER` - Khác
-         */
-        category?: ("ACCOUNT" | "API_KEY" | "ENV_CONFIG" | "OTHER" | "SERVER" | "SNIPPET")[];
+        /** @description Phân loại bí mật (SERVER, API_KEY, ACCOUNT...). */
+        category?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        category_ref?: string[];
         /** @description Which field to use when ordering the results. */
         ordering?: string;
         /** @description ID chủ sở hữu (chỉ áp dụng khi có quyền manage_all). */
@@ -27761,17 +29714,10 @@ export interface operations {
   workspace_vault_items_history_list: {
     parameters: {
       query?: {
-        /**
-         * @description Phân loại bí mật (SERVER, API_KEY, ACCOUNT...).
-         *
-         *     * `SERVER` - Máy chủ / SSH
-         *     * `API_KEY` - API Key
-         *     * `ACCOUNT` - Tài khoản
-         *     * `SNIPPET` - Đoạn mã / Khóa
-         *     * `ENV_CONFIG` - Cấu hình ENV
-         *     * `OTHER` - Khác
-         */
-        category?: ("ACCOUNT" | "API_KEY" | "ENV_CONFIG" | "OTHER" | "SERVER" | "SNIPPET")[];
+        /** @description Phân loại bí mật (SERVER, API_KEY, ACCOUNT...). */
+        category?: string[];
+        /** @description Danh mục cá nhân, nhận nhiều UUID. */
+        category_ref?: string[];
         /** @description Which field to use when ordering the results. */
         ordering?: string;
         /** @description ID chủ sở hữu (chỉ áp dụng khi có quyền manage_all). */
@@ -28131,6 +30077,356 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["CoreBulkIdsValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_workspace_options_list: {
+    parameters: {
+      query?: {
+        /**
+         * @description Multiple values may be separated by commas.
+         *
+         *     * `true` - true
+         *     * `false` - false
+         */
+        is_active?: ("false" | "true")[];
+        /**
+         * @description Multiple values may be separated by commas.
+         *
+         *     * `SUBSCRIPTION_CATEGORY` - Nhóm dịch vụ
+         *     * `ASSET_BRAND` - Hãng sản xuất
+         *     * `ASSET_CATEGORY` - Phân loại thiết bị
+         *     * `ASSET_STATUS` - Trạng thái thiết bị
+         *     * `ASSET_PURCHASE_CHANNEL` - Kênh mua
+         *     * `ASSET_WARRANTY_TYPE` - Loại bảo hành
+         *     * `VAULT_CATEGORY` - Phân loại két sắt
+         */
+        kind?: (
+          | "ASSET_BRAND"
+          | "ASSET_CATEGORY"
+          | "ASSET_PURCHASE_CHANNEL"
+          | "ASSET_STATUS"
+          | "ASSET_WARRANTY_TYPE"
+          | "SUBSCRIPTION_CATEGORY"
+          | "VAULT_CATEGORY"
+        )[];
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description Multiple values may be separated by commas. */
+        owner?: string[];
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedWorkspaceOptionResponseList"];
+        };
+      };
+    };
+  };
+  workspace_workspace_options_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WorkspaceOptionCreateValidateRequest"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["WorkspaceOptionResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_workspace_options_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["WorkspaceOptionResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_workspace_options_destroy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No response body */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  workspace_workspace_options_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedWorkspaceOptionUpdateValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["WorkspaceOptionResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_workspace_options_history_list: {
+    parameters: {
+      query?: {
+        /**
+         * @description Multiple values may be separated by commas.
+         *
+         *     * `true` - true
+         *     * `false` - false
+         */
+        is_active?: ("false" | "true")[];
+        /**
+         * @description Multiple values may be separated by commas.
+         *
+         *     * `SUBSCRIPTION_CATEGORY` - Nhóm dịch vụ
+         *     * `ASSET_BRAND` - Hãng sản xuất
+         *     * `ASSET_CATEGORY` - Phân loại thiết bị
+         *     * `ASSET_STATUS` - Trạng thái thiết bị
+         *     * `ASSET_PURCHASE_CHANNEL` - Kênh mua
+         *     * `ASSET_WARRANTY_TYPE` - Loại bảo hành
+         *     * `VAULT_CATEGORY` - Phân loại két sắt
+         */
+        kind?: (
+          | "ASSET_BRAND"
+          | "ASSET_CATEGORY"
+          | "ASSET_PURCHASE_CHANNEL"
+          | "ASSET_STATUS"
+          | "ASSET_WARRANTY_TYPE"
+          | "SUBSCRIPTION_CATEGORY"
+          | "VAULT_CATEGORY"
+        )[];
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description Multiple values may be separated by commas. */
+        owner?: string[];
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedCoreJournalEntryResponseList"];
+        };
+      };
+    };
+  };
+  workspace_workspace_options_replace_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_workspace_options_bulk_delete_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CoreBulkIdsValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["CoreBulkResultResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_workspace_options_bulk_update_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WorkspaceOptionBulkUpdateValidateRequest"];
       };
     };
     responses: {

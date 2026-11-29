@@ -17,6 +17,7 @@ import { RadioGroupField } from "@/shares/components/common/radio-group-field";
 import { SelectField } from "@/shares/components/common/select-field";
 import { Textarea } from "@/shares/components/ui/textarea";
 
+import { PlatformSelect } from "../platform/platform-select";
 import { useFinanceRoutes } from "../../hooks/use-finance-routes";
 import type { Income } from "../../types/income.types";
 import { useIncomeForm } from "./hooks/use-income-form";
@@ -204,11 +205,15 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
               description={t("fields.platformHint")}
             >
               {(field) => (
-                <SelectField
-                  options={[{ value: "", label: t("autoDetect") }, ...state.platformOptions]}
+                <PlatformSelect
+                  id={field.id}
+                  label={t("fields.platform")}
+                  emptyLabel={t("autoDetect")}
                   value={field.value}
                   onValueChange={state.onPlatformChange}
+                  ownerId={income?.ownerId}
                   disabled={locked}
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>

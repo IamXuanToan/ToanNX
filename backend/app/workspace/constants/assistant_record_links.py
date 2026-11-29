@@ -58,9 +58,28 @@ ASSISTANT_RECORD_LINKS: dict[str, AssistantRecordLink] = {
     "update_my_profile": _PROFILE,
 }
 
+_WORKSPACE_OPTION = AssistantRecordLink(
+    "workspace_option", "danh mục cá nhân", "/ca-nhan/thiet-bi", "update_my_record", "record_id"
+)
+_SUBSCRIPTION_PROVIDER = AssistantRecordLink(
+    "subscription_provider", "nhà cung cấp dịch vụ", "/ca-nhan/dich-vu", "update_my_record", "record_id"
+)
+_INVOICE_TYPE = AssistantRecordLink(
+    "invoice_type", "loại hóa đơn", "/ca-nhan/tai-chinh/hoa-don", "update_my_record", "record_id"
+)
+
 # Tool chung `update_my_record`: thẻ lấy theo `resource` trong kết quả.
 GENERIC_RECORD_LINKS: dict[str, AssistantRecordLink] = {
-    link.card_type: link for link in (_INVOICE, _PLATFORM, _DONATION, _FILE)
+    link.card_type: link
+    for link in (
+        _INVOICE,
+        _PLATFORM,
+        _DONATION,
+        _FILE,
+        _WORKSPACE_OPTION,
+        _SUBSCRIPTION_PROVIDER,
+        _INVOICE_TYPE,
+    )
 }
 
 # Tra theo loại thẻ (dùng khi nhắc lại bản ghi vừa thao tác cho model).

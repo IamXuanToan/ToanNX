@@ -64,8 +64,14 @@ export function useFinanceDashboard(options?: { enabled?: boolean }) {
     replaceUrl(year, nextOwner);
   };
   const ownerQuery = isPortal ? personalOwnerId : owner.length ? owner.join(",") : null;
-  const monthly = useReportMonthly(year, ownerQuery, { enabled: scopeReady && enabled });
-  const summary = useReportSummary(year, null, ownerQuery, { enabled: scopeReady && enabled });
+  const monthly = useReportMonthly(year, ownerQuery, {
+    enabled: scopeReady && enabled,
+    filters: { scope: isPortal ? "PERSONAL" : undefined },
+  });
+  const summary = useReportSummary(year, null, ownerQuery, {
+    enabled: scopeReady && enabled,
+    filters: { scope: isPortal ? "PERSONAL" : undefined },
+  });
   const monthLabel = (month: number) =>
     format.dateTime(new Date(year, month - 1, 1), { month: "short" });
   const points = monthly.data ? buildMonthSeries(monthly.data, monthLabel) : [];

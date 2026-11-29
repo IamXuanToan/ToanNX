@@ -204,7 +204,7 @@
   "mobileNavAria": "Mobile navigation bar",
   "donations": {
     "badge": "Personal Area",
-    "title": "Your Donations & Support Analytics",
+    "title": "Donations",
     "subtitle": "Track donations from friends, readers, and supporters via SePay QR codes on your Donate pages.",
     "totalReceivedLabel": "Total received",
     "totalReceivedHint": "{count} donations from supporters",
@@ -222,6 +222,10 @@
     "fromDatePlaceholder": "Pick start date",
     "toDateLabel": "To:",
     "toDatePlaceholder": "Pick end date",
-    "resetRange": "Reset"
+    "resetRange": "Reset",
+    "totalAmount": "Donation amount",
+    "totalCount": "Donations",
+    "hiddenCount": "Hidden comments",
+    "censoredCount": "Comments to review"
   }
 }

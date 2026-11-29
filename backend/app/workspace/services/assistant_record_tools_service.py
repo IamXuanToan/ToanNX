@@ -13,6 +13,7 @@ from typing import Any
 from django.db.models import Q
 
 from app.finance.services.invoice_service import InvoiceService
+from app.finance.services.invoice_type_service import InvoiceTypeService
 from app.finance.services.platform_service import PlatformService
 from app.system.services.attachment_service import AttachmentService
 from app.utilities.services.donation_transaction_service import DonationTransactionService
@@ -20,6 +21,8 @@ from app.utilities.services.page_path_service import PagePathService
 from app.workspace.constants.assistant_record_resources import ASSISTANT_RECORD_RESOURCES
 from app.workspace.constants.workspace_defaults import AI_TOOL_ITEM_LIMIT
 from app.workspace.services.subscription_payment_service import SubscriptionPaymentService
+from app.workspace.services.subscription_provider_service import SubscriptionProviderService
+from app.workspace.services.workspace_option_service import WorkspaceOptionService
 from app.workspace.types.assistant_record_resource import AssistantRecordResource
 
 
@@ -36,6 +39,9 @@ class AssistantRecordToolsService:
         page_path_service: PagePathService | None = None,
     ) -> None:
         """Khởi tạo service của từng tài nguyên trong registry (tên thuộc tính khớp `service_attr`)."""
+        self.workspace_option_service = WorkspaceOptionService()
+        self.subscription_provider_service = SubscriptionProviderService()
+        self.invoice_type_service = InvoiceTypeService()
         self.invoice_service = invoice_service or InvoiceService()
         self.platform_service = platform_service or PlatformService()
         self.donation_service = donation_service or DonationTransactionService()

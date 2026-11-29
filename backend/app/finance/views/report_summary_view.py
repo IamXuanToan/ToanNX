@@ -39,6 +39,7 @@ class ReportSummaryView(CoreApiView):
                     validated_data["year"],
                     validated_data["month"],
                     validated_data.get("owner"),
+                    filters=validated_data,
                 )
             ).data
         )

@@ -125,7 +125,12 @@
       "warrantyNote": "Ghi chú bảo hành",
       "notes": "Ghi chú thêm",
       "warrantyClaimCount": "Lượt bảo hành",
-      "openClaimCount": "Phiếu đang mở"
+      "openClaimCount": "Phiếu đang mở",
+      "brandRef": "Hãng sản xuất",
+      "categoryRef": "Phân loại",
+      "statusRef": "Trạng thái",
+      "purchaseChannelRef": "Kênh mua",
+      "warrantyTypeRef": "Loại bảo hành"
     },
     "categories": {
       "LAPTOP": "Laptop",
@@ -248,7 +253,9 @@
       "paymentMethod": "Phương thức thanh toán",
       "manageUrl": "Trang quản lý dịch vụ",
       "isActive": "Đang theo dõi",
-      "notes": "Ghi chú"
+      "notes": "Ghi chú",
+      "providerRef": "Nhà cung cấp",
+      "categoryRef": "Nhóm dịch vụ"
     },
     "renewFields": {
       "paidOn": "Ngày thanh toán",
@@ -313,7 +320,8 @@
       "url": "Đường dẫn đăng nhập",
       "tags": "Nhãn",
       "notes": "Ghi chú",
-      "lastRevealedAt": "Lần giải mã gần nhất"
+      "lastRevealedAt": "Lần giải mã gần nhất",
+      "categoryRef": "Phân loại"
     },
     "categories": {
       "SERVER": "Máy chủ / SSH",
@@ -348,7 +356,14 @@
       "isCompleted": "Đã hoàn thành",
       "completedAt": "Hoàn thành lúc",
       "recurrence": "Lặp lại",
-      "topic": "Chủ đề"
+      "topic": "Chủ đề",
+      "calendarType": "Loại lịch",
+      "lunarDay": "Ngày âm",
+      "lunarMonth": "Tháng âm",
+      "lunarYear": "Năm âm",
+      "lunarIsLeapMonth": "Tháng nhuận",
+      "lunarMissingDayPolicy": "Xử lý ngày không tồn tại",
+      "lunarLeapPolicy": "Lặp từ tháng nhuận"
     },
     "topicPlaceholder": "Chọn chủ đề...",
     "topicNone": "Không chọn chủ đề",
@@ -394,6 +409,39 @@
       "WEEKLY": "Hàng tuần",
       "MONTHLY": "Hàng tháng",
       "YEARLY": "Hàng năm"
+    },
+    "lunar": {
+      "calendarType": "Loại lịch",
+      "solar": "Dương lịch",
+      "lunar": "Âm lịch Việt Nam (UTC+7)",
+      "day": "Ngày âm",
+      "month": "Tháng âm",
+      "year": "Năm âm",
+      "leapMonth": "Tháng nhuận",
+      "converting": "Đang đổi sang ngày dương…",
+      "solarEquivalent": "Ngày dương tương ứng: {date}",
+      "enterDate": "Nhập đủ ngày âm để xem ngày dương tương ứng.",
+      "invalidDate": "Ngày âm hoặc tháng nhuận không tồn tại. Kiểm tra lại ngày, tháng và năm.",
+      "missingDayPolicy": "Khi tháng chỉ có 29 ngày",
+      "lastDay": "Nhắc vào ngày cuối tháng",
+      "skip": "Bỏ qua kỳ không có ngày này",
+      "leapPolicy": "Lặp hàng năm từ tháng nhuận",
+      "leapOnly": "Chỉ năm có đúng tháng nhuận",
+      "regularFallback": "Dùng tháng thường nếu không có tháng nhuận",
+      "time": "Giờ nhắc",
+      "recurrenceHint": "Lịch lặp tính cả tháng thường và tháng nhuận cùng số. Ngày 30 gặp tháng chỉ có 29 ngày sẽ nhắc vào ngày cuối tháng. Hỗ trợ ngày dương 1900–2100."
+    },
+    "calendarTypes": {
+      "SOLAR": "Dương lịch",
+      "LUNAR": "Âm lịch Việt Nam"
+    },
+    "missingDayPolicies": {
+      "LAST_DAY": "Ngày cuối tháng",
+      "SKIP": "Bỏ qua kỳ"
+    },
+    "leapPolicies": {
+      "LEAP_ONLY": "Chỉ năm có tháng nhuận tương ứng",
+      "REGULAR_FALLBACK": "Dùng tháng thường nếu không có tháng nhuận"
     }
   },
   "assistant": {
@@ -576,6 +624,26 @@
       "warrantyAlertDays": "Cảnh báo hết bảo hành trước",
       "subscriptionDefaultAlertDays": "Cảnh báo gia hạn dịch vụ trước",
       "telegramAllowedChatIds": "Nơi nhận Telegram được phép"
+    }
+  },
+  "lookups": {
+    "fields": {
+      "name": "Tên danh mục",
+      "kind": "Nhóm danh mục",
+      "semanticCode": "Ý nghĩa nghiệp vụ",
+      "isActive": "Đang sử dụng",
+      "sortOrder": "Thứ tự",
+      "defaultManageUrl": "Trang quản lý dịch vụ",
+      "owner": "Chủ sở hữu"
+    },
+    "kinds": {
+      "SUBSCRIPTION_CATEGORY": "Nhóm dịch vụ",
+      "ASSET_BRAND": "Hãng sản xuất",
+      "ASSET_CATEGORY": "Loại thiết bị",
+      "ASSET_STATUS": "Trạng thái thiết bị",
+      "ASSET_PURCHASE_CHANNEL": "Kênh mua",
+      "ASSET_WARRANTY_TYPE": "Loại bảo hành",
+      "VAULT_CATEGORY": "Phân loại két sắt"
     }
   }
 }

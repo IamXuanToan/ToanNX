@@ -29,6 +29,7 @@ export const settingService = {
   async getPublicSettings(signal?: AbortSignal): Promise<PublicSettings> {
     const res = await apiClient.get<PublicSettings>(SYSTEM_API_ENDPOINTS.publicSettings, {
       signal,
+      opaqueKeys: ["settings"],
     });
     return res.data;
   },

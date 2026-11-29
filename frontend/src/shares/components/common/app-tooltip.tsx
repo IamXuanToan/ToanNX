@@ -23,6 +23,7 @@ export function AppTooltip({
   align = "center",
   delayDuration = 150,
   disabled = false,
+  suppressContent = false,
   className,
 }: {
   content?: ReactNode;
@@ -31,6 +32,8 @@ export function AppTooltip({
   align?: "start" | "center" | "end";
   delayDuration?: number;
   disabled?: boolean;
+  /** Ẩn nội dung nhưng giữ nguyên trigger, tránh mất pointer capture khi kéo thả. */
+  suppressContent?: boolean;
   className?: string;
 }) {
   if (disabled || content === undefined || content === null || content === "") {
@@ -41,7 +44,7 @@ export function AppTooltip({
     <TooltipProvider delayDuration={delayDuration}>
       <Tooltip>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent side={side} align={align} className={className}>
+        <TooltipContent side={side} align={align} className={className} hidden={suppressContent}>
           {content}
         </TooltipContent>
       </Tooltip>

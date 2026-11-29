@@ -20,6 +20,7 @@ from app.core.services.core_crud_service import CoreCrudService
 from app.core.storage.r2_usage_service import R2UsageService
 from app.system.constants.attachment_error_code import AttachmentErrorCode
 from app.system.constants.notification_defaults import STORAGE_WARNING_PERCENT
+from app.system.constants.setting_cache import PUBLIC_SETTING_CACHE_NAMESPACE
 from app.system.constants.storage_cache import (
     STORAGE_USAGE_CACHE_KEY,
     STORAGE_USAGE_CACHE_TTL_SECONDS,
@@ -349,6 +350,7 @@ class AttachmentService(CoreCrudService[Attachment, AttachmentRepository]):
                 raise
             transaction.on_commit(lambda: self.storage_service.delete(source_visibility, old_name))
             self.invalidate_storage_usage_cache()
+            self._invalidate_public_avatar()
         return updated
 
     # ==================================================================
@@ -384,6 +386,12 @@ class AttachmentService(CoreCrudService[Attachment, AttachmentRepository]):
         self.repository.mark_purged([instance.pk], timezone.now())
         self.storage_service.delete(visibility, file_name)
         self.invalidate_storage_usage_cache()
+        self._invalidate_public_avatar()
+
+    def _invalidate_public_avatar(self) -> None:
+        """Ảnh FAB đã bị xóa/chuyển riêng tư phải biến mất khỏi cache cấu hình sau commit."""
+        if self.cache_service.enabled:
+            transaction.on_commit(lambda: self.cache_service.bump_namespace(PUBLIC_SETTING_CACHE_NAMESPACE))
 
     @transaction.atomic
     def replace_content(self, actor: Any, attachment_id: Any, content: bytes, name: str) -> Attachment:

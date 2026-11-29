@@ -1,3 +1,4 @@
+import type { ApiModel } from "@/shares/types/api-schema";
 import type { Attachment } from "@/modules/system/types/attachment.types";
 import type { ListParams } from "@/shares/types/api.types";
 
@@ -15,6 +16,11 @@ export type AssetWarrantyType = (typeof ASSET_WARRANTY_TYPES)[number];
 
 /** Thiết bị cá nhân (khớp `AssetResponse`). */
 export type Asset = {
+  brandRef?: ApiModel<"WorkspaceOptionResponse"> | null;
+  categoryRef?: ApiModel<"WorkspaceOptionResponse"> | null;
+  statusRef?: ApiModel<"WorkspaceOptionResponse"> | null;
+  purchaseChannelRef?: ApiModel<"WorkspaceOptionResponse"> | null;
+  warrantyTypeRef?: ApiModel<"WorkspaceOptionResponse"> | null;
   id: string;
   ownerId: string;
   ownerEmail: string;
@@ -62,6 +68,11 @@ export type Asset = {
 
 /** Đầu vào tạo/cập nhật Thiết bị. */
 export type AssetInput = {
+  brandRefId?: string | null;
+  categoryRefId?: string | null;
+  statusRefId?: string | null;
+  purchaseChannelRefId?: string | null;
+  warrantyTypeRefId?: string | null;
   name: string;
   brand?: string;
   modelCode?: string;
@@ -92,6 +103,7 @@ export type AssetInput = {
 
 /** Bộ lọc danh sách Thiết bị. */
 export type AssetFilters = ListParams & {
+  brandRef?: string;
   category?: readonly string[];
   status?: readonly string[];
   warrantyType?: readonly string[];

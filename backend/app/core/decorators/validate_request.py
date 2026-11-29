@@ -15,21 +15,24 @@ def post(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse
 
 from collections.abc import Callable
 from functools import wraps
-from typing import Any
+from typing import Any, TypeVar
 
+from django.http import HttpResponseBase
 from drf_spectacular.utils import extend_schema
 from rest_framework.request import Request
-from rest_framework.response import Response
 
 from app.core.serializers.core_validate_serializer import CoreValidateSerializer
 
 _QUERY_METHODS = frozenset({"GET", "DELETE", "HEAD"})
 _QUERY_METHOD_NAMES = frozenset(method.lower() for method in _QUERY_METHODS)
 
-ViewMethod = Callable[..., Response]
+ResponseT = TypeVar("ResponseT", bound=HttpResponseBase)
+ViewMethod = Callable[..., ResponseT]
 
 
-def validate_request(serializer_class: type[CoreValidateSerializer]) -> Callable[[ViewMethod], ViewMethod]:
+def validate_request(
+    serializer_class: type[CoreValidateSerializer],
+) -> Callable[[ViewMethod[ResponseT]], ViewMethod[ResponseT]]:
     """Tạo decorator validate input bằng serializer.
 
     Args:
@@ -39,9 +42,9 @@ def validate_request(serializer_class: type[CoreValidateSerializer]) -> Callable
         Decorator cho method của view.
     """
 
-    def decorator(view_method: ViewMethod) -> ViewMethod:
+    def decorator(view_method: ViewMethod[ResponseT]) -> ViewMethod[ResponseT]:
         @wraps(view_method)
-        def wrapper(self: Any, request: Request, *args: Any, **kwargs: Any) -> Response:
+        def wrapper(self: Any, request: Request, *args: Any, **kwargs: Any) -> ResponseT:
             source = request.query_params if request.method in _QUERY_METHODS else request.data
             validated_data = serializer_class.validate_data(source)
             return view_method(self, request, *args, validated_data=validated_data, **kwargs)

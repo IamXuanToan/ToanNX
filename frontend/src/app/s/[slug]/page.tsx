@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { createPublicPageMetadata } from "@/modules/utilities/lib/public-page-metadata";
 
 import { ShortLinkLandingView } from "@/modules/utilities/views/short-link/short-link-landing-view";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const generateMetadata = createPublicPageMetadata("short-links");
 
 /**
  * `/s/{slug}` hiển thị trang trung gian gọi API công khai phía client qua React Query.

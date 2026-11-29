@@ -21,7 +21,7 @@ export function FinanceTaxChart({ points }: { points: MonthPoint[] }) {
   const numberLocale = getNumberLocale(locale);
   const config = { tax: { label: t("kpi.tax"), color: "var(--chart-5)" } } satisfies ChartConfig;
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t("charts.tax")}</CardTitle>
       </CardHeader>

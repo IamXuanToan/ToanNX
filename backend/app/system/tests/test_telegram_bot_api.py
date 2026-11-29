@@ -113,7 +113,7 @@ def test_register_verify_admin_manage_all_and_delivery_uses_env_bot(
         )
         NotificationService().dispatch_pending()
     assert send.call_args.args[0] == "123:SECRET-TOKEN"
-    assert NotificationDelivery.objects.get().status == "SENT"
+    assert NotificationDelivery.objects.get(notification__dedup_key="k1").status == "SENT"
 
     # Tắt bot ENV -> dispatch bỏ qua sạch
     settings.TELEGRAM_BOT_TOKEN = ""

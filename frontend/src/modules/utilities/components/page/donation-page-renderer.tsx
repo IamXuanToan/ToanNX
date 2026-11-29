@@ -1,5 +1,8 @@
 "use client";
 
+import { PublicPageAvatar } from "./public-page-avatar";
+import { PublicPageFooter } from "./public-page-footer";
+
 import Image from "next/image";
 import { Check, Copy, CreditCard, QrCode } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -230,6 +233,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
     appearance,
     surfaceClass,
     hoverClass,
+    entranceClass,
     containerWidthClass,
     cardRadiusClass,
     customStyle,
@@ -355,9 +359,9 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
           )}
         >
           {avatarUrl ? (
-            <div
+            <PublicPageAvatar
               className={cn(
-                "bg-card relative z-20 mb-3 shrink-0 overflow-hidden",
+                "bg-card relative z-20 mb-3 shrink-0",
                 appearance.avatarSize === "sm"
                   ? "size-16 sm:size-20"
                   : appearance.avatarSize === "lg"
@@ -375,16 +379,10 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                     : "ring-primary/25 shadow-xl ring-4",
                 coverUrl && appearance.headerLayout !== "hero_card" && "-mt-12 sm:-mt-16",
               )}
-            >
-              <Image
-                src={normalizeMediaUrl(avatarUrl)}
-                alt={page.title}
-                fill
-                sizes="112px"
-                unoptimized
-                className="object-cover"
-              />
-            </div>
+              src={normalizeMediaUrl(avatarUrl)}
+              alt={page.title}
+              showBadge={appearance.showVerifiedBadge}
+            />
           ) : null}
 
           {appearance.statusPill ? (
@@ -410,6 +408,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
             "shadow-primary/5 p-4 shadow-xl sm:p-6",
             surfaceClass,
             hoverClass,
+            entranceClass,
             cardRadiusClass,
           )}
         >
@@ -665,6 +664,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                             onClick={() => handleSelectPresetAmount(opt.amount, noteTitle)}
                             className={cn(
                               "border-border/80 group hover:border-primary/50 relative flex h-auto min-h-13.5 w-full max-w-full min-w-0 flex-col items-center justify-center overflow-hidden px-2.5 py-2 text-center whitespace-normal shadow-2xs transition-all duration-200 hover:shadow-xs",
+                              hoverClass,
                               buttonStyle === "pill" ? "rounded-full px-3.5" : "rounded-2xl px-2.5",
                               isOddLast && "min-[360px]:col-span-2",
                               isSelected && "border-primary ring-primary/30 shadow-sm ring-2",
@@ -710,6 +710,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
           )}
         />
       </div>
+      <PublicPageFooter variant={appearance.footerStyle} />
     </main>
   );
 }

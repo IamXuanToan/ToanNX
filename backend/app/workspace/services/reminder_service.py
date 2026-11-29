@@ -14,6 +14,7 @@ from app.workspace.models.reminder import Reminder
 from app.workspace.permissions.reminder_permission import ReminderPermission
 from app.workspace.repositories.reminder_repository import ReminderRepository
 from app.workspace.repositories.reminder_topic_repository import ReminderTopicRepository
+from app.workspace.services.lunar_calendar_service import LunarCalendarService
 from app.workspace.services.workspace_alerts_cache_service import WorkspaceAlertsCacheService
 from app.workspace.services.workspace_timezone_service import WorkspaceTimezoneService
 from app.workspace.utils.date_math import add_months_clamped
@@ -38,11 +39,13 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
         self.topic_repository = topic_repository or ReminderTopicRepository()
         self.alerts_cache_service = alerts_cache_service or WorkspaceAlertsCacheService()
         self.tz_service = tz_service or WorkspaceTimezoneService()
+        self.lunar_calendar_service = LunarCalendarService()
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> Reminder:
         """Tạo nhắc việc mới."""
         payload = dict(data)
+        self._prepare_calendar(payload)
         self._resolve_topic(actor, payload)
         if "reminder_days_before" in payload:
             payload["reminder_days_before"] = self._normalize_days_before(payload["reminder_days_before"])
@@ -55,6 +58,7 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
         """Đánh dấu hoàn thành (`is_completed=True`) → ghi `completed_at` và sinh kỳ lặp tiếp theo."""
         reminder = self.get_for_write(actor, pk)
         payload = dict(data)
+        self._prepare_calendar(payload, reminder)
         self._resolve_topic(reminder.owner, payload)
         was_completed = reminder.is_completed
         target_completed = bool(payload.get("is_completed", was_completed))
@@ -71,13 +75,13 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
         updated = self.repository.update(reminder, actor=actor, **payload)
 
         if not was_completed and target_completed and updated.recurrence != Reminder.Recurrence.NONE:
-            next_due = self._next_due_date(updated.due_date, updated.recurrence)
+            calendar_fields = self._next_calendar_fields(updated)
             self.repository.create(
                 actor=actor,
                 owner=updated.owner,
                 title=updated.title,
                 description=updated.description,
-                due_date=next_due,
+                **calendar_fields,
                 due_time=updated.due_time,
                 notify_minutes_before=updated.notify_minutes_before,
                 reminder_days_before=list(updated.reminder_days_before or []),
@@ -89,6 +93,91 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
 
         self.alerts_cache_service.schedule_alerts_next_due_on_commit()
         return updated
+
+    def _prepare_calendar(self, payload: dict[str, Any], current: Reminder | None = None) -> None:
+        """Ngày dương được tính lại từ ngày âm, không tin cặp ngày client gửi."""
+        kind = payload.get("calendar_type", current.calendar_type if current else Reminder.CalendarType.SOLAR)
+        lunar_fields = ("lunar_day", "lunar_month", "lunar_year", "lunar_is_leap_month")
+        if kind == Reminder.CalendarType.SOLAR:
+            if any(payload.get(name) for name in lunar_fields):
+                raise ValidationError(details={"calendar_type": ["Chọn âm lịch để nhập ngày âm."]})
+            payload.update(lunar_day=None, lunar_month=None, lunar_year=None, lunar_is_leap_month=False)
+            if current is None and "due_date" not in payload:
+                raise ValidationError(details={"due_date": ["Vui lòng nhập ngày dương."]})
+            return
+        if current and not any(name in payload for name in (*lunar_fields, "calendar_type", "due_date")):
+            return
+        values = [payload.get(name, getattr(current, name, None)) for name in lunar_fields]
+        if any(value is None for value in values[:3]):
+            raise ValidationError(details={"lunar_day": ["Nhập đủ ngày, tháng và năm âm."]})
+        calendar_data = {
+            name: payload.get(name, getattr(current, name, None))
+            for name in (
+                *lunar_fields,
+                "recurrence",
+                "lunar_missing_day_policy",
+                "lunar_leap_policy",
+            )
+        }
+        due_date = self.lunar_calendar_service.resolve_date(calendar_data)
+        if "due_date" in payload and payload["due_date"] != due_date:
+            raise ValidationError(details={"due_date": ["Ngày dương không khớp ngày âm đã nhập."]})
+        payload["due_date"] = due_date
+
+    def _next_calendar_fields(self, reminder: Reminder) -> dict[str, Any]:
+        """Tính kỳ kế tiếp theo loại lịch, giữ ngày 30 gốc khi phải chốt ngày 29."""
+        lunar = reminder.calendar_type == Reminder.CalendarType.LUNAR
+        fields = {
+            name: getattr(reminder, name)
+            for name in (
+                "calendar_type",
+                "lunar_day",
+                "lunar_month",
+                "lunar_year",
+                "lunar_is_leap_month",
+                "lunar_missing_day_policy",
+                "lunar_leap_policy",
+            )
+        }
+        if not lunar or reminder.recurrence in (Reminder.Recurrence.DAILY, Reminder.Recurrence.WEEKLY):
+            fields["due_date"] = self._next_due_date(reminder.due_date, reminder.recurrence)
+            if lunar:
+                day, month, year, leap = self.lunar_calendar_service.to_lunar(fields["due_date"])
+                fields.update(lunar_day=day, lunar_month=month, lunar_year=year, lunar_is_leap_month=leap)
+            return fields
+        original_day = int(reminder.lunar_day or 1)
+        _, current_month, current_year, _ = self.lunar_calendar_service.to_lunar(reminder.due_date)
+        # Duyệt từng tháng từ thư viện, kể cả hai lần cùng số tháng khi có tháng nhuận.
+        for year in range(current_year, 2101):
+            months = (
+                (range(current_month, 13) if year == current_year else range(1, 13))
+                if reminder.recurrence == Reminder.Recurrence.MONTHLY
+                else (int(reminder.lunar_month or 1),)
+            )
+            for month in months:
+                for leap in (False, True):
+                    days = [original_day]
+                    if (
+                        original_day == 30
+                        and reminder.lunar_missing_day_policy == Reminder.MissingDayPolicy.LAST_DAY
+                    ):
+                        days.append(29)
+                    for day in days:
+                        try:
+                            due = self.lunar_calendar_service.to_solar(day, month, year, leap)
+                        except ValidationError:
+                            continue
+                        if due > reminder.due_date:
+                            fields.update(
+                                due_date=due,
+                                lunar_month=month,
+                                lunar_year=year,
+                                lunar_is_leap_month=leap,
+                            )
+                            return fields
+        raise ValidationError(
+            details={"recurrence": ["Không tìm được kỳ âm lịch kế tiếp trong phạm vi 1900–2100."]}
+        )
 
     def _resolve_topic(self, owner: Any, payload: dict[str, Any]) -> None:
         """Kiểm tra `topic_id` thuộc hệ thống hoặc thuộc chính `owner`."""

@@ -357,11 +357,12 @@ class TestAssistantChatApi(BaseApiTestCase):
             }
             return resp
 
+        message = "Công việc test dương lịch, 12h ưu tiên trung bình, nhắc trước 15 phút, không lặp"
         with patch("requests.Session.post", side_effect=fake_post):
             chat_res = self.assert_success(
                 api.post(
                     URL,
-                    {"message": "Công việc test, 12h ưu tiên trung bình, nhắc trước 15 phút, không lặp"},
+                    {"message": message},
                     format="json",
                 )
             )

@@ -37,7 +37,7 @@ export const SYSTEM_API_ENDPOINTS = {
   telegramBotCheck: "/system/telegram/bot/check",
   telegramChats: "/system/telegram-chats",
   telegramRegister: "/system/telegram-chats/register",
-  telegramChatAction: (id: string, action: "verify" | "test") =>
+  telegramChatAction: (id: string, action: "verify" | "test" | "test-status") =>
     `/system/telegram-chats/${id}/${action}`,
   notifications: "/system/notifications",
   notificationUnreadCount: "/system/notifications/unread-count",

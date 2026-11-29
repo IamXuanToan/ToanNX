@@ -10,3 +10,7 @@ Hệ thống dùng một Bot Telegram chung. Người dùng xác minh chính ch�
 thêm Bot vào nhóm của mình (cấu hình ở Hồ sơ → Thông báo). Trong nhóm: chỉ trả lời khi được nhắc tên Bot hoặc trả lời mọi
 tin (nhóm 2 người); số tiền có thể bị ẩn; người khác trong nhóm không xem được dữ liệu riêng tư và không tạo, sửa, xóa
 được dữ liệu của chủ nhóm. Câu hỏi lựa chọn hiện dạng danh sách đánh số, trả lời bằng số.
+
+## Trạng thái kết nối Telegram
+
+Hướng dẫn đăng ký và liên kết Bot chung còn lại sau tải trang. Bấm gửi thử chỉ xếp hàng; giao diện theo dõi riêng đã gửi/thất bại. Bot xác nhận vào đúng chat vừa liên kết. Không tạo Bot token riêng cho từng tài khoản.

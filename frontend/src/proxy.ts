@@ -96,13 +96,16 @@ function matchPublicPage(pathname: string): { segment: string; slug: string } | 
   let segment: string;
   let slug: string;
   try {
-    [segment, slug] = parts.map((part) => decodeURIComponent(part).toLowerCase());
+    [segment, slug] = parts.map((part) => decodeURIComponent(part));
   } catch {
     return null;
   }
-  if (RESERVED_SEGMENTS.has(segment) || (routing.locales as readonly string[]).includes(segment))
+  if (
+    RESERVED_SEGMENTS.has(segment.toLowerCase()) ||
+    (routing.locales as readonly string[]).includes(segment.toLowerCase())
+  )
     return null;
-  return /^[a-z0-9-]{1,64}$/.test(segment) && /^[a-z0-9-]{1,64}$/.test(slug)
+  return /^[a-z0-9-]{1,64}$/.test(segment) && /^[a-z0-9-]{1,64}$/i.test(slug)
     ? { segment, slug }
     : null;
 }

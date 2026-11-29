@@ -1,3 +1,4 @@
+import type { ApiModel } from "@/shares/types/api-schema";
 import type { ListParams } from "@/shares/types/api.types";
 
 import type { BILLING_CYCLES, SUBSCRIPTION_CATEGORIES } from "../constants/defaults";
@@ -8,6 +9,8 @@ export type AdvanceFrom = "cycle" | "today";
 
 /** Dịch vụ định kỳ (khớp `SubscriptionResponse`). */
 export type Subscription = {
+  categoryRef?: ApiModel<"WorkspaceOptionResponse"> | null;
+  providerRef?: ApiModel<"SubscriptionProviderResponse"> | null;
   id: string;
   ownerId: string;
   ownerEmail: string;
@@ -39,6 +42,8 @@ export type Subscription = {
 
 /** Đầu vào tạo/cập nhật Dịch vụ định kỳ. */
 export type SubscriptionInput = {
+  categoryRefId?: string | null;
+  providerRefId?: string | null;
   name: string;
   provider?: string;
   category?: SubscriptionCategory;
@@ -70,6 +75,7 @@ export type SubscriptionRenewInput = {
 
 /** Bộ lọc danh sách Dịch vụ định kỳ. */
 export type SubscriptionFilters = ListParams & {
+  providerRef?: string;
   category?: readonly string[];
   billingCycle?: readonly string[];
   isActive?: boolean;

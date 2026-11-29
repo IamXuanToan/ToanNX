@@ -18,10 +18,23 @@ export type Platform = {
 export type PlatformFilters = ListParams & { owner?: string; isActive?: string };
 
 export type PlatformInput = {
+  ownerId?: string;
   name?: string;
   code?: string;
   defaultCurrencyId?: string;
   color?: string;
   isActive?: boolean;
   note?: string;
+};
+
+/** Ô chọn nền tảng kèm CRUD bằng form nền tảng đang có. */
+export type PlatformSelectProps = {
+  id?: string;
+  value: string;
+  onValueChange: (id: string) => void;
+  label: string;
+  emptyLabel: string;
+  ownerId?: string;
+  disabled?: boolean;
+  invalid?: boolean;
 };

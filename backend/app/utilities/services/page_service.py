@@ -25,6 +25,7 @@ from app.utilities.permissions.page_permission import PagePermission
 from app.utilities.repositories.page_path_repository import PagePathRepository
 from app.utilities.repositories.page_repository import PageRepository
 from app.utilities.services.short_link_service import ShortLinkService
+from app.utilities.validators.affiliate_config_validator import validate_affiliate_config
 from app.utilities.validators.page_content_validator import PageContentRefs, validate_page_content
 from app.utilities.validators.style_config_validator import validate_style_config
 from app.utilities.validators.theme_validator import validate_theme
@@ -286,6 +287,8 @@ class PageService(CoreCrudService[Page, PageRepository]):
         """Theme, style_config, ảnh đại diện/bìa/nền, mốc công khai."""
         if "theme" in fields:
             fields["theme"] = validate_theme(fields["theme"])
+        if "content_config" in fields:
+            fields["content_config"] = validate_affiliate_config(fields["content_config"])
         if "style_config" in fields:
             fields["style_config"] = validate_style_config(fields["style_config"])
         for source, target in (("avatar_id", "avatar"), ("cover_id", "cover")):

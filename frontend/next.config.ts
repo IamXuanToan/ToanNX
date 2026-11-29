@@ -106,10 +106,19 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    return [
-      // File upload khi dùng storage local của Django (production dùng URL object storage).
-      { source: "/media/:path*", destination: `${apiOrigin}/media/:path*` },
-    ];
+    return {
+      beforeFiles: [
+        { source: "/sitemap.xml", destination: `${apiOrigin}/api/v1/utilities/public/sitemap.xml` },
+        {
+          source: "/sitemap-public/:kind/:page.xml",
+          destination: `${apiOrigin}/api/v1/utilities/public/sitemap/:kind/:page.xml`,
+        },
+      ],
+      afterFiles: [
+        // File upload khi dùng storage local của Django (production dùng URL object storage).
+        { source: "/media/:path*", destination: `${apiOrigin}/media/:path*` },
+      ],
+    };
   },
   async headers() {
     return [

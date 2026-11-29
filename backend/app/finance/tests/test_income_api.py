@@ -79,7 +79,8 @@ def test_member_sees_only_own(login: Any) -> None:
     assert totals["total"] == "1000000"
 
 
-def test_platform_of_other_user_is_rejected(login: Any, superuser: Any) -> None:
+def test_shared_platform_can_be_used_without_sharing_income(login: Any, superuser: Any) -> None:
+    """Nền tảng dùng chung nhưng khoản thu mới vẫn thuộc người đang nhập."""
     owner = UserFactory()
     grant(owner, *MEMBER)
     other_platform = make_platform(superuser, "x", "X")
@@ -90,7 +91,11 @@ def test_platform_of_other_user_is_rejected(login: Any, superuser: Any) -> None:
         "platform_id": str(other_platform.pk),
     }
     response = login(owner).post(URL, data, format="json")
-    assert response.status_code == 422 and response.json()["error"]["code"] == "FINANCE_PLATFORM_INVALID"
+    assert response.status_code == 201
+    assert response.json()["data"]["platform_id"] == str(other_platform.pk)
+    from app.finance.models.income import Income
+
+    assert Income.objects.get(pk=response.json()["data"]["id"]).owner_id == owner.pk
 
 
 def test_filter_by_owner_respects_manage_all(login: Any, superuser: Any) -> None:

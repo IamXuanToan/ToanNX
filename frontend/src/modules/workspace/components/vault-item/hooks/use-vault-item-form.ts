@@ -3,7 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
+import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup-select.types";
 import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
@@ -22,6 +23,7 @@ import type { VaultItem } from "../../../types/vault-item.types";
 function toFormValues(item: VaultItem): VaultItemFormValues {
   return {
     title: item.title,
+    categoryRefId: item.categoryRef?.id ?? "",
     category: item.category,
     username: item.username,
     secret: "",
@@ -44,6 +46,7 @@ export function useVaultItemForm(item?: VaultItem) {
   const form = useForm<VaultItemFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
+      categoryRefId: "",
       title: "",
       category: "SERVER",
       username: "",
@@ -55,6 +58,19 @@ export function useVaultItemForm(item?: VaultItem) {
     values: item ? toFormValues(item) : undefined,
   });
 
+  const categoryReference = useWatch({ control: form.control, name: "categoryRefId" });
+  const lookupRefIds = { category: categoryReference };
+  const selectLookup = (
+    _field: "category",
+    entry: InlineLookupEntry | null,
+    legacyValue: string,
+  ) => {
+    form.setValue("categoryRefId", entry?.id ?? "", { shouldDirty: true });
+    form.setValue("category", legacyValue as VaultItemFormValues["category"], {
+      shouldDirty: true,
+    });
+  };
+
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       const saved = await save.mutateAsync(
@@ -62,6 +78,7 @@ export function useVaultItemForm(item?: VaultItem) {
           ? {
               title: values.title,
               category: values.category,
+              categoryRefId: values.categoryRefId || null,
               username: values.username,
               secret: values.secret,
               url: values.url,
@@ -71,6 +88,7 @@ export function useVaultItemForm(item?: VaultItem) {
           : {
               title: values.title,
               category: values.category,
+              categoryRefId: values.categoryRefId || null,
               username: values.username,
               ...(values.secret ? { secret: values.secret } : {}),
               url: values.url,
@@ -93,5 +111,5 @@ export function useVaultItemForm(item?: VaultItem) {
     }
   });
 
-  return { form, onSubmit, isSubmitting: save.isPending, isCreate };
+  return { form, onSubmit, isSubmitting: save.isPending, isCreate, lookupRefIds, selectLookup };
 }

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
+import { ColorInput } from "@/shares/components/common/color-input";
 import { SortableList } from "@/shares/components/common/sortable-list";
 import { Badge } from "@/shares/components/ui/badge";
 import { Button } from "@/shares/components/ui/button";
@@ -36,7 +37,12 @@ export function PageAffiliatePlatformsEditor({
   onAddPlatform: (input: { name: string; code: string; urlPattern: string }) => void;
   onUpdatePlatform: (
     id: string,
-    patch: Partial<Pick<AffiliatePlatformConfig, "name" | "code" | "urlPattern" | "isVisible">>,
+    patch: Partial<
+      Pick<
+        AffiliatePlatformConfig,
+        "name" | "code" | "urlPattern" | "isVisible" | "color" | "websiteUrl" | "iconUrl"
+      >
+    >,
   ) => void;
   onRemovePlatform: (id: string) => void;
   onReorderPlatforms: (platforms: AffiliatePlatformConfig[]) => void;
@@ -210,6 +216,35 @@ export function PageAffiliatePlatformsEditor({
                       placeholder={t("regexLabel")}
                       className="h-8 font-mono text-xs"
                     />
+                    <div className="space-y-1">
+                      <Label>{t("color")}</Label>
+                      <ColorInput
+                        value={plat.color || "#3D812E"}
+                        defaultColor="#3D812E"
+                        pickerLabel={t("color")}
+                        onChange={(color) => onUpdatePlatform(plat.id, { color })}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor={`platform-website-${plat.id}`}>{t("websiteUrl")}</Label>
+                      <Input
+                        id={`platform-website-${plat.id}`}
+                        value={plat.websiteUrl || ""}
+                        onChange={(event) =>
+                          onUpdatePlatform(plat.id, { websiteUrl: event.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor={`platform-icon-${plat.id}`}>{t("iconUrl")}</Label>
+                      <Input
+                        id={`platform-icon-${plat.id}`}
+                        value={plat.iconUrl || ""}
+                        onChange={(event) =>
+                          onUpdatePlatform(plat.id, { iconUrl: event.target.value })
+                        }
+                      />
+                    </div>
                   </div>
                 ) : (
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">

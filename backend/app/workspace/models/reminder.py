@@ -1,6 +1,7 @@
 """Model Nhắc việc cá nhân (hỗ trợ lặp định kỳ)."""
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
@@ -14,6 +15,13 @@ class Reminder(JournalTracker, CoreModel):
     journal_fields = (
         "title",
         "due_date",
+        "calendar_type",
+        "lunar_day",
+        "lunar_month",
+        "lunar_year",
+        "lunar_is_leap_month",
+        "lunar_missing_day_policy",
+        "lunar_leap_policy",
         "due_time",
         "priority",
         "is_completed",
@@ -29,6 +37,79 @@ class Reminder(JournalTracker, CoreModel):
         MEDIUM = "MEDIUM", "Trung bình"
         HIGH = "HIGH", "Cao"
         URGENT = "URGENT", "Khẩn cấp"
+
+    class CalendarType(models.TextChoices):
+        """Loại lịch dùng để nhập và tính chu kỳ."""
+
+        SOLAR = "SOLAR", "Dương lịch"
+        LUNAR = "LUNAR", "Âm lịch Việt Nam"
+
+    class MissingDayPolicy(models.TextChoices):
+        """Khi kỳ tiếp theo không có ngày 30."""
+
+        LAST_DAY = "LAST_DAY", "Ngày cuối tháng"
+        SKIP = "SKIP", "Bỏ qua kỳ đó"
+
+    class LeapPolicy(models.TextChoices):
+        """Cách lặp hàng năm cho sự kiện thuộc tháng nhuận."""
+
+        LEAP_ONLY = "LEAP_ONLY", "Chỉ năm có đúng tháng nhuận"
+        REGULAR_FALLBACK = "REGULAR_FALLBACK", "Dùng tháng thường khi không có tháng nhuận"
+
+    calendar_type = models.CharField(
+        max_length=8,
+        choices=CalendarType.choices,
+        default=CalendarType.SOLAR,
+        verbose_name="Loại lịch",
+        help_text="Chọn nhập ngày âm hoặc ngày dương.",
+        db_comment="Loại lịch nhắc việc",
+    )
+    lunar_day = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(30)],
+        null=True,
+        blank=True,
+        verbose_name="Ngày âm",
+        help_text="Ngày âm từ 1 đến 30.",
+        db_comment="Ngày âm gốc",
+    )
+    lunar_month = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(12)],
+        null=True,
+        blank=True,
+        verbose_name="Tháng âm",
+        help_text="Tháng âm từ 1 đến 12.",
+        db_comment="Tháng âm gốc",
+    )
+    lunar_year = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1900), MaxValueValidator(2100)],
+        null=True,
+        blank=True,
+        verbose_name="Năm âm",
+        help_text="Năm âm từ 1900 đến 2100.",
+        db_comment="Năm âm gốc",
+    )
+    lunar_is_leap_month = models.BooleanField(
+        default=False,
+        verbose_name="Tháng nhuận",
+        help_text="Phân biệt tháng thường và tháng nhuận cùng số.",
+        db_comment="Nhắc việc trong tháng nhuận",
+    )
+    lunar_missing_day_policy = models.CharField(
+        max_length=12,
+        choices=MissingDayPolicy.choices,
+        default=MissingDayPolicy.LAST_DAY,
+        verbose_name="Khi thiếu ngày",
+        help_text="Cách xử lý tháng chỉ có 29 ngày khi lặp ngày 30.",
+        db_comment="Chính sách thiếu ngày âm",
+    )
+    lunar_leap_policy = models.CharField(
+        max_length=20,
+        choices=LeapPolicy.choices,
+        default=LeapPolicy.LEAP_ONLY,
+        verbose_name="Lặp tháng nhuận",
+        help_text="Chính sách lặp hàng năm từ tháng nhuận.",
+        db_comment="Chính sách lặp tháng nhuận",
+    )
 
     class Recurrence(models.TextChoices):
         """Chu kỳ lặp nhắc việc."""

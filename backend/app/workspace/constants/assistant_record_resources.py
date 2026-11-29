@@ -8,9 +8,14 @@ rút gọn...) không khai lại.
 """
 
 from app.finance.models.invoice import Invoice
+from app.finance.models.invoice_type import InvoiceType
 from app.finance.models.platform import Platform
 from app.finance.permissions.invoice_permission import InvoicePermission
+from app.finance.permissions.invoice_type_permission import InvoiceTypePermission
 from app.finance.permissions.platform_permission import PlatformPermission
+from app.finance.serializers.validates.invoice_type_update_validate_serializer import (
+    InvoiceTypeUpdateValidateSerializer,
+)
 from app.finance.serializers.validates.invoice_update_validate_serializer import (
     InvoiceUpdateValidateSerializer,
 )
@@ -30,12 +35,76 @@ from app.utilities.serializers.validates.donation_toggle_validate_serializer imp
     DonationToggleValidateSerializer,
 )
 from app.workspace.models.subscription_payment import SubscriptionPayment
+from app.workspace.models.subscription_provider import SubscriptionProvider
+from app.workspace.models.workspace_option import WorkspaceOption
 from app.workspace.permissions.subscription_payment_permission import SubscriptionPaymentPermission
+from app.workspace.permissions.subscription_provider_permission import SubscriptionProviderPermission
+from app.workspace.permissions.workspace_option_permission import WorkspaceOptionPermission
+from app.workspace.serializers.validates.subscription_provider_update_validate_serializer import (
+    SubscriptionProviderUpdateValidateSerializer,
+)
+from app.workspace.serializers.validates.workspace_option_update_validate_serializer import (
+    WorkspaceOptionUpdateValidateSerializer,
+)
 from app.workspace.types.assistant_record_resource import AssistantRecordResource
 
 ASSISTANT_RECORD_RESOURCES: dict[str, AssistantRecordResource] = {
     resource.key: resource
     for resource in (
+        AssistantRecordResource(
+            key="invoice_type",
+            label="loại hóa đơn",
+            model=InvoiceType,
+            service_attr="invoice_type_service",
+            read_permission=InvoiceTypePermission.READ.code,
+            update_permission=InvoiceTypePermission.UPDATE.code,
+            update_serializer=InvoiceTypeUpdateValidateSerializer,
+            title_fields=("name",),
+            list_fields=("name", "semantic_code", "is_active"),
+            search_fields=("name",),
+            ordering=("sort_order", "name"),
+            detail_path="/ca-nhan/tai-chinh/hoa-don",
+            note=(
+                "Tạo mới tại nút cạnh ô chọn trên form. Ngữ nghĩa không đổi sau tạo; "
+                "đang dùng thì tắt hoặc thay thế trên giao diện."
+            ),
+        ),
+        AssistantRecordResource(
+            key="subscription_provider",
+            label="nhà cung cấp dịch vụ",
+            model=SubscriptionProvider,
+            service_attr="subscription_provider_service",
+            read_permission=SubscriptionProviderPermission.READ.code,
+            update_permission=SubscriptionProviderPermission.UPDATE.code,
+            update_serializer=SubscriptionProviderUpdateValidateSerializer,
+            title_fields=("name",),
+            list_fields=("name", "default_manage_url", "is_active"),
+            search_fields=("name",),
+            ordering=("sort_order", "name"),
+            detail_path="/ca-nhan/dich-vu",
+            note=(
+                "Tạo mới tại nút cạnh ô chọn trên form. Ngữ nghĩa không đổi sau tạo; "
+                "đang dùng thì tắt hoặc thay thế trên giao diện."
+            ),
+        ),
+        AssistantRecordResource(
+            key="workspace_option",
+            label="danh mục cá nhân",
+            model=WorkspaceOption,
+            service_attr="workspace_option_service",
+            read_permission=WorkspaceOptionPermission.READ.code,
+            update_permission=WorkspaceOptionPermission.UPDATE.code,
+            update_serializer=WorkspaceOptionUpdateValidateSerializer,
+            title_fields=("name",),
+            list_fields=("name", "kind", "semantic_code", "is_active"),
+            search_fields=("name",),
+            ordering=("sort_order", "name"),
+            detail_path="/ca-nhan/thiet-bi",
+            note=(
+                "Tạo mới tại nút cạnh ô chọn trên form. Ngữ nghĩa không đổi sau tạo; "
+                "đang dùng thì tắt hoặc thay thế trên giao diện."
+            ),
+        ),
         AssistantRecordResource(
             key="invoice",
             label="hóa đơn / chứng từ",

@@ -397,10 +397,10 @@ export function UtilitiesDashboard() {
                   {donationStats?.byGift && donationStats.byGift.length > 0 ? (
                     donationStats.byGift.map((g) => (
                       <div
-                        key={g.gift_type}
+                        key={g.giftType}
                         className="border-border/60 flex items-center justify-between rounded-lg border p-2 text-xs"
                       >
-                        <span className="font-medium">{g.gift_label}</span>
+                        <span className="font-medium">{g.giftLabel}</span>
                         <div className="flex items-center gap-3">
                           <span className="text-muted-foreground text-[11px]">
                             {t("giftCount", { count: g.count })}

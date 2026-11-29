@@ -3,34 +3,24 @@
 import { ArrowUpRight, Search, Sparkles, X } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { PublicPageAvatar } from "./public-page-avatar";
+import { PublicPageFooter } from "./public-page-footer";
 import { cn } from "cn";
 
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/shares/components/ui/badge";
 import { Button } from "@/shares/components/ui/button";
 import { Input } from "@/shares/components/ui/input";
-import { formatVndText } from "@/shares/lib/number-format";
+import { CURRENCY_CODES } from "@/shares/constants/currency";
+import { formatDisplayMoney } from "@/shares/lib/number-format";
 import { toSafeHttpUrl, toSafeImageSrc } from "@/shares/lib/safe-url";
 
 import { useResolvedPageTheme } from "../../hooks/use-resolved-page-theme";
-import type { AffiliateCategory, PublicPage } from "../../types/page.types";
+import type { PublicPage } from "../../types/page.types";
 import { useAffiliatePageRenderer } from "./hooks/use-affiliate-page-renderer";
+import { AffiliatePlatformBadge } from "./affiliate-platform-badge";
 import { PageBackgroundLayer } from "./page-background-layer";
 import { PageShareButton } from "./page-share-button";
-
-const PLATFORM_STYLES: Record<string, string> = {
-  shopee:
-    "bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400 border border-orange-200 dark:border-orange-900/50",
-  lazada:
-    "bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50",
-  tiktok:
-    "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700",
-  tiki: "bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400 border border-sky-200 dark:border-sky-900/50",
-  amazon:
-    "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50",
-  custom: "bg-muted text-muted-foreground border border-border/80",
-};
 
 /**
  * Hiển thị trang Tiếp thị Liên kết (Affiliate Storefront) công khai với đầy đủ chức năng tìm kiếm,
@@ -43,6 +33,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
   const t = useTranslations("utilities.customPages.storefront");
   const {
     categories,
+    items,
     filteredItems,
     selectedCategory,
     searchQuery,
@@ -54,15 +45,20 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
   const responsiveConfig = (page.responsiveConfig ?? {}) as Record<string, unknown>;
 
   // Lọc bỏ danh mục người dùng tự tạo trùng tên "Tất cả" để tránh lặp 2 nút "Tất cả" đứng cạnh nhau
-  const displayCategories = useMemo<AffiliateCategory[]>(() => {
-    return categories.filter((cat) => {
-      const clean = cat.name.trim().toLowerCase();
-      return clean !== "tất cả" && clean !== "all" && clean !== "tat ca";
-    });
-  }, [categories]);
+  const displayCategories = categories.filter(
+    (cat) => !["tất cả", "all", "tat ca"].includes(cat.name.trim().toLowerCase()),
+  );
 
-  const { pageThemeScope, buttonStyle, appearance, surfaceClass, hoverClass, customStyle } =
-    useResolvedPageTheme(page);
+  const {
+    pageThemeScope,
+    buttonStyle,
+    appearance,
+    surfaceClass,
+    hoverClass,
+    entranceClass,
+    highlightClass,
+    customStyle,
+  } = useResolvedPageTheme(page);
   const layout = (styleConfig.layout as string) ?? appearance.layout ?? "grid";
   const showPrice = styleConfig.showPrice !== false && styleConfig.show_price !== false;
   const showImage = styleConfig.showImage !== false && styleConfig.show_image !== false;
@@ -104,7 +100,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
     <main
       style={customStyle}
       data-page-theme={pageThemeScope}
-      className="bg-background text-foreground relative min-h-full overflow-x-hidden pb-20 transition-colors duration-200"
+      className="bg-background text-foreground relative flex min-h-full flex-col overflow-x-hidden transition-colors duration-200"
     >
       <PageBackgroundLayer
         appearance={appearance}
@@ -153,21 +149,15 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
         )}
       >
         {avatarUrl ? (
-          <div
+          <PublicPageAvatar
             className={cn(
-              "ring-background bg-card relative mx-auto size-20 shrink-0 overflow-hidden rounded-full shadow-xl ring-4 sm:size-24",
+              "ring-background bg-card relative mx-auto size-20 shrink-0 rounded-full shadow-xl ring-4 sm:size-24",
               coverUrl && "-mt-16 sm:-mt-20",
             )}
-          >
-            <Image
-              src={avatarUrl}
-              alt={page.title}
-              fill
-              sizes="96px"
-              unoptimized
-              className="object-cover"
-            />
-          </div>
+            src={avatarUrl}
+            alt={page.title}
+            showBadge={appearance.showVerifiedBadge}
+          />
         ) : null}
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{page.title}</h1>
         {page.description ? (
@@ -193,7 +183,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                 placeholder={t("searchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-muted/50 focus-visible:bg-background border-border/80 focus-visible:border-primary/50 h-9 w-full rounded-full pr-10 pl-10 text-xs shadow-2xs transition-all sm:h-10 sm:text-sm"
+                className="bg-muted/50 focus-visible:bg-background border-border/80 focus-visible:border-primary/50 h-10 w-full rounded-full pr-10 pl-10 text-xs shadow-2xs transition-all sm:h-10 sm:text-sm"
               />
               {searchQuery ? (
                 <Button
@@ -216,9 +206,9 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                 variant={selectedCategory === "all" ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedCategory("all")}
-                className="h-8 shrink-0 rounded-full px-3.5 text-xs font-semibold shadow-2xs transition-all"
+                className="h-10 shrink-0 rounded-full px-3.5 text-xs font-semibold shadow-2xs transition-all"
               >
-                {t("allCategories", { count: filteredItems.length })}
+                {t("allCategories", { count: items.length })}
               </Button>
               {displayCategories.map((cat) => (
                 <Button
@@ -227,7 +217,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                   variant={selectedCategory === cat.id ? "default" : "outline"}
                   size="sm"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className="h-8 shrink-0 rounded-full px-3.5 text-xs font-semibold shadow-2xs transition-all"
+                  className="h-10 shrink-0 rounded-full px-3.5 text-xs font-semibold shadow-2xs transition-all"
                 >
                   {cat.name}
                 </Button>
@@ -238,7 +228,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
       </div>
 
       {/* 4. Danh sách sản phẩm */}
-      <section className="@container relative z-10 mx-auto max-w-5xl px-3 pt-6 sm:px-4">
+      <section className="@container relative z-10 mx-auto w-full max-w-5xl px-3 pt-6 sm:px-4">
         {filteredItems.length === 0 ? (
           <div className="border-border bg-card text-muted-foreground rounded-2xl border border-dashed p-12 text-center text-sm">
             {t("emptyFiltered")}
@@ -269,7 +259,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                       </div>
                       <p className="text-muted-foreground mt-0.5 text-xs">
                         {showPrice && item.priceConfig?.amount
-                          ? `${formatVndText(item.priceConfig.amount)} · `
+                          ? `${formatDisplayMoney(item.priceConfig.amount, { currency: item.priceConfig.currency === CURRENCY_CODES.USD ? CURRENCY_CODES.USD : CURRENCY_CODES.VND })} · `
                           : ""}
                         <span className="font-medium uppercase">{item.platform}</span>
                       </p>
@@ -291,10 +281,16 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                     "group h-auto w-full items-center justify-between p-3 text-left font-normal whitespace-normal sm:p-3.5",
                     surfaceClass,
                     hoverClass,
+                    entranceClass,
+                    item.badge && highlightClass,
                     cardRadiusClass,
                   )}
                 >
-                  <Link href={safeHref as never} target="_blank" rel="noopener noreferrer nofollow">
+                  <Link
+                    href={safeHref as never}
+                    target={item.buttonConfig?.openInNewTab === false ? "_self" : "_blank"}
+                    rel="noopener noreferrer nofollow"
+                  >
                     {content}
                   </Link>
                 </Button>
@@ -339,6 +335,8 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                     "group flex flex-col gap-3.5 p-3.5 sm:flex-row sm:gap-4 sm:p-4",
                     surfaceClass,
                     hoverClass,
+                    entranceClass,
+                    item.badge && highlightClass,
                     cardRadiusClass,
                   )}
                 >
@@ -363,7 +361,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                         </span>
                       ) : null}
                       {discountPercent > 0 ? (
-                        <span className="absolute top-2 right-2 inline-flex items-center rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs">
+                        <span className="bg-destructive text-destructive-foreground absolute top-2 right-2 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-extrabold shadow-xs">
                           -{discountPercent}%
                         </span>
                       ) : null}
@@ -372,14 +370,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                   <div className="flex flex-1 flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span
-                          className={cn(
-                            "rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase",
-                            PLATFORM_STYLES[item.platform] ?? PLATFORM_STYLES.custom,
-                          )}
-                        >
-                          {item.platform}
-                        </span>
+                        <AffiliatePlatformBadge code={item.platform} config={contentConfig} />
                         {item.isFeatured ? (
                           <Badge
                             variant="outline"
@@ -402,14 +393,24 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                     <div className="border-border/60 mt-3 flex items-center justify-between border-t pt-2.5">
                       {showPrice ? (
                         <div>
-                          {item.priceConfig?.mode === "fixed" && item.priceConfig.amount ? (
+                          {item.priceConfig?.mode === "fixed" && item.priceConfig.amount != null ? (
                             <div className="flex flex-wrap items-baseline gap-1.5">
-                              <span className="text-base font-extrabold tracking-tight text-rose-600 sm:text-lg dark:text-rose-400">
-                                {formatVndText(item.priceConfig.amount)}
+                              <span className="text-primary text-base font-extrabold tracking-tight sm:text-lg">
+                                {formatDisplayMoney(item.priceConfig.amount, {
+                                  currency:
+                                    item.priceConfig.currency === CURRENCY_CODES.USD
+                                      ? CURRENCY_CODES.USD
+                                      : CURRENCY_CODES.VND,
+                                })}
                               </span>
-                              {item.priceConfig.originalAmount ? (
+                              {item.priceConfig.originalAmount != null ? (
                                 <span className="text-muted-foreground text-xs line-through">
-                                  {formatVndText(item.priceConfig.originalAmount)}
+                                  {formatDisplayMoney(item.priceConfig.originalAmount, {
+                                    currency:
+                                      item.priceConfig.currency === CURRENCY_CODES.USD
+                                        ? CURRENCY_CODES.USD
+                                        : CURRENCY_CODES.VND,
+                                  })}
                                 </span>
                               ) : null}
                             </div>
@@ -431,7 +432,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                         >
                           <Link
                             href={safeHref as never}
-                            target="_blank"
+                            target={item.buttonConfig?.openInNewTab === false ? "_self" : "_blank"}
                             rel="noopener noreferrer nofollow"
                           >
                             <span>
@@ -481,6 +482,8 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                     "group relative flex flex-col overflow-hidden",
                     surfaceClass,
                     hoverClass,
+                    entranceClass,
+                    item.badge && highlightClass,
                     cardRadiusClass,
                   )}
                 >
@@ -514,7 +517,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                       ) : null}
                       {/* Badge giảm giá tự động nếu có */}
                       {discountPercent > 0 ? (
-                        <span className="absolute top-2 right-2 inline-flex items-center rounded-md bg-rose-500 px-1.5 py-0.5 text-[10px] font-extrabold text-white shadow-xs">
+                        <span className="bg-destructive text-destructive-foreground absolute top-2 right-2 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-extrabold shadow-xs">
                           -{discountPercent}%
                         </span>
                       ) : null}
@@ -524,14 +527,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                   {/* Nội dung thông tin thẻ */}
                   <div className="flex flex-1 flex-col p-2.5 sm:p-3">
                     <div className="mb-1 flex items-center gap-1">
-                      <span
-                        className={cn(
-                          "rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase",
-                          PLATFORM_STYLES[item.platform] ?? PLATFORM_STYLES.custom,
-                        )}
-                      >
-                        {item.platform}
-                      </span>
+                      <AffiliatePlatformBadge code={item.platform} config={contentConfig} />
                       {item.isFeatured ? (
                         <span className="text-primary flex items-center gap-0.5 text-[10px] font-semibold">
                           <Sparkles className="size-2.5" />
@@ -546,14 +542,24 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                     {/* Khu vực giá tiền */}
                     {showPrice ? (
                       <div className="mt-auto pt-2">
-                        {item.priceConfig?.mode === "fixed" && item.priceConfig.amount ? (
+                        {item.priceConfig?.mode === "fixed" && item.priceConfig.amount != null ? (
                           <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                            <span className="text-xs font-extrabold tracking-tight text-rose-600 sm:text-sm dark:text-rose-400">
-                              {formatVndText(item.priceConfig.amount)}
+                            <span className="text-destructive text-xs font-extrabold tracking-tight sm:text-sm">
+                              {formatDisplayMoney(item.priceConfig.amount, {
+                                currency:
+                                  item.priceConfig.currency === CURRENCY_CODES.USD
+                                    ? CURRENCY_CODES.USD
+                                    : CURRENCY_CODES.VND,
+                              })}
                             </span>
-                            {item.priceConfig.originalAmount ? (
+                            {item.priceConfig.originalAmount != null ? (
                               <span className="text-muted-foreground text-[10px] line-through">
-                                {formatVndText(item.priceConfig.originalAmount)}
+                                {formatDisplayMoney(item.priceConfig.originalAmount, {
+                                  currency:
+                                    item.priceConfig.currency === CURRENCY_CODES.USD
+                                      ? CURRENCY_CODES.USD
+                                      : CURRENCY_CODES.VND,
+                                })}
                               </span>
                             ) : null}
                           </div>
@@ -580,7 +586,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
                       >
                         <Link
                           href={safeHref as never}
-                          target="_blank"
+                          target={item.buttonConfig?.openInNewTab === false ? undefined : "_blank"}
                           rel="noopener noreferrer nofollow"
                         >
                           <span className="line-clamp-1">
@@ -598,6 +604,7 @@ export function AffiliatePageRenderer({ page }: { page: PublicPage }) {
           </div>
         )}
       </section>
+      <PublicPageFooter variant={appearance.footerStyle} />
     </main>
   );
 }

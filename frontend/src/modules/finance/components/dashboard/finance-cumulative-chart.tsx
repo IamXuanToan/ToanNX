@@ -27,7 +27,7 @@ export function FinanceCumulativeChart({ points }: { points: MonthPoint[] }) {
     cumulativeNotWithheld: { label: t("kpi.notWithheld"), color: "var(--chart-3)" },
   } satisfies ChartConfig;
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t("charts.cumulative")}</CardTitle>
       </CardHeader>

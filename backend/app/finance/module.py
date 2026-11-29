@@ -13,6 +13,7 @@ from app.core.registry.webhook_definition import WebhookDefinition
 from app.finance.constants.finance_notification_event import FinanceNotificationEvent as E
 from app.finance.permissions.income_permission import IncomePermission
 from app.finance.permissions.invoice_permission import InvoicePermission
+from app.finance.permissions.invoice_type_permission import InvoiceTypePermission
 from app.finance.permissions.platform_permission import PlatformPermission
 from app.finance.permissions.report_permission import ReportPermission
 from app.finance.permissions.rule_permission import RulePermission
@@ -28,6 +29,7 @@ MODULE = ModuleDescriptor(
     version="2.0.0",
     dependencies=("system",),
     permissions=(
+        *InvoiceTypePermission.all(),
         *IncomePermission.all(),
         *InvoicePermission.all(),
         *PlatformPermission.all(),
@@ -36,6 +38,7 @@ MODULE = ModuleDescriptor(
         *SepayPermission.all(),
     ),
     member_permissions=(
+        *InvoiceTypePermission.member(),
         *IncomePermission.member(),
         *InvoicePermission.member(),
         *PlatformPermission.member(),

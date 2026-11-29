@@ -8,6 +8,9 @@ from app.system.serializers.responses.attachment_detail_response_serializer impo
     AttachmentDetailResponseSerializer,
 )
 from app.workspace.models.asset import Asset
+from app.workspace.serializers.responses.workspace_option_response_serializer import (
+    WorkspaceOptionResponseSerializer,
+)
 
 
 class AssetResponseSerializer(serializers.ModelSerializer[Asset]):
@@ -60,6 +63,12 @@ class AssetResponseSerializer(serializers.ModelSerializer[Asset]):
         help_text="Ngày gửi bảo hành/sửa chữa gần nhất.",
     )
 
+    brand_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
+    category_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
+    status_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
+    purchase_channel_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
+    warranty_type_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
+
     class Meta:
         model = Asset
         fields = (
@@ -104,6 +113,11 @@ class AssetResponseSerializer(serializers.ModelSerializer[Asset]):
             "open_claim_count",
             "total_service_cost_vnd",
             "last_claim_date",
+            "brand_ref",
+            "category_ref",
+            "status_ref",
+            "purchase_channel_ref",
+            "warranty_type_ref",
             "created_at",
             "updated_at",
         )

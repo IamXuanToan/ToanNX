@@ -90,9 +90,15 @@ export type TelegramChat = {
   isActive: boolean;
   groupReplyMode: TelegramGroupReplyMode;
   registrationExpiresAt: string | null;
+  registrationCode: string | null;
+  registrationKind: "group" | "private";
+  deliveryId?: string;
+  deliveryStatus?: string;
   lastVerifiedAt: string | null;
   lastErrorCode: string;
 };
+
+export type TelegramTestStatus = { deliveryId: string; status: string; lastErrorCode: string };
 
 export type TelegramRegistration = { chat: TelegramChat; code: string; link: string };
 

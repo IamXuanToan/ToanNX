@@ -17,3 +17,10 @@ Tool `create_warranty_claim` (chọn thiết bị theo `asset_id` hoặc `asset_
 Bảo hành, Sửa chữa tính phí, Bảo trì - Vệ sinh. Mở phiếu thì thiết bị chuyển sang Đang bảo hành hoặc Đang sửa chữa; đóng
 phiếu (Đã hoàn tất, Từ chối BH, Đã hủy) thì về Đang dùng. Xem: `get_assets_and_warranty`, `list_warranty_claims`.
 Sửa: `update_asset`, `update_warranty_claim`. Xóa: `delete_personal_record` (`asset`, `warranty_claim`), xác nhận 2 bước.
+
+## Danh mục tại ô chọn
+Hãng, phân loại, trạng thái, kênh mua và loại bảo hành có danh mục cá nhân với nút CRUD cạnh ô chọn. Tên có thể sửa; mã nghiệp vụ nền được khóa sau tạo. Kênh mua tùy chỉnh phải ánh xạ một trong sáu nhóm có sẵn, không có mã OTHER. Khi phiếu bảo hành tự đổi trạng thái thiết bị, tham chiếu trạng thái tùy chỉnh không còn khớp sẽ được gỡ.
+
+Danh mục có shortcut chung chỉ một icon `+` cạnh ô chọn. Bấm mở một màn danh sách có thêm/sửa trực tiếp; trong danh sách có Sửa/Xóa từng dòng theo quyền. Tạo xong chọn mục mới, sửa/xóa mục khác không thay mục đang chọn của form cha.
+
+Danh mục shortcode là danh mục dùng chung toàn hệ thống, ai có quyền CRUD tương ứng thì thao tác, không chia phạm vi cá nhân/hệ thống. Các bản ghi nghiệp vụ gắn danh mục vẫn riêng theo owner. Ô thêm/sửa và nút chung một hàng khi đủ chỗ; lưu xong giữ popup và focus về ô tên.

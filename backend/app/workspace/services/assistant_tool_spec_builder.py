@@ -88,6 +88,12 @@ class AssistantToolSpecBuilder:
                 max_length = getattr(field, "max_length", None)
                 if max_length and prop.get("type") == "string" and "maxLength" not in prop:
                     prop["maxLength"] = int(max_length)
+                if prop.get("type") == "integer":
+                    minimum, maximum = self._bounds(field)
+                    if minimum is not None:
+                        prop.setdefault("minimum", minimum)
+                    if maximum is not None:
+                        prop.setdefault("maximum", maximum)
             spec = self.spec_for(tool)
             if spec is not None:
                 asked = ", ".join(slot.question.split("?")[0] for slot in spec.ask_slots if not slot.internal)
@@ -219,7 +225,15 @@ class AssistantToolSpecBuilder:
         max_value: int | None = None
         for validator in field.validators:
             if isinstance(validator, MinValueValidator):
-                min_value = int(validator.limit_value)
+                min_value = (
+                    max(min_value, int(validator.limit_value))
+                    if min_value is not None
+                    else int(validator.limit_value)
+                )
             elif isinstance(validator, MaxValueValidator):
-                max_value = int(validator.limit_value)
+                max_value = (
+                    min(max_value, int(validator.limit_value))
+                    if max_value is not None
+                    else int(validator.limit_value)
+                )
         return min_value, max_value

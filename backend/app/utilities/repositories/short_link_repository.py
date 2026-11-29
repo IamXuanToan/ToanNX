@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from django.db.models import F, QuerySet
+from django.db.models import F, Q, QuerySet
 from django.db.models.functions import Lower
 from django.utils import timezone
 
@@ -14,6 +14,29 @@ class ShortLinkRepository(CoreRepository[ShortLink]):
     """Truy cập liên kết chưa xóa mềm."""
 
     model = ShortLink
+
+    def indexable_queryset(self) -> QuerySet[ShortLink]:
+        """Liên kết hoạt động, chưa hết hạn, không bảo vệ mật khẩu."""
+        return (
+            self.get_queryset()
+            .filter(status=ShortLink.Status.ACTIVE, password_hash="")
+            .filter(Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now()))
+        )
+
+    def sitemap_count(self) -> int:
+        """Số liên kết được lập chỉ mục."""
+        return self.indexable_queryset().count()
+
+    def sitemap_rows(self, offset: int, limit: int) -> list[dict[str, Any]]:
+        """Đọc một phần sitemap, có giới hạn và thứ tự ổn định."""
+        return [
+            dict(row)
+            for row in (
+                self.indexable_queryset()
+                .order_by("pk")
+                .values("slug", "updated_at", "expires_at")[offset : offset + limit]
+            )
+        ]
 
     def get_queryset(self) -> QuerySet[ShortLink]:
         """Chỉ liên kết còn tồn tại, kèm owner cho danh sách (không N+1)."""

@@ -218,6 +218,7 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "create_vault_item",
             "Lưu mục bí mật mới vào Két sắt cá nhân.",
             {
+                "category_ref_id": {"type": ["string", "null"]},
                 "title": {"type": "string", "minLength": 1, "maxLength": 200},
                 "secret": {"type": "string", "minLength": 1},
                 "username": {"type": "string", "maxLength": 150},
@@ -231,6 +232,7 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "update_vault_item",
             "Cập nhật mục Két sắt cá nhân (đổi tiêu đề, tài khoản, mã bí mật, ghi chú).",
             {
+                "category_ref_id": {"type": ["string", "null"]},
                 "vault_item_id": {"type": "string"},
                 "title": {"type": "string", "maxLength": 200},
                 "secret": {"type": "string"},
@@ -249,6 +251,11 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             ),
             {
                 "title": {"type": "string", "minLength": 1, "maxLength": 200},
+                "calendar_type": {"type": "string"},
+                "lunar_day": {"type": "integer"},
+                "lunar_month": {"type": "integer"},
+                "lunar_year": {"type": "integer"},
+                "lunar_is_leap_month": {"type": "boolean"},
                 "due_date": {"type": "string", "description": "YYYY-MM-DD (mặc định hôm nay)"},
                 "due_time": {"type": "string", "description": "HH:MM tùy chọn"},
                 "notify_minutes_before": {
@@ -287,6 +294,11 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             {
                 "reminder_id": {"type": "string"},
                 "title": {"type": "string", "maxLength": 200},
+                "calendar_type": {"type": "string"},
+                "lunar_day": {"type": "integer"},
+                "lunar_month": {"type": "integer"},
+                "lunar_year": {"type": "integer"},
+                "lunar_is_leap_month": {"type": "boolean"},
                 "due_date": {"type": "string"},
                 "due_time": {"type": "string"},
                 "notify_minutes_before": {"type": "integer", "minimum": 0, "maximum": 1440},
@@ -350,6 +362,11 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "create_asset",
             "Thêm thiết bị cá nhân mới (tên, hãng, model, serial, giá, nơi mua, bảo hành, ghi chú).",
             {
+                "brand_ref_id": {"type": ["string", "null"]},
+                "category_ref_id": {"type": ["string", "null"]},
+                "status_ref_id": {"type": ["string", "null"]},
+                "purchase_channel_ref_id": {"type": ["string", "null"]},
+                "warranty_type_ref_id": {"type": ["string", "null"]},
                 "name": {"type": "string", "minLength": 1, "maxLength": 200},
                 "category": {"type": "string", "enum": [c[0] for c in Asset.Category.choices]},
                 "brand": {"type": "string", "maxLength": 100},
@@ -371,6 +388,11 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "update_asset",
             "Cập nhật thiết bị cá nhân (đổi tên, hãng, model, serial, nơi mua, trạng thái, giá, bảo hành).",
             {
+                "brand_ref_id": {"type": ["string", "null"]},
+                "category_ref_id": {"type": ["string", "null"]},
+                "status_ref_id": {"type": ["string", "null"]},
+                "purchase_channel_ref_id": {"type": ["string", "null"]},
+                "warranty_type_ref_id": {"type": ["string", "null"]},
                 "asset_id": {"type": "string"},
                 "name": {"type": "string", "maxLength": 200},
                 "brand": {"type": "string", "maxLength": 100},
@@ -423,6 +445,9 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "create_subscription",
             "Tạo dịch vụ định kỳ mới (VPS, domain, SaaS...) kèm ngày nhắc trước & tự động gia hạn.",
             {
+                "manage_url": {"type": "string"},
+                "provider_ref_id": {"type": ["string", "null"]},
+                "category_ref_id": {"type": ["string", "null"]},
                 "name": {"type": "string", "minLength": 1, "maxLength": 200},
                 "provider": {"type": "string", "maxLength": 150},
                 "category": {"type": "string", "maxLength": 80},
@@ -447,6 +472,9 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "update_subscription",
             "Cập nhật dịch vụ định kỳ (đổi tên, nhà cung cấp, chu kỳ, giá, ngày gia hạn, nhắc trước).",
             {
+                "manage_url": {"type": "string"},
+                "provider_ref_id": {"type": ["string", "null"]},
+                "category_ref_id": {"type": ["string", "null"]},
                 "subscription_id": {"type": "string"},
                 "name": {"type": "string", "maxLength": 200},
                 "provider": {"type": "string", "maxLength": 150},

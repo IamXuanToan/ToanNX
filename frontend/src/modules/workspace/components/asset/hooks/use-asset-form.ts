@@ -1,5 +1,7 @@
 "use client";
 
+import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup-select.types";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -23,6 +25,11 @@ import type { Asset, AssetInput } from "../../../types/asset.types";
 
 function toFormValues(asset: Asset): AssetFormValues {
   return {
+    brandRefId: asset.brandRef?.id ?? "",
+    categoryRefId: asset.categoryRef?.id ?? "",
+    statusRefId: asset.statusRef?.id ?? "",
+    purchaseChannelRefId: asset.purchaseChannelRef?.id ?? "",
+    warrantyTypeRefId: asset.warrantyTypeRef?.id ?? "",
     name: asset.name,
     brand: asset.brand,
     modelCode: asset.modelCode,
@@ -67,6 +74,11 @@ export function useAssetForm(asset?: Asset) {
   const [files, setFiles] = useState<Attachment[]>(asset?.invoiceAttachments ?? []);
 
   const empty: AssetFormValues = {
+    brandRefId: "",
+    categoryRefId: "",
+    statusRefId: "",
+    purchaseChannelRefId: "",
+    warrantyTypeRefId: "",
     name: "",
     brand: "",
     modelCode: "",
@@ -103,8 +115,39 @@ export function useAssetForm(asset?: Asset) {
   const currencyId = useWatch({ control: form.control, name: "currencyId" });
   const selectedCurrency = currencies.data?.find((c) => c.id === currencyId);
 
+  const watchedReferences = useWatch({
+    control: form.control,
+    name: [
+      "brandRefId",
+      "categoryRefId",
+      "statusRefId",
+      "purchaseChannelRefId",
+      "warrantyTypeRefId",
+    ],
+  });
+  const lookupRefIds = {
+    brand: watchedReferences[0],
+    category: watchedReferences[1],
+    status: watchedReferences[2],
+    purchaseChannel: watchedReferences[3],
+    warrantyType: watchedReferences[4],
+  };
+  const selectLookup = (
+    field: "brand" | "category" | "status" | "purchaseChannel" | "warrantyType",
+    entry: InlineLookupEntry | null,
+    legacyValue: string,
+  ) => {
+    form.setValue(`${field}RefId`, entry?.id ?? "", { shouldDirty: true });
+    form.setValue(field, legacyValue as AssetFormValues[typeof field], { shouldDirty: true });
+  };
+
   const onSubmit = form.handleSubmit(async (values) => {
     const input: AssetInput = {
+      brandRefId: values.brandRefId || null,
+      categoryRefId: values.categoryRefId || null,
+      statusRefId: values.statusRefId || null,
+      purchaseChannelRefId: values.purchaseChannelRefId || null,
+      warrantyTypeRefId: values.warrantyTypeRefId || null,
       name: values.name,
       brand: values.brand,
       modelCode: values.modelCode,
@@ -148,6 +191,8 @@ export function useAssetForm(asset?: Asset) {
   });
 
   return {
+    lookupRefIds,
+    selectLookup,
     form,
     onSubmit,
     isSubmitting: save.isPending,

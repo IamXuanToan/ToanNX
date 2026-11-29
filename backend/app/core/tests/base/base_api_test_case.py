@@ -15,7 +15,7 @@ class BaseApiTestCase:
     def assert_success(response: Response, status: int = 200) -> Any:
         """Response thành công đúng định dạng; trả về `data`."""
         assert response.status_code == status, response.content
-        body = response.json()
+        body = json.loads(response.content)
         assert body["success"] is True
         assert body["meta"]["request_id"]
         return body["data"]
@@ -24,7 +24,7 @@ class BaseApiTestCase:
     def assert_error(response: Response, status: int, code: str | None = None) -> dict[str, Any]:
         """Response lỗi đúng định dạng, không lộ traceback; trả về khối `error`."""
         assert response.status_code == status, response.content
-        body = response.json()
+        body = json.loads(response.content)
         assert body["success"] is False
         error = body["error"]
         assert error["request_id"]
@@ -37,7 +37,7 @@ class BaseApiTestCase:
     def assert_paginated(response: Response) -> tuple[list[Any], dict[str, int]]:
         """Response phân trang; trả về (items, pagination)."""
         assert response.status_code == 200, response.content
-        body = response.json()
+        body = json.loads(response.content)
         pagination = body["meta"]["pagination"]
         assert set(pagination) == {"page", "page_size", "total", "total_pages"}
         return body["data"], pagination
@@ -63,4 +63,4 @@ class BaseApiTestCase:
                 for item in value:
                     walk(item)
 
-        walk(response.json())
+        walk(json.loads(response.content))

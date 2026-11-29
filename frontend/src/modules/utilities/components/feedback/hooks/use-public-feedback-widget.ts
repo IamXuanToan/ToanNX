@@ -2,12 +2,19 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import type {
+  CSSProperties,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { useStoredPreference } from "@/shares/hooks/use-stored-preference";
+import { toSafeImageSrc } from "@/shares/lib/safe-url";
+import { SETTING_KEY } from "@/modules/system/constants/setting-key";
+import { usePublicSettings } from "@/modules/system/hooks/use-public-settings";
 
 import { useSubmitPublicFeedback } from "../../../hooks/use-submit-public-feedback";
 import {
@@ -114,6 +121,9 @@ export function usePublicFeedbackWidget({
   targetTitle?: string;
 }) {
   const t = useTranslations("utilities.publicFeedback");
+  const publicSettings = usePublicSettings();
+  const rawAvatarUrl = publicSettings.data?.settings?.[SETTING_KEY.publicFeedbackAvatarUrl];
+  const avatarUrl = toSafeImageSrc(typeof rawAvatarUrl === "string" ? rawAvatarUrl : undefined);
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [storedRatio, setStoredRatio] = useStoredPreference<StoredRatio>(
@@ -123,6 +133,7 @@ export function usePublicFeedbackWidget({
   );
   const [dragPoint, setDragPoint] = useState<Point | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const suppressClickRef = useRef(false);
 
   const dragMetaRef = useRef<{
     pointerId: number;
@@ -131,6 +142,8 @@ export function usePublicFeedbackWidget({
     originX: number;
     originY: number;
     moved: boolean;
+    lastX: number;
+    lastY: number;
   } | null>(null);
 
   const viewportRaw = useSyncExternalStore(
@@ -144,7 +157,7 @@ export function usePublicFeedbackWidget({
 
   const activePoint = dragPoint ?? snapToNearestEdge(ratioToPoint(storedRatio, vw, vh), vw, vh);
 
-  const popupWidth = Math.min(420, Math.max(280, vw - EDGE_MARGIN * 2));
+  const popupWidth = Math.min(420, Math.max(0, vw - EDGE_MARGIN * 2));
   const spaceAbove = activePoint.y - EDGE_MARGIN - POPUP_GAP;
   const spaceBelow = vh - (activePoint.y + BUTTON_SIZE) - POPUP_GAP - EDGE_MARGIN;
   const openAbove = spaceAbove >= spaceBelow;
@@ -155,7 +168,7 @@ export function usePublicFeedbackWidget({
     Math.max(EDGE_MARGIN, vw - popupWidth - EDGE_MARGIN),
     Math.max(EDGE_MARGIN, rawPopupLeft),
   );
-  const maxPopupHeight = Math.min(560, Math.max(280, openAbove ? spaceAbove : spaceBelow));
+  const maxPopupHeight = Math.min(560, Math.max(0, openAbove ? spaceAbove : spaceBelow));
   const popupTop = openAbove ? undefined : activePoint.y + BUTTON_SIZE + POPUP_GAP;
   const popupBottom = openAbove ? vh - activePoint.y + POPUP_GAP : undefined;
 
@@ -198,18 +211,23 @@ export function usePublicFeedbackWidget({
 
   const submit = form.handleSubmit(async (values) => {
     const currentUrl = typeof window !== "undefined" ? window.location.href : "https://toannx.com";
-    await mutation.mutateAsync({
-      targetType,
-      targetId: targetId || undefined,
-      slug: slug || undefined,
-      targetUrl: currentUrl,
-      targetTitle: targetTitle || undefined,
-      feedbackType: values.feedbackType,
-      message: values.message,
-      senderName: values.senderName || undefined,
-      senderEmail: values.senderEmail || undefined,
-      website: values.website || undefined,
-    });
+    try {
+      await mutation.mutateAsync({
+        targetType,
+        targetId: targetId || undefined,
+        slug: slug || undefined,
+        targetUrl: currentUrl,
+        targetTitle: targetTitle || undefined,
+        feedbackType: values.feedbackType,
+        message: values.message,
+        senderName: values.senderName || undefined,
+        senderEmail: values.senderEmail || undefined,
+        website: values.website || undefined,
+      });
+    } catch {
+      // Mutation đã hiển thị lỗi; giữ nguyên nội dung để người gửi thử lại.
+      return;
+    }
     setSubmitted(true);
     toast.success(t("submittedToast"));
     form.reset({
@@ -228,6 +246,7 @@ export function usePublicFeedbackWidget({
 
   function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.button !== 0 && event.pointerType === "mouse") return;
+    suppressClickRef.current = false;
     if (typeof event.currentTarget.setPointerCapture === "function") {
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -242,6 +261,8 @@ export function usePublicFeedbackWidget({
       originX: activePoint.x,
       originY: activePoint.y,
       moved: false,
+      lastX: event.clientX,
+      lastY: event.clientY,
     };
   }
 
@@ -252,6 +273,8 @@ export function usePublicFeedbackWidget({
     const dy = event.clientY - meta.startY;
     if (!meta.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
     meta.moved = true;
+    meta.lastX = event.clientX;
+    meta.lastY = event.clientY;
     setIsDragging(true);
     setDragPoint(clampPoint(meta.originX + dx, meta.originY + dy, vw, vh));
   }
@@ -260,6 +283,7 @@ export function usePublicFeedbackWidget({
     const meta = dragMetaRef.current;
     if (!meta || meta.pointerId !== event.pointerId) return;
     dragMetaRef.current = null;
+    suppressClickRef.current = meta.moved || cancelled;
     if (typeof event.currentTarget.hasPointerCapture === "function") {
       try {
         if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -270,8 +294,8 @@ export function usePublicFeedbackWidget({
       }
     }
     if (meta.moved) {
-      const dx = event.clientX - meta.startX;
-      const dy = event.clientY - meta.startY;
+      const dx = (cancelled ? meta.lastX : event.clientX) - meta.startX;
+      const dy = (cancelled ? meta.lastY : event.clientY) - meta.startY;
       const snapped = snapToNearestEdge(
         clampPoint(meta.originX + dx, meta.originY + dy, vw, vh),
         vw,
@@ -284,12 +308,19 @@ export function usePublicFeedbackWidget({
     }
     setDragPoint(null);
     setIsDragging(false);
-    if (!cancelled) {
-      handleOpenChange(!open);
+  }
+
+  function onClick(event: ReactMouseEvent<HTMLButtonElement>) {
+    if (suppressClickRef.current && event.detail !== 0) {
+      suppressClickRef.current = false;
+      return;
     }
+    suppressClickRef.current = false;
+    handleOpenChange(!open);
   }
 
   return {
+    avatarUrl,
     open,
     setOpen: handleOpenChange,
     submitted,
@@ -301,8 +332,10 @@ export function usePublicFeedbackWidget({
     buttonStyle,
     popupStyle,
     onPointerDown,
+    onClick,
     onPointerMove,
     onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => finishDrag(e, false),
     onPointerCancel: (e: ReactPointerEvent<HTMLButtonElement>) => finishDrag(e, true),
+    onLostPointerCapture: (e: ReactPointerEvent<HTMLButtonElement>) => finishDrag(e, true),
   };
 }

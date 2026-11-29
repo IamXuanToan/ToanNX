@@ -9,7 +9,7 @@ import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
 
 import { useDeleteReminderTopic } from "../../../hooks/use-delete-reminder-topic";
-import { useReminderTopics } from "../../../hooks/use-reminder-topics";
+import { useReminderTopicOptions } from "../../../hooks/use-reminder-topic-options";
 import { useSaveReminderTopic } from "../../../hooks/use-save-reminder-topic";
 import { REMINDER_TOPIC_PERMISSIONS } from "../../../permissions/reminder-topic-permission";
 import type { ReminderTopic } from "../../../types/reminder-topic.types";
@@ -34,7 +34,10 @@ const DEFAULT_TOPIC_COLOR = REMINDER_TOPIC_COLORS[0];
  * @param onSelectTopic - Callback gắn chủ đề vừa tạo/chọn vào form Nhắc việc.
  * @returns Danh sách chủ đề, state dialog và thao tác CRUD chủ đề cá nhân.
  */
-export function useReminderTopicManager(onSelectTopic?: (topicId: string) => void) {
+export function useReminderTopicManager(
+  onSelectTopic?: (topicId: string) => void,
+  selectedId?: string,
+) {
   const t = useTranslations("workspace.reminders.topicManager");
   const tCommon = useTranslations("workspace.common");
   const errorMessage = useApiErrorMessage();
@@ -44,8 +47,8 @@ export function useReminderTopicManager(onSelectTopic?: (topicId: string) => voi
   const canUpdate = usePermission(REMINDER_TOPIC_PERMISSIONS.update);
   const canDelete = usePermission(REMINDER_TOPIC_PERMISSIONS.delete);
 
-  const query = useReminderTopics({ pageSize: 100 }, { enabled: canRead });
-  const topics = useMemo(() => query.data?.items ?? [], [query.data]);
+  const query = useReminderTopicOptions(canRead);
+  const topics = useMemo(() => query.data ?? [], [query.data]);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ReminderTopic | null>(null);
@@ -96,20 +99,31 @@ export function useReminderTopicManager(onSelectTopic?: (topicId: string) => voi
       if (!editing && onSelectTopic) {
         onSelectTopic(saved.id);
       }
-      resetEditor();
+      closeDialog();
     } catch (error) {
       const fieldMsg = isApiError(error) ? error.fieldErrors().name : undefined;
       setFormError(fieldMsg || errorMessage(error));
     }
   };
 
-  const removeTopic = async (topic: ReminderTopic) => {
-    await deleteMutation.mutateAsync(topic.id);
-    if (editing?.id === topic.id) resetEditor();
+  const [deletingTopic, setDeletingTopic] = useState<ReminderTopic | null>(null);
+  const [deleteError, setDeleteError] = useState("");
+  const removeTopic = async () => {
+    if (!deletingTopic || !canDelete) return;
+    try {
+      await deleteMutation.mutateAsync(deletingTopic.id);
+      if (deletingTopic.id === selectedId) onSelectTopic?.("");
+      if (editing?.id === deletingTopic.id) resetEditor();
+      setDeletingTopic(null);
+    } catch (failure) {
+      setDeleteError(errorMessage(failure));
+    }
   };
 
   return {
     topics,
+    canRead,
+    isError: query.isError,
     isLoading: query.isPending,
     canCreate,
     canUpdate,
@@ -130,5 +144,12 @@ export function useReminderTopicManager(onSelectTopic?: (topicId: string) => voi
     startEdit,
     submitTopic,
     removeTopic,
+    deletingTopic,
+    deleteError,
+    setDeletingTopic,
+    openDelete: (topic: ReminderTopic) => {
+      setDeleteError("");
+      setDeletingTopic(topic);
+    },
   };
 }

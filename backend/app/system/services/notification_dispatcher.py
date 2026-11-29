@@ -17,6 +17,7 @@ from app.system.constants.notification_defaults import (
     NOTIFICATION_RETRY_BACKOFF_MINUTES,
 )
 from app.system.constants.notification_error_code import NotificationErrorCode
+from app.system.constants.system_notification_event import SystemNotificationEvent
 from app.system.models.notification import Notification
 from app.system.models.notification_delivery import NotificationDelivery
 from app.system.models.telegram_chat import TelegramChat
@@ -28,7 +29,7 @@ from app.system.services.fcm_client import FcmClient
 from app.system.services.notification_message_formatter import NotificationMessageFormatter
 from app.system.services.push_device_service import PushDeviceService
 from app.system.services.telegram_bot_service import TelegramBotService
-from app.system.services.telegram_chat_service import TelegramChatService
+from app.system.services.telegram_chat_delivery_service import TelegramChatDeliveryService
 from app.system.services.telegram_client import TelegramClient
 from app.system.utils.frontend_url import get_frontend_origin
 
@@ -64,9 +65,7 @@ class NotificationDispatcher:
         self.push_device_service = PushDeviceService(self.push_device_repository, self.fcm_client)
         self.telegram_bot_service = TelegramBotService(client=self.telegram_client)
         self.message_formatter = NotificationMessageFormatter(self.registry)
-        self.telegram_chat_service = TelegramChatService(
-            self.telegram_chat_repository, self.telegram_client, self.telegram_bot_service
-        )
+        self.telegram_chat_service = TelegramChatDeliveryService(self.telegram_chat_repository)
 
     def send(self, pk: Any) -> NotificationDelivery | None:
         """Gửi một bản còn PENDING (đang bị tiến trình khác giữ thì bỏ qua).
@@ -166,7 +165,16 @@ class NotificationDispatcher:
             return Status.SKIPPED, NotificationErrorCode.TELEGRAM_BOT_MISSING, "", True
         if not self.telegram_bot_service.is_configured():
             return Status.SKIPPED, NotificationErrorCode.TELEGRAM_BOT_MISSING, "", True
-        if not chat.chat_id or not chat.is_active or chat.status != TelegramChat.Status.ACTIVE:
+        special = notification.event_code in (
+            SystemNotificationEvent.TELEGRAM_LINKED,
+            SystemNotificationEvent.TELEGRAM_TEST_REQUESTED,
+        )
+        allowed_statuses = (
+            (TelegramChat.Status.ACTIVE, TelegramChat.Status.UNREACHABLE)
+            if special
+            else (TelegramChat.Status.ACTIVE,)
+        )
+        if not chat.chat_id or not chat.is_active or chat.status not in allowed_statuses:
             return Status.SKIPPED, NotificationErrorCode.TELEGRAM_CHAT_INACTIVE, "", True
         try:
             token = self.telegram_bot_service.token()

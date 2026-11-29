@@ -173,5 +173,5 @@ def test_multi_owner_filter_across_finance_resources(superuser: Any, login: Any)
 
     # Member A truyền owner B phải bị cô lập (không thấy dữ liệu của B)
     assert api_a.get(URL, {"owner": str(owner_b.pk)}).json()["data"] == []
-    assert api_a.get("/api/v1/finance/platforms", {"owner": str(owner_b.pk)}).json()["data"] == []
-    assert api_a.get("/api/v1/finance/rules", {"owner": str(owner_b.pk)}).json()["data"] == []
+    assert len(api_a.get("/api/v1/finance/platforms", {"owner": str(owner_b.pk)}).json()["data"]) == 1
+    assert len(api_a.get("/api/v1/finance/rules", {"owner": str(owner_b.pk)}).json()["data"]) == 1

@@ -125,7 +125,12 @@
       "warrantyNote": "Warranty Notes",
       "notes": "Additional Notes",
       "warrantyClaimCount": "Warranty Claims",
-      "openClaimCount": "Open Claims"
+      "openClaimCount": "Open Claims",
+      "brandRef": "Brand",
+      "categoryRef": "Category",
+      "statusRef": "Status",
+      "purchaseChannelRef": "Purchase Channel",
+      "warrantyTypeRef": "Warranty Type"
     },
     "categories": {
       "LAPTOP": "Laptop",
@@ -248,7 +253,9 @@
       "paymentMethod": "Payment Method",
       "manageUrl": "Manage URL",
       "isActive": "Tracking Active",
-      "notes": "Notes"
+      "notes": "Notes",
+      "providerRef": "Provider",
+      "categoryRef": "Category"
     },
     "renewFields": {
       "paidOn": "Paid Date",
@@ -313,7 +320,8 @@
       "url": "Login URL",
       "tags": "Tags",
       "notes": "Notes",
-      "lastRevealedAt": "Last Revealed"
+      "lastRevealedAt": "Last Revealed",
+      "categoryRef": "Category"
     },
     "categories": {
       "SERVER": "Server / SSH",
@@ -348,7 +356,14 @@
       "isCompleted": "Completed",
       "completedAt": "Completed At",
       "recurrence": "Recurrence",
-      "topic": "Topic"
+      "topic": "Topic",
+      "calendarType": "Calendar",
+      "lunarDay": "Lunar day",
+      "lunarMonth": "Lunar month",
+      "lunarYear": "Lunar year",
+      "lunarIsLeapMonth": "Leap month",
+      "lunarMissingDayPolicy": "Missing day policy",
+      "lunarLeapPolicy": "Leap month policy"
     },
     "topicPlaceholder": "Select topic...",
     "topicNone": "No topic",
@@ -394,6 +409,39 @@
       "WEEKLY": "Weekly",
       "MONTHLY": "Monthly",
       "YEARLY": "Yearly"
+    },
+    "lunar": {
+      "calendarType": "Calendar",
+      "solar": "Solar calendar",
+      "lunar": "Vietnamese lunar calendar (UTC+7)",
+      "day": "Lunar day",
+      "month": "Lunar month",
+      "year": "Lunar year",
+      "leapMonth": "Leap month",
+      "converting": "Converting to solar date…",
+      "solarEquivalent": "Corresponding solar date: {date}",
+      "enterDate": "Enter a complete lunar date to see its solar equivalent.",
+      "invalidDate": "This lunar date or leap month does not exist. Check the day, month and year.",
+      "missingDayPolicy": "When the month has only 29 days",
+      "lastDay": "Use the last day of the month",
+      "skip": "Skip that occurrence",
+      "leapPolicy": "Yearly recurrence from a leap month",
+      "leapOnly": "Only years with the same leap month",
+      "regularFallback": "Use the regular month if no leap month exists",
+      "time": "Reminder time",
+      "recurrenceHint": "Recurrences include both regular and leap occurrences of the same lunar month. Day 30 falls on the last day of a 29-day month. Solar dates from 1900 to 2100 are supported."
+    },
+    "calendarTypes": {
+      "SOLAR": "Solar",
+      "LUNAR": "Vietnamese lunar"
+    },
+    "missingDayPolicies": {
+      "LAST_DAY": "Last day of month",
+      "SKIP": "Skip occurrence"
+    },
+    "leapPolicies": {
+      "LEAP_ONLY": "Matching leap month only",
+      "REGULAR_FALLBACK": "Use regular month when no leap month"
     }
   },
   "assistant": {
@@ -576,6 +624,26 @@
       "warrantyAlertDays": "Warranty alert lead days",
       "subscriptionDefaultAlertDays": "Default subscription renewal lead days",
       "telegramAllowedChatIds": "Allowed Telegram Destinations"
+    }
+  },
+  "lookups": {
+    "fields": {
+      "name": "Name",
+      "kind": "Category kind",
+      "semanticCode": "Meaning",
+      "isActive": "Active",
+      "sortOrder": "Order",
+      "defaultManageUrl": "Management URL",
+      "owner": "Owner"
+    },
+    "kinds": {
+      "SUBSCRIPTION_CATEGORY": "Service category",
+      "ASSET_BRAND": "Manufacturer",
+      "ASSET_CATEGORY": "Asset category",
+      "ASSET_STATUS": "Asset status",
+      "ASSET_PURCHASE_CHANNEL": "Purchase channel",
+      "ASSET_WARRANTY_TYPE": "Warranty type",
+      "VAULT_CATEGORY": "Vault category"
     }
   }
 }

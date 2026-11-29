@@ -2,6 +2,7 @@
 
 from app.finance.permissions.income_permission import IncomePermission
 from app.finance.permissions.invoice_permission import InvoicePermission
+from app.finance.permissions.invoice_type_permission import InvoiceTypePermission
 from app.finance.permissions.platform_permission import PlatformPermission
 from app.system.permissions.attachment_permission import AttachmentPermission
 from app.utilities.permissions.page_permission import PagePermission
@@ -12,8 +13,10 @@ from app.workspace.permissions.asset_warranty_claim_permission import AssetWarra
 from app.workspace.permissions.reminder_permission import ReminderPermission
 from app.workspace.permissions.subscription_payment_permission import SubscriptionPaymentPermission
 from app.workspace.permissions.subscription_permission import SubscriptionPermission
+from app.workspace.permissions.subscription_provider_permission import SubscriptionProviderPermission
 from app.workspace.permissions.vault_item_permission import VaultItemPermission
 from app.workspace.permissions.workspace_dashboard_permission import WorkspaceDashboardPermission
+from app.workspace.permissions.workspace_option_permission import WorkspaceOptionPermission
 
 READ_TOOL_NAMES = frozenset(
     {
@@ -118,6 +121,9 @@ TOOL_PERMISSION_MAP: dict[str, str] = {
 }
 
 DELETE_RESOURCE_PERMISSION_MAP: dict[str, str] = {
+    "workspace_option": WorkspaceOptionPermission.DELETE.code,
+    "subscription_provider": SubscriptionProviderPermission.DELETE.code,
+    "invoice_type": InvoiceTypePermission.DELETE.code,
     "reminder": ReminderPermission.DELETE.code,
     "income": IncomePermission.DELETE.code,
     "asset": AssetPermission.DELETE.code,

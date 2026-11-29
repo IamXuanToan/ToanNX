@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const t = await getTranslations({ locale: locale as AppLocale, namespace: "common.seo" });
   return {
     metadataBase: new URL(env.siteUrl),
-    title: { default: t("title"), template: `%s · ToanNX` },
+    title: { default: t("title"), template: `%s - ToanNX` },
     description: t("description"),
     applicationName: "ToanNX",
     openGraph: { siteName: "ToanNX", locale, type: "website" },

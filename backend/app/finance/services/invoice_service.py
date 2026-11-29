@@ -6,6 +6,7 @@ from typing import Any
 from django.db import transaction
 
 from app.core.exceptions.business_rule_error import BusinessRuleError
+from app.core.exceptions.validation_error import ValidationError
 from app.core.services.core_crud_service import CoreCrudService
 from app.finance.constants.finance_choices import RateSource
 from app.finance.constants.finance_error_code import FinanceErrorCode
@@ -14,6 +15,7 @@ from app.finance.permissions.invoice_permission import InvoicePermission
 from app.finance.repositories.income_repository import IncomeRepository
 from app.finance.repositories.invoice_repository import InvoiceRepository
 from app.finance.services.currency_converter import CurrencyConverter
+from app.finance.services.invoice_type_service import InvoiceTypeService
 from app.finance.services.platform_service import PlatformService
 from app.system.constants.currency_error_code import CurrencyErrorCode
 from app.system.models.attachment import Attachment
@@ -55,11 +57,13 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
         self.exchange_rate_service = exchange_rate_service or ExchangeRateService()
         self.attachment_service = attachment_service or AttachmentService()
         self.converter = CurrencyConverter()
+        self.invoice_type_service = InvoiceTypeService()
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> Invoice:
         """Tạo chứng từ + file + giao dịch."""
         data = dict(data)
+        self._apply_doc_type_reference(actor, data)
         attachment_ids = data.pop("attachment_ids", [])
         income_ids = data.pop("income_ids", [])
         self._validate(actor, data, None)
@@ -73,6 +77,7 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
         """Sửa; gửi `attachment_ids`/`income_ids` thì đồng bộ lại."""
         invoice = self.get_for_write(actor, pk)
         data = dict(data)
+        self._apply_doc_type_reference(invoice.owner, data, invoice)
         attachment_ids = data.pop("attachment_ids", None)
         income_ids = data.pop("income_ids", None)
         merged = {
@@ -89,13 +94,37 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
             "issued_on": invoice.issued_on,
             **data,
         }
-        self._validate(actor, merged, invoice.pk)
+        self._validate(invoice.owner, merged, invoice.pk)
         fields = dict(data)
         if any(key in data for key in AMOUNT_FIELDS):
             fields.update(self._amounts(merged))
         invoice = self.repository.update(invoice, actor=actor, **fields)
         self._sync_relations(actor, invoice, attachment_ids, income_ids)
         return invoice
+
+    def _apply_doc_type_reference(
+        self, owner: Any, payload: dict[str, Any], current: Invoice | None = None
+    ) -> None:
+        """Đồng bộ loại tùy chỉnh và mã nền, không gắn loại của người dùng khác."""
+        if "doc_type_ref_id" not in payload:
+            if current and "doc_type" in payload and payload["doc_type"] != current.doc_type:
+                payload["doc_type_ref"] = None
+            if current is None and "doc_type" not in payload:
+                raise ValidationError(details={"doc_type": ["Chọn loại hóa đơn."]})
+            return
+        pk = payload.pop("doc_type_ref_id")
+        if pk is None:
+            payload["doc_type_ref"] = None
+            if current is None:
+                payload.setdefault("doc_type", Invoice.DocType.OTHER)
+            return
+        reference = self.invoice_type_service.get_for_write(owner, pk)
+        if not reference.is_active and (current is None or current.doc_type_ref_id != reference.pk):
+            raise ValidationError(details={"doc_type_ref_id": ["Loại hóa đơn đã tắt sử dụng."]})
+        if "doc_type" in payload and payload["doc_type"] != reference.semantic_code:
+            raise ValidationError(details={"doc_type": ["Loại nền không khớp danh mục được chọn."]})
+        payload["doc_type_ref"] = reference
+        payload["doc_type"] = reference.semantic_code
 
     def reconciliation(self, invoice: Invoice) -> dict[str, Decimal]:
         """Tổng N/T/G của giao dịch gắn (chưa xóa) so với chứng từ (chỉ hiển thị)."""

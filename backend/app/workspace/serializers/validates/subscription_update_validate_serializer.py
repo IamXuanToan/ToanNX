@@ -49,7 +49,7 @@ class SubscriptionUpdateValidateSerializer(CoreValidateSerializer):
         max_length=150, required=False, allow_blank=True, help_text="Phương thức thanh toán."
     )
     manage_url = serializers.URLField(
-        max_length=500, required=False, allow_blank=True, help_text="Link trang quản trị."
+        max_length=2048, required=False, allow_blank=True, help_text="Link trang quản trị."
     )
     reminder_days_before = serializers.ListField(
         child=serializers.IntegerField(min_value=0, max_value=365),
@@ -58,3 +58,10 @@ class SubscriptionUpdateValidateSerializer(CoreValidateSerializer):
     )
     is_active = serializers.BooleanField(required=False, help_text="Đang theo dõi gia hạn.")
     notes = serializers.CharField(required=False, allow_blank=True, help_text="Ghi chú.")
+
+    provider_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục provider của chủ sở hữu."
+    )
+    category_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục category của chủ sở hữu."
+    )

@@ -77,9 +77,16 @@ class TelegramChat(JournalTracker, CoreModel):
         help_text="Chế độ phản hồi AI trong nhóm: chỉ @mention hoặc đọc mọi tin nhắn.",
         db_comment="mention_only | all_messages",
     )
+    registration_kind = models.CharField(
+        max_length=8,
+        choices=(("group", "Nhóm"), ("private", "Cá nhân")),
+        default="group",
+        verbose_name="Kiểu đăng ký",
+        help_text="Kiểu deep link dùng để tiếp tục đăng ký.",
+        db_comment="group | private",
+    )
     registration_code = models.CharField(
         max_length=32,
-        unique=True,
         null=True,
         blank=True,
         verbose_name="Mã đăng ký",
@@ -111,7 +118,19 @@ class TelegramChat(JournalTracker, CoreModel):
 
     class Meta:
         db_table = "system_telegram_chat"
+        indexes = (
+            models.Index(
+                fields=("owner", "status"),
+                condition=models.Q(deleted_at__isnull=True),
+                name="ix_telegram_chat_owner_status",
+            ),
+        )
         constraints = (
+            models.UniqueConstraint(
+                fields=("registration_code",),
+                condition=models.Q(registration_code__isnull=False, deleted_at__isnull=True),
+                name="uq_telegram_registration_live",
+            ),
             models.UniqueConstraint(
                 fields=("owner", "chat_id"),
                 condition=models.Q(chat_id__isnull=False, deleted_at__isnull=True),

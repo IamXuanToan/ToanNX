@@ -63,6 +63,7 @@ from app.system.views.telegram_bot_check_view import TelegramBotCheckView
 from app.system.views.telegram_bot_view import TelegramBotView
 from app.system.views.telegram_chat_action_view import TelegramChatActionObjectView, TelegramChatActionView
 from app.system.views.telegram_chat_view_set import TelegramChatViewSet
+from app.system.views.telegram_test_status_view import TelegramTestStatusView
 from app.system.views.user_role_view import UserRoleObjectView, UserRoleView
 from app.system.views.user_social_account_view import UserSocialAccountView
 from app.system.views.user_view_set import UserViewSet
@@ -167,6 +168,9 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("telegram/webhook", SystemTelegramWebhookView.as_view(), name="telegram-webhook"),
     path("webhooks", WebhookView.as_view(), name="webhooks"),
     path("callbacks", CallbackView.as_view(), name="callbacks"),
+    path(
+        "telegram-chats/<uuid:pk>/test-status", TelegramTestStatusView.as_view(), name="telegram-test-status"
+    ),
     path("telegram-chats/register", TelegramChatActionView.as_view(), name="telegram-register"),
     path(
         "telegram-chats/<uuid:pk>/<str:action>",

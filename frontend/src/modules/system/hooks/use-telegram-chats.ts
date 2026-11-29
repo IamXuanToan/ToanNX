@@ -11,5 +11,14 @@ export function useTelegramChats(enabled = true) {
     queryKey: notificationKeys.chats(),
     queryFn: ({ signal }) => telegramChatService.list(signal),
     enabled,
+    refetchInterval: (query) =>
+      query.state.data?.some(
+        (chat) =>
+          chat.status === "pending" &&
+          chat.registrationExpiresAt &&
+          Date.parse(chat.registrationExpiresAt) > Date.now(),
+      )
+        ? 5000
+        : false,
   });
 }

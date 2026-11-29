@@ -1,10 +1,14 @@
 """Service quản lý cấu hình hệ thống (Setting)."""
 
 from typing import Any
+from uuid import UUID
 
 from django.db import transaction
 
+from app.core.exceptions.app_exception import AppException
+from app.core.exceptions.validation_error import ValidationError
 from app.core.services.core_crud_service import CoreCrudService
+from app.core.utils.url import build_absolute_url
 from app.system.constants.setting_cache import (
     PUBLIC_SETTING_CACHE_NAMESPACE,
     PUBLIC_SETTING_CACHE_TTL_SECONDS,
@@ -13,6 +17,7 @@ from app.system.constants.setting_key import SettingKey
 from app.system.models.setting import Setting
 from app.system.permissions.setting_permission import SettingPermission
 from app.system.repositories.setting_repository import SettingRepository
+from app.system.services.attachment_service import AttachmentService
 
 
 class SettingService(CoreCrudService[Setting, SettingRepository]):
@@ -29,6 +34,41 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
             repository: Repository của Setting (nếu None sẽ tự khởi tạo).
         """
         super().__init__(repository or SettingRepository())
+        self.attachment_service = AttachmentService()
+
+    @transaction.atomic
+    def create(self, actor: Any, data: dict[str, Any]) -> Setting:
+        """Xác thực cấu hình có ảnh trước khi tạo."""
+        fields = dict(data)
+        self._validate_feedback_config(actor, fields.get("key"), fields)
+        return super().create(actor, fields)
+
+    @transaction.atomic
+    def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> Setting:
+        """Ảnh FAB chỉ được gán từ file ảnh công khai người sửa có quyền đọc."""
+        current = self.repository.get_for_update(pk)
+        fields = dict(data)
+        self._validate_feedback_config(actor, current.key, fields)
+        return super().update(actor, pk, fields)
+
+    def _validate_feedback_config(self, actor: Any, key: str | None, fields: dict[str, Any]) -> None:
+        """Không xuất ID hoặc dữ liệu cấu hình thô ra API công khai."""
+        if key != SettingKey.PUBLIC_FEEDBACK_CONFIG:
+            return
+        fields["is_public"] = False
+        if "value" not in fields:
+            return
+        value = fields["value"]
+        if not isinstance(value, dict) or set(value) - {"avatar_id"}:
+            raise ValidationError(details={"value": ["Cấu hình chỉ nhận avatar_id."]})
+        avatar_id = value.get("avatar_id")
+        if avatar_id:
+            try:
+                UUID(str(avatar_id))
+            except (ValueError, TypeError) as exc:
+                raise ValidationError(details={"value": ["avatar_id phải là UUID hợp lệ."]}) from exc
+            image = self.attachment_service.get_image(avatar_id, actor=actor)
+            fields["value"] = {"avatar_id": str(image.pk)}
 
     def get_setting_value(self, key: str, default: Any = None) -> Any:
         """Lấy giá trị của một khóa cấu hình.
@@ -105,7 +145,18 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
         records = self.repository.find_public_settings()
         result: dict[str, Any] = {}
         for record in records:
-            result[record.key] = record.value
+            if record.key != SettingKey.PUBLIC_FEEDBACK_CONFIG:
+                result[record.key] = record.value
+        config = self.repository.get_value(SettingKey.PUBLIC_FEEDBACK_CONFIG, {})
+        avatar_url = None
+        if isinstance(config, dict) and config.get("avatar_id"):
+            try:
+                image = self.attachment_service.get_image(config["avatar_id"])
+                avatar_url = build_absolute_url(image.file.url)
+            except AppException:
+                # Ảnh đã xóa/chuyển riêng tư: dùng biểu tượng mặc định.
+                avatar_url = None
+        result[SettingKey.PUBLIC_FEEDBACK_AVATAR_URL] = avatar_url
         # Đảm bảo các cờ auth luôn có giá trị boolean mặc định
         for key in (SettingKey.AUTH_GOOGLE_ENABLED, SettingKey.AUTH_GITHUB_ENABLED):
             result.setdefault(key.value, True)

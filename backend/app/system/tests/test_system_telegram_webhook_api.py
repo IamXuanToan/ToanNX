@@ -64,7 +64,15 @@ def test_webhook_deduplicates_update_id_and_activates_chat(
             )
         assert first.status_code == 200 and first.json()["data"]["duplicate"] is False
         assert duplicate.status_code == 200 and duplicate.json()["data"]["duplicate"] is True
-        assert send.call_count == 1
+        send.assert_not_called()
+        from app.system.models.notification_delivery import NotificationDelivery
+
+        assert (
+            NotificationDelivery.objects.filter(
+                notification__event_code="system.telegram_chat.linked", target=str(pending.pk)
+            ).count()
+            == 1
+        )
         assert seen == [777]
 
         pending.refresh_from_db()

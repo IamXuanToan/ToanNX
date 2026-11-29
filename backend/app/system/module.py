@@ -7,6 +7,7 @@ from app.core.registry.notification_event_definition import (
     NOTIFICATION_CHANNEL_EMAIL,
     NOTIFICATION_CHANNEL_IN_APP,
     NOTIFICATION_CHANNEL_PUSH,
+    NOTIFICATION_CHANNEL_TELEGRAM,
     NOTIFICATION_LEVEL_ERROR,
     NOTIFICATION_LEVEL_WARNING,
     NOTIFICATION_SCOPE_SYSTEM,
@@ -77,6 +78,20 @@ MODULE = ModuleDescriptor(
         *LanguagePermission.member(),
     ),
     notification_events=(
+        NotificationEventDefinition(
+            E.TELEGRAM_LINKED,
+            "Kết nối Telegram",
+            "Xác nhận vào đúng chat vừa liên kết.",
+            default_channels=(NOTIFICATION_CHANNEL_TELEGRAM,),
+            icon="✅",
+        ),
+        NotificationEventDefinition(
+            E.TELEGRAM_TEST_REQUESTED,
+            "Kiểm tra Telegram",
+            "Tin thử vào đúng nơi nhận đã chọn.",
+            default_channels=(NOTIFICATION_CHANNEL_TELEGRAM,),
+            icon="🔔",
+        ),
         NotificationEventDefinition(
             E.AUTH_LOGIN,
             "Có lượt đăng nhập",

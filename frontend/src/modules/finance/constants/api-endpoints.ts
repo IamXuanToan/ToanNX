@@ -1,5 +1,7 @@
 /** Endpoint API của module Tài chính (tương đối với `env.apiBasePath`, khớp `/api/v1/finance/...`). */
 export const FINANCE_API_ENDPOINTS = {
+  invoiceTypes: "/finance/invoice-types",
+  invoiceTypeReplace: (id: string) => `/finance/invoice-types/${id}/replace`,
   platforms: "/finance/platforms",
   platformSeed: "/finance/platforms/seed-defaults",
   platformTaxRates: (id: string) => `/finance/platforms/${id}/tax-rates`,
@@ -13,6 +15,7 @@ export const FINANCE_API_ENDPOINTS = {
   incomeRecalculateTax: "/finance/incomes/recalculate-tax",
   incomeRefreshRate: (id: string) => `/finance/incomes/${id}/refresh-rate`,
   invoices: "/finance/invoices",
+  reportExport: "/finance/reports/export",
   reportSummary: "/finance/reports/summary",
   reportMonthly: "/finance/reports/monthly",
   sepayConnection: "/finance/sepay/connection",

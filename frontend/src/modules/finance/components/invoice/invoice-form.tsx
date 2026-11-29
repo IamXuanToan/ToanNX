@@ -19,6 +19,7 @@ import { Input } from "@/shares/components/ui/input";
 import { Textarea } from "@/shares/components/ui/textarea";
 import { CURRENCY_SYMBOLS } from "@/shares/constants/currency";
 
+import { InvoiceTypeSelect } from "../invoice-type/invoice-type-select";
 import { DOC_TYPES } from "../../constants/finance-enums";
 import { useFinanceRoutes } from "../../hooks/use-finance-routes";
 import type { Invoice } from "../../types/invoice.types";
@@ -109,11 +110,20 @@ export function InvoiceForm({
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField control={form.control} name="docType" label={t("fields.docType")} required>
               {(field) => (
-                <SelectField
-                  options={DOC_TYPES.map((type) => ({ value: type, label: t(`docType.${type}`) }))}
-                  value={field.value}
-                  onValueChange={field.onChange}
+                <InvoiceTypeSelect
+                  id={field.id}
+                  label={t("fields.docType")}
+                  referenceId={state.docTypeRefId}
+                  legacyValue={field.value}
+                  currentReference={invoice?.docTypeRef}
+                  ownerId={invoice?.ownerId}
+                  legacyOptions={DOC_TYPES.map((value) => ({
+                    value,
+                    label: t(`docType.${value}`),
+                  }))}
                   disabled={locked}
+                  invalid={field["aria-invalid"]}
+                  onSelectionChange={state.selectDocType}
                 />
               )}
             </FormField>

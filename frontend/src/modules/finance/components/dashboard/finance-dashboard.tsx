@@ -46,7 +46,7 @@ export function FinanceDashboard() {
   const monthLabel = (month: number) =>
     format.dateTime(new Date(state.year, month - 1, 1), { month: "short" });
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <PageHeader
         title={t("title")}
         actions={
@@ -70,7 +70,7 @@ export function FinanceDashboard() {
       ) : (
         <>
           <FinanceKpiCards kpis={state.kpis} />
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid min-w-0 gap-4">
             <FinanceTrendChart
               metric="total"
               color="var(--chart-1)"

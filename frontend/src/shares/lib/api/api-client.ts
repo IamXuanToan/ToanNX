@@ -191,11 +191,11 @@ export function refreshSession(): Promise<boolean> {
   return refreshInFlight;
 }
 
-async function request<T>(
+async function responseFor(
   method: HttpMethod,
   path: string,
   options: RequestOptions = {},
-): Promise<ApiResult<T>> {
+): Promise<Response> {
   let response = await send(method, path, options);
 
   // CSRF token có thể đã xoay vòng (sau đăng nhập): lấy token mới và thử lại đúng một lần.
@@ -229,11 +229,27 @@ async function request<T>(
       }
     }
   }
-  return parse<T>(response, options.opaqueKeys);
+  return response;
+}
+
+async function request<T>(
+  method: HttpMethod,
+  path: string,
+  options: RequestOptions = {},
+): Promise<ApiResult<T>> {
+  return parse<T>(await responseFor(method, path, options), options.opaqueKeys);
+}
+
+/** Tệp nhị phân dùng chung kiểm tra phiên và lỗi API như response JSON. */
+async function requestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+  const response = await responseFor("GET", path, options);
+  if (!response.ok) await parse<never>(response, options.opaqueKeys);
+  return response.blob();
 }
 
 /** Client API tập trung. Service của module dùng client này; component, hook không gọi trực tiếp. */
 export const apiClient = {
+  getBlob: requestBlob,
   get: <T>(path: string, options?: RequestOptions) => request<T>("GET", path, options),
   post: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>("POST", path, { ...options, body }),

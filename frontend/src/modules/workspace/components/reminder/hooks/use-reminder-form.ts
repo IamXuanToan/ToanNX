@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
@@ -13,6 +13,7 @@ import { isApiError } from "@/shares/lib/api/api-error";
 
 import { WORKSPACE_ROUTES } from "../../../constants/routes";
 import { useSaveReminder } from "../../../hooks/use-save-reminder";
+import { useCalendarConversion } from "../../../hooks/use-calendar-conversion";
 import {
   REMINDER_FORM_FIELDS,
   reminderSchema,
@@ -31,6 +32,11 @@ function toFormValues(item: Reminder): ReminderFormValues {
     title: item.title,
     description: item.description,
     dueDate: item.dueDate,
+    calendarType: item.calendarType ?? "SOLAR",
+    lunarDay: String(item.lunarDay ?? ""),
+    lunarMonth: String(item.lunarMonth ?? ""),
+    lunarYear: String(item.lunarYear ?? ""),
+    lunarIsLeapMonth: item.lunarIsLeapMonth ?? false,
     dueTime: item.dueTime ? item.dueTime.slice(0, 5) : "",
     notifyMinutesBefore: String(item.notifyMinutesBefore ?? 30),
     reminderDaysBefore: (item.reminderDaysBefore ?? []).map(String),
@@ -64,6 +70,11 @@ export function useReminderForm(
       title: "",
       description: "",
       dueDate: options.defaultDueDate || new Date().toISOString().slice(0, 10),
+      calendarType: "SOLAR",
+      lunarDay: "",
+      lunarMonth: "",
+      lunarYear: String(new Date().getFullYear()),
+      lunarIsLeapMonth: false,
       dueTime: "",
       notifyMinutesBefore: "30",
       reminderDaysBefore: [],
@@ -74,11 +85,38 @@ export function useReminderForm(
     values: reminder ? toFormValues(reminder) : undefined,
   });
 
+  const [calendarType, lunarDay, lunarMonth, lunarYear, lunarIsLeapMonth, recurrence] = useWatch({
+    control: form.control,
+    name: ["calendarType", "lunarDay", "lunarMonth", "lunarYear", "lunarIsLeapMonth", "recurrence"],
+  });
+  const conversion = useCalendarConversion(
+    {
+      calendarType: "LUNAR",
+      lunarDay: Number(lunarDay),
+      lunarMonth: Number(lunarMonth),
+      lunarYear: Number(lunarYear),
+      lunarIsLeapMonth,
+      recurrence,
+    },
+    calendarType === "LUNAR" && Boolean(lunarDay && lunarMonth && lunarYear),
+  );
+
   const onSubmit = form.handleSubmit(async (values) => {
+    if (values.calendarType === "LUNAR" && !conversion.data) {
+      form.setError("lunarDay", {
+        message: conversion.error ? errorMessage(conversion.error) : tValidation("required"),
+      });
+      return;
+    }
     const input: ReminderInput = {
       title: values.title,
       description: values.description,
-      dueDate: values.dueDate,
+      dueDate: values.calendarType === "LUNAR" ? conversion.data!.dueDate : values.dueDate,
+      calendarType: values.calendarType,
+      lunarDay: values.calendarType === "LUNAR" ? Number(values.lunarDay) : null,
+      lunarMonth: values.calendarType === "LUNAR" ? Number(values.lunarMonth) : null,
+      lunarYear: values.calendarType === "LUNAR" ? Number(values.lunarYear) : null,
+      lunarIsLeapMonth: values.calendarType === "LUNAR" && values.lunarIsLeapMonth,
       dueTime: values.dueTime || null,
       notifyMinutesBefore: values.notifyMinutesBefore ? Number(values.notifyMinutesBefore) : 30,
       reminderDaysBefore: values.reminderDaysBefore
@@ -115,5 +153,14 @@ export function useReminderForm(
     return { value: String(day) };
   };
 
-  return { form, onSubmit, isSubmitting: save.isPending, parseReminderDay, sortDaysDesc };
+  return {
+    form,
+    onSubmit,
+    isSubmitting: save.isPending,
+    parseReminderDay,
+    sortDaysDesc,
+    isLunar: calendarType === "LUNAR",
+    recurrence,
+    conversion,
+  };
 }

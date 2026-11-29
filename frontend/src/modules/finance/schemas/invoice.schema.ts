@@ -4,6 +4,7 @@ type Translate = (key: "required" | "positive" | "attachments") => string;
 
 /** Tên trường form hóa đơn có thể nhận lỗi từ BE. */
 export const INVOICE_FORM_FIELDS = [
+  "docTypeRefId",
   "docType",
   "number",
   "issuer",
@@ -27,6 +28,7 @@ const NUMBER = /^\d+(\.\d+)?$/;
 export function invoiceSchema(t: Translate) {
   return z
     .object({
+      docTypeRefId: z.string().optional(),
       docType: z.enum(["WITHHOLDING_CERTIFICATE", "INVOICE", "STATEMENT", "CONTRACT", "OTHER"]),
       number: z.string().max(100),
       issuer: z.string().trim().min(1, t("required")).max(255),

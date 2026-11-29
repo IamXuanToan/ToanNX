@@ -1,10 +1,11 @@
 """Kiểm thử endpoint cập nhật trang: PATCH /api/v1/utilities/pages/{id}."""
 
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
 from app.core.tests.base.base_api_test_case import BaseApiTestCase
+from app.system.models.user import User
 from app.system.tests.factories.user_factory import UserFactory
 from app.system.tests.helpers.permission_helper import grant
 from app.utilities.models.page import Page
@@ -73,7 +74,7 @@ class TestPageUpdateApi(BaseApiTestCase):
     def test_update_content_image_unowned_attachment_rejected_400(self, user: Any, login: Any) -> None:
         """Chèn ảnh thuộc sở hữu người khác vào content bị 400 VALIDATION_ERROR."""
         grant(user, P.UPDATE)
-        other_user = UserFactory()
+        other_user = cast(User, UserFactory())
         foreign_attachment_id = create_qr_image(other_user)
 
         path = get_seeded_path("p")
@@ -91,7 +92,7 @@ class TestPageUpdateApi(BaseApiTestCase):
     def test_update_owner_isolation_other_user_404(self, user: Any, login: Any) -> None:
         """Không thể sửa trang của người khác (404 NOT_FOUND bảo mật)."""
         grant(user, P.UPDATE)
-        other_user = UserFactory()
+        other_user = cast(User, UserFactory())
         path = get_seeded_path("p")
         other_page = Page.objects.create(owner=other_user, path=path, title="Gốc", slug="goc")
 
@@ -102,7 +103,7 @@ class TestPageUpdateApi(BaseApiTestCase):
     def test_update_manage_all_can_update_other_user(self, user: Any, login: Any) -> None:
         """Có quyền MANAGE_ALL thì sửa được trang của người khác."""
         grant(user, P.UPDATE, P.MANAGE_ALL)
-        other_user = UserFactory()
+        other_user = cast(User, UserFactory())
         path = get_seeded_path("p")
         other_page = Page.objects.create(owner=other_user, path=path, title="Gốc", slug="goc")
 
@@ -175,3 +176,22 @@ class TestPageUpdateApi(BaseApiTestCase):
         api = login(user)
         res = api.patch(f"{BASE_URL}/{page.pk}", {"title": "Đổi"}, format="json")
         self.assert_forbidden(res)
+
+    @pytest.mark.parametrize(
+        "config",
+        [
+            {"items": [{"title": "Tên", "destinationUrl": "javascript:alert(1)"}]},
+            {"items": [{"badge": {"text": "x" * 41}}]},
+            {"items": [{"priceConfig": {"amount": -1}}]},
+            {"platforms": [{"code": "store", "name": "Shop", "color": "red"}]},
+            {"platforms": [{"code": "store", "iconUrl": "data:text/html,script"}]},
+        ],
+    )
+    def test_product_config_rejects_invalid_data(self, user: Any, login: Any, config: dict[str, Any]) -> None:
+        """JSON config cũng kiểm URL, giá, màu và giới hạn nhãn ở backend."""
+        grant(user, P.UPDATE)
+        page = Page.objects.create(owner=user, path=get_seeded_path("p"), title="Shop", slug="config-qa")
+        response = login(user).patch(f"{BASE_URL}/{page.pk}", {"content_config": config}, format="json")
+        self.assert_error(response, 400)
+        page.refresh_from_db()
+        assert page.content_config == {}

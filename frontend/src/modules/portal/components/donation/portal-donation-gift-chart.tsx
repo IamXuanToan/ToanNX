@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
@@ -22,8 +21,8 @@ import { formatVndText } from "@/shares/lib/number-format";
 
 export type PortalDonationGiftChartProps = {
   byGift?: Array<{
-    gift_type: string;
-    gift_label: string;
+    giftType: string;
+    giftLabel: string;
     count: number;
     total: number;
   }>;
@@ -46,16 +45,14 @@ export function PortalDonationGiftChart({ byGift = [], isLoading }: PortalDonati
     },
   } satisfies ChartConfig;
 
-  const chartData = useMemo(() => {
-    return byGift.map((item) => ({
-      label: item.gift_label,
-      count: item.count,
-      total: item.total,
-    }));
-  }, [byGift]);
+  const chartData = byGift.map((item) => ({
+    label: item.giftLabel,
+    count: item.count,
+    total: item.total,
+  }));
 
   return (
-    <Card className="border-border bg-card rounded-2xl shadow-2xs">
+    <Card className="border-border bg-card min-w-0 rounded-2xl shadow-2xs">
       <CardHeader className="pb-3">
         <CardTitle className="text-foreground text-sm font-bold">
           {t("charts.giftBreakdownTitle")}

@@ -3,6 +3,7 @@ import { apiClient } from "@/shares/lib/api/api-client";
 import { SYSTEM_API_ENDPOINTS } from "../constants/api-endpoints";
 import type {
   TelegramChat,
+  TelegramTestStatus,
   TelegramGroupReplyMode,
   TelegramRegistration,
 } from "../types/notification.types";
@@ -20,9 +21,30 @@ export const telegramChatService = {
     ).data;
   },
 
-  async action(id: string, action: "verify" | "test"): Promise<TelegramChat> {
-    return (await apiClient.post<TelegramChat>(SYSTEM_API_ENDPOINTS.telegramChatAction(id, action)))
-      .data;
+  async action(
+    id: string,
+    action: "verify" | "test",
+    idempotencyKey?: string,
+  ): Promise<TelegramChat> {
+    return (
+      await apiClient.post<TelegramChat>(
+        SYSTEM_API_ENDPOINTS.telegramChatAction(id, action),
+        idempotencyKey ? { idempotencyKey } : undefined,
+      )
+    ).data;
+  },
+
+  async testStatus(
+    id: string,
+    deliveryId: string,
+    signal?: AbortSignal,
+  ): Promise<TelegramTestStatus> {
+    return (
+      await apiClient.get<TelegramTestStatus>(
+        SYSTEM_API_ENDPOINTS.telegramChatAction(id, "test-status"),
+        { query: { deliveryId }, signal },
+      )
+    ).data;
   },
 
   async update(

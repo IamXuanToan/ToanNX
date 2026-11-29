@@ -3,6 +3,12 @@
 from rest_framework import serializers
 
 from app.workspace.models.subscription import Subscription
+from app.workspace.serializers.responses.subscription_provider_response_serializer import (
+    SubscriptionProviderResponseSerializer,
+)
+from app.workspace.serializers.responses.workspace_option_response_serializer import (
+    WorkspaceOptionResponseSerializer,
+)
 
 
 class SubscriptionResponseSerializer(serializers.ModelSerializer[Subscription]):
@@ -26,6 +32,9 @@ class SubscriptionResponseSerializer(serializers.ModelSerializer[Subscription]):
     currency_decimal_places = serializers.IntegerField(
         source="currency.decimal_places", read_only=True, help_text="Số chữ số thập phân."
     )
+
+    provider_ref = SubscriptionProviderResponseSerializer(read_only=True, allow_null=True)
+    category_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
 
     class Meta:
         model = Subscription
@@ -55,6 +64,8 @@ class SubscriptionResponseSerializer(serializers.ModelSerializer[Subscription]):
             "reminder_days_before",
             "is_active",
             "notes",
+            "provider_ref",
+            "category_ref",
             "created_at",
             "updated_at",
         )

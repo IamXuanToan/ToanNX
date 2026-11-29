@@ -35,7 +35,10 @@ class ReportMonthlyView(CoreApiView):
         return CoreResponse(
             ReportMonthlyResponseSerializer(
                 self.finance_report_service.monthly(
-                    self.get_actor(request), validated_data["year"], validated_data.get("owner")
+                    self.get_actor(request),
+                    validated_data["year"],
+                    validated_data.get("owner"),
+                    filters=validated_data,
                 )
             ).data
         )

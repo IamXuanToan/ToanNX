@@ -5,6 +5,7 @@ export const FINANCE_SCOPE = "finance";
 
 /** Query key của module Tài chính. */
 export const financeKeys = {
+  invoiceTypes: createResourceKeys(FINANCE_SCOPE, "invoice-types"),
   all: [FINANCE_SCOPE] as const,
   incomes: createResourceKeys(FINANCE_SCOPE, "incomes"),
   invoices: createResourceKeys(FINANCE_SCOPE, "invoices"),

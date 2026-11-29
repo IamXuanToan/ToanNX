@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 from app.finance.models.income import Income
 from app.finance.models.invoice import Invoice
+from app.finance.serializers.responses.invoice_type_response_serializer import InvoiceTypeResponseSerializer
 from app.system.serializers.responses.attachment_detail_response_serializer import (
     AttachmentDetailResponseSerializer,
 )
@@ -55,6 +56,8 @@ class InvoiceResponseSerializer(serializers.ModelSerializer[Invoice]):
             "tax_difference": str((obj.tax_amount or Decimal(0)) - tax),
         }
 
+    doc_type_ref = InvoiceTypeResponseSerializer(read_only=True, allow_null=True)
+
     class Meta:
         model = Invoice
         fields = (
@@ -87,6 +90,7 @@ class InvoiceResponseSerializer(serializers.ModelSerializer[Invoice]):
             "income_ids",
             "reconciliation",
             "note",
+            "doc_type_ref",
             "created_at",
             "updated_at",
         )

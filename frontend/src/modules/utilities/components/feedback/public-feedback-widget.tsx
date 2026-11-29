@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { CheckCircle2, MessageSquareWarning, Send, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { FormField } from "@/shares/components/common/form-field";
@@ -87,7 +88,7 @@ export function PublicFeedbackWidget({
             ) : (
               <form onSubmit={state.submit} className="space-y-3">
                 {/* Trường bẫy bot honeypot ẩn khỏi người dùng thật */}
-                <input
+                <Input
                   type="text"
                   tabIndex={-1}
                   autoComplete="off"
@@ -161,7 +162,7 @@ export function PublicFeedbackWidget({
         </section>
       ) : null}
 
-      <AppTooltip content={state.isDragging ? undefined : t("tooltip")}>
+      <AppTooltip content={t("tooltip")} suppressContent={state.isDragging}>
         <Button
           type="button"
           size="icon"
@@ -171,6 +172,8 @@ export function PublicFeedbackWidget({
           onPointerMove={state.onPointerMove}
           onPointerUp={state.onPointerUp}
           onPointerCancel={state.onPointerCancel}
+          onLostPointerCapture={state.onLostPointerCapture}
+          onClick={state.onClick}
           className={cn(
             "fixed z-40 cursor-grab touch-none rounded-full shadow-lg select-none active:cursor-grabbing",
             !state.isDragging && "transition-[left,top,transform] duration-200 hover:scale-105",
@@ -178,6 +181,16 @@ export function PublicFeedbackWidget({
         >
           {state.open ? (
             <X className="size-5" aria-hidden="true" />
+          ) : state.avatarUrl ? (
+            <Image
+              src={state.avatarUrl}
+              alt={t("title")}
+              width={48}
+              height={48}
+              unoptimized
+              draggable={false}
+              className="pointer-events-none size-full rounded-full object-cover"
+            />
           ) : (
             <MessageSquareWarning className="size-5" aria-hidden="true" />
           )}

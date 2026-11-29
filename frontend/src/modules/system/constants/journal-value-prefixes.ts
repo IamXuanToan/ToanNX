@@ -3,6 +3,11 @@
  * cho các giá trị enum chuẩn của hệ thống khi hiển thị trong Lịch sử thay đổi / Nhật ký.
  */
 export const JOURNAL_VALUE_PREFIXES: Readonly<Record<string, string>> = {
+  "workspace.reminders.fields.calendarType": "workspace.reminders.calendarTypes",
+  "workspace.reminders.fields.lunarMissingDayPolicy": "workspace.reminders.missingDayPolicies",
+  "workspace.reminders.fields.lunarLeapPolicy": "workspace.reminders.leapPolicies",
+  "workspace.lookups.fields.kind": "workspace.lookups.kinds",
+  "finance.lookupFields.semanticCode": "finance.invoices.docType",
   "*.notificationChannels": "workspace.notificationChannels.options",
   "workspace.reminders.fields.priority": "workspace.reminders.priorities",
   "workspace.reminders.fields.recurrence": "workspace.reminders.recurrences",

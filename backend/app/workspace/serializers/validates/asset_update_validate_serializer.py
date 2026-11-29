@@ -86,3 +86,19 @@ class AssetUpdateValidateSerializer(CoreValidateSerializer):
         help_text="Danh sách ID tệp hóa đơn riêng tư mới.",
     )
     notes = serializers.CharField(required=False, allow_blank=True, help_text="Ghi chú chung.")
+
+    brand_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục brand của chủ sở hữu."
+    )
+    category_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục category của chủ sở hữu."
+    )
+    status_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục status của chủ sở hữu."
+    )
+    purchase_channel_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục purchase_channel của chủ sở hữu."
+    )
+    warranty_type_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục warranty_type của chủ sở hữu."
+    )

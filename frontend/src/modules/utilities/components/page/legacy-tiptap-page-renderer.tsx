@@ -8,6 +8,7 @@ import { TiptapContent } from "@/shares/components/common/tiptap-content";
 import { PAGE_EXTENSIONS } from "../../extensions/page-extensions";
 import { useResolvedPageTheme } from "../../hooks/use-resolved-page-theme";
 import type { PublicPage } from "../../types/page.types";
+import { PublicPageFooter } from "./public-page-footer";
 
 /**
  * Hiển thị trang soạn thảo tự do (`LEGACY_PAGE` / custom) dùng chung đúng hệ màu & định dạng
@@ -17,13 +18,13 @@ import type { PublicPage } from "../../types/page.types";
  * @returns Giao diện bài viết Tiptap đồng nhất với trình soạn thảo.
  */
 export function LegacyTiptapPageRenderer({ page }: { page: PublicPage }) {
-  const { pageThemeScope, customStyle } = useResolvedPageTheme(page);
+  const { pageThemeScope, customStyle, appearance } = useResolvedPageTheme(page);
 
   return (
     <main
       style={customStyle}
       data-page-theme={pageThemeScope}
-      className="bg-background text-foreground min-h-svh transition-colors duration-200"
+      className="bg-background text-foreground flex min-h-full flex-col transition-colors duration-200"
     >
       {page.coverUrl ? (
         <div className="relative h-48 w-full overflow-hidden sm:h-64">
@@ -62,6 +63,7 @@ export function LegacyTiptapPageRenderer({ page }: { page: PublicPage }) {
         </header>
         <TiptapContent content={page.content} extensions={PAGE_EXTENSIONS} />
       </article>
+      <PublicPageFooter variant={appearance.footerStyle} />
     </main>
   );
 }

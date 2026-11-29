@@ -8,6 +8,7 @@ const HTTP_URL = /^https?:\/\/[^\s]+$/i;
 
 /** Tên trường form Két sắt bí mật. */
 export const VAULT_ITEM_FORM_FIELDS = [
+  "categoryRefId",
   "title",
   "category",
   "username",
@@ -27,6 +28,7 @@ export const VAULT_ITEM_FORM_FIELDS = [
 export function vaultItemSchema(t: Translate, isCreate: boolean) {
   return z
     .object({
+      categoryRefId: z.string().optional(),
       title: z.string().trim().min(1, t("required")).max(200),
       category: z.enum(VAULT_CATEGORIES),
       username: z.string().trim().max(200),

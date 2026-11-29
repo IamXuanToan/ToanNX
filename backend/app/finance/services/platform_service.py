@@ -31,7 +31,8 @@ class PlatformService(CoreCrudService[Platform, PlatformRepository]):
     """Đã có giao dịch/hóa đơn thì không xóa, chỉ tắt."""
 
     repository_class = PlatformRepository
-    owner_field = "owner"
+    # Danh mục dùng chung; owner chỉ là thông tin nguồn tạo cũ.
+    owner_field = None
     manage_all_permission = PlatformPermission.MANAGE_ALL.code
 
     def __init__(
@@ -61,7 +62,10 @@ class PlatformService(CoreCrudService[Platform, PlatformRepository]):
     def create(self, actor: Any, data: dict[str, Any]) -> Platform:
         """Tiền tệ mặc định phải đang dùng."""
         self.currency_service.get_active(data["default_currency_id"])
-        return super().create(actor, self._normalize_color(data))
+        payload = dict(data)
+        payload.pop("owner_id", None)
+        payload["owner"] = actor
+        return super().create(actor, self._normalize_color(payload))
 
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> Platform:
         """Đổi tiền tệ mặc định thì tiền tệ phải đang dùng."""
@@ -103,7 +107,7 @@ class PlatformService(CoreCrudService[Platform, PlatformRepository]):
 
     @transaction.atomic
     def seed_defaults(self, owner: Any) -> int:
-        """Tạo nền tảng + quy tắc mẫu chưa có (theo `code`) cho một người; Donate có sẵn mốc thuế 0%.
+        """Tạo nền tảng + quy tắc mẫu chưa có (theo `code`) dùng chung; Donate có sẵn mốc thuế 0%.
 
         Returns:
             Số nền tảng mới tạo.
@@ -111,7 +115,7 @@ class PlatformService(CoreCrudService[Platform, PlatformRepository]):
         currency = self.currency_service.base()
         created = 0
         for item in DEFAULT_PLATFORMS:
-            existing = self.repository.find_one(owner=owner, code=item["code"])
+            existing = self.repository.find_one(code=item["code"])
             if existing is not None:
                 if not existing.color and item.get("color"):
                     existing = self.repository.update(existing, actor=owner, color=item["color"])
@@ -140,10 +144,10 @@ class PlatformService(CoreCrudService[Platform, PlatformRepository]):
 
     @transaction.atomic
     def get_or_create_sepay_donation_platform(self, owner: Any) -> Platform:
-        """Lấy hoặc tạo nền tảng `donate` (tương thích bản cũ `sepay_donation`) cho chủ trang Donate."""
-        existing = self.repository.find_one(owner=owner, code=DONATE_PLATFORM_CODE)
+        """Lấy hoặc tạo nền tảng `donate` dùng chung, tương thích mã cũ `sepay_donation`."""
+        existing = self.repository.find_one(code=DONATE_PLATFORM_CODE)
         if existing is None:
-            existing = self.repository.find_one(owner=owner, code=LEGACY_DONATION_PLATFORM_CODE)
+            existing = self.repository.find_one(code=LEGACY_DONATION_PLATFORM_CODE)
         if existing is not None:
             if not existing.color:
                 existing = self.repository.update(existing, actor=owner, color=DONATE_DEFAULT_COLOR)

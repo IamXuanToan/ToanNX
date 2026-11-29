@@ -36,6 +36,14 @@ class UserService(CoreCrudService[User, UserRepository]):
 
     repository_class = UserRepository
 
+    def resolve_owner(self, actor: Any, owner_id: Any, manage_all_permission: str) -> User:
+        """Owner đích cho thao tác quản trị: chỉ mở sang người khác khi có manage_all."""
+        if not owner_id or str(owner_id) == str(actor.pk):
+            return actor
+        if not actor.has_perm(manage_all_permission):
+            raise AuthorizationError()
+        return self.get_by_id(owner_id)
+
     def __init__(
         self,
         repository: UserRepository | None = None,

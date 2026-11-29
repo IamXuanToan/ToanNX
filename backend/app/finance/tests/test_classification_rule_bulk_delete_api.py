@@ -48,17 +48,19 @@ class TestClassificationRuleBulkDeleteApi(BaseApiTestCase):
         error = self.assert_error(api.post(URL, {}, format="json"), 400, "VALIDATION_ERROR")
         assert "ids" in error["details"]
 
-    def test_bulk_delete_owner_isolation(self, user: Any, login: Any) -> None:
+    def test_bulk_delete_shared_catalog_and_atomicity(self, user: Any, login: Any) -> None:
         """Lô có bản ghi của người khác → 404 và không bản ghi nào bị xóa."""
         grant(user, P.DELETE)
         own = _make(user, 1)
         other = _make(UserFactory(), 2)
         api = login(user)
 
-        res = api.post(URL, {"ids": [str(own.pk), str(other.pk)]}, format="json")
+        res = api.post(URL, {"ids": [str(own.pk), "ffffffff-ffff-ffff-ffff-ffffffffffff"]}, format="json")
         self.assert_error(res, 404, "NOT_FOUND")
         own.refresh_from_db()
         assert own.deleted_at is None
+        shared = {"ids": [str(own.pk), str(other.pk)]}
+        assert self.assert_success(api.post(URL, shared, format="json"))["count"] == 2
 
     def test_bulk_delete_unauthenticated_rejected(self, client: Any) -> None:
         """Khách chưa đăng nhập bị 401."""

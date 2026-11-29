@@ -96,12 +96,14 @@ describe("Phạm vi cá nhân của Tài chính trong Client Portal", () => {
         expect.any(Number),
         "user-personal-1",
         expect.anything(),
+        { scope: "PERSONAL" },
       );
       expect(summarySpy).toHaveBeenCalledWith(
         expect.any(Number),
         null,
         "user-personal-1",
         expect.anything(),
+        { scope: "PERSONAL" },
       );
     });
   });

@@ -1,5 +1,7 @@
 "use client";
 
+import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup-select.types";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -22,6 +24,8 @@ import type { Subscription, SubscriptionInput } from "../../../types/subscriptio
 
 function toFormValues(sub: Subscription): SubscriptionFormValues {
   return {
+    providerRefId: sub.providerRef?.id ?? "",
+    categoryRefId: sub.categoryRef?.id ?? "",
     name: sub.name,
     provider: sub.provider,
     category: sub.category,
@@ -54,6 +58,8 @@ export function useSubscriptionForm(subscription?: Subscription) {
   const schema = useMemo(() => subscriptionSchema(tValidation), [tValidation]);
 
   const empty: SubscriptionFormValues = {
+    providerRefId: "",
+    categoryRefId: "",
     name: "",
     provider: "",
     category: "HOSTING_VPS",
@@ -82,8 +88,28 @@ export function useSubscriptionForm(subscription?: Subscription) {
   const billingCycle = useWatch({ control: form.control, name: "billingCycle" });
   const selectedCurrency = currencies.data?.find((c) => c.id === currencyId);
 
+  const watchedReferences = useWatch({
+    control: form.control,
+    name: ["providerRefId", "categoryRefId"],
+  });
+  const lookupRefIds = { provider: watchedReferences[0], category: watchedReferences[1] };
+  const selectLookup = (
+    field: "provider" | "category",
+    entry: InlineLookupEntry | null,
+    legacyValue: string,
+  ) => {
+    form.setValue(`${field}RefId`, entry?.id ?? "", { shouldDirty: true });
+    form.setValue(field, legacyValue as SubscriptionFormValues[typeof field], {
+      shouldDirty: true,
+    });
+    if (field === "provider" && entry?.defaultManageUrl && !form.getValues("manageUrl").trim())
+      form.setValue("manageUrl", entry.defaultManageUrl, { shouldDirty: true });
+  };
+
   const onSubmit = form.handleSubmit(async (values) => {
     const input: SubscriptionInput = {
+      providerRefId: values.providerRefId || null,
+      categoryRefId: values.categoryRefId || null,
       name: values.name,
       provider: values.provider,
       category: values.category,
@@ -121,6 +147,8 @@ export function useSubscriptionForm(subscription?: Subscription) {
   });
 
   return {
+    lookupRefIds,
+    selectLookup,
     form,
     onSubmit,
     isSubmitting: save.isPending,

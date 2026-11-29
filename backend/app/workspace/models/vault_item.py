@@ -24,6 +24,17 @@ class VaultItem(JournalTracker, CoreModel):
         ENV_CONFIG = "ENV_CONFIG", "Cấu hình ENV"
         OTHER = "OTHER", "Khác"
 
+    category_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục phân loại",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục phân loại",
+    )
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

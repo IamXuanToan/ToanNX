@@ -19,7 +19,7 @@ export function FinanceGrowthChart({ points }: { points: MonthPoint[] }) {
   const config = { growth: { label: t("growth"), color: "var(--chart-2)" } } satisfies ChartConfig;
   const data = points.map((point) => ({ label: point.label, growth: point.growth ?? 0 }));
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t("charts.growth")}</CardTitle>
       </CardHeader>

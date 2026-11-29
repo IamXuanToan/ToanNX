@@ -43,7 +43,7 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
     {
       id: "docType",
       header: t("fields.docType"),
-      cell: (invoice) => t(`docType.${invoice.docType}`),
+      cell: (invoice) => invoice.docTypeRef?.name || t(`docType.${invoice.docType}`),
     },
     {
       id: "issuedOn",
@@ -142,7 +142,10 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
             label={t("fields.docType")}
             value={table.getFilterValues("docType")}
             onValueChange={(values) => table.setFilterValues("docType", values)}
-            options={DOC_TYPES.map((type) => ({ value: type, label: t(`docType.${type}`) }))}
+            options={[
+              ...DOC_TYPES.map((type) => ({ value: type, label: t(`docType.${type}`) })),
+              ...state.typeOptions,
+            ]}
           />
           <FilterSelect
             label={t("fields.platform")}

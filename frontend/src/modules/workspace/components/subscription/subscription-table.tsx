@@ -50,7 +50,9 @@ export function SubscriptionTable({
             {item.name}
           </Link>
           {item.provider ? (
-            <p className="text-muted-foreground truncate text-xs">{item.provider}</p>
+            <p className="text-muted-foreground truncate text-xs">
+              {item.providerRef?.name || item.provider}
+            </p>
           ) : null}
         </div>
       ),
@@ -58,7 +60,7 @@ export function SubscriptionTable({
     {
       id: "category",
       header: t("fields.category"),
-      cell: (item) => t(`categories.${item.category}`),
+      cell: (item) => item.categoryRef?.name || t(`categories.${item.category}`),
     },
     {
       id: "billingCycle",
@@ -134,13 +136,22 @@ export function SubscriptionTable({
         filters={
           <>
             <FilterSelect
+              label={t("fields.provider")}
+              value={table.getFilterValues("providerRef")}
+              onValueChange={(values) => table.setFilterValues("providerRef", values)}
+              options={state.providerOptions}
+            />
+            <FilterSelect
               label={t("fields.category")}
               value={table.getFilterValues("category")}
               onValueChange={(values) => table.setFilterValues("category", values)}
-              options={SUBSCRIPTION_CATEGORIES.map((c) => ({
-                value: c,
-                label: t(`categories.${c}`),
-              }))}
+              options={[
+                ...SUBSCRIPTION_CATEGORIES.map((c) => ({
+                  value: c,
+                  label: t(`categories.${c}`),
+                })),
+                ...state.lookupOptions("SUBSCRIPTION_CATEGORY"),
+              ]}
             />
             <FilterSelect
               label={t("fields.billingCycle")}

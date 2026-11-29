@@ -270,36 +270,38 @@ describe("TiptapContent & Image helpers", () => {
     };
 
     const { container: systemContainer } = render(
-      <LegacyTiptapPageRenderer
-        page={{
-          id: "legacy-sys",
-          segment: "p",
-          status: "PUBLISHED",
-          preview: false,
-          canonicalUrl: "https://toannx.com/p/trang-he-thong",
-          avatarUrl: null,
-          coverUrl: null,
-          title: "Trang theo hệ thống",
-          slug: "trang-he-thong",
-          description: "",
-          seoTitle: "",
-          seoDescription: "",
-          pageType: "LEGACY_PAGE",
-          templateKey: "blank",
-          templateVersion: 1,
-          contentConfig: {},
-          styleConfig: {},
-          responsiveConfig: {},
-          theme: {
-            mode: "system",
-            primaryColor: "#3D812E",
-            backgroundColor: "#ffffff",
-            textColor: "#0f172a",
-            buttonStyle: "pill",
-          },
-          content: doc,
-        }}
-      />,
+      <NextIntlClientProvider locale="vi" messages={ALL_MESSAGES}>
+        <LegacyTiptapPageRenderer
+          page={{
+            id: "legacy-sys",
+            segment: "p",
+            status: "PUBLISHED",
+            preview: false,
+            canonicalUrl: "https://toannx.com/p/trang-he-thong",
+            avatarUrl: null,
+            coverUrl: null,
+            title: "Trang theo hệ thống",
+            slug: "trang-he-thong",
+            description: "",
+            seoTitle: "",
+            seoDescription: "",
+            pageType: "LEGACY_PAGE",
+            templateKey: "blank",
+            templateVersion: 1,
+            contentConfig: {},
+            styleConfig: {},
+            responsiveConfig: {},
+            theme: {
+              mode: "system",
+              primaryColor: "#3D812E",
+              backgroundColor: "#ffffff",
+              textColor: "#0f172a",
+              buttonStyle: "pill",
+            },
+            content: doc,
+          }}
+        />
+      </NextIntlClientProvider>,
     );
 
     const sysMain = systemContainer.querySelector("main") as HTMLElement;
@@ -309,36 +311,38 @@ describe("TiptapContent & Image helpers", () => {
     expect(sysMain.className).toContain("bg-background");
 
     const { container } = render(
-      <LegacyTiptapPageRenderer
-        page={{
-          id: "legacy-1",
-          segment: "p",
-          status: "PUBLISHED",
-          preview: false,
-          canonicalUrl: "https://toannx.com/p/trang-tu-do",
-          avatarUrl: null,
-          coverUrl: null,
-          title: "Trang tự do",
-          slug: "trang-tu-do",
-          description: "",
-          seoTitle: "",
-          seoDescription: "",
-          pageType: "LEGACY_PAGE",
-          templateKey: "blank",
-          templateVersion: 1,
-          contentConfig: {},
-          styleConfig: {},
-          responsiveConfig: {},
-          theme: {
-            mode: "dark",
-            primaryColor: "#0284c7",
-            backgroundColor: "#000000",
-            textColor: "#ffffff",
-            buttonStyle: "pill",
-          },
-          content: doc,
-        }}
-      />,
+      <NextIntlClientProvider locale="vi" messages={ALL_MESSAGES}>
+        <LegacyTiptapPageRenderer
+          page={{
+            id: "legacy-1",
+            segment: "p",
+            status: "PUBLISHED",
+            preview: false,
+            canonicalUrl: "https://toannx.com/p/trang-tu-do",
+            avatarUrl: null,
+            coverUrl: null,
+            title: "Trang tự do",
+            slug: "trang-tu-do",
+            description: "",
+            seoTitle: "",
+            seoDescription: "",
+            pageType: "LEGACY_PAGE",
+            templateKey: "blank",
+            templateVersion: 1,
+            contentConfig: {},
+            styleConfig: {},
+            responsiveConfig: {},
+            theme: {
+              mode: "dark",
+              primaryColor: "#0284c7",
+              backgroundColor: "#000000",
+              textColor: "#ffffff",
+              buttonStyle: "pill",
+            },
+            content: doc,
+          }}
+        />
+      </NextIntlClientProvider>,
     );
 
     const main = container.querySelector("main") as HTMLElement;

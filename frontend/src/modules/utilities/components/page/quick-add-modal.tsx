@@ -19,6 +19,7 @@ import { cn } from "cn";
 import { AttachmentImageUploadView } from "@/modules/system/views/attachment/attachment-image-upload-view";
 import { ColorInput } from "@/shares/components/common/color-input";
 import { SelectField } from "@/shares/components/common/select-field";
+import { NumberInput } from "@/shares/components/common/number-input";
 import { Button } from "@/shares/components/ui/button";
 import { Checkbox } from "@/shares/components/ui/checkbox";
 import {
@@ -30,8 +31,9 @@ import {
 } from "@/shares/components/ui/dialog";
 import { Input } from "@/shares/components/ui/input";
 import { Label } from "@/shares/components/ui/label";
-import { CURRENCY_SYMBOLS } from "@/shares/constants/currency";
-import { formatDisplayNumber } from "@/shares/lib/number-format";
+import { Textarea } from "@/shares/components/ui/textarea";
+import { CURRENCY_CODES, CURRENCY_SYMBOLS } from "@/shares/constants/currency";
+import { toSafeImageSrc } from "@/shares/lib/safe-url";
 
 import { DEFAULT_AFFILIATE_PLATFORMS } from "../../constants/affiliate-platforms";
 import type {
@@ -104,10 +106,20 @@ export function QuickAddModal({
     loading,
     title,
     setTitle,
+    description,
+    setDescription,
+    buttonLabel,
+    setButtonLabel,
+    openInNewTab,
+    setOpenInNewTab,
+    isVisible,
+    setIsVisible,
     imageUrl,
     setImageUrl,
     price,
     setPrice,
+    currency,
+    setCurrency,
     originalPrice,
     setOriginalPrice,
     showPrice,
@@ -219,8 +231,7 @@ export function QuickAddModal({
                 }
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                disabled={loading}
-                className="h-9 text-xs"
+                className="h-10 text-xs"
               />
               <Button
                 type="button"
@@ -269,6 +280,16 @@ export function QuickAddModal({
               />
             </div>
 
+            <div className="space-y-1.5">
+              <Label htmlFor="quick-add-description">{t("descriptionLabel")}</Label>
+              <Textarea
+                id="quick-add-description"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                maxLength={4000}
+              />
+            </div>
+
             {/* Hình ảnh sản phẩm (Hỗ trợ URL hoặc Tải từ thư viện) */}
             <div className="border-border bg-muted/20 space-y-3 rounded-xl border p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -300,9 +321,9 @@ export function QuickAddModal({
               <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center">
                 {/* Khung xem trước ảnh */}
                 <div className="border-border bg-muted/60 relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border shadow-inner sm:size-24">
-                  {imageUrl ? (
+                  {toSafeImageSrc(imageUrl) ? (
                     <Image
-                      src={imageUrl}
+                      src={toSafeImageSrc(imageUrl)}
                       alt={title || t("imagePreviewAlt")}
                       fill
                       unoptimized
@@ -367,21 +388,37 @@ export function QuickAddModal({
 
               {showPrice ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label htmlFor="quick-add-currency">{t("currencyLabel")}</Label>
+                    <SelectField
+                      id="quick-add-currency"
+                      value={currency}
+                      onValueChange={(value) => {
+                        if (value === CURRENCY_CODES.VND || value === CURRENCY_CODES.USD)
+                          setCurrency(value);
+                      }}
+                      options={Object.values(CURRENCY_CODES).map((value) => ({
+                        value,
+                        label: value,
+                      }))}
+                    />
+                  </div>
                   <div className="space-y-1.5">
                     <Label htmlFor="quick-add-price" className="text-xs font-medium">
                       {t("priceLabel")}
                     </Label>
                     <div className="relative flex items-center">
-                      <Input
+                      <NumberInput
                         id="quick-add-price"
-                        inputMode="numeric"
-                        value={price ? formatDisplayNumber(Number(price.replace(/\D/g, ""))) : ""}
-                        onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))}
+                        value={price}
+                        min={0}
+                        integer={currency === CURRENCY_CODES.VND}
+                        onChange={(value) => setPrice(String(value))}
                         placeholder={t("pricePlaceholder")}
                         className="h-9 pr-8 text-xs font-medium"
                       />
                       <span className="text-muted-foreground pointer-events-none absolute right-2.5 text-xs font-semibold">
-                        {CURRENCY_SYMBOLS.VND}
+                        {CURRENCY_SYMBOLS[currency]}
                       </span>
                     </div>
                   </div>
@@ -391,20 +428,17 @@ export function QuickAddModal({
                       {t("originalPriceLabel")}
                     </Label>
                     <div className="relative flex items-center">
-                      <Input
+                      <NumberInput
                         id="quick-add-original-price"
-                        inputMode="numeric"
-                        value={
-                          originalPrice
-                            ? formatDisplayNumber(Number(originalPrice.replace(/\D/g, "")))
-                            : ""
-                        }
-                        onChange={(e) => setOriginalPrice(e.target.value.replace(/\D/g, ""))}
+                        value={originalPrice}
+                        min={0}
+                        integer={currency === CURRENCY_CODES.VND}
+                        onChange={(value) => setOriginalPrice(String(value))}
                         placeholder={t("originalPricePlaceholder")}
                         className="h-9 pr-8 text-xs font-medium"
                       />
                       <span className="text-muted-foreground pointer-events-none absolute right-2.5 text-xs font-semibold">
-                        {CURRENCY_SYMBOLS.VND}
+                        {CURRENCY_SYMBOLS[currency]}
                       </span>
                     </div>
                   </div>
@@ -443,7 +477,7 @@ export function QuickAddModal({
               </div>
             </div>
 
-            {/* Nhãn nổi bật (Badge) - Chỉ chọn từ các nhãn hệ thống setup sẵn, không cho nhập tự do */}
+            {/* Cho phép nhập nhãn riêng hoặc chọn gợi ý có sẵn. */}
             <div className="border-border bg-muted/20 space-y-3 rounded-xl border p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -465,6 +499,17 @@ export function QuickAddModal({
                   </div>
                 ) : null}
               </div>
+
+              <Label htmlFor="quick-add-badge" className="sr-only">
+                {t("badgeLabel")}
+              </Label>
+              <Input
+                id="quick-add-badge"
+                value={badgeText}
+                maxLength={40}
+                onChange={(event) => setBadgeText(event.target.value)}
+                placeholder={t("customBadgePlaceholder")}
+              />
 
               {/* Danh sách các nút nhãn có sẵn */}
               <div className="flex flex-wrap items-center gap-1.5">
@@ -586,6 +631,31 @@ export function QuickAddModal({
                   </div>
                 </div>
               ) : null}
+            </div>
+            <div className="space-y-3">
+              <Label htmlFor="quick-add-button-label">{t("buttonLabel")}</Label>
+              <Input
+                id="quick-add-button-label"
+                value={buttonLabel}
+                maxLength={100}
+                onChange={(event) => setButtonLabel(event.target.value)}
+              />
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="quick-add-new-tab"
+                  checked={openInNewTab}
+                  onCheckedChange={(checked) => setOpenInNewTab(checked === true)}
+                />
+                <Label htmlFor="quick-add-new-tab">{t("openInNewTab")}</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="quick-add-visible"
+                  checked={isVisible}
+                  onCheckedChange={(checked) => setIsVisible(checked === true)}
+                />
+                <Label htmlFor="quick-add-visible">{t("isVisible")}</Label>
+              </div>
             </div>
           </div>
         </div>

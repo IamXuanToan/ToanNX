@@ -56,7 +56,7 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
           </Link>
           {item.brand || item.modelCode ? (
             <p className="text-muted-foreground truncate text-xs">
-              {[item.brand, item.modelCode].filter(Boolean).join(" · ")}
+              {[item.brandRef?.name || item.brand, item.modelCode].filter(Boolean).join(" · ")}
             </p>
           ) : null}
         </div>
@@ -65,13 +65,15 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
     {
       id: "category",
       header: t("fields.category"),
-      cell: (item) => t(`categories.${item.category}`),
+      cell: (item) => item.categoryRef?.name || t(`categories.${item.category}`),
     },
     {
       id: "status",
       header: t("fields.status"),
       cell: (item) => (
-        <StatusBadge tone={STATUS_TONE[item.status]}>{t(`statuses.${item.status}`)}</StatusBadge>
+        <StatusBadge tone={STATUS_TONE[item.status]}>
+          {item.statusRef?.name || t(`statuses.${item.status}`)}
+        </StatusBadge>
       ),
     },
     {
@@ -151,34 +153,52 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
       filters={
         <>
           <FilterSelect
+            label={t("fields.brand")}
+            value={table.getFilterValues("brandRef")}
+            onValueChange={(values) => table.setFilterValues("brandRef", values)}
+            options={state.lookupOptions("ASSET_BRAND")}
+          />
+          <FilterSelect
             label={t("fields.category")}
             value={table.getFilterValues("category")}
             onValueChange={(values) => table.setFilterValues("category", values)}
-            options={ASSET_CATEGORIES.map((c) => ({ value: c, label: t(`categories.${c}`) }))}
+            options={[
+              ...ASSET_CATEGORIES.map((c) => ({ value: c, label: t(`categories.${c}`) })),
+              ...state.lookupOptions("ASSET_CATEGORY"),
+            ]}
           />
           <FilterSelect
             label={t("fields.status")}
             value={table.getFilterValues("status")}
             onValueChange={(values) => table.setFilterValues("status", values)}
-            options={ASSET_STATUSES.map((s) => ({ value: s, label: t(`statuses.${s}`) }))}
+            options={[
+              ...ASSET_STATUSES.map((s) => ({ value: s, label: t(`statuses.${s}`) })),
+              ...state.lookupOptions("ASSET_STATUS"),
+            ]}
           />
           <FilterSelect
             label={t("fields.warrantyType")}
             value={table.getFilterValues("warrantyType")}
             onValueChange={(values) => table.setFilterValues("warrantyType", values)}
-            options={ASSET_WARRANTY_TYPES.map((w) => ({
-              value: w,
-              label: t(`warrantyTypes.${w}`),
-            }))}
+            options={[
+              ...ASSET_WARRANTY_TYPES.map((w) => ({
+                value: w,
+                label: t(`warrantyTypes.${w}`),
+              })),
+              ...state.lookupOptions("ASSET_WARRANTY_TYPE"),
+            ]}
           />
           <FilterSelect
             label={t("fields.purchaseChannel")}
             value={table.getFilterValues("purchaseChannel")}
             onValueChange={(values) => table.setFilterValues("purchaseChannel", values)}
-            options={ASSET_PURCHASE_CHANNELS.map((ch) => ({
-              value: ch,
-              label: t(`channels.${ch}`),
-            }))}
+            options={[
+              ...ASSET_PURCHASE_CHANNELS.map((ch) => ({
+                value: ch,
+                label: t(`channels.${ch}`),
+              })),
+              ...state.lookupOptions("ASSET_PURCHASE_CHANNEL"),
+            ]}
           />
           {state.canFilterOwner ? (
             <FilterSelect

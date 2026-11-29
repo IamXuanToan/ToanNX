@@ -5,6 +5,8 @@ export const DEFAULT_AFFILIATE_PLATFORMS: AffiliatePlatformConfig[] = [
   {
     id: "plat-shopee",
     code: "shopee",
+    color: "#EE4D2D",
+    websiteUrl: "https://shopee.vn",
     name: "Shopee",
     urlPattern: "(shopee\\.vn|shp\\.ee|s\\.shopee\\.vn)",
     sortOrder: 0,
@@ -13,6 +15,8 @@ export const DEFAULT_AFFILIATE_PLATFORMS: AffiliatePlatformConfig[] = [
   {
     id: "plat-lazada",
     code: "lazada",
+    color: "#0F146D",
+    websiteUrl: "https://lazada.vn",
     name: "Lazada",
     urlPattern: "(lazada\\.vn|lzd\\.co|s\\.lazada\\.vn)",
     sortOrder: 1,
@@ -21,6 +25,8 @@ export const DEFAULT_AFFILIATE_PLATFORMS: AffiliatePlatformConfig[] = [
   {
     id: "plat-tiktok",
     code: "tiktok",
+    color: "#111111",
+    websiteUrl: "https://tiktok.com",
     name: "TikTok Shop",
     urlPattern: "(tiktok\\.com|vt\\.tiktok\\.com)",
     sortOrder: 2,
@@ -29,6 +35,8 @@ export const DEFAULT_AFFILIATE_PLATFORMS: AffiliatePlatformConfig[] = [
   {
     id: "plat-tiki",
     code: "tiki",
+    color: "#0077CC",
+    websiteUrl: "https://tiki.vn",
     name: "Tiki",
     urlPattern: "(tiki\\.vn|ti\\.ki)",
     sortOrder: 3,
@@ -37,6 +45,8 @@ export const DEFAULT_AFFILIATE_PLATFORMS: AffiliatePlatformConfig[] = [
   {
     id: "plat-amazon",
     code: "amazon",
+    color: "#A85C00",
+    websiteUrl: "https://amazon.com",
     name: "Amazon",
     urlPattern: "(amazon\\.com|amzn\\.to)",
     sortOrder: 4,

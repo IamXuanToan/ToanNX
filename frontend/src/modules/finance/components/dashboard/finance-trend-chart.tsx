@@ -48,7 +48,7 @@ export function FinanceTrendChart({
     [PREVIOUS[metric]]: { label: t("previousYear"), color: "var(--muted-foreground)" },
   } satisfies ChartConfig;
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t(`charts.${metric}`)}</CardTitle>
       </CardHeader>

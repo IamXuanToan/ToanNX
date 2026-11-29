@@ -7,6 +7,7 @@ from typing import Any
 from django.utils import timezone
 
 from app.finance.models.invoice import Invoice
+from app.finance.models.invoice_type import InvoiceType
 from app.finance.models.platform import Platform
 from app.system.models.attachment import Attachment
 from app.system.models.currency import Currency
@@ -14,6 +15,8 @@ from app.utilities.models.donation_transaction import DonationTransaction
 from app.utilities.models.page import Page
 from app.workspace.models.subscription import Subscription
 from app.workspace.models.subscription_payment import SubscriptionPayment
+from app.workspace.models.subscription_provider import SubscriptionProvider
+from app.workspace.models.workspace_option import WorkspaceOption
 
 
 def make_generic_records(owner: Any, tag: str, vnd: Currency, *, suffix: str, page: Page) -> dict[str, Any]:
@@ -37,6 +40,13 @@ def make_generic_records(owner: Any, tag: str, vnd: Currency, *, suffix: str, pa
         owner=owner, name=f"GoiThanhToan {tag}", currency=vnd, renew_date=today + timedelta(days=30)
     )
     return {
+        "workspace_option": WorkspaceOption.objects.create(
+            owner=owner, name=f"DanhMuc {tag}", kind="ASSET_BRAND"
+        ),
+        "subscription_provider": SubscriptionProvider.objects.create(owner=owner, name=f"NhaCungCap {tag}"),
+        "invoice_type": InvoiceType.objects.create(
+            owner=owner, name=f"LoaiHoaDon {tag}", semantic_code="OTHER"
+        ),
         "platform": platform,
         "invoice": Invoice.objects.create(
             owner=owner,

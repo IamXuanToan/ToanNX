@@ -1,16 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { UploadedFile } from "@/shares/components/common/image-upload.types";
+import { toSafeHttpUrl, toSafeImageSrc } from "@/shares/lib/safe-url";
+import { CURRENCY_CODES, DEFAULT_CURRENCY, type MoneyCurrency } from "@/shares/constants/currency";
 
 import {
   DEFAULT_AFFILIATE_PLATFORMS,
   matchAffiliatePlatformByUrl,
 } from "../../../constants/affiliate-platforms";
-import { pageService } from "../../../services/page.service";
+import { useFetchPageMetadata } from "../../../hooks/use-fetch-page-metadata";
 import type {
   AffiliateItem,
   AffiliatePlatformConfig,
@@ -86,8 +88,13 @@ export function useQuickAddModal({
   const [loading, setLoading] = useState(false);
   const [metadata, setMetadata] = useState<PageMetadataResult | null>(null);
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [buttonLabel, setButtonLabel] = useState("");
+  const [openInNewTab, setOpenInNewTab] = useState(true);
+  const [isVisible, setIsVisible] = useState(true);
   const [imageUrl, setImageUrl] = useState("");
   const [price, setPrice] = useState("");
+  const [currency, setCurrency] = useState<MoneyCurrency>(DEFAULT_CURRENCY);
   const [originalPrice, setOriginalPrice] = useState("");
   const [showPrice, setShowPrice] = useState(true);
   const [badgeText, setBadgeText] = useState("");
@@ -99,25 +106,45 @@ export function useQuickAddModal({
   const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(null);
 
   const [prevEditingItem, setPrevEditingItem] = useState<AffiliateItem | null>(null);
+  const fetchMetadata = useFetchPageMetadata();
+  const requestSequence = useRef(0);
+  const currentFields = useRef({ url, title, description, imageUrl, price, platform, currency });
+  useLayoutEffect(() => {
+    currentFields.current = { url, title, description, imageUrl, price, platform, currency };
+  }, [url, title, description, imageUrl, price, platform, currency]);
 
   const currentItem = editingItem ?? null;
+  useLayoutEffect(() => {
+    requestSequence.current += 1;
+    return () => {
+      requestSequence.current += 1;
+    };
+  }, [currentItem]);
   // Điền dữ liệu khi ở chế độ chỉnh sửa sản phẩm (đồng bộ state trong render theo chuẩn React)
   if (currentItem !== prevEditingItem) {
     setPrevEditingItem(currentItem);
+    setLoading(false);
     if (currentItem) {
       setUrl(currentItem.destinationUrl || "");
       setTitle(currentItem.title || "");
+      setDescription(currentItem.description || "");
+      setButtonLabel(currentItem.buttonConfig?.label || "");
+      setOpenInNewTab(currentItem.buttonConfig?.openInNewTab !== false);
+      setIsVisible(currentItem.isVisible !== false);
       const existingImg = currentItem.imageUrl || "";
       setImageUrl(existingImg);
-      setPrice(currentItem.priceConfig?.amount ? String(currentItem.priceConfig.amount) : "");
+      setCurrency(currentItem.priceConfig?.currency ?? DEFAULT_CURRENCY);
+      setPrice(
+        currentItem.priceConfig?.amount != null ? String(currentItem.priceConfig.amount) : "",
+      );
       setOriginalPrice(
-        currentItem.priceConfig?.originalAmount
+        currentItem.priceConfig?.originalAmount != null
           ? String(currentItem.priceConfig.originalAmount)
           : "",
       );
       setShowPrice(
-        currentItem.priceConfig?.mode !== "view_at_store" ||
-          Boolean(currentItem.priceConfig?.amount),
+        !["hidden", "view_at_store"].includes(currentItem.priceConfig?.mode) ||
+          currentItem.priceConfig?.amount != null,
       );
       setBadgeText(currentItem.badge?.text || "");
       setBadgeBgColor(currentItem.badge?.bgColor || "#EF4444");
@@ -133,16 +160,21 @@ export function useQuickAddModal({
         imageUrl: existingImg || null,
         platform: currentItem.platform,
         siteName: currentItem.platform,
-        price: currentItem.priceConfig?.amount || null,
-        currency: "VND",
+        price: currentItem.priceConfig?.amount ?? null,
+        currency: currentItem.priceConfig?.currency ?? "VND",
         canonicalUrl: currentItem.destinationUrl,
         destinationUrl: currentItem.destinationUrl,
       });
     } else {
       setUrl("");
       setTitle("");
+      setDescription("");
+      setButtonLabel("");
+      setOpenInNewTab(true);
+      setIsVisible(true);
       setImageUrl("");
       setPrice("");
+      setCurrency(DEFAULT_CURRENCY);
       setOriginalPrice("");
       setShowPrice(true);
       setBadgeText("");
@@ -158,14 +190,12 @@ export function useQuickAddModal({
   // Cập nhật imageUrl khi người dùng chọn file từ thư viện
   const handleUploadedFileChange = (file: UploadedFile | null) => {
     setUploadedFile(file);
-    if (file?.url) {
-      setImageUrl(file.url);
-    }
+    setImageUrl(file?.url ?? "");
   };
 
   const handleFetch = async () => {
     const cleanedUrl = cleanIncomingUrl(url);
-    if (!cleanedUrl) {
+    if (!toSafeHttpUrl(cleanedUrl, { allowRelative: false })) {
       toast.error(t("urlRequired"));
       return;
     }
@@ -173,39 +203,73 @@ export function useQuickAddModal({
       setUrl(cleanedUrl);
     }
     setLoading(true);
+    const sequence = ++requestSequence.current;
+    const before = { ...currentFields.current };
     const fallbackTitle = extractSlugTitle(cleanedUrl);
     const detectedPlatform = matchAffiliatePlatformByUrl(cleanedUrl, platforms);
 
     try {
-      const data = await pageService.fetchMetadata(
+      const data = await fetchMetadata.mutateAsync([
         cleanedUrl,
         platforms
           .filter((p) => p.isVisible !== false && p.code && p.urlPattern.trim())
           .map((p) => ({ code: p.code, name: p.name, urlPattern: p.urlPattern })),
-      );
+      ]);
+      if (
+        sequence !== requestSequence.current ||
+        cleanIncomingUrl(currentFields.current.url) !== cleanedUrl
+      )
+        return;
       setMetadata(data);
       const resolvedTitle = data.title || fallbackTitle;
-      if (resolvedTitle) {
+      if (!before.title && !currentFields.current.title && resolvedTitle) {
         setTitle(resolvedTitle);
       }
-      if (data.imageUrl) {
+      if (!before.description && !currentFields.current.description && data.description) {
+        setDescription(data.description);
+      }
+      if (!before.imageUrl && !currentFields.current.imageUrl && data.imageUrl) {
         setImageUrl(data.imageUrl);
       }
-      if (data.price) {
-        setPrice(String(data.price));
+      if (!before.price && !currentFields.current.price && data.price != null) {
+        if (
+          !data.currency ||
+          data.currency === CURRENCY_CODES.VND ||
+          data.currency === CURRENCY_CODES.USD
+        ) {
+          setPrice(String(data.price));
+          if (data.currency && before.currency === currentFields.current.currency)
+            setCurrency(
+              data.currency === CURRENCY_CODES.USD ? CURRENCY_CODES.USD : CURRENCY_CODES.VND,
+            );
+        } else toast.info(t("unsupportedCurrency"));
       }
-      if (data.platform && data.platform !== "custom") {
+      if (
+        currentFields.current.platform === before.platform &&
+        (!editingItem || before.platform === "custom") &&
+        data.platform &&
+        data.platform !== "custom"
+      ) {
         setPlatform(data.platform);
-      } else {
+      } else if (
+        currentFields.current.platform === before.platform &&
+        before.platform === "custom"
+      ) {
         setPlatform(detectedPlatform);
       }
       toast.success(t("fetchSuccess"));
     } catch {
+      if (
+        sequence !== requestSequence.current ||
+        cleanIncomingUrl(currentFields.current.url) !== cleanedUrl
+      )
+        return;
       toast.error(t("fetchError"));
-      if (fallbackTitle) {
+      if (!before.title && !currentFields.current.title && fallbackTitle) {
         setTitle(fallbackTitle);
       }
-      setPlatform(detectedPlatform);
+      if (currentFields.current.platform === before.platform && before.platform === "custom")
+        setPlatform(detectedPlatform);
       setMetadata({
         title: fallbackTitle,
         description: "",
@@ -218,7 +282,7 @@ export function useQuickAddModal({
         destinationUrl: url,
       });
     } finally {
-      setLoading(false);
+      if (sequence === requestSequence.current) setLoading(false);
     }
   };
 
@@ -229,44 +293,87 @@ export function useQuickAddModal({
     }
 
     const cleanedUrl = cleanIncomingUrl(url);
-    const numPrice = showPrice && price.trim() ? Number(price.replace(/\D/g, "")) : undefined;
-    const numOriginalPrice =
-      showPrice && originalPrice.trim() ? Number(originalPrice.replace(/\D/g, "")) : undefined;
+    if (!toSafeHttpUrl(cleanedUrl, { allowRelative: false })) {
+      toast.error(t("urlRequired"));
+      return;
+    }
+    if (imageUrl.trim() && !toSafeImageSrc(imageUrl)) {
+      toast.error(t("invalidImageUrl"));
+      return;
+    }
+    const numPrice = showPrice && price.trim() ? Number(price) : undefined;
+    const numOriginalPrice = showPrice && originalPrice.trim() ? Number(originalPrice) : undefined;
+    if (
+      [numPrice, numOriginalPrice].some(
+        (value) =>
+          value !== undefined &&
+          (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER),
+      )
+    ) {
+      toast.error(t("invalidPrice"));
+      return;
+    }
+    const priceUnchanged =
+      editingItem &&
+      currency === (editingItem.priceConfig.currency ?? DEFAULT_CURRENCY) &&
+      price === String(editingItem.priceConfig.amount ?? "") &&
+      originalPrice === String(editingItem.priceConfig.originalAmount ?? "") &&
+      showPrice ===
+        (!["hidden", "view_at_store"].includes(editingItem.priceConfig.mode) ||
+          editingItem.priceConfig.amount != null);
+    const buttonUnchanged =
+      editingItem &&
+      buttonLabel === (editingItem.buttonConfig.label ?? "") &&
+      openInNewTab === (editingItem.buttonConfig.openInNewTab !== false);
+    const badgeUnchanged =
+      editingItem &&
+      badgeText === (editingItem.badge?.text ?? "") &&
+      badgeBgColor === (editingItem.badge?.bgColor ?? "#EF4444") &&
+      badgeTextColor === (editingItem.badge?.textColor ?? "#FFFFFF");
 
     const finalItem: AffiliateItem = {
+      ...editingItem,
       id: editingItem?.id ?? "item-" + Date.now(),
-      displayMode: "product",
+      displayMode: editingItem?.displayMode ?? "product",
       title: title.trim(),
-      rawTitle: metadata?.title || title.trim(),
-      description: editingItem?.description || metadata?.description,
-      categoryId: categoryId || "cat-default",
+      rawTitle: editingItem?.rawTitle ?? metadata?.title ?? title.trim(),
+      description: description.trim(),
+      categoryId: categoryId || editingItem?.categoryId || "cat-default",
       destinationUrl: cleanedUrl || url.trim(),
       platform,
       imageUrl: imageUrl.trim() || undefined,
-      priceConfig: {
-        mode: showPrice && numPrice ? "fixed" : "view_at_store",
-        amount: numPrice,
-        originalAmount: numOriginalPrice,
-        currency: "VND",
-        priceNote:
-          showPrice && numPrice
-            ? t("referencePrice")
-            : t("buyAt", { platform: platform.toUpperCase() }),
-      },
-      buttonConfig: {
-        label: t("buyAt", { platform: platform.toUpperCase() }),
-        openInNewTab: true,
-      },
-      badge: badgeText.trim()
-        ? {
-            text: badgeText.trim(),
-            tone: "hot",
-            bgColor: badgeBgColor || undefined,
-            textColor: badgeTextColor || undefined,
-          }
-        : undefined,
+      priceConfig: priceUnchanged
+        ? { ...editingItem.priceConfig }
+        : {
+            ...editingItem?.priceConfig,
+            mode: showPrice && numPrice !== undefined ? "fixed" : "view_at_store",
+            amount: numPrice,
+            originalAmount: numOriginalPrice,
+            currency,
+            priceNote:
+              showPrice && numPrice
+                ? t("referencePrice")
+                : t("buyAt", { platform: platform.toUpperCase() }),
+          },
+      buttonConfig: buttonUnchanged
+        ? { ...editingItem.buttonConfig }
+        : {
+            ...editingItem?.buttonConfig,
+            label: buttonLabel.trim() || t("buyAt", { platform: platform.toUpperCase() }),
+            openInNewTab,
+          },
+      badge: badgeUnchanged
+        ? editingItem.badge
+        : badgeText.trim()
+          ? {
+              text: badgeText.trim(),
+              tone: editingItem?.badge?.tone ?? "hot",
+              bgColor: badgeBgColor || undefined,
+              textColor: badgeTextColor || undefined,
+            }
+          : undefined,
       sortOrder: editingItem?.sortOrder ?? Date.now(),
-      isVisible: true,
+      isVisible,
     };
 
     if (editingItem && onSave) {
@@ -286,9 +393,19 @@ export function useQuickAddModal({
     metadata,
     title,
     setTitle,
+    description,
+    setDescription,
+    buttonLabel,
+    setButtonLabel,
+    openInNewTab,
+    setOpenInNewTab,
+    isVisible,
+    setIsVisible,
     imageUrl,
     setImageUrl,
     price,
+    currency,
+    setCurrency,
     setPrice,
     originalPrice,
     setOriginalPrice,

@@ -9,6 +9,8 @@ const HTTP_URL = /^https?:\/\/[^\s]+$/i;
 
 /** Tên trường form Dịch vụ định kỳ. */
 export const SUBSCRIPTION_FORM_FIELDS = [
+  "providerRefId",
+  "categoryRefId",
   "name",
   "provider",
   "category",
@@ -36,6 +38,8 @@ export const SUBSCRIPTION_FORM_FIELDS = [
 export function subscriptionSchema(t: Translate) {
   return z
     .object({
+      providerRefId: z.string().optional(),
+      categoryRefId: z.string().optional(),
       name: z.string().trim().min(1, t("required")).max(200),
       provider: z.string().trim().max(150),
       category: z.enum(SUBSCRIPTION_CATEGORIES),
@@ -47,8 +51,8 @@ export function subscriptionSchema(t: Translate) {
       exchangeRate: z.string().trim(),
       renewDate: z.string().min(1, t("required")),
       autoRenew: z.boolean(),
-      paymentMethod: z.string().trim().max(120),
-      manageUrl: z.string().trim().max(500),
+      paymentMethod: z.string().trim().max(150),
+      manageUrl: z.string().trim().max(2048),
       reminderDaysBefore: z.array(z.number()),
       isActive: z.boolean(),
       notes: z.string().max(2000),

@@ -9,6 +9,11 @@ class PlatformValidateSerializer(CoreValidateSerializer):
     """Tên, mã, tiền tệ mặc định."""
 
     name = serializers.CharField(max_length=150, help_text="Tên.")
+    owner_id = serializers.UUIDField(
+        required=False,
+        allow_null=True,
+        help_text="Đầu vào tương thích cũ; danh mục dùng chung ghi nhận người tạo hiện tại.",
+    )
     code = serializers.SlugField(max_length=50, help_text="Mã ngắn.")
     default_currency_id = serializers.UUIDField(help_text="Tiền tệ mặc định.")
     color = serializers.RegexField(

@@ -1,22 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
 
-import { financeKeys } from "../../../constants/query-keys";
-import { useClassificationRules } from "../../../hooks/use-classification-rules";
+import { useClassificationRuleOptions } from "../../../hooks/use-classification-rule-options";
+import { useSaveClassificationRule } from "../../../hooks/use-save-classification-rule";
+import { useDeleteClassificationRule } from "../../../hooks/use-delete-classification-rule";
 import {
   platformRuleSchema,
   type PlatformRuleFormValues,
 } from "../../../schemas/classification-rule.schema";
-import { classificationRuleService } from "../../../services/classification-rule.service";
 import type {
   ClassificationRule,
   DraftClassificationRule,
@@ -60,29 +59,27 @@ export function usePlatformRulesDialog({
   platformId,
   draftRules = [],
   onDraftRulesChange,
+  onSaved,
 }: {
   open: boolean;
   platformId?: string;
   draftRules?: DraftClassificationRule[];
   onDraftRulesChange?: (next: DraftClassificationRule[]) => void;
+  onSaved?: () => void;
 }) {
   const tValidation = useTranslations("finance.validation");
   const tRules = useTranslations("finance.rules");
-  const queryClient = useQueryClient();
   const errorMessage = useApiErrorMessage();
 
   const isSavedPlatform = Boolean(platformId);
-  const rulesQuery = useClassificationRules(
-    { platform: platformId, pageSize: 100, ordering: "-priority" },
-    { enabled: open && isSavedPlatform },
-  );
+  const rulesQuery = useClassificationRuleOptions(platformId, open && isSavedPlatform);
 
-  const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PlatformRuleRow | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const save = useSaveClassificationRule(editingId ?? undefined);
+  const remove = useDeleteClassificationRule();
 
   const schema = useMemo(() => platformRuleSchema(tValidation), [tValidation]);
   const form = useForm<PlatformRuleFormValues>({
@@ -92,7 +89,7 @@ export function usePlatformRulesDialog({
   const watchedPattern = useWatch({ control: form.control, name: "pattern" });
 
   const rules: PlatformRuleRow[] = isSavedPlatform
-    ? (rulesQuery.data?.items ?? []).map((item: ClassificationRule) => ({
+    ? (rulesQuery.data ?? []).map((item: ClassificationRule) => ({
         id: item.id,
         name: item.name,
         pattern: item.pattern,
@@ -113,7 +110,6 @@ export function usePlatformRulesDialog({
     setEditingId(null);
     form.reset(EMPTY_FORM);
     form.clearErrors();
-    setEditorOpen(true);
   }
 
   function openEdit(row: PlatformRuleRow) {
@@ -125,11 +121,9 @@ export function usePlatformRulesDialog({
       isActive: row.isActive,
     });
     form.clearErrors();
-    setEditorOpen(true);
   }
 
   function closeEditor() {
-    setEditorOpen(false);
     setEditingId(null);
     form.reset(EMPTY_FORM);
     form.clearErrors();
@@ -166,6 +160,7 @@ export function usePlatformRulesDialog({
       }
       toast.success(tRules("draftCreatedHint"));
       closeEditor();
+      onSaved?.();
       return;
     }
 
@@ -178,14 +173,10 @@ export function usePlatformRulesDialog({
         priority,
         isActive: values.isActive,
       };
-      if (editingId) {
-        await classificationRuleService.update(editingId, payload);
-      } else {
-        await classificationRuleService.create(payload);
-      }
-      await queryClient.invalidateQueries({ queryKey: financeKeys.all });
+      await save.mutateAsync(payload);
       toast.success(tRules("savedNotice"));
       closeEditor();
+      onSaved?.();
     } catch (error) {
       const PLATFORM_RULE_FIELDS: readonly (keyof PlatformRuleFormValues)[] = [
         "name",
@@ -201,31 +192,7 @@ export function usePlatformRulesDialog({
     }
   });
 
-  async function toggleActive(row: PlatformRuleRow, checked: boolean) {
-    if (!isSavedPlatform) {
-      onDraftRulesChange?.(
-        draftRules.map((item) => (item.localId === row.id ? { ...item, isActive: checked } : item)),
-      );
-      return;
-    }
-    setTogglingId(row.id);
-    try {
-      await classificationRuleService.update(row.id, { isActive: checked });
-      await queryClient.invalidateQueries({ queryKey: financeKeys.all });
-    } catch (error) {
-      toast.error(errorMessage(error));
-    } finally {
-      setTogglingId(null);
-    }
-  }
-
   function requestDelete(row: PlatformRuleRow) {
-    if (!isSavedPlatform) {
-      onDraftRulesChange?.(draftRules.filter((item) => item.localId !== row.id));
-      if (editingId === row.id) closeEditor();
-      toast.success(tRules("deletedNotice"));
-      return;
-    }
     setDeleteTarget(row);
   }
 
@@ -233,13 +200,13 @@ export function usePlatformRulesDialog({
     if (!deleteTarget) return;
     setIsDeleting(true);
     try {
-      await classificationRuleService.delete(deleteTarget.id);
-      await queryClient.invalidateQueries({ queryKey: financeKeys.all });
+      if (isSavedPlatform) await remove.mutateAsync(deleteTarget.id);
+      else onDraftRulesChange?.(draftRules.filter((item) => item.localId !== deleteTarget.id));
       if (editingId === deleteTarget.id) closeEditor();
       setDeleteTarget(null);
-      toast.success(tRules("deletedNotice"));
+      if (!isSavedPlatform) toast.success(tRules("deletedNotice"));
     } catch (error) {
-      toast.error(errorMessage(error));
+      if (!isSavedPlatform) toast.error(errorMessage(error));
     } finally {
       setIsDeleting(false);
     }
@@ -249,17 +216,17 @@ export function usePlatformRulesDialog({
     isSavedPlatform,
     rulesQuery,
     rules,
-    editorOpen,
     editingId,
     openCreate,
     openEdit,
     closeEditor,
     form,
     watchedPattern,
-    onSubmit,
+    onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.stopPropagation();
+      return onSubmit(event);
+    },
     isSaving,
-    togglingId,
-    toggleActive,
     deleteTarget,
     setDeleteTarget,
     requestDelete,

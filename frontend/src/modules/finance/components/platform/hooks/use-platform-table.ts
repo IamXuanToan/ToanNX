@@ -9,7 +9,6 @@ import { withEditMode } from "@/shares/lib/edit-mode";
 
 import { financeKeys } from "../../../constants/query-keys";
 import { useDeletePlatform } from "../../../hooks/use-delete-platform";
-import { useFinancePersonalScope } from "../../../hooks/use-finance-personal-scope";
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
 import { usePlatforms } from "../../../hooks/use-platforms";
 import { useSeedPlatforms } from "../../../hooks/use-seed-platforms";
@@ -20,16 +19,14 @@ import type { Platform } from "../../../types/platform.types";
 export function usePlatformTable() {
   const router = useRouter();
   const routes = useFinanceRoutes();
-  const { personalOwnerId, scopeReady } = useFinancePersonalScope();
   const table = useTableState({ ordering: "name", filterKeys: ["isActive"] });
   const [rulesPlatform, setRulesPlatform] = useState<Platform | null>(null);
   const query = usePlatforms(
     {
       ...table.filters,
-      owner: personalOwnerId ?? undefined,
       isActive: table.extraFilters.isActive,
     },
-    { enabled: scopeReady },
+    { enabled: true },
   );
   const remove = useDeletePlatform();
   const seed = useSeedPlatforms();

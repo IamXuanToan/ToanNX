@@ -31,6 +31,17 @@ class Invoice(JournalTracker, CoreModel):
         "note",
     )
 
+    doc_type_ref = models.ForeignKey(
+        "finance.InvoiceType",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục loại hóa đơn",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục loại hóa đơn",
+    )
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

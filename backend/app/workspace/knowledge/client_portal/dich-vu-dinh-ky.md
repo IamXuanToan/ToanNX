@@ -15,3 +15,11 @@ Câu thường gặp: "tôi vừa gia hạn Netflix", "đổi giá dịch vụ v
 - Ghi nhận đã gia hạn, thanh toán: `renew_subscription` (tự lùi ngày gia hạn tiếp theo theo chu kỳ).
 - Sắp gia hạn trong N ngày: `get_upcoming_subscriptions`; chi tiêu tháng: `get_spending_summary`.
 - Sửa: `update_subscription`. Xóa: `delete_personal_record` với `resource_type="subscription"`, xác nhận 2 bước.
+
+## Danh mục tại ô chọn
+Nhà cung cấp và nhóm dịch vụ có nút Thêm/Xem/Sửa/Xóa ngay cạnh ô chọn. Nhà cung cấp lưu trang quản lý mặc định để gợi ý khi URL của dịch vụ đang trống; URL đã sửa riêng được giữ nguyên. Danh mục thuộc riêng từng chủ sở hữu. Tắt sử dụng không làm mất nhãn trên dịch vụ cũ. Đang được dùng thì cần thay thế hoặc tắt trước khi xóa.
+Tool chung hỗ trợ `subscription_provider` và `workspace_option` để xem/sửa tên, trạng thái; tạo danh mục mới trên giao diện.
+
+Danh mục có shortcut chung chỉ một icon `+` cạnh ô chọn. Bấm mở một màn danh sách có thêm/sửa trực tiếp; trong danh sách có Sửa/Xóa từng dòng theo quyền. Tạo xong chọn mục mới, sửa/xóa mục khác không thay mục đang chọn của form cha.
+
+Danh mục shortcode là danh mục dùng chung toàn hệ thống, ai có quyền CRUD tương ứng thì thao tác, không chia phạm vi cá nhân/hệ thống. Các bản ghi nghiệp vụ gắn danh mục vẫn riêng theo owner. Ô thêm/sửa và nút chung một hàng khi đủ chỗ; lưu xong giữ popup và focus về ô tên.

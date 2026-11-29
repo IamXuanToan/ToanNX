@@ -50,7 +50,8 @@
       "pattern": "Regex",
       "priority": "Priority",
       "color": "Chart color",
-      "owner": "Owner"
+      "owner": "Owner",
+      "docTypeRef": "Type"
     }
   },
   "platforms": {
@@ -82,7 +83,8 @@
       "note": "Note",
       "isActive": "Active",
       "currentTax": "Current withholding"
-    }
+    },
+    "draftRulesRetry": "Platform saved; some rules are still pending. Save again to retry the remaining rules."
   },
   "taxRates": {
     "title": "Tax withholding history",
@@ -321,7 +323,10 @@
     "byMonth": "By month",
     "byCurrency": "By currency",
     "currency": "Currency",
-    "original": "Original total"
+    "original": "Original total",
+    "exportExcel": "Export Excel",
+    "exportWord": "Export Word",
+    "exportFailed": "Export failed. Retry or narrow the filters."
   },
   "sepay": {
     "title": "SePay connection",
@@ -392,5 +397,12 @@
     "overview": "Overview",
     "transactions": "Transactions",
     "configuration": "Configuration"
+  },
+  "lookupFields": {
+    "name": "Invoice type name",
+    "semanticCode": "Meaning",
+    "isActive": "Active",
+    "sortOrder": "Order",
+    "owner": "Owner"
   }
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import { PublicPageAvatar } from "./public-page-avatar";
+import { PublicPageFooter } from "./public-page-footer";
+
 import {
   ArrowUpRight,
   Briefcase,
@@ -8,7 +11,6 @@ import {
   GraduationCap,
   Mail,
   MapPin,
-  Sparkles,
 } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -169,7 +171,7 @@ export function BioPageRenderer({ page }: { page: PublicPage }) {
     <main
       style={customStyle}
       data-page-theme={pageThemeScope}
-      className="bg-background text-foreground relative min-h-full overflow-x-hidden pb-20 transition-colors duration-200"
+      className="bg-background text-foreground relative flex min-h-full flex-col overflow-x-hidden transition-colors duration-200"
     >
       <PageBackgroundLayer
         appearance={appearance}
@@ -228,29 +230,19 @@ export function BioPageRenderer({ page }: { page: PublicPage }) {
           )}
         >
           {avatarUrl ? (
-            <div
+            <PublicPageAvatar
               className={cn(
-                "bg-card relative z-10 mb-4 shrink-0 overflow-hidden",
+                "bg-card relative z-10 mb-4 shrink-0 overflow-visible",
                 avatarSizeClass,
                 avatarShapeClass,
                 avatarRingClass,
                 coverUrl && appearance.headerLayout !== "hero_card" && "-mt-16 sm:-mt-20",
               )}
-            >
-              <Image
-                src={avatarUrl}
-                alt={page.title}
-                fill
-                sizes="128px"
-                unoptimized
-                className="object-cover"
-              />
-              {appearance.showVerifiedBadge ? (
-                <span className="bg-primary text-primary-foreground ring-background absolute right-1.5 bottom-1.5 flex size-5 items-center justify-center rounded-full shadow-sm ring-2">
-                  <Sparkles className="size-3" />
-                </span>
-              ) : null}
-            </div>
+
+              src={avatarUrl}
+              alt={page.title}
+              showBadge={appearance.showVerifiedBadge}
+            />
           ) : coverUrl ? null : (
             <div
               className={cn(
@@ -698,6 +690,7 @@ export function BioPageRenderer({ page }: { page: PublicPage }) {
           </section>
         ) : null}
       </div>
+      <PublicPageFooter variant={appearance.footerStyle} />
     </main>
   );
 }

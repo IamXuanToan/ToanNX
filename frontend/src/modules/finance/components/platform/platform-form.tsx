@@ -1,10 +1,10 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Controller } from "react-hook-form";
 
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
+
 import { ChoiceList } from "@/shares/components/common/choice-list";
 import { ColorInput } from "@/shares/components/common/color-input";
 import { Form } from "@/shares/components/common/form";
@@ -40,6 +40,10 @@ export function PlatformForm({
   canCreateRule = false,
   canUpdateRule = false,
   canDeleteRule = false,
+  onSaved,
+  onCancel,
+  ownerId,
+  onPendingChange,
 }: {
   platform?: Platform;
   disabled?: boolean;
@@ -47,6 +51,10 @@ export function PlatformForm({
   canCreateRule?: boolean;
   canUpdateRule?: boolean;
   canDeleteRule?: boolean;
+  onSaved?: (platform: Platform) => void;
+  onCancel?: () => void;
+  ownerId?: string;
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const t = useTranslations("finance.platforms");
   const tCommon = useTranslations("common.actions");
@@ -62,13 +70,19 @@ export function PlatformForm({
     draftRules,
     setDraftRules,
     rulesCount,
-  } = usePlatformForm(platform, canReadRules);
+  } = usePlatformForm(platform, canReadRules, { onSaved, ownerId, onPendingChange });
   const locked = disabled || isSubmitting;
   const rootError = form.formState.errors.root?.message;
 
   return (
     <>
-      <Form onSubmit={onSubmit} className="space-y-6">
+      <Form
+        onSubmit={(event) => {
+          event.stopPropagation();
+          void onSubmit(event);
+        }}
+        className="space-y-6"
+      >
         {rootError ? (
           <p role="alert" className="text-destructive text-sm">
             {rootError}
@@ -170,27 +184,30 @@ export function PlatformForm({
                   </div>
                   <p className="text-muted-foreground text-xs">{t("rulesShortcutHint")}</p>
                 </div>
-                <AppTooltip content="Alt+R">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setRulesDialogOpen(true)}
-                    data-testid="platform-rules-shortcut-btn"
-                  >
-                    <Plus />
-                    <span>{t("manageRules")}</span>
-                    <kbd className="border-border bg-muted text-muted-foreground ml-1 hidden rounded border px-1.5 py-0.5 font-mono text-[10px] sm:inline-block">
-                      Alt+R
-                    </kbd>
-                  </Button>
-                </AppTooltip>
+                <PlatformRulesDialog
+                  disabled={locked}
+                  open={rulesDialogOpen}
+                  onOpenChange={setRulesDialogOpen}
+                  platformId={platform?.id}
+                  platformName={platformName}
+                  draftRules={draftRules}
+                  onDraftRulesChange={setDraftRules}
+                  canCreate={canCreateRule}
+                  canUpdate={canUpdateRule}
+                  canDelete={canDeleteRule}
+                />
               </div>
             </FormSection>
           ) : null}
         </FormLayout>
         <FormActions start={form.formState.isDirty ? tCommon("unsaved") : undefined}>
-          <FormBackButton href={routes.platforms} />
+          {onCancel ? (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              {tCommon("cancel")}
+            </Button>
+          ) : (
+            <FormBackButton href={routes.platforms} />
+          )}
           {disabled ? null : (
             <FormSubmitButton
               isSubmitting={isSubmitting}
@@ -201,20 +218,6 @@ export function PlatformForm({
           )}
         </FormActions>
       </Form>
-
-      {canReadRules ? (
-        <PlatformRulesDialog
-          open={rulesDialogOpen}
-          onOpenChange={setRulesDialogOpen}
-          platformId={platform?.id}
-          platformName={platformName}
-          draftRules={draftRules}
-          onDraftRulesChange={setDraftRules}
-          canCreate={canCreateRule}
-          canUpdate={canUpdateRule}
-          canDelete={canDeleteRule}
-        />
-      ) : null}
     </>
   );
 }

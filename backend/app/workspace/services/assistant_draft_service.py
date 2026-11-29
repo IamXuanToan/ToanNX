@@ -86,6 +86,10 @@ class AssistantDraftService:
                     if slot.only_if is not None:
                         chosen.setdefault(slot.only_if[0], slot.only_if[1])
                 continue
+            if slot.only_if is not None:
+                current = {**args, **chosen}
+                if current.get(slot.only_if[0]) != slot.only_if[1]:
+                    continue
             number = self._number_from_tokens(slot, tokens)
             if number is not None:
                 chosen[slot.name] = [number] if slot.list_value else number

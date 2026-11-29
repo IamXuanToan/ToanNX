@@ -26,7 +26,7 @@ class IncomeExportView(CoreApiView):
         self.income_service = IncomeService()
 
     @extend_schema(responses={200: OpenApiResponse(OpenApiTypes.BINARY, description="CSV")})
-    @require_permission(IncomePermission.READ)  # type: ignore[arg-type]  # trả file CSV, không phải envelope
+    @require_permission(IncomePermission.READ)
     def get(self, request: Request) -> HttpResponse:
         """File `thu-nhap.csv`."""
         queryset = IncomeFilter(

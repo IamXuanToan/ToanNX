@@ -81,6 +81,8 @@ export const notificationKeys = {
   preferences: () => [SYSTEM_SCOPE, "notifications", "preferences"] as const,
   devices: () => [SYSTEM_SCOPE, "notifications", "devices"] as const,
   telegramBot: () => [SYSTEM_SCOPE, "notifications", "telegram-bot"] as const,
+  telegramTest: (chatId: string, deliveryId: string) =>
+    [SYSTEM_SCOPE, "notifications", "telegram-test", chatId, deliveryId] as const,
   chats: () => [SYSTEM_SCOPE, "notifications", "chats"] as const,
   deliveries: createResourceKeys(SYSTEM_SCOPE, "notification-deliveries"),
   announcements: createResourceKeys(SYSTEM_SCOPE, "announcements"),

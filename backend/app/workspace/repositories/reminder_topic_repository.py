@@ -19,7 +19,7 @@ class ReminderTopicRepository(CoreRepository[ReminderTopic]):
 
     def list_for_actor(self, owner_id: Any) -> QuerySet[ReminderTopic]:
         """Danh sách chủ đề hệ thống dùng chung + chủ đề riêng của `owner_id`."""
-        return self.get_queryset().filter(Q(owner_id=owner_id) | Q(owner__isnull=True))
+        return self.get_queryset()
 
     def find_usable_for_actor(self, owner_id: Any, topic_id: Any) -> ReminderTopic | None:
         """Tìm chủ đề còn sống thuộc hệ thống hoặc thuộc `owner_id`."""

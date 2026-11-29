@@ -3,19 +3,27 @@
 import secrets
 from datetime import timedelta
 from typing import Any
+from uuid import uuid4
 
 from django.db import transaction
 from django.utils import timezone
 
 from app.core.exceptions.business_rule_error import BusinessRuleError
+from app.core.exceptions.not_found_error import NotFoundError
 from app.core.services.core_crud_service import CoreCrudService
 from app.system.constants.notification_defaults import TELEGRAM_REGISTRATION_MINUTES
 from app.system.constants.notification_error_code import NotificationErrorCode
+from app.system.constants.system_notification_event import SystemNotificationEvent
 from app.system.models.telegram_chat import TelegramChat
 from app.system.permissions.telegram_chat_permission import TelegramChatPermission
+from app.system.repositories.notification_delivery_repository import NotificationDeliveryRepository
 from app.system.repositories.telegram_chat_repository import TelegramChatRepository
+from app.system.services.notification_service import NotificationService
 from app.system.services.telegram_bot_service import TelegramBotService
+from app.system.services.telegram_chat_delivery_service import TelegramChatDeliveryService
 from app.system.services.telegram_client import TelegramClient
+from app.system.types.notification_payload import NotificationPayload
+from app.system.types.telegram_delivery_target import TelegramDeliveryTarget
 from app.system.types.telegram_send_result import TelegramSendResult
 
 Status = TelegramChat.Status
@@ -40,6 +48,9 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
     ) -> None:
         """Khởi tạo phụ thuộc."""
         super().__init__(repository or TelegramChatRepository())
+        self.notification_service = NotificationService()
+        self.delivery_repository = NotificationDeliveryRepository()
+        self.delivery_result_service = TelegramChatDeliveryService(self.repository)
         self.client = client or TelegramClient()
         self.telegram_bot_service = telegram_bot_service or TelegramBotService(client=self.client)
 
@@ -63,6 +74,7 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         chat = self.repository.create(
             actor=actor,
             owner=actor,
+            registration_kind=kind,
             registration_code=code,
             registration_expires_at=timezone.now() + timedelta(minutes=TELEGRAM_REGISTRATION_MINUTES),
         )
@@ -94,9 +106,7 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
                     "Bot không có quyền gửi trong nhóm.", code=NotificationErrorCode.TELEGRAM_CHAT_INACTIVE
                 )
         updated = self._activate_chat(chat, found, actor=actor)
-        self.client.send_message(
-            token, str(updated.chat_id), "✅ Đã kết nối với ToanNX. Thông báo sẽ gửi vào đây."
-        )
+        self._enqueue_confirmation(updated)
         return updated
 
     @transaction.atomic
@@ -121,22 +131,63 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
             return None
 
         updated = self._activate_chat(pending, chat_obj, actor=pending.owner)
-        if self.telegram_bot_service.is_configured():
-            self.client.send_message(
-                self.telegram_bot_service.token(),
-                str(updated.chat_id),
-                "✅ Đã kết nối với ToanNX. Thông báo sẽ gửi vào đây.",
-            )
+        self._enqueue_confirmation(updated)
         return updated
 
-    def send_test(self, actor: Any, pk: Any) -> TelegramChat:
-        """Gửi tin thử và cập nhật trạng thái theo kết quả."""
+    def send_test(self, actor: Any, pk: Any, idempotency_key: Any = None) -> dict[str, Any]:
+        """Chỉ ghi outbox; response giữ nguyên trường chat và bổ sung trạng thái gửi."""
         chat = self.get_by_id_for(actor, pk)
-        if not chat.chat_id:
-            raise BusinessRuleError("Chat chưa xác minh.", code=NotificationErrorCode.TELEGRAM_CHAT_INACTIVE)
-        token = self.telegram_bot_service.token()
-        return self.apply_send_result(
-            chat, self.client.send_message(token, chat.chat_id, "🔔 Tin thử từ ToanNX.")
+        if not chat.chat_id or not chat.is_active or chat.status not in (Status.ACTIVE, Status.UNREACHABLE):
+            raise BusinessRuleError("Chat chưa sẵn sàng.", code=NotificationErrorCode.TELEGRAM_CHAT_INACTIVE)
+        self.telegram_bot_service.token()
+        key = f"{chat.pk}:{idempotency_key or uuid4()}"
+        self.notification_service.notify(
+            SystemNotificationEvent.TELEGRAM_TEST_REQUESTED,
+            dedup_key=key,
+            recipient=chat.owner,
+            telegram_target=TelegramDeliveryTarget(chat.pk, SystemNotificationEvent.TELEGRAM_TEST_REQUESTED),
+            payload=NotificationPayload(
+                title="Tin thử từ ToanNX", body="Kết nối Telegram đã sẵn sàng nhận thông báo."
+            ),
+        )
+        delivery = self.delivery_repository.find_one(
+            notification__event_code=SystemNotificationEvent.TELEGRAM_TEST_REQUESTED,
+            notification__dedup_key=key,
+            notification__recipient_id=chat.owner_id,
+            target=str(chat.pk),
+        )
+        if delivery is None:
+            raise BusinessRuleError(
+                "Chưa ghi được hàng đợi gửi thử.", code=NotificationErrorCode.TELEGRAM_UNAVAILABLE
+            )
+        return {"chat": chat, "delivery_id": delivery.pk, "delivery_status": delivery.status}
+
+    def test_status(self, actor: Any, pk: Any, delivery_id: Any) -> dict[str, Any]:
+        """Không cho đoán delivery khác chat/người nhận/sự kiện."""
+        chat = self.get_by_id_for(actor, pk)
+        delivery = self.delivery_repository.find_one(
+            pk=delivery_id,
+            target=str(chat.pk),
+            notification__recipient_id=chat.owner_id,
+            notification__event_code=SystemNotificationEvent.TELEGRAM_TEST_REQUESTED,
+        )
+        if delivery is None:
+            raise NotFoundError()
+        return {
+            "delivery_id": delivery.pk,
+            "status": delivery.status,
+            "last_error_code": delivery.last_error_code,
+        }
+
+    def _enqueue_confirmation(self, chat: TelegramChat) -> None:
+        self.notification_service.notify(
+            SystemNotificationEvent.TELEGRAM_LINKED,
+            dedup_key=f"{chat.pk}:{chat.last_verified_at.isoformat() if chat.last_verified_at else ''}",
+            recipient=chat.owner,
+            telegram_target=TelegramDeliveryTarget(chat.pk, SystemNotificationEvent.TELEGRAM_LINKED),
+            payload=NotificationPayload(
+                title="Đã kết nối với ToanNX", body="Thông báo sẽ gửi vào nơi nhận này."
+            ),
         )
 
     def verified_for(self, actor: Any) -> list[TelegramChat]:
@@ -148,17 +199,8 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         return list(self.repository.filter(chat_id=chat_id, status=Status.ACTIVE, is_active=True))
 
     def apply_send_result(self, chat: TelegramChat, result: TelegramSendResult) -> TelegramChat:
-        """403 → bot bị xóa khỏi chat; nâng supergroup → đổi chat id; lỗi khác → không gửi được."""
-        if result.ok:
-            return self.repository.update(
-                chat, status=Status.ACTIVE, last_error_code="", last_verified_at=timezone.now()
-            )
-        if result.migrate_to_chat_id:
-            return self.repository.update(
-                chat, chat_id=result.migrate_to_chat_id, last_error_code=result.error_code
-            )
-        status = Status.REMOVED if result.error_code == "TELEGRAM_403" else Status.UNREACHABLE
-        return self.repository.update(chat, status=status, last_error_code=result.error_code)
+        """Ủy quyền ghi kết quả cho dịch vụ dùng chung."""
+        return self.delivery_result_service.apply_send_result(chat, result)
 
     def _activate_chat(self, pending: TelegramChat, chat_obj: dict[str, Any], *, actor: Any) -> TelegramChat:
         external_chat_id = str(chat_obj["id"])
@@ -178,6 +220,7 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
             last_error_code="",
         )
         if existing is not None and existing.pk != pending.pk:
+            # Bản chờ đã gộp vào chat xác minh, không còn tài nguyên nghiệp vụ cần giữ.
             self.repository.hard_delete(pending)
         return updated
 

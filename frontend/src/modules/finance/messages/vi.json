@@ -50,7 +50,8 @@
       "pattern": "Regex",
       "priority": "Ưu tiên",
       "color": "Màu biểu đồ",
-      "owner": "Chủ sở hữu"
+      "owner": "Chủ sở hữu",
+      "docTypeRef": "Loại"
     }
   },
   "platforms": {
@@ -82,7 +83,8 @@
       "note": "Ghi chú",
       "isActive": "Đang dùng",
       "currentTax": "Khấu trừ hiện tại"
-    }
+    },
+    "draftRulesRetry": "Nền tảng đã lưu; còn quy tắc chưa lưu. Bấm Lưu để thử lại phần còn thiếu."
   },
   "taxRates": {
     "title": "Lịch sử khấu trừ thuế",
@@ -321,7 +323,10 @@
     "byMonth": "Theo tháng",
     "byCurrency": "Theo tiền tệ",
     "currency": "Tiền tệ",
-    "original": "Tổng số gốc"
+    "original": "Tổng số gốc",
+    "exportExcel": "Xuất Excel",
+    "exportWord": "Xuất Word",
+    "exportFailed": "Không xuất được báo cáo. Hãy thử lại hoặc thu hẹp bộ lọc."
   },
   "sepay": {
     "title": "Kết nối SePay",
@@ -392,5 +397,12 @@
     "overview": "Tổng quan",
     "transactions": "Giao dịch",
     "configuration": "Cấu hình"
+  },
+  "lookupFields": {
+    "name": "Tên loại hóa đơn",
+    "semanticCode": "Loại nghiệp vụ",
+    "isActive": "Đang sử dụng",
+    "sortOrder": "Thứ tự",
+    "owner": "Chủ sở hữu"
   }
 }

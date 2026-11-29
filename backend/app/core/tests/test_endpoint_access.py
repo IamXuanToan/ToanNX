@@ -38,6 +38,8 @@ PUBLIC_VIEWS = frozenset(
         "ClientErrorView",
         "ShortLinkResolveView",
         "PagePublicView",
+        "PublicSeoView",
+        "PublicSitemapView",
         "PageFeedbackPublicView",
         "PasswordResetRequestView",
         "PasswordResetValidateTokenView",

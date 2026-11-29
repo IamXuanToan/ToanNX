@@ -31,16 +31,18 @@ export function PagePathForm({
   disabled = false,
   onSaved,
   onCancel,
+  onPendingChange,
 }: {
   path?: PagePath;
   disabled?: boolean;
   onSaved?: (path: PagePath) => unknown;
   onCancel?: () => void;
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const t = useTranslations("utilities.customPages.paths");
   const tCommon = useTranslations("common.actions");
   const tStatus = useTranslations("common.status");
-  const { form, onSubmit, isSubmitting } = usePagePathForm({ path, onSaved });
+  const { form, onSubmit, isSubmitting } = usePagePathForm({ path, onSaved, onPendingChange });
   const locked = disabled || isSubmitting;
   const rootError = form.formState.errors.root?.message;
 

@@ -49,6 +49,27 @@ class Subscription(JournalTracker, CoreModel):
         YEARLY = "YEARLY", "Hàng năm"
         CUSTOM_DAYS = "CUSTOM_DAYS", "Tùy chỉnh theo ngày"
 
+    provider_ref = models.ForeignKey(
+        "workspace.SubscriptionProvider",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục nhà cung cấp",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục nhà cung cấp",
+    )
+    category_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục phân loại",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục phân loại",
+    )
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -153,7 +174,7 @@ class Subscription(JournalTracker, CoreModel):
         db_comment="Phương thức thanh toán",
     )
     manage_url = models.URLField(
-        max_length=500,
+        max_length=2048,
         blank=True,
         default="",
         verbose_name="Trang quản trị dịch vụ",

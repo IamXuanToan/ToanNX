@@ -44,3 +44,10 @@ Mỗi lần gia hạn dịch vụ định kỳ (tên miền, hosting, VPS...) l�
   query="hosting")`.
 - Ghi lần thanh toán mới: `renew_subscription` (không qua tool chung). Xóa lần ghi nhầm:
   `delete_personal_record(resource_type="subscription_payment")`.
+
+## Loại hóa đơn
+Loại chứng từ có danh mục dùng chung theo quyền CRUD và nút CRUD tại ô chọn, mã nền không đổi sau tạo. Công cụ chung nhận tài nguyên `invoice_type` để xem/sửa tên, trạng thái; loại đang dùng không xóa trực tiếp.
+
+Danh mục có shortcut chung chỉ một icon `+` cạnh ô chọn. Bấm mở một màn danh sách có thêm/sửa trực tiếp; trong danh sách có Sửa/Xóa từng dòng theo quyền. Tạo xong chọn mục mới, sửa/xóa mục khác không thay mục đang chọn của form cha.
+
+Danh mục shortcode là danh mục dùng chung toàn hệ thống, ai có quyền CRUD tương ứng thì thao tác, không chia phạm vi cá nhân/hệ thống. Các bản ghi nghiệp vụ gắn danh mục vẫn riêng theo owner. Ô thêm/sửa và nút chung một hàng khi đủ chỗ; lưu xong giữ popup và focus về ô tên.

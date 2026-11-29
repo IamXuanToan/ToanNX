@@ -1,3 +1,16 @@
+/** Bộ lọc dùng chung tổng hợp, biểu đồ và bản xuất. */
+export type ReportFilters = {
+  scope?: "PERSONAL" | "ADMIN";
+  platform?: string;
+  currency?: string;
+  taxStatus?: string;
+  source?: string;
+  amountStatus?: string;
+  search?: string;
+  needsReview?: boolean;
+  hasInvoice?: boolean;
+};
+
 /** Các tổng của báo cáo (VNĐ, chuỗi số nguyên). */
 export type ReportTotals = {
   count: number;

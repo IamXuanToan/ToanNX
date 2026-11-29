@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { WorkspaceOptionSelect } from "../workspace-option/workspace-option-select";
 
 import { DatePicker } from "@/shares/components/common/date-picker";
 import { Form } from "@/shares/components/common/form";
@@ -69,36 +70,61 @@ export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled
               </FormField>
             </div>
             <FormField control={form.control} name="brand" label={t("fields.brand")}>
-              {(field) => <Input {...field} disabled={locked} className="h-10" />}
+              {(field) => (
+                <WorkspaceOptionSelect
+                  id={field.id}
+                  label={t("fields.brand")}
+                  kind="ASSET_BRAND"
+                  referenceId={state.lookupRefIds.brand}
+                  legacyValue={field.value}
+                  currentReference={asset?.brandRef}
+                  ownerId={asset?.ownerId}
+                  disabled={locked}
+                  invalid={field["aria-invalid"]}
+                  onSelectionChange={(entry, value) => state.selectLookup("brand", entry, value)}
+                />
+              )}
             </FormField>
             <FormField control={form.control} name="modelCode" label={t("fields.modelCode")}>
               {(field) => <Input {...field} disabled={locked} className="h-10" />}
             </FormField>
             <FormField control={form.control} name="category" label={t("fields.category")}>
               {(field) => (
-                <SelectField
+                <WorkspaceOptionSelect
                   id={field.id}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={locked}
-                  searchable
-                  invalid={field["aria-invalid"]}
-                  options={ASSET_CATEGORIES.map((c) => ({
-                    value: c,
-                    label: t(`categories.${c}`),
+                  label={t("fields.category")}
+                  kind="ASSET_CATEGORY"
+                  referenceId={state.lookupRefIds.category}
+                  legacyValue={field.value}
+                  currentReference={asset?.categoryRef}
+                  ownerId={asset?.ownerId}
+                  legacyOptions={ASSET_CATEGORIES.map((value) => ({
+                    value,
+                    label: t(`categories.${value}`),
                   }))}
+                  disabled={locked}
+                  invalid={field["aria-invalid"]}
+                  onSelectionChange={(entry, value) => state.selectLookup("category", entry, value)}
                 />
               )}
             </FormField>
             <FormField control={form.control} name="status" label={t("fields.status")}>
               {(field) => (
-                <SelectField
+                <WorkspaceOptionSelect
                   id={field.id}
-                  value={field.value}
-                  onValueChange={field.onChange}
+                  label={t("fields.status")}
+                  kind="ASSET_STATUS"
+                  referenceId={state.lookupRefIds.status}
+                  legacyValue={field.value}
+                  currentReference={asset?.statusRef}
+                  ownerId={asset?.ownerId}
+                  legacyOptions={ASSET_STATUSES.map((value) => ({
+                    value,
+                    label: t(`statuses.${value}`),
+                  }))}
                   disabled={locked}
                   invalid={field["aria-invalid"]}
-                  options={ASSET_STATUSES.map((s) => ({ value: s, label: t(`statuses.${s}`) }))}
+                  onSelectionChange={(entry, value) => state.selectLookup("status", entry, value)}
                 />
               )}
             </FormField>
@@ -190,14 +216,23 @@ export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled
               label={t("fields.purchaseChannel")}
             >
               {(field) => (
-                <SelectField
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={locked}
-                  options={ASSET_PURCHASE_CHANNELS.map((ch) => ({
-                    value: ch,
-                    label: t(`channels.${ch}`),
+                <WorkspaceOptionSelect
+                  id={field.id}
+                  label={t("fields.purchaseChannel")}
+                  kind="ASSET_PURCHASE_CHANNEL"
+                  referenceId={state.lookupRefIds.purchaseChannel}
+                  legacyValue={field.value}
+                  currentReference={asset?.purchaseChannelRef}
+                  ownerId={asset?.ownerId}
+                  legacyOptions={ASSET_PURCHASE_CHANNELS.map((value) => ({
+                    value,
+                    label: t(`channels.${value}`),
                   }))}
+                  disabled={locked}
+                  invalid={field["aria-invalid"]}
+                  onSelectionChange={(entry, value) =>
+                    state.selectLookup("purchaseChannel", entry, value)
+                  }
                 />
               )}
             </FormField>
@@ -242,14 +277,23 @@ export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField control={form.control} name="warrantyType" label={t("fields.warrantyType")}>
               {(field) => (
-                <SelectField
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={locked}
-                  options={ASSET_WARRANTY_TYPES.map((w) => ({
-                    value: w,
-                    label: t(`warrantyTypes.${w}`),
+                <WorkspaceOptionSelect
+                  id={field.id}
+                  label={t("fields.warrantyType")}
+                  kind="ASSET_WARRANTY_TYPE"
+                  referenceId={state.lookupRefIds.warrantyType}
+                  legacyValue={field.value}
+                  currentReference={asset?.warrantyTypeRef}
+                  ownerId={asset?.ownerId}
+                  legacyOptions={ASSET_WARRANTY_TYPES.map((value) => ({
+                    value,
+                    label: t(`warrantyTypes.${value}`),
                   }))}
+                  disabled={locked}
+                  invalid={field["aria-invalid"]}
+                  onSelectionChange={(entry, value) =>
+                    state.selectLookup("warrantyType", entry, value)
+                  }
                 />
               )}
             </FormField>

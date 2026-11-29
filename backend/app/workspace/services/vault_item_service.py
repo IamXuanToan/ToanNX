@@ -10,10 +10,12 @@ from app.core.exceptions.business_rule_error import BusinessRuleError
 from app.core.exceptions.secret_cipher_error import SecretCipherError
 from app.core.security.secret_cipher import SecretCipher
 from app.core.services.core_crud_service import CoreCrudService
+from app.workspace.constants.option_semantics import VAULT_OPTION_BINDINGS
 from app.workspace.constants.workspace_defaults import SECRET_CIPHER_PURPOSE
 from app.workspace.models.vault_item import VaultItem
 from app.workspace.permissions.vault_item_permission import VaultItemPermission
 from app.workspace.repositories.vault_item_repository import VaultItemRepository
+from app.workspace.services.workspace_option_reference_service import WorkspaceOptionReferenceService
 
 
 class VaultItemService(CoreCrudService[VaultItem, VaultItemRepository]):
@@ -30,12 +32,14 @@ class VaultItemService(CoreCrudService[VaultItem, VaultItemRepository]):
     ) -> None:
         """Khởi tạo repository và SecretCipher."""
         super().__init__(repository or VaultItemRepository())
+        self.option_reference_service = WorkspaceOptionReferenceService()
         self.cipher = cipher or SecretCipher()
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> VaultItem:
         """Mã hóa bí mật đầu vào trước khi lưu DB, chỉ giữ 4 ký tự cuối để nhận diện."""
         payload = dict(data)
+        self.option_reference_service.apply(actor.pk, payload, None, VAULT_OPTION_BINDINGS)
         raw_secret = str(payload.pop("secret"))
         payload["secret_encrypted"] = self.cipher.encrypt(SECRET_CIPHER_PURPOSE, raw_secret)
         payload["secret_last4"] = raw_secret[-4:] if raw_secret else ""
@@ -46,6 +50,7 @@ class VaultItemService(CoreCrudService[VaultItem, VaultItemRepository]):
         """Nếu gửi `secret` mới khác rỗng thì mã hóa lại; bỏ trống/không gửi thì giữ nguyên."""
         item = self.get_for_write(actor, pk)
         payload = dict(data)
+        self.option_reference_service.apply(item.owner_id, payload, item, VAULT_OPTION_BINDINGS)
         raw_secret = payload.pop("secret", None)
         if raw_secret is not None and str(raw_secret) != "":
             secret_str = str(raw_secret)

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+import { usePermission } from "@/modules/system/hooks/use-permission";
+import { useWorkspaceOptions } from "../../../hooks/use-workspace-options";
+import { WORKSPACE_OPTION_PERMISSIONS } from "../../../permissions/workspace-option-permission";
 import { useRouter } from "@/i18n/navigation";
 import { useBulkActions } from "@/shares/hooks/use-bulk-actions";
 import { useTableState } from "@/shares/hooks/use-table-state";
@@ -29,6 +32,18 @@ export function useVaultItemTable() {
     category: table.getFilterValues("category"),
     owner: ownerFilter.canFilterOwner ? table.extraFilters.owner : undefined,
   });
+  const canReadOptions = usePermission(WORKSPACE_OPTION_PERMISSIONS.read);
+  const lookupQuery = useWorkspaceOptions(
+    {
+      owner: ownerFilter.canFilterOwner ? table.extraFilters.owner : undefined,
+      ordering: "sort_order,name",
+    },
+    canReadOptions,
+  );
+  const lookupOptions = (kind: string) =>
+    (lookupQuery.data ?? [])
+      .filter((entry) => entry.kind === kind)
+      .map((entry) => ({ value: entry.id, label: entry.name }));
   const remove = useDeleteVaultItem();
   const bulk = useBulkActions<VaultItem>({
     service: vaultItemService,
@@ -39,6 +54,7 @@ export function useVaultItemTable() {
 
   return {
     table,
+    lookupOptions,
     query,
     ...ownerFilter,
     revealItem,

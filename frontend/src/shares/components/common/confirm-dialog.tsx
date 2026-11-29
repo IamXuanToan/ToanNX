@@ -31,6 +31,7 @@ export function ConfirmDialog({
   onConfirm,
   isPending,
   destructive = true,
+  children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -40,6 +41,7 @@ export function ConfirmDialog({
   onConfirm: () => void;
   isPending?: boolean;
   destructive?: boolean;
+  children?: ReactNode;
 }) {
   const t = useTranslations("common.actions");
   return (
@@ -49,6 +51,7 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>{t("cancel")}</AlertDialogCancel>
           <Button

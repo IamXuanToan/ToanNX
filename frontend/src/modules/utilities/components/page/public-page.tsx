@@ -63,12 +63,12 @@ export function PublicPage({
   }
 
   return (
-    <>
+    <div className={page.preview ? "min-h-full" : "[&>main]:min-h-svh"}>
       <PageRendererDispatcher page={page} />
       {showPreviewNotice && page.preview ? <PreviewNotice status={page.status} /> : null}
       {!page.preview ? (
         <PublicFeedbackWidget targetType="PAGE" targetId={page.id} targetTitle={page.title} />
       ) : null}
-    </>
+    </div>
   );
 }

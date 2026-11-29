@@ -14,6 +14,25 @@ class PageRepository(CoreRepository[Page]):
 
     model = Page
 
+    def indexable_queryset(self) -> QuerySet[Page]:
+        """Trang công khai với đường dẫn chưa xóa; dùng chung metadata và sitemap."""
+        return self.get_queryset().filter(status=Page.Status.PUBLISHED, path__deleted_at__isnull=True)
+
+    def sitemap_count(self) -> int:
+        """Số URL đủ điều kiện lập sitemap."""
+        return self.indexable_queryset().count()
+
+    def sitemap_rows(self, offset: int, limit: int) -> list[dict[str, Any]]:
+        """Một phần sitemap có giới hạn cố định, không tải nội dung trang."""
+        return [
+            dict(row)
+            for row in (
+                self.indexable_queryset()
+                .order_by("pk")
+                .values("path__segment", "slug", "updated_at")[offset : offset + limit]
+            )
+        ]
+
     def get_queryset(self) -> QuerySet[Page]:
         """Trang còn tồn tại."""
         return super().get_queryset().select_related("path", "owner", "avatar", "cover", "background_image")

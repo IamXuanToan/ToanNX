@@ -19,7 +19,8 @@ class ClassificationRuleService(CoreCrudService[ClassificationRule, Classificati
     """Nhận diện chạy theo quy tắc của chủ giao dịch."""
 
     repository_class = ClassificationRuleRepository
-    owner_field = "owner"
+    # Danh mục dùng chung; owner chỉ là thông tin nguồn tạo cũ.
+    owner_field = None
     manage_all_permission = RulePermission.MANAGE_ALL.code
 
     def __init__(
@@ -36,7 +37,7 @@ class ClassificationRuleService(CoreCrudService[ClassificationRule, Classificati
     def create(self, actor: Any, data: dict[str, Any]) -> ClassificationRule:
         """Regex hợp lệ, nền tảng thuộc actor."""
         self._check(actor, data)
-        return super().create(actor, data)
+        return super().create(actor, {**data, "owner": actor})
 
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> ClassificationRule:
         """Kiểm tra quyền/owner trước khi kiểm dữ liệu để trả 404 thay vì 422 với bản ghi người khác."""
