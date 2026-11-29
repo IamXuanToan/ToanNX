@@ -164,6 +164,7 @@ repository của `system`.
 | `grant`                                                          | `system/tests/helpers/permission_helper.py`       | Cấp quyền cho user trong test: `grant(user, P.READ)`                                      |
 | `upload_file`                                                    | `system/tests/helpers/attachment_test_helper.py`  | Upload file qua API trong test                                                            |
 | `fake_redis` (fixture), `FakeRedis`                              | `conftest.py`, `core/tests/helpers/fake_redis.py` | Bật `CacheService` với Redis giả trong bộ nhớ (đếm số lệnh); mặc định test không có Redis |
+| `django_db_setup`/`django_db_createdb` (override), `seed_data_snapshot` | `conftest.py`, `core/tests/helpers/seed_data_snapshot.py` | Giữ dữ liệu seed data migration qua test `transaction=True` (snapshot + nạp lại sau flush); tự tạo lại DB `--reuse-db` đã mất seed |
 | `sign`                                                           | `system/tests/helpers/qstash_helper.py`           | Tạo `Upstash-Signature` hợp lệ cho test endpoint dispatch                                 |
 | `test_endpoint_access.py`                                        | `core/tests/`                                     | Thêm tên view công khai/chỉ đăng nhập                                                     |
 | `test_list_query_count.py`                                       | `core/tests/`                                     | Thêm một dòng cho mỗi endpoint danh sách                                                  |

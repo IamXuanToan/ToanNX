@@ -1,7 +1,7 @@
 # Sổ theo dõi rà soát code toàn hệ thống (Code / Security / i18n / Permission)
 
-- **Cập nhật lần cuối**: `2026-11-29 01:03`
-- **Tổng file theo dõi**: `3487` · **PASS**: `3028` · **FIXED**: `22` · **NEEDS_CHECK**: `437`
+- **Cập nhật lần cuối**: `2026-11-29 09:12`
+- **Tổng file theo dõi**: `3488` · **PASS**: `3028` · **FIXED**: `22` · **NEEDS_CHECK**: `438`
 - **Script đồng bộ & truy vấn**: [`scripts/audit_tracker.py`](../../scripts/audit_tracker.py)
 
 ## Quy trình vận hành với các skill
@@ -30,7 +30,7 @@
 <!-- AUDIT_SUMMARY:START -->
 | Khu vực | Tổng file | PASS | FIXED | NEEDS_CHECK | Đạt Code | Đạt Security | Đạt i18n | Đạt Permission |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Backend · Core (`backend/app/core`) | 123 | 121 | 0 | 2 | 121/123 | 121/123 | 2/2 | 24/25 |
+| Backend · Core (`backend/app/core`) | 125 | 121 | 0 | 4 | 121/125 | 121/125 | 2/2 | 24/25 |
 | Backend · System (`backend/app/system`) | 543 | 492 | 0 | 51 | 493/543 | 480/527 | 5/7 | 199/214 |
 | Backend · Utilities (`backend/app/utilities`) | 204 | 158 | 0 | 46 | 158/204 | 152/196 | 0/1 | 26/37 |
 | Backend · Novel (`backend/app/novel`) | 130 | 130 | 0 | 0 | 130/130 | 127/127 | 1/1 | 40/40 |
@@ -52,14 +52,14 @@
 | Frontend · Config & Public (`frontend/*.ts`, `.env.example`, `public/`) | 17 | 16 | 1 | 0 | 17/17 | 3/3 | N/A | N/A |
 | Scripts & CI (`scripts/`, `.github/`) | 10 | 9 | 0 | 1 | 9/10 | 9/10 | N/A | N/A |
 | Rules, Skills & Prompts (`.agents/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md`) | 384 | 362 | 12 | 10 | 374/384 | 1/1 | N/A | N/A |
-| Tài liệu hệ thống (`docs/`) | 66 | 44 | 3 | 19 | 47/66 | N/A | N/A | N/A |
-| **TỔNG CỘNG** | **3487** | **3028** | **22** | **437** | — | — | — | — |
+| Tài liệu hệ thống (`docs/`) | 65 | 44 | 3 | 18 | 47/65 | N/A | N/A | N/A |
+| **TỔNG CỘNG** | **3488** | **3028** | **22** | **438** | — | — | — | — |
 <!-- AUDIT_SUMMARY:END -->
 
 ## 2. Hàng đợi file cần rà soát lại (`NEEDS_CHECK`)
 
 <!-- AUDIT_QUEUE:START -->
-Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần nhất hoặc mới tạo):
+Hiện có **438** file cần rà soát lại (đã sửa sau lần kiểm gần nhất hoặc mới tạo):
 
 | File | Nhóm | Thay đổi gần nhất | Nguồn | Trục chờ check | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
@@ -71,11 +71,13 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `.github/workflows/ci.yml` | scripts-ci | 2026-11-29 | 137d2ce | code, security | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `AGENTS.md` | rules-skills | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `CLAUDE.md` | rules-skills | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
-| `README.md` | rules-skills | 2026-11-29 | working-tree (M) | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `SYSTEM_CONTEXT.md` | rules-skills | 2026-11-29 | working-tree (M) | code | Đã rà soát đủ 4 trục (2026-11-27) |
+| `README.md` | rules-skills | 2026-11-29 | a020a29 | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `SYSTEM_CONTEXT.md` | rules-skills | 2026-11-29 | a020a29 | code | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/.env.example` | backend/config | 2026-11-29 | 137d2ce | code, security | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
+| `backend/app/core/tests/helpers/seed_data_snapshot.py` | backend/core | 2026-11-29 | working-tree (??) | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/app/core/tests/test_endpoint_access.py` | backend/core | 2026-11-29 | 137d2ce | code, security, permission | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `backend/app/core/tests/test_list_query_count.py` | backend/core | 2026-11-29 | 137d2ce | code, security | Đã rà soát đủ 4 trục (2026-11-27) |
+| `backend/app/core/tests/test_transactional_seed_restore.py` | backend/core | 2026-11-29 | working-tree (??) | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/app/finance/services/finance_report_service.py` | backend/finance | 2026-11-29 | 137d2ce | code, security, permission | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `backend/app/system/apps.py` | backend/system | 2026-11-29 | 137d2ce | code, security | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `backend/app/system/constants/email_template_error_code.py` | backend/system | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
@@ -288,13 +290,12 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `backend/app/workspace/views/assistant_compose_view.py` | backend/workspace | 2026-11-29 | 137d2ce | code, security, permission | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `backend/app/workspace/views/reminder_topic_view_set.py` | backend/workspace | 2026-11-29 | 137d2ce | code, security, permission | — |
 | `backend/config/settings.py` | backend/config | 2026-11-29 | 137d2ce | code, security | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
-| `backend/conftest.py` | backend/config | 2026-11-29 | 137d2ce | code, security | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `backend/conftest.py` | backend/config | 2026-11-29 | working-tree (M) | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/pyproject.toml` | backend/config | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/README.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/architecture/infrastructure.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `docs/architecture/reference-audit.md` | docs | 2026-11-29 | working-tree (D) | code | — |
-| `docs/architecture/testing.md` | docs | 2026-11-29 | working-tree (M) | code | Đã rà soát đủ 4 trục (2026-11-27) |
-| `docs/common-catalog.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `docs/architecture/testing.md` | docs | 2026-11-29 | working-tree (M) | code | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
+| `docs/common-catalog.md` | docs | 2026-11-29 | working-tree (M) | code | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `docs/features/assistant-ai.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `docs/guides/deployment.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/guides/telegram-webhook.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
@@ -304,10 +305,10 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `docs/plans/2026/11/28/anonymous-feedback-and-email-template-plan.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `docs/plans/2026/11/28/assistant-learning-memory-plan.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/plans/2026/11/28/custom-page-beacons-appearance-plan.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
-| `docs/reports/foundation-report.html` | docs | 2026-11-29 | working-tree (M) | code | Đã rà soát đủ 4 trục (2026-11-27) |
+| `docs/reports/foundation-report.html` | docs | 2026-11-29 | a020a29 | code | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/reports/security-verification.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát & tự sửa trong lượt tổng kiểm /review-code /i18n-audit /permission-audit /review-security (2026-11-28) |
 | `docs/rules/backend.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
-| `docs/rules/common.md` | docs | 2026-11-29 | working-tree (M) | code | Đạt 227 test BE, 520 test FE (one-unit-per-file, code-conventions, module-structure, messages, portal-calendar), sync-ai-rules & check-workflow-skills. |
+| `docs/rules/common.md` | docs | 2026-11-29 | a020a29 | code | Đạt 227 test BE, 520 test FE (one-unit-per-file, code-conventions, module-structure, messages, portal-calendar), sync-ai-rules & check-workflow-skills. |
 | `docs/rules/frontend.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/app/[locale]/(admin)/admin/email-templates/[id]/page.tsx` | frontend/app-routes | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/src/app/[locale]/(admin)/admin/email-templates/new/page.tsx` | frontend/app-routes | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
@@ -471,17 +472,17 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/src/modules/workspace/types/assistant.types.ts` | frontend/workspace | 2026-11-29 | 137d2ce | code, security | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/modules/workspace/types/reminder-topic.types.ts` | frontend/workspace | 2026-11-29 | 137d2ce | code, security | — |
 | `frontend/src/modules/workspace/types/reminder.types.ts` | frontend/workspace | 2026-11-29 | 137d2ce | code, security | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
-| `frontend/src/shares/components/common/date-picker.tsx` | frontend/shares | 2026-11-29 | working-tree (M) | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/date-picker.tsx` | frontend/shares | 2026-11-29 | a020a29 | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/hooks/use-tiptap-ai.ts` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/src/shares/components/common/hooks/use-tiptap-editor.ts` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `frontend/src/shares/components/common/hooks/use-tiptap-slash-command.ts` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/shares/components/common/markdown-content.tsx` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/shares/components/common/markdown-table-block.tsx` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `frontend/src/shares/components/common/month-select.tsx` | frontend/shares | 2026-11-29 | working-tree (M) | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
-| `frontend/src/shares/components/common/multi-select.tsx` | frontend/shares | 2026-11-29 | working-tree (M) | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
-| `frontend/src/shares/components/common/password-input.tsx` | frontend/shares | 2026-11-29 | working-tree (M) | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/month-select.tsx` | frontend/shares | 2026-11-29 | a020a29 | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/multi-select.tsx` | frontend/shares | 2026-11-29 | a020a29 | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/password-input.tsx` | frontend/shares | 2026-11-29 | a020a29 | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/select-field.tsx` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
-| `frontend/src/shares/components/common/time-picker-popover.tsx` | frontend/shares | 2026-11-29 | working-tree (M) | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/time-picker-popover.tsx` | frontend/shares | 2026-11-29 | a020a29 | code, security, i18n | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/tiptap-ai-dialog.tsx` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/shares/components/common/tiptap-bubble-toolbar.tsx` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `frontend/src/shares/components/common/tiptap-editor.tsx` | frontend/shares | 2026-11-29 | 137d2ce | code, security, i18n | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
@@ -521,7 +522,7 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 ## 4. Bảng theo dõi chi tiết từng file
 
 <!-- AUDIT_TABLES:START -->
-### Backend · Core (`backend/app/core`) (123 file)
+### Backend · Core (`backend/app/core`) (125 file)
 
 | File | Loại | Thay đổi gần nhất | Thay đổi bởi / Commit | Code | Security | i18n | Permission | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -610,6 +611,7 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `backend/app/core/tests/base/base_api_test_case.py` | test | 2026-11-14 | fb23efa | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/helpers/__init__.py` | test | 2026-11-22 | 1b3e870 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/helpers/fake_redis.py` | test | 2026-11-26 | 03dfab1 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
+| `backend/app/core/tests/helpers/seed_data_snapshot.py` | test | 2026-11-29 | working-tree (??) | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/app/core/tests/test_cache_service.py` | test | 2026-11-26 | 03dfab1 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/test_core_crud_service.py` | test | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/test_core_repository.py` | test | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -630,6 +632,7 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `backend/app/core/tests/test_safe_http_client.py` | test | 2026-11-26 | 6d46e0f | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/test_settings.py` | test | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tests/test_step_timer.py` | test | 2026-11-22 | 1b3e870 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
+| `backend/app/core/tests/test_transactional_seed_restore.py` | test | 2026-11-29 | working-tree (??) | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/app/core/tests/test_user_context.py` | test | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tracking/__init__.py` | be-module | 2026-11-15 | a0e6900 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/app/core/tracking/change_recorder.py` | be-module | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -1995,7 +1998,7 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `backend/config/settings.py` | settings | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `backend/config/urls.py` | urls | 2026-11-26 | 03dfab1 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/config/wsgi.py` | be-module | 2026-11-14 | fb23efa | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `backend/conftest.py` | be-module | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `backend/conftest.py` | be-module | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/manage.py` | be-module | 2026-11-14 | fb23efa | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/pyproject.toml` | be-module | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `backend/requirements.txt` | be-module | 2026-11-22 | 1b3e870 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -2022,7 +2025,7 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/src/shares/components/common/data-pagination.tsx` | component | 2026-11-25 | 37e3f80 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/data-table.tsx` | component | 2026-11-22 | be17cfe | 2026-11-27 | 2026-11-27 | 2026-11-27 | 2026-11-27 | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/data-table.types.ts` | component | 2026-11-22 | be17cfe | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `frontend/src/shares/components/common/date-picker.tsx` | component | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/date-picker.tsx` | component | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/date-time-picker.tsx` | component | 2026-11-27 | 51e32de | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/edit-mode-button.tsx` | component | 2026-11-22 | be17cfe | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/edit-mode-context.ts` | component | 2026-11-22 | be17cfe | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -2086,11 +2089,11 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/src/shares/components/common/message-scroller.tsx` | component | 2026-11-27 | fc7b309 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
 | `frontend/src/shares/components/common/message.tsx` | component | 2026-11-27 | fc7b309 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
 | `frontend/src/shares/components/common/money-input.tsx` | component | 2026-11-25 | 37e3f80 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `frontend/src/shares/components/common/month-select.tsx` | component | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
-| `frontend/src/shares/components/common/multi-select.tsx` | component | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/month-select.tsx` | component | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/multi-select.tsx` | component | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/number-input.tsx` | component | 2026-11-20 | d2cb772 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/page-header.tsx` | component | 2026-11-27 | fc7b309 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
-| `frontend/src/shares/components/common/password-input.tsx` | component | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/password-input.tsx` | component | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/radio-group-field.tsx` | component | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/record-detail-tabs.tsx` | component | 2026-11-27 | fc7b309 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
 | `frontend/src/shares/components/common/search-input.tsx` | component | 2026-11-27 | 51e32de | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -2107,7 +2110,7 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `frontend/src/shares/components/common/table-status-switch.tsx` | component | 2026-11-20 | d2cb772 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/table-toolbar.tsx` | component | 2026-11-25 | 37e3f80 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/tags-input.tsx` | component | 2026-11-27 | 51e32de | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `frontend/src/shares/components/common/time-picker-popover.tsx` | component | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
+| `frontend/src/shares/components/common/time-picker-popover.tsx` | component | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/time-picker.tsx` | component | 2026-11-27 | 51e32de | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/time-scroll-column.tsx` | component | 2026-11-22 | be17cfe | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `frontend/src/shares/components/common/timestamp-text.tsx` | component | 2026-11-27 | fc7b309 | 2026-11-27 | 2026-11-27 | 2026-11-27 | N/A | PASS | Tái xác nhận toàn bộ SEC-* (227 test BE + FE security-controls/error-boundary-security) và bổ sung SEC-HOOK-03 vào security-verification.md. |
@@ -4047,12 +4050,12 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `AGENTS.md` | rule | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `CLAUDE.md` | rule | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `DESIGN.md` | config | 2026-11-21 | 4771ba5 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `README.md` | config | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `SYSTEM_CONTEXT.md` | rule | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
+| `README.md` | config | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `SYSTEM_CONTEXT.md` | rule | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
 | `prompt.md` | rule | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `skills-lock.json` | config | 2026-11-24 | eb32524 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 
-### Tài liệu hệ thống (`docs/`) (66 file)
+### Tài liệu hệ thống (`docs/`) (65 file)
 
 | File | Loại | Thay đổi gần nhất | Thay đổi bởi / Commit | Code | Security | i18n | Permission | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -4062,11 +4065,10 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `docs/architecture/authorization.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/architecture/i18n.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/architecture/infrastructure.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `docs/architecture/reference-audit.md` | doc | 2026-11-29 | working-tree (D) | PENDING | N/A | N/A | N/A | NEEDS_CHECK | — |
-| `docs/architecture/testing.md` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
+| `docs/architecture/testing.md` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `docs/audit/free-tier-optimization-handoff.md` | doc | 2026-11-26 | 296a57a | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/audit/infrastructure-free-tier-audit.md` | doc | 2026-11-26 | 296a57a | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `docs/common-catalog.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
+| `docs/common-catalog.md` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `docs/features/admin-navigation.md` | doc | 2026-11-22 | 1b3e870 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/features/assistant-ai.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `docs/features/attachment-visibility.md` | doc | 2026-11-26 | 296a57a | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -4116,10 +4118,10 @@ Hiện có **437** file cần rà soát lại (đã sửa sau lần kiểm gần
 | `docs/reports/2026-11-22-free-tier-optimization-result.md` | doc | 2026-11-26 | a427f8d | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/reports/2026-11-22-login-performance.md` | doc | 2026-11-22 | 1b3e870 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/reports/2026-11-22-rule-audit.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `docs/reports/foundation-report.html` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
+| `docs/reports/foundation-report.html` | doc | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/reports/security-verification.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát & tự sửa trong lượt tổng kiểm /review-code /i18n-audit /permission-audit /review-security (2026-11-28) |
 | `docs/rules/backend.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
-| `docs/rules/common.md` | doc | 2026-11-29 | working-tree (M) | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Đạt 227 test BE, 520 test FE (one-unit-per-file, code-conventions, module-structure, messages, portal-calendar), sync-ai-rules & check-workflow-skills. |
+| `docs/rules/common.md` | doc | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Đạt 227 test BE, 520 test FE (one-unit-per-file, code-conventions, module-structure, messages, portal-calendar), sync-ai-rules & check-workflow-skills. |
 | `docs/rules/frontend.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/rules/git.md` | doc | 2026-11-27 | 97e7d75 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 
