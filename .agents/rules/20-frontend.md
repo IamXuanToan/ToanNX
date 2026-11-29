@@ -57,3 +57,6 @@ về hiệu năng; kiến trúc Client-only và rule repo luôn được ưu ti�
 `pnpm exec eslint <file>`, `pnpm exec prettier --check <file>`, `pnpm typecheck`, Vitest đúng file. Với UI hoặc
 luồng đã đổi, thêm/cập nhật test liên quan và kiểm bằng Playwright trên UI thật, có ảnh chụp để phân tích;
 không chạy toàn bộ suite nếu chưa được yêu cầu. Giao diện: rule `frontend-ui`.
+
+
+- **Ngoại lệ metadata SEO**: Ngoại lệ SEO công khai đã được duyệt: `generateMetadata` được đọc endpoint metadata công khai có cache để tạo title, description, canonical và preview mạng xã hội riêng từng slug. Không gửi cookie/token, không đọc nội dung riêng tư, không gọi endpoint resolve ghi lượt xem; timeout tối đa 5 giây và có metadata dự phòng khi lỗi. Nội dung trang vẫn tải hoàn toàn ở Client qua React Query.

@@ -168,6 +168,8 @@ Correctness > Security > Maintainability > Performance > Developer Experience > 
     (chỉ rà toàn bộ repo khi người dùng yêu cầu).
   Tài liệu lệch với code coi như việc chưa xong.
 
+- **Kiểm kê API ngoài**: thêm/đổi/xóa điểm gọi dịch vụ ngoài (kể cả SDK, ảnh remote, script/iframe) phải cập nhật [external-api-inventory.md](../architecture/external-api-inventory.md) cùng lần; ghi đích, điều kiện bật, dữ liệu gửi, timeout/fallback và source, không ghi bí mật. Phân biệt API nội bộ với API ngoài và dịch vụ Redis/DB/SMTP.
+
 ## 5. Bảo mật
 
 - Không hardcode secrets, URL môi trường; mọi cấu hình qua biến môi trường.
@@ -207,6 +209,8 @@ Correctness > Security > Maintainability > Performance > Developer Experience > 
 - BE lưu và so sánh thời gian ở UTC có múi giờ (`django.utils.timezone.now()`), không dùng `datetime.now()` naive.
   API trả ISO 8601; FE hiển thị theo locale và múi giờ người xem.
 - Tiền và số cần chính xác dùng `Decimal` (BE) / số nguyên đơn vị nhỏ nhất hoặc chuỗi (FE), không dùng float để tính.
+
+- **Lịch âm/dương dùng thư viện chạy nội bộ**: chuyển đổi lịch Việt Nam UTC+7 qua `LunarCalendarService` dùng `lunar-vn`; không tự viết/sao chép công thức thiên văn hoặc gọi API lịch ngoài. Giới hạn nhập phải khớp phạm vi thư viện. Lặp âm lịch tính cả tháng thường và tháng nhuận cùng số, không ép người dùng chọn chính sách chỉ tháng nhuận; ngày 30 gặp tháng 29 ngày mặc định nhắc ngày cuối tháng, giữ ngày gốc cho kỳ sau.
 
 ## 5.2 File công khai và riêng tư
 

@@ -189,6 +189,9 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
   khoảng 10 file trở lên, refactor kiến trúc) **hoặc graph đã cũ** (`graphify-out/graph.json` quá 7 ngày, hay
   `graphify query` trả về file/symbol không còn). Sửa nhỏ thì không chạy.
 
+- **Lịch âm/dương nội bộ và API ngoài**: lịch Việt Nam UTC+7 qua `LunarCalendarService` dùng `lunar-vn`, không tự viết công thức thiên văn và không gọi API lịch bên ngoài; giới hạn nhập khớp thư viện. Lặp tính cả tháng thường và tháng nhuận cùng số; ngày 30 mặc định nhắc cuối tháng nếu chỉ có 29 ngày, giữ ngày gốc. Thêm/đổi/xóa điểm gọi ngoài (kể cả SDK/ảnh/script/iframe) cập nhật `docs/architecture/external-api-inventory.md`, không ghi bí mật.
+- **Shortcut danh mục gọn, dùng chung**: một icon `+` mở một màn danh sách duy nhất; thêm/sửa ngay trên danh sách, Sửa/Xóa bên phải từng dòng. Chỉ field cơ bản, ô nhập và nút cùng một hàng khi đủ chỗ; không hiện nhóm nghiệp vụ nền, checkbox cho phép hoặc trường phạm vi. Danh mục dùng chung toàn hệ thống: ai có quyền Thêm/Sửa/Xóa tương ứng thì thao tác, kể cả mục mặc định; không giới hạn theo người tạo. Không thêm cơ chế cá nhân/hệ thống cho shortcode. Dữ liệu nghiệp vụ Portal (nhắc việc, tài sản, thu nhập, hóa đơn…) vẫn giữ phạm vi riêng. Khi lưu không disable ô đang gõ làm mất focus; sau lưu/chọn sửa focus về ô tên.
+
 ## Thêm module mới (ví dụ `links`) — chỉ khai báo theo base
 
 Backend:
@@ -263,3 +266,8 @@ Tài liệu: thêm `docs/modules/links/README.md` (mục đích, model, quyền 
 webhook/callback) và dòng mục lục ở `docs/README.md`.
 
 Không cần sửa core hay IAM.
+
+
+- **Ngoại lệ metadata SEO**: Ngoại lệ SEO công khai đã được duyệt: `generateMetadata` được đọc endpoint metadata công khai có cache để tạo title, description, canonical và preview mạng xã hội riêng từng slug. Không gửi cookie/token, không đọc nội dung riêng tư, không gọi endpoint resolve ghi lượt xem; timeout tối đa 5 giây và có metadata dự phòng khi lỗi. Nội dung trang vẫn tải hoàn toàn ở Client qua React Query.
+
+- **Tiêu đề và footer**: tiêu đề trang có hậu tố `- ToanNX`, tránh lặp hậu tố ở metadata absolute; footer công khai cơ bản, sát đáy và không tạo khoảng trống thừa.

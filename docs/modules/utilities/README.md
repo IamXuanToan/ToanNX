@@ -85,3 +85,22 @@ Ngoài ra, phần thống kê Quyên góp được gộp trực tiếp vào Dash
 ## Chức năng liên quan
 
 [File công khai và riêng tư](../../features/attachment-visibility.md) (logo QR, ảnh trong trang phải công khai).
+
+## Chỉnh sửa sản phẩm và hiển thị công khai (29/11/2026)
+
+- Quick Add cho sửa mô tả, nhãn tự nhập (40 ký tự), CTA, cách mở link và trạng thái hiển thị; metadata về muộn không ghi đè trường đã nhập hoặc URL vừa đổi. Chỉnh một trường giữ các cấu hình sản phẩm khác, kể cả giá 0/ngoại tệ và thứ tự.
+- Nơi bán có màu, website để lấy favicon và URL ảnh riêng ưu tiên. Huy hiệu trên avatar là nhãn trang trí, không phải xác minh danh tính; lớp cắt ảnh tách riêng để không cắt huy hiệu.
+- Trang công khai có chiều cao tối thiểu màn hình và footer chung theo minimal/pill/hidden. Hiệu ứng hover dùng translate/scale riêng, animation xuất hiện và nhấn mạnh kết hợp thay vì ghi đè nhau. Bộ lọc Tất cả giữ tổng sản phẩm độc lập với danh mục đang chọn.
+- Metadata: `/utilities/public/seo/pages/{segment}/{slug}` và `/utilities/public/seo/short-links/{slug}` chỉ trả title/description/canonical/indexable; không trả nội dung/owner/URL đích, không ghi click. Trang nháp, link khóa/tắt/hết hạn đều 404. Cache dùng namespace public hiện có, tự mất hiệu lực sau CRUD.
+- Sitemap: `/utilities/public/sitemap.xml` là index, các phần `/utilities/public/sitemap/{kind}/{page}.xml` tối đa 1000 URL. Frontend rewrite `/sitemap.xml` và `/sitemap-public/{kind}/{page}.xml` sang API; giữ nguyên slug có chữ hoa. Không chứa bản nháp, xóa mềm, link khóa/hết hạn.
+- Ngoại lệ generateMetadata đã được duyệt chỉ đọc API metadata an toàn với timeout 5s, không gửi cookie; lỗi trả title chung/noindex. Nội dung trang vẫn lấy phía Client qua React Query.
+
+### Hoàn thiện trang công khai và quản lý quyên góp
+
+Sản phẩm cho sửa mô tả, URL, ảnh, tên, nơi bán, giá/tiền tệ VND hoặc USD, nhãn tự nhập, CTA, cách mở link và trạng thái hiển thị. Metadata về muộn không ghi đè dữ liệu đã nhập; giá 0 hợp lệ. Backend kiểm giới hạn JSON, text/nhãn, URL, màu và giá hữu hạn. Nơi bán có màu, website lấy favicon và URL ảnh thủ công. Bộ lọc Tất cả luôn đếm tổng sản phẩm.
+
+Avatar tách lớp crop ảnh và huy hiệu trang trí nổi ngoài ảnh. Footer chung minimal/pill/hidden và chiều cao tối thiểu màn hình áp dụng trang công khai. Hover/entrance/highlight phối hợp qua biến CSS và tôn trọng reduced-motion. Trang quyên góp Portal có thẻ tổng, biểu đồ theo ngày/cơ cấu quà và bảng theo kỳ, chỉ tải dữ liệu sau khi xác định owner.
+
+## Shortcut đường dẫn trang (29/11/2026)
+
+`PagePathSelect` dùng một icon `+` → common `InlineLookupManager` có tab Thêm/Danh sách, Sửa/Xóa từng dòng theo quyền. Tái sử dụng `PagePathForm` đầy đủ; đường dẫn còn trang được backend từ chối xóa. Sửa/xóa dòng khác không làm đổi lựa chọn hiện tại; đang lưu thì khóa chuyển tab/đóng popup, submit không lan lên form cha.

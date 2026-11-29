@@ -554,6 +554,8 @@ là dữ liệu của bản ghi (mã vai trò). Câu phụ chỉ được đặt
 - Module FE theo đúng module BE (`system`, `novel`, `utilities`), trừ `manage-app` và `home` chỉ có ở FE. Module nền không import module phụ thuộc nó;
   page ghép giao diện nhiều module qua prop slot (ví dụ `UserDetailView aside={<UserRolesCard />}`,
   `history={<RecordHistoryView … />}`, `editorPlugins={<QrCodeTiptapPlugin />}`).
+
+- **Shortcut danh mục gọn, dùng chung**: một icon `+` mở một màn danh sách duy nhất; thêm/sửa ngay trên danh sách, Sửa/Xóa bên phải từng dòng. Chỉ field cơ bản, ô nhập và nút cùng một hàng khi đủ chỗ; không hiện nhóm nghiệp vụ nền, checkbox cho phép hoặc trường phạm vi. Danh mục dùng chung toàn hệ thống: ai có quyền Thêm/Sửa/Xóa tương ứng thì thao tác, kể cả mục mặc định; không giới hạn theo người tạo. Không thêm cơ chế cá nhân/hệ thống cho shortcode. Dữ liệu nghiệp vụ Portal (nhắc việc, tài sản, thu nhập, hóa đơn…) vẫn giữ phạm vi riêng. Khi lưu không disable ô đang gõ làm mất focus; sau lưu/chọn sửa focus về ô tên.
 - Tạo/sửa nhanh tài nguyên liên quan ngay trong form khác dùng `FormDialog` bọc đúng form của tài nguyên đó
   (ví dụ tạo đường dẫn trang trong form trang); không viết form thứ hai.
 - `tests/unit/module-registry.test.ts` kiểm mỗi module đã ghép đủ routing, messages, `global.d.ts`, navigation và
@@ -736,3 +738,8 @@ Mọi trang lỗi toàn cục phải tuân thủ layout tiêu chuẩn, giao di�
   cảm nhận hoặc từ số đo môi trường khác; giữ quy tắc API dữ liệu chạy ở Client của mục 1 và 5.
 - Khi được yêu cầu audit tốc độ trang hoặc Core Web Vitals, dùng skill `web-perf` để đo trên URL/môi trường
   thực tế. Nếu không có công cụ trace, chỉ báo số liệu quan sát được và ghi rõ phép đo còn thiếu.
+
+
+- **Ngoại lệ metadata SEO**: Ngoại lệ SEO công khai đã được duyệt: `generateMetadata` được đọc endpoint metadata công khai có cache để tạo title, description, canonical và preview mạng xã hội riêng từng slug. Không gửi cookie/token, không đọc nội dung riêng tư, không gọi endpoint resolve ghi lượt xem; timeout tối đa 5 giây và có metadata dự phòng khi lỗi. Nội dung trang vẫn tải hoàn toàn ở Client qua React Query.
+
+- **Tiêu đề và footer**: tiêu đề trang có hậu tố `- ToanNX`, tránh lặp hậu tố ở metadata absolute; footer công khai cơ bản, sát đáy và không tạo khoảng trống thừa.

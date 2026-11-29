@@ -551,3 +551,5 @@ uv run python manage.py spectacular --validate --fail-on-warn --file schema.yaml
 ```
 
 Khi làm việc chỉ chạy phần liên quan tới chỗ sửa ([common.md](common.md) mục 7).
+
+- **Danh mục shortcode dùng chung theo RBAC**: WorkspaceOption, SubscriptionProvider, InvoiceType, ReminderTopic, Platform, ClassificationRule và PagePath không giới hạn người tạo khi đọc/sửa/xóa. Chỉ cần quyền CRUD tương ứng, kể cả mục mặc định đã seed; không thêm SYSTEM/PERSONAL. Field owner legacy chỉ ghi nhận nguồn tạo, không dùng làm ranh giới truy cập danh mục. Không mở phạm vi dữ liệu nghiệp vụ tham chiếu: thay thế danh mục vẫn kiểm quyền và owner của từng tài sản/dịch vụ/hóa đơn, transaction rollback nếu không được phép.

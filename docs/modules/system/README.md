@@ -111,3 +111,15 @@ file riêng tư `/tep/{id}`. Chuông thông báo chuẩn hóa link cũ `/admin/f
 - [Web Push](../../features/web-push.md), [cài đặt thông báo](../../guides/notification-setup.md)
 - [Ẩn/khóa theo quyền](../../features/permission-ui.md), [cột Thao tác](../../features/table-actions.md)
 - [Xác thực](../../architecture/authentication.md), [phân quyền](../../architecture/authorization.md)
+
+## Avatar nút góp ý công khai (29/11/2026)
+
+Cấu hình `public_feedback_config` trong Hệ thống → Cấu hình có bộ chọn ảnh riêng cho FAB góp ý, tách avatar Trợ lý AI. Setting lưu avatar_id nội bộ; chỉ nhận ảnh công khai người sửa có quyền dùng, cấu hình luôn không công khai. API cấu hình công khai chỉ xuất URL đã kiểm tra dưới key `public_feedback_avatar_url`, không xuất ID cấu hình. Ảnh xóa/riêng tư dùng biểu tượng dự phòng. Launcher giữ DOM/tooltip trigger ổn định khi kéo; hỗ trợ click bàn phím, cancel pointer và giữ vị trí trong viewport.
+
+### Telegram qua outbox và avatar công khai
+
+Đăng ký lưu `registration_kind`, mã và hạn để khôi phục hướng dẫn sau F5. Xác nhận/kết nối thử phát `system.telegram_chat.linked` và `system.telegram_chat.test_requested` qua `NotificationService.notify` với đích nội bộ đúng một chat; không gửi trực tiếp trong request/webhook. Hai sự kiện này không lệ thuộc tùy chọn kênh; chỉ ACTIVE/UNREACHABLE, đang bật, đúng owner được gửi. Dispatcher kiểm lại trước gửi và dùng retry/outbox sẵn có.
+
+POST `/system/telegram-chats/{id}/test` nhận `idempotency_key` UUID tùy chọn, giữ các trường chat và thêm `delivery_id`, `delivery_status`. GET `.../{id}/test-status?delivery_id=...` yêu cầu quyền CREATE hoặc UPDATE, giới hạn đúng chat/owner/event; UI đọc tối đa 5 lần. Không xem trạng thái queued là đã gửi. Mã chờ xuất hiện trong API chỉ trong phạm vi quyền chat, bị xóa khi xác minh.
+
+Avatar FAB lưu bằng attachment UUID trong `public_feedback_config` nội bộ; API công khai chỉ trả URL ảnh công khai qua `settings.public_feedback_avatar_url`. Xóa/chuyển ảnh sang riêng tư làm mất cache cấu hình sau commit.

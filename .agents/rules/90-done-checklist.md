@@ -42,8 +42,11 @@ kèm lý do. Bản đầy đủ: `prompt.md` mục 5.
 - [ ] Form và bảng kiểm bàn phím, nhãn trường, tooltip nút bị khóa, desktop/mobile và i18n.
 - [ ] Không `any`, `console.log`, `process.env` ngoài `shares/config`; không tiền tố `toannx` trong key.
 
+- [ ] Shortcut CRUD cạnh ô chọn chỉ một icon `+` qua `InlineLookupManager`/`InlineLookupSelect`, một màn thêm/sửa ngay trên danh sách và Sửa/Xóa từng dòng theo RBAC dùng chung; giữ form cha, giữ focus khi lưu và trả focus khi đóng.
+
 ## Tài liệu và kiểm tra
 
+- [ ] Lịch âm/dương dùng thư viện nội bộ UTC+7, không công thức tự viết/API lịch ngoài; điểm gọi ngoài mới/đổi/xóa có trong `docs/architecture/external-api-inventory.md`.
 - [ ] `docs/modules/<m>/README.md`, `docs/features/*.md`, `docs/common-catalog.md` khớp code.
 - [ ] Đã cập nhật `docs/reports/code-audit-tracker.md` qua `scripts/audit_tracker.py` (`mark-changed` khi sửa/thêm file hoặc `mark-checked` khi xong audit).
 - [ ] Đổi `docs/rules/` → đã sửa rule AI trong `.agents/rules/` và chạy `python scripts/sync-ai-rules.py`.

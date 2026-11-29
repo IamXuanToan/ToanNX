@@ -35,13 +35,13 @@ Quản trị viên có quyền `manage_all` và `system.user.read` có thể l�
 
 ## Màn cá nhân (Client Portal)
 
-Tất cả người dùng cá nhân tự quản lý tài chính và cấu hình phân loại riêng tại Dashboard hợp nhất `/ca-nhan` và `/ca-nhan/tai-chinh/...` (luôn khóa dữ liệu theo tài khoản đang đăng nhập và ẩn bộ lọc/cột người dùng, kể cả khi người dùng có `manage_all`):
+Người dùng tự quản lý dữ liệu tài chính cá nhân; danh mục nền tảng/quy tắc dùng chung theo quyền tại Dashboard hợp nhất `/ca-nhan` và `/ca-nhan/tai-chinh/...` (luôn khóa dữ liệu theo tài khoản đang đăng nhập và ẩn bộ lọc/cột người dùng, kể cả khi người dùng có `manage_all`):
 
 | Cụm              | Màn                                          | Route                                  |
 | ---------------- | -------------------------------------------- | -------------------------------------- |
 | Tổng quan        | Dashboard hợp nhất · Báo cáo                 | `/ca-nhan`, `bao-cao`                  |
 | Giao dịch        | Khoản thu · Hóa đơn                          | `thu-nhap`, `hoa-don`                  |
-| Cấu hình cá nhân | Nền tảng (kèm phím tắt `+` Quy tắc) · Kết nối SePay | `nen-tang`, `ket-noi-sepay` |
+| Cấu hình | Nền tảng/quy tắc dùng chung · Kết nối SePay cá nhân | `nen-tang`, `ket-noi-sepay` |
 
 ## Sự kiện thông báo
 
@@ -56,3 +56,19 @@ Hệ thống → Webhook.
 ## Chức năng liên quan
 
 [File công khai và riêng tư](../../features/attachment-visibility.md): chứng từ luôn riêng tư.
+
+## Danh mục loại hóa đơn và tạo nền tảng tại chỗ (29/11/2026)
+
+`InvoiceType` có owner/name/semantic_code/is_active/sort_order, CRUD `/finance/invoice-types` cùng history/bulk. `Invoice.doc_type_ref` nullable, mã `doc_type` cũ giữ nguyên để tương thích. Mã nền không đổi sau tạo; đổi tên không ảnh hưởng báo cáo. Xóa loại đang dùng trả 409; action replace kiểm quyền sửa hóa đơn và chạy qua InvoiceService, rollback toàn bộ khi có lỗi. Form thu nhập có một icon `+` cạnh nền tảng, dùng common InlineLookupManager với một màn thêm/sửa ngay trên danh sách và PlatformForm đầy đủ. Sửa/Xóa nằm ở từng dòng; sửa/xóa dòng khác không làm đổi mục đang chọn. Loại hóa đơn cũng dùng cùng common qua InlineLookupSelect. Danh mục/nền tảng dùng chung, owner cũ chỉ ghi nhận người tạo; Trợ lý luôn bị khóa vào dữ liệu cá nhân.
+
+### Báo cáo và tệp Excel/Word
+
+GET `/finance/reports/export?year=2026&export_format=xlsx|docx` dùng cùng filter với summary/monthly: owner, platform, currency, tax_status, source, amount_status, search, needs_review, has_invoice và kỳ năm/tháng. Tên `format` là tham số riêng của DRF, không dùng để chọn tệp. `scope=PERSONAL` khóa owner vào người gọi kể cả ADMIN; `scope=ADMIN` yêu cầu income.manage_all. Bỏ scope ở summary/monthly giữ hành vi cũ; export mặc định PERSONAL. Xuất cần cả report.read và income.read, tối đa 3 lượt/phút/người.
+
+Mỗi tệp được dựng từ một snapshot chi tiết đã lọc, tổng chỉ cộng AmountStatus.OK. Excel có Tổng quan/Theo tháng/Giao dịch, hàng đầu cố định, lọc cột, kiểu ngày/số, khổ A4 ngang và độ rộng cột. Word A4 ngang, font Calibri, đầu bảng lặp và số trang; không có URL file riêng tư. Chuỗi Excel ghi dạng text để không thực thi công thức. Tối đa 10.000 dòng XLSX, 1.000 dòng DOCX, 10 MB; quá giới hạn trả 422 để thu hẹp bộ lọc. Tệp trả trực tiếp `private, no-store`, không đưa lên R2.
+
+Bộ lọc loại hóa đơn nhận cả enum cũ và UUID danh mục trong cùng tập OR; tên hiển thị ưu tiên doc_type_ref.name.
+
+Shortcut Quy tắc phân loại của nền tảng cũng dùng `InlineLookupManager`: chỉ icon `+`, một màn thêm/sửa và danh sách, Sửa/Xóa từng dòng. Giữ regex tester và quy tắc nháp; bật/tắt trong form sửa, xóa nháp cũng có xác nhận. Dữ liệu danh sách dùng `listAll`; hook component gọi mutation module thay vì service trực tiếp.
+
+Danh mục InvoiceType, Platform và ClassificationRule dùng chung theo quyền CRUD, không yêu cầu manage_all để thao tác mục người khác tạo. Nền tảng trong Portal không còn lọc owner; seed mặc định dùng lại danh mục theo code, không tạo bộ riêng cho mỗi user. Quy tắc phân loại đang bật áp dụng chung. Khoản thu, hóa đơn, file và báo cáo vẫn giữ kiểm quyền/owner hiện có.

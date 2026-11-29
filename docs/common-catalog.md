@@ -201,9 +201,9 @@ component trong `common/` bên dưới; chỉ dùng thẳng `ui/*` khi `common/`
 | `FormLayout`                                                                            | `form-layout.tsx`                                | Bố cục 2 cột: cột chính + cột phụ 22rem                                                                          |
 | `FormSection`                                                                           | `form-section.tsx`                               | Nhóm trường có tiêu đề (card)                                                                                    |
 | `FormField`                                                                             | `form-field.tsx`                                 | Nối label, mô tả, lỗi RHF với input; `required` → `*` đỏ; `tooltip` → icon dấu chấm than hover xem gợi ý         |
-| `FormActions`                                                                           | `form-actions.tsx`                               | Dùng `<FormBackButton />` (hoặc Hủy trong `FormDialog`) đứng trái nút chính, portal lên header của `FormPage`    |
+| `FormActions`                                                                           | `form-actions.tsx`                               | Dùng `<FormBackButton />` (hoặc Hủy trong `FormDialog`) đứng trái nút chính, portal lên header của `FormPage` |
 | `FormSubmitButton`                                                                      | `form-submit-button.tsx`                         | Nút gửi gắn `form=<id>`                                                                                          |
-| `FormDialog`                                                                            | `form-dialog.tsx`                                | Tạo/sửa nhanh tài nguyên liên quan bằng đúng form của nó                                                         |
+| `FormDialog`                                                                            | `form-dialog.tsx`                                | Tạo/sửa nhanh tài nguyên liên quan bằng đúng form của nó                                                          `fixedHeight` cho popup có tab; `onCloseAutoFocus` khôi phục focus về shortcut. |
 | `ConfirmDialog`                                                                         | `confirm-dialog.tsx`                             | Xác nhận thao tác không hoàn tác (xóa, xóa lô)                                                                   |
 | `FORM_CONTROL_TRIGGER_CLASS`, `FORM_CONTROL_POPOVER_CLASS`, `FORM_CONTROL_OPTION_CLASS` | `form-control.styles.ts`                         | Class chuẩn cho control dạng nút mở popover                                                                      |
 
@@ -400,3 +400,20 @@ Module khác được import các phần dưới đây (page ghép qua slot); ph
 | `ADMIN_MODULE_NAVIGATION`, `ADMIN_GROUPS`, `findModuleCodeByPath`, `findActiveNavHref`, `groupNavSections` | `modules/manage-app/constants/admin-navigation.ts`                   | Đăng ký `navigation.ts` của module mới; nhóm hiển thị; tìm module theo path; gom mục theo cụm cho sidebar                                                                                                                                                                                                 |
 | `Message`, `MessageAvatar`, `MessageContent`, `MessageMeta`, `MessageScroller`, `useMessageScroller` | `shares/components/common/message*.tsx`, `hooks/use-message-scroller.ts` | Khung hiển thị tin nhắn & danh sách cuộn tự động chuẩn shadcn (kèm nút cuộn xuống đáy khi đọc tin cũ) dùng chung cho Chatbot AI |
 | `MarkdownContent`, `MarkdownTableBlock` | `shares/components/common/markdown-content.tsx`, `markdown-table-block.tsx` | Render văn bản Markdown trong bong bóng chat/mô tả thành JSX chuẩn giao diện, bảng có nút sao chép TSV |
+
+## Bổ sung cho danh mục và trang công khai — 29/11/2026
+
+| Common | Vị trí | Công dụng |
+| --- | --- | --- |
+| `InlineLookupSelect` / `InlineLookupManager` / `InlineLookupActions` | `frontend/src/shares/components/common/` | Một icon `+` mở một màn danh sách, ô thêm/sửa ở trên và Sửa/Xóa bên phải từng dòng theo quyền. Danh mục đơn giản dùng InlineLookupSelect; form đầy đủ hoặc quy tắc nháp dùng InlineLookupManager. Trả focus, giữ lựa chọn form cha khi sửa/xóa dòng khác, thay thế sau lỗi 409. Áp dụng WorkspaceOption (7 nhóm), SubscriptionProvider, InvoiceType, Platform, ReminderTopic, PagePath và shortcut quy tắc nền tảng. |
+| ConfirmDialog.children | frontend/src/shares/components/common/confirm-dialog.tsx | Slot control bổ sung nằm ngoài mô tả để không tạo HTML lồng sai |
+| AppTooltip.suppressContent | frontend/src/shares/components/common/app-tooltip.tsx | Ẩn nội dung trong gesture nhưng giữ trigger và pointer capture |
+| CoreReplaceValidateSerializer | backend/app/core/serializers/core_replace_validate_serializer.py | UUID replacement_id cho thay thế danh mục |
+| UserService.resolve_owner | backend/app/system/services/user_service.py | Owner đích có kiểm manage_all khi Admin tạo danh mục/nền tảng |
+| AssistantToolSpecBuilder | backend/app/workspace/services/assistant_tool_spec_builder.py | Enum, nhãn và giới hạn số của tool lấy từ metadata model; giới hạn validators kết hợp theo giao |
+
+- `CoreReferenceChoiceInFilter` (`app/core/filters/core_reference_choice_in_filter.py`): OR giữa enum legacy và UUID reference, kiểm tối đa 50 giá trị; dùng cho danh mục Workspace và loại hóa đơn.
+- `apiClient.getBlob` (`shares/lib/api/api-client.ts`) và `downloadBlob` (`shares/lib/download-blob.ts`): tải tệp riêng tư với cùng cơ chế session/refresh/lỗi API; thu hồi object URL sau tải.
+- Decorator `validate_request`/`require_permission` giữ kiểu response generic HttpResponseBase để hỗ trợ JSON và file, không cần bỏ kiểm kiểu tại view xuất.
+
+- `InlineLookupSelect.nameMaxLength`: theo model (100 cho WorkspaceOption, 150 cho provider/InvoiceType); các schema form tài nguyên giữ cùng giới hạn với backend.

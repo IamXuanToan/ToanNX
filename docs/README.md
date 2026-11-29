@@ -16,6 +16,8 @@ ra sao và cách vận hành nó.
 | [plans/](plans/) | Kế hoạch đã/đang làm (chia thư mục `YYYY/MM/DD/` theo ngày lập) | Tiếp tục một việc dở dang |
 | [reports/](reports/) | Báo cáo (`security-verification.md` tái xác nhận bảo mật và `code-audit-tracker.md` theo dõi kiểm toán Code/Security/i18n/Permission từng file) | Khi cần rà file vừa đổi, tham khảo kết quả cũ hoặc tái xác nhận bảo mật |
 
+- [Kiểm kê API/dịch vụ ngoài](architecture/external-api-inventory.md): các điểm gọi backend, trình duyệt, SDK và tài nguyên remote.
+
 ## Module
 
 - [system](modules/system/README.md): tài khoản, vai trò/quyền, phiên, thư viện file, thông báo, tiền tệ, nhật ký.
@@ -27,6 +29,8 @@ ra sao và cách vận hành nó.
 - [home](modules/home/README.md) (chỉ FE): trang công khai, header, trang lỗi.
 
 ## Mô tả chức năng
+
+- [Portal, trang công khai và báo cáo](features/portal-public-pages-and-reports.md)
 
 - [Phạm vi quyền: của mình và của mọi người](features/permission-scope.md)
 - [Ẩn/khóa giao diện theo quyền](features/permission-ui.md)

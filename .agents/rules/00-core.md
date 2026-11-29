@@ -40,6 +40,9 @@ Rule AI là bản tóm tắt để làm đúng ngay từ đầu. Chi tiết và 
   báo trước.
 - Báo rõ phần **chưa kiểm được trên giao diện thật**; không tuyên bố xong khi chưa chạy kiểm tra.
 
+- Lịch âm/dương Việt Nam UTC+7 dùng `lunar-vn` qua `LunarCalendarService`, chạy nội bộ; không tự tính thiên văn/gọi API lịch ngoài. Lặp tính cả tháng thường/nhuận cùng số; ngày 30 mặc định nhắc cuối tháng nếu chỉ có 29 ngày, giữ ngày gốc. Phạm vi nhập khớp thư viện.
+- Điểm gọi dịch vụ ngoài mới/đổi/xóa (HTTP, SDK, ảnh/script/iframe) phải cập nhật `docs/architecture/external-api-inventory.md` cùng lần, không ghi bí mật; phân biệt API nội bộ và dịch vụ DB/Redis/SMTP.
+
 ## Không bao giờ
 
 - **Không tự thao tác Git và không tự gợi ý commit** (branch, commit, push, merge, xóa nhánh, và không tự chèn nội
