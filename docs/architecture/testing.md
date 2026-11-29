@@ -11,10 +11,12 @@ uv run pytest --reuse-db -q
 - **Database test**: Bắt buộc dùng PostgreSQL local qua URL `postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer` (user `postgress`, pass `123456`). Tuyệt đối không trỏ tới cloud/server DB (Neon) khi chạy test để tránh mạng chậm và timeout.
 - Database test `test_toannx` do pytest-django tạo/hủy trên PostgreSQL local; cờ `--reuse-db` tái sử dụng database test giúp chạy toàn bộ test trong ~4 phút; không dùng SQLite. Fixture tự đổi hasher sang MD5 cho nhanh (test riêng xác nhận cấu hình thật là Argon2).
 - `post_migrate` đồng bộ quyền/vai trò hệ thống vào DB test.
+- **Dữ liệu seed qua test `transaction=True`**: test transactional `flush` toàn bộ bảng khi kết thúc (`serialized_rollback` chỉ nạp lại lúc bắt đầu test). `conftest.py` chụp snapshot dữ liệu seed từ data migration ngay sau khi dựng DB test (chỉ khi phiên có test transactional) rồi nạp lại sau mỗi test transactional, kể cả test cuối phiên, nên DB `--reuse-db` luôn còn đủ seed. DB `--reuse-db` đã mất seed từ trước (bảng `system_setting` rỗng) được tự tạo lại. Không chép tay danh sách seed vào fixture; data migration mới tự có trong snapshot. Hồi quy: `app/core/tests/test_transactional_seed_restore.py`.
 
 | File | Nội dung |
 | --- | --- |
 | `backend/conftest.py` | `client`, `csrf_client` (kiểm tra CSRF thật), `login` (đăng nhập qua API), `user/staff/superuser`, `staff_with(*perms)` |
+| `app/core/tests/helpers/seed_data_snapshot.py` | Snapshot/khôi phục dữ liệu seed quanh test transactional, phát hiện DB `--reuse-db` mất seed |
 | `app/core/tests/base/base_api_test_case.py` | `BaseApiTestCase`: `assert_success`, `assert_error`, `assert_paginated`, `assert_unauthorized`, `assert_forbidden`, `assert_no_sensitive_data` |
 | `app/system/tests/factories/` | `user_factory.py`, `staff_factory.py`, `superuser_factory.py`, `role_factory.py` |
 | `app/system/tests/helpers/permission_helper.py` | `grant(user, *permissions)` |
@@ -40,7 +42,7 @@ uv run pytest --reuse-db -q
   7. `response_envelope`: Response bọc chuẩn `{success, data, meta: {request_id}}`, status code chuẩn.
   8. `list_features` (với endpoint list): Lọc nhiều giá trị, tìm kiếm (`search`), sắp xếp (`ordering`), phân trang (`page`, `page_size`).
 
-Base class CRUD (`base_create_api_test_case`...) theo kiểu PMS **không** được tạo: các endpoint hiện tại có quy
+Base class CRUD (`base_create_api_test_case`...) **không** được tạo: các endpoint hiện tại có quy
 tắc riêng, test tường minh dễ đọc hơn. Có thể bổ sung khi có module CRUD lặp lại nhiều.
 
 ## Frontend

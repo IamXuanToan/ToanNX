@@ -1,28 +1,34 @@
 """Fixture dùng chung. Test chạy trên DB `test_toannx` do pytest-django tạo."""
 
-from collections.abc import Callable
-from importlib import import_module
+from collections.abc import Callable, Generator
 from typing import Any
 
 import pytest
 from django.conf import settings as django_settings
+from pytest_django import DjangoDbBlocker
+from pytest_django.plugin import blocking_manager_key
 from rest_framework.test import APIClient
 
 from app.core.cache.cache_service import CacheService
 from app.core.tests.helpers.fake_redis import FakeRedis
-from app.system.models.currency import Currency
-from app.system.models.permission import Permission
-from app.system.models.setting import Setting
+from app.core.tests.helpers.seed_data_snapshot import (
+    restore_seed_data,
+    reused_test_db_lost_seed,
+    serialize_seed_data,
+    uses_transactional_db,
+)
 from app.system.models.user import User
-from app.system.services.role_seed_service import RoleSeedService
 from app.system.tests.factories.staff_factory import StaffFactory
 from app.system.tests.factories.superuser_factory import SuperuserFactory
 from app.system.tests.factories.user_factory import DEFAULT_PASSWORD, UserFactory
 from app.system.tests.helpers.permission_helper import grant
-from app.utilities.models.page_path import PagePath
 
 # Test chỉ chạy trên PostgreSQL ở máy này: DB cloud (Neon…) chậm, dễ timeout và có thể là dữ liệu thật.
 LOCAL_DB_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+# Snapshot dữ liệu seed chụp ngay sau khi dựng DB test và cờ "DB vừa bị flush, cần nạp lại".
+SEED_SNAPSHOT_KEY = pytest.StashKey[str]()
+SEED_DIRTY_KEY = pytest.StashKey[bool]()
 
 
 def pytest_sessionstart(session: pytest.Session) -> None:
@@ -57,6 +63,7 @@ def _no_external_services(settings: Any) -> None:
     settings.TELEGRAM_BOT_USERNAME = ""
     settings.XKIRO_API_BASE = ""
     settings.XKIRO_API_KEY = ""
+    settings.GEMINI_API_KEY = ""
     CacheService.use_client(None)
 
 
@@ -88,61 +95,52 @@ def _isolated_media(settings: Any, tmp_path: Any) -> None:
     }
 
 
-@pytest.fixture(autouse=True)
-def _seed_initial_data(request: pytest.FixtureRequest) -> None:
-    """Bảo đảm có dữ liệu seed (tiền tệ, cấu hình, đường dẫn trang) cho test dùng DB.
+@pytest.fixture(scope="session")
+def django_db_createdb(request: pytest.FixtureRequest) -> bool:
+    """Tạo lại DB test khi có `--create-db`, hoặc khi DB `--reuse-db` đã mất dữ liệu seed lần chạy trước."""
+    if request.config.getvalue("create_db"):
+        return True
+    return bool(request.config.getvalue("reuse_db")) and reused_test_db_lost_seed()
 
-    Test `transaction=True` flush DB khi kết thúc nên dữ liệu từ data migrations mất ở các test
-    sau (nhất là khi chạy `--reuse-db`); fixture tạo lại phần còn thiếu, không đổi bản ghi đã có.
+
+@pytest.fixture(scope="session")
+def django_db_setup(
+    django_db_setup: None, django_db_blocker: DjangoDbBlocker, request: pytest.FixtureRequest
+) -> Generator[None]:
+    """Sau khi dựng DB test, chụp snapshot dữ liệu seed nếu phiên có test transactional.
+
+    Test transactional cuối phiên được nạp lại seed ở đây, trước khi pytest-django trả kết nối về DB thật,
+    nên DB `--reuse-db` luôn còn nguyên seed cho lần chạy sau.
     """
-    names = set(request.fixturenames)
-    if "transactional_db" in names:
-        request.getfixturevalue("transactional_db")
-    elif "db" in names:
-        request.getfixturevalue("db")
-    elif request.node.get_closest_marker("django_db") is None:
-        return
+    config = request.config
+    if any(uses_transactional_db(item) for item in request.session.items):
+        with django_db_blocker.unblock():
+            config.stash[SEED_SNAPSHOT_KEY] = serialize_seed_data()
+    yield
+    if config.stash.get(SEED_DIRTY_KEY, False):
+        with django_db_blocker.unblock():
+            restore_seed_data(config.stash[SEED_SNAPSHOT_KEY])
+        config.stash[SEED_DIRTY_KEY] = False
 
-    if not Permission._base_manager.exists():
-        RoleSeedService().seed(system_only=True)
 
-    seed = import_module("app.system.migrations.0010_seed_currencies")
-    for item in seed.CURRENCIES:
-        if not Currency._base_manager.filter(code=item["code"]).exists():
-            Currency._base_manager.create(**item)
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_teardown(
+    item: pytest.Item, nextitem: pytest.Item | None
+) -> Generator[None, object, object]:
+    """Nạp lại snapshot seed ngay sau khi test transactional `flush` DB (flush chạy trong teardown).
 
-    setting_defaults = (
-        {
-            "key": "auth_google_enabled",
-            "value": True,
-            "category": "auth",
-            "is_public": True,
-            "description": "Cho phép người dùng đăng nhập và liên kết tài khoản Google.",
-        },
-        {
-            "key": "auth_github_enabled",
-            "value": True,
-            "category": "auth",
-            "is_public": True,
-            "description": "Cho phép người dùng đăng nhập và liên kết tài khoản GitHub.",
-        },
-    )
-    for setting_item in setting_defaults:
-        if not Setting._base_manager.filter(key=setting_item["key"]).exists():
-            Setting._base_manager.create(**setting_item)
-
-    page_path_defaults = (
-        ("p", "Trang", "Trang cá nhân, giới thiệu, link-in-bio.", 0),
-        ("qr", "Mã QR", "Trang chứa mã QR.", 1),
-    )
-    for segment, name, description, position in page_path_defaults:
-        if not PagePath._base_manager.filter(segment=segment).exists():
-            PagePath._base_manager.create(
-                segment=segment,
-                name=name,
-                description=description,
-                position=position,
-            )
+    Test cuối phiên (`nextitem is None`) để fixture `django_db_setup` nạp lại vì lúc này fixture phiên đã gỡ.
+    """
+    config = item.config
+    transactional = SEED_SNAPSHOT_KEY in config.stash and uses_transactional_db(item)
+    if transactional:
+        config.stash[SEED_DIRTY_KEY] = True
+    result = yield
+    if transactional and nextitem is not None:
+        with config.stash[blocking_manager_key].unblock():
+            restore_seed_data(config.stash[SEED_SNAPSHOT_KEY])
+        config.stash[SEED_DIRTY_KEY] = False
+    return result
 
 
 @pytest.fixture(autouse=True)
