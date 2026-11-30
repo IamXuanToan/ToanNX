@@ -103,4 +103,6 @@ Avatar tách lớp crop ảnh và huy hiệu trang trí nổi ngoài ảnh. Foot
 
 ## Shortcut đường dẫn trang (29/11/2026)
 
-`PagePathSelect` dùng một icon `+` → common `InlineLookupManager` có tab Thêm/Danh sách, Sửa/Xóa từng dòng theo quyền. Tái sử dụng `PagePathForm` đầy đủ; đường dẫn còn trang được backend từ chối xóa. Sửa/xóa dòng khác không làm đổi lựa chọn hiện tại; đang lưu thì khóa chuyển tab/đóng popup, submit không lan lên form cha.
+`PagePathSelect` dùng một icon `+` → common `InlineLookupManager` có form thêm và danh sách trên cùng một màn, Sửa/Xóa từng dòng theo quyền. Tái sử dụng `PagePathForm` đầy đủ; đường dẫn còn trang được backend từ chối xóa. Sửa/xóa dòng khác không làm đổi lựa chọn hiện tại; đang lưu thì khóa gửi/hủy và đóng popup, submit không lan lên form cha.
+
+Shortcut danh mục sửa trực tiếp trong dòng qua `InlineLookupManager.editingId`: form thay nội dung dòng, ✓ Lưu / × Hủy thay icon bút/thùng rác. Form đầy đủ vẫn được tái sử dụng; không lặp thanh nút footer khi sửa, giữ popup sau lưu/hủy và trả focus về nút Sửa. Xem [luồng Portal](../../features/portal-public-pages-and-reports.md).

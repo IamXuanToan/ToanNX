@@ -89,3 +89,5 @@ Không chạy toàn bộ E2E khi chưa được yêu cầu; nếu môi trường
 | `CLAUDE.md` | `AGENTS.md` (và ngược lại), nội dung rule khớp nhau |
 | Quy trình/bảng kiểm | `prompt.md` |
 | Thay đổi lớn (thêm/gộp module, dời ≥ 10 file, đổi cấu trúc thư mục) | `graphify update .` |
+
+- **Reviewcode bắt buộc rà toàn bộ shortcode/danh mục dùng chung**: mỗi lượt `reviewcode` / `review-code` lập inventory mọi nơi dùng shortcut (kể cả file ngoài diff hoặc đã PASS), đối chiếu checklist tại `docs/rules/frontend.md` mục Rà soát shortcode và danh mục khi reviewcode. Kiểm nguồn DB/seed/FK, CRUD inline, quyền, validate, focus/giữ nháp, cache/race, một toast, select/nhãn và UI thật; báo từng nơi Đạt/Đã sửa/Chưa kiểm kèm bằng chứng, không ghi đạt chỉ từ đọc code. Đây là ngoại lệ có chủ đích của phạm vi tracker, không cho phép tự chạy toàn bộ suite.

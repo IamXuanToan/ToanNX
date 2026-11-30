@@ -33,7 +33,7 @@ bulkStatus={canUpdate ? createBooleanBulkStatus({ on: tStatus("active"), off: tS
 canSelectRow={(row) => !row.isBase}
 ```
 
-Hiện có hàng loạt: người dùng, vai trò, phiên, nhật ký thay đổi, nhật ký gửi thông báo, cài đặt, tiền tệ (+bật/tắt), tỷ giá (dòng nhập tay), thông báo chung,
+Hiện có hàng loạt: người dùng, vai trò, phiên, nhật ký thay đổi, nhật ký gửi thông báo, tiền tệ (+bật/tắt), tỷ giá (dòng nhập tay), thông báo chung,
 link rút gọn, mã QR, trang, đường dẫn (+bật/tắt), quyên góp (+ẩn/hiện), truyện (+xuất bản), chương (+xuất bản), tác giả, thể loại, tag,
 khoản thu, hóa đơn, nền tảng (+bật/tắt), quy tắc (+bật/tắt); `workspace`: thiết bị, phiếu bảo hành, dịch vụ định kỳ (+bật/tắt), lịch sử gia hạn, két sắt, nhắc việc (+hoàn thành). `tests/unit/table-conventions.test.ts` kiểm.
 
@@ -71,7 +71,7 @@ Chỉ bỏ handler khi **nghiệp vụ không có** thao tác đó (không có A
 | Nhật ký thay đổi (`journal-table`) | Xem, Xóa, Xóa hàng loạt | Lịch sử không sửa được; xóa là xóa hẳn (model không có `deleted_at`), quyền `system.journal_entry.delete` |
 | Nhật ký gửi thông báo (`notification-delivery-table`) | Xóa, Xóa hàng loạt, Gửi lại | Không có trang chi tiết, không sửa; quyền `system.notification_delivery.delete` |
 | Quyên góp (`donation-table`) | Ẩn/hiện (switch + hàng loạt), Xóa, Xóa hàng loạt | Giao dịch đến từ webhook SePay, không có trang chi tiết hay form sửa |
-| Cài đặt (`setting-table`) | Xem, Sửa (dialog), Xóa, Xóa hàng loạt | Sửa giá trị bằng dialog thay cho trang chi tiết; xóa = quay về giá trị mặc định trong code |
+| Cài đặt (`setting-table`) | Xem, Sửa (dialog) | Tham số nội bộ không được xóa; ẩn Xóa, không có chọn nhiều/xóa lô; API chặn DELETE và không đăng ký bulk-delete, kể cả Admin |
 | Thư mục tệp (`attachment-folder-manager`) | Sửa, Xóa (hỏi giữ hay xóa tệp) | Xóa thư mục cần chọn cách xử lý tệp bên trong nên chưa có xóa hàng loạt |
 | Thư viện file | Lưới riêng (`AttachmentLibrary`), không dùng `DataTable` | Thao tác nằm ở panel chi tiết file |
 | Lịch sử thanh toán gia hạn (`subscription-payment-table`) | Xóa, Xóa hàng loạt | Bản ghi được sinh tự động khi gia hạn dịch vụ, không có trang tạo/sửa riêng |

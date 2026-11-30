@@ -52,7 +52,7 @@ Rule AI là bản tóm tắt để làm đúng ngay từ đầu. Chi tiết và 
 - **Không chạy toàn bộ test** (`scripts/check-all.*`, `pnpm e2e` đầy đủ, `uv run pytest`/`pnpm test` không chỉ
   file) khi chưa được yêu cầu. Chỉ chạy kiểm tra của file đã sửa và test liên quan.
 - Không chạy test backend trên DB cloud: `DATABASE_URL` phải là PostgreSQL local
-  (`postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer`), luôn `--reuse-db`.
+  (`postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer`), luôn `--reuse-db`.
 - Không in giá trị bí mật (`.env`, token, khóa) ra màn hình hay log.
 - Không dùng tiền tố `toannx` trong tên kỹ thuật (cookie, storage key, header, query/cache key, env var).
 - Không tắt lint/typecheck, không bỏ test, không giải pháp tạm để che lỗi.

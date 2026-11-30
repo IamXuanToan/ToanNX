@@ -249,9 +249,10 @@ quả `h-7`) để bong bóng chat gọn — `assistant-quick-replies.tsx`, `ass
 `assistant-result-card.tsx`.
 
 **Select.** Mọi ô chọn dùng `SelectField` (`shares/components/common/select-field`), không dùng `<select>`
-hay `ui/select` trực tiếp. Dưới 8 lựa chọn là Select thường; từ 8 lựa chọn trở lên tự thành dạng có ô tìm
-(không phân biệt dấu, điều khiển bằng phím ↑ ↓ Enter). Danh sách lấy từ API (vai trò, người dùng, module…)
-luôn coi là dài: truyền `searchable`.
+hay `ui/select` trực tiếp. Mặc định luôn có ô tìm không phân biệt dấu, điều khiển bằng phím ↑ ↓ Enter,
+kể cả ngày/tháng/năm hoặc ít lựa chọn. Ô mở cao 40px; dropdown vừa nội dung khi ít mục hoặc lọc ít/rỗng,
+tối đa 320px và không vượt chiều cao khả dụng của viewport; danh sách dài cuộn kết quả bên trong. Chỉ dùng
+`searchable={false}` cho luồng chuyên dụng có lý do rõ ràng; `DaySelect`/`MonthSelect`/`YearSelect` dùng mặc định có tìm.
 
 **Bộ lọc.** Mọi bộ lọc trên toolbar bảng dùng `FilterSelect` (`common/filter-select`) và **cho chọn nhiều**:
 ô 40px hiện tên bộ lọc; chọn một giá trị thì "Tên: giá trị", chọn nhiều thì tên + số đã chọn; popover
@@ -515,7 +516,7 @@ danh sách, áp dụng cho bộ chọn quan hệ, quyền, multi-select, bộ l�
 | Nhiều mục chia nhóm (quyền theo module)                                                      | `ChoiceGroups` (`common/choice-groups`) | accordion mỗi nhóm (mặc định mở, Mở/Thu gọn tất cả), đầu nhóm "đã chọn/tổng", Chọn cả nhóm; mục là `ChoiceList layout="grid"` (card nhỏ 1/2/3 cột) |
 
 - Danh sách từ 8 mục trở lên tự có ô tìm (lọc ngay, bỏ dấu, theo nhãn/mã/mô tả) — `ChoiceList searchable`,
-  ngưỡng `CHOICE_SEARCHABLE_THRESHOLD`, như `SelectField`/`FilterSelect`.
+  ngưỡng `CHOICE_SEARCHABLE_THRESHOLD`, như `FilterSelect`; `SelectField` luôn có ô tìm mặc định.
 - Kiểu công tắc (`switch`) không tô nền dòng đang bật (công tắc đã nói trạng thái); chỉ kiểu checkbox tô mục
   đã chọn. Mỗi mục có `relative` để input ẩn của Radix không tràn khỏi khung cuộn (từng làm trang dài thêm
   khoảng trắng).
@@ -555,7 +556,7 @@ là dữ liệu của bản ghi (mã vai trò). Câu phụ chỉ được đặt
   page ghép giao diện nhiều module qua prop slot (ví dụ `UserDetailView aside={<UserRolesCard />}`,
   `history={<RecordHistoryView … />}`, `editorPlugins={<QrCodeTiptapPlugin />}`).
 
-- **Shortcut danh mục gọn, dùng chung**: một icon `+` mở một màn danh sách duy nhất; thêm/sửa ngay trên danh sách, Sửa/Xóa bên phải từng dòng. Chỉ field cơ bản, ô nhập và nút cùng một hàng khi đủ chỗ; không hiện nhóm nghiệp vụ nền, checkbox cho phép hoặc trường phạm vi. Danh mục dùng chung toàn hệ thống: ai có quyền Thêm/Sửa/Xóa tương ứng thì thao tác, kể cả mục mặc định; không giới hạn theo người tạo. Không thêm cơ chế cá nhân/hệ thống cho shortcode. Dữ liệu nghiệp vụ Portal (nhắc việc, tài sản, thu nhập, hóa đơn…) vẫn giữ phạm vi riêng. Khi lưu không disable ô đang gõ làm mất focus; sau lưu/chọn sửa focus về ô tên.
+- **Shortcut danh mục gọn, dùng chung**: một icon `+` mở một màn danh sách duy nhất; thêm ở đầu danh sách; bấm Sửa thì form xuất hiện ngay tại dòng đó, hai icon bút/thùng rác đổi thành ✓ Lưu và × Hủy bên phải. Dòng đang sửa có nền/viền nhận diện, không đổ dữ liệu lên form thêm và không lặp nút lưu ở footer. Chỉ một dòng sửa tại một thời điểm; Enter gửi form, Escape hủy nháp tại dòng (không đóng popup), không tự lưu khi blur. Lỗi giữ nháp và hiện ngay tại dòng; đang lưu khóa thao tác gửi/hủy nhưng giữ focus ô nhập. Lưu thành công hoặc hủy trả dòng về chế độ xem và focus về nút Sửa của dòng; popup vẫn mở. Chỉ field cơ bản, ô nhập và nút cùng một hàng khi đủ chỗ; không hiện nhóm nghiệp vụ nền, checkbox cho phép hoặc trường phạm vi. Danh mục dùng chung toàn hệ thống: ai có quyền Thêm/Sửa/Xóa tương ứng thì thao tác, kể cả mục mặc định; không giới hạn theo người tạo. Không thêm cơ chế cá nhân/hệ thống cho shortcode. Dữ liệu nghiệp vụ Portal (nhắc việc, tài sản, thu nhập, hóa đơn…) vẫn giữ phạm vi riêng. Khi lưu không disable ô đang gõ làm mất focus; sau thêm focus về ô tên; chọn Sửa focus vào ô tên của chính dòng.
 - Tạo/sửa nhanh tài nguyên liên quan ngay trong form khác dùng `FormDialog` bọc đúng form của tài nguyên đó
   (ví dụ tạo đường dẫn trang trong form trang); không viết form thứ hai.
 - `tests/unit/module-registry.test.ts` kiểm mỗi module đã ghép đủ routing, messages, `global.d.ts`, navigation và
@@ -743,3 +744,29 @@ Mọi trang lỗi toàn cục phải tuân thủ layout tiêu chuẩn, giao di�
 - **Ngoại lệ metadata SEO**: Ngoại lệ SEO công khai đã được duyệt: `generateMetadata` được đọc endpoint metadata công khai có cache để tạo title, description, canonical và preview mạng xã hội riêng từng slug. Không gửi cookie/token, không đọc nội dung riêng tư, không gọi endpoint resolve ghi lượt xem; timeout tối đa 5 giây và có metadata dự phòng khi lỗi. Nội dung trang vẫn tải hoàn toàn ở Client qua React Query.
 
 - **Tiêu đề và footer**: tiêu đề trang có hậu tố `- ToanNX`, tránh lặp hậu tố ở metadata absolute; footer công khai cơ bản, sát đáy và không tạo khoảng trống thừa.
+
+## Ngày/tháng và ô nhập nhiều giá trị
+
+- Ngày/tháng nhập rời dùng common `DaySelect` / `MonthSelect`, giới hạn ngày đúng loại lịch (âm tối đa 30, dương tối đa 31); không cho nhập số ngày/tháng tự do.
+- Ô nhập nhiều giá trị dùng `TagsInput` / `ChipListInput`: chip nằm trong cùng khung nhập, Enter hoặc dấu phẩy để thêm, dán danh sách phân cách bằng dấu phẩy/xuống dòng, xóa bằng nút × hoặc Backspace khi ô trống; không có nút Thêm riêng. Giữ kiểm tra giá trị, chống trùng, sắp xếp và xử lý bộ gõ IME; phần nhập sai phải được giữ để sửa.
+
+- **Sonner chỉ một nơi báo cho mỗi kết quả thao tác**: chỉ một `Toaster` ở `AppProviders`. `useResourceMutation` mặc định phát thành công/lỗi; form, bảng và callback cha không phát lại. Cần câu riêng thì truyền `success` vào mutation; chỉ dùng `success: false` khi nơi gọi chịu trách nhiệm báo (ví dụ thao tác nháp hoặc nhiều bước). Lỗi hiển thị theo field/root dùng `toastError: false`; không vừa để mutation báo lỗi vừa `toast.error` trong catch. Không dùng ID toàn cục, debounce hoặc giới hạn số toast để che lỗi gọi trùng; các thao tác độc lập vẫn được báo riêng. Test `toast-ownership.test.ts` quét mọi module và `resource-mutation-toast.test.tsx` kiểm số lần thông báo.
+
+- **Cài đặt nội bộ (`Setting`) không được xóa**, kể cả Admin: bảng chỉ Xem/Sửa, không nút Xóa/chọn nhiều/xóa lô; API từ chối DELETE và không đăng ký bulk-delete. Telegram AI phải xác minh liên kết riêng một-một và dùng quyền/dữ liệu cá nhân của người gửi; nhóm không kế thừa dữ liệu chủ phòng. Tin AI tự nhiên phản hồi ngay trạng thái đang xử lý rồi sửa chính tin đó thành kết quả; kiểm quyền gửi/đọc nhóm thực tế trước khi bật nhận mọi tin.
+
+- **Danh mục có CRUD/shortcut chỉ liệt kê bản ghi đã lưu DB**: không ghép enum hoặc chuỗi ngoài vào danh sách chọn như một danh mục thật. Mẫu mặc định phải seed DB; enum chỉ dùng ánh xạ nghiệp vụ. Snapshot cũ chưa có FK chỉ hiện nhãn giữ chỗ, không thành lựa chọn có thể chọn/tạo ngầm. Thêm/sửa chờ API thành công và dùng ID trả về; lỗi giữ nháp.
+
+## Rà soát shortcode và danh mục khi reviewcode
+
+Mỗi lượt `reviewcode` / `review-code` bắt buộc rà **toàn bộ shortcode/danh mục dùng chung** trong hệ thống, kể cả caller ngoài diff hoặc đã PASS trong tracker. Đây là ngoại lệ riêng cho shortcode của phạm vi review mặc định; các phần khác vẫn theo `NEEDS_CHECK`. Người dùng giới hạn phạm vi rõ trong lượt đó thì ưu tiên giới hạn của họ và báo những nơi chưa rà.
+
+1. **Inventory trước khi kết luận**: tìm mọi caller của `InlineLookupSelect`, `InlineLookupManager`, `WorkspaceOptionSelect`, các component/hook `*-select`, `*-manager`, `*-rules-dialog` và nút quản lý `+` tự viết. Đối chiếu `docs/common-catalog.md`, route/form/model/API thật; không chỉ grep một tên common rồi coi đã đủ. Ghi module, màn/field, common/caller, endpoint, test và kết quả cho từng nơi. Không coi short link hoặc cú pháp template là shortcut danh mục.
+2. **DB là nguồn dữ liệu**: options và danh sách quản lý chỉ dùng bản ghi đã lưu DB; tải đủ kết quả API, không tự append enum/chuỗi ngoài như mục thật, không tạo ngầm khi mở form. Mẫu mặc định seed DB idempotent, giữ tên/cờ tùy chỉnh và không phục hồi mục đã xóa. Snapshot cũ chưa có FK chỉ là placeholder; mặc định mới gắn UUID bản ghi còn hoạt động, không ghi đè lựa chọn/nháp khi query refetch. Lưu lại và reload phải giữ tham chiếu, không chỉ đổi UI.
+3. **CRUD trên một danh sách**: một icon `+`; thêm tại đầu, sửa ngay dòng. Bút/thùng rác đổi thành check/X, một dòng sửa, có nhận diện; Enter lưu, Escape hủy tại dòng, blur không tự lưu. Không có nút lưu footer trùng, field nghiệp vụ nền/scope/checkbox cấp phép. Hủy không ghi DB; lỗi trùng/ràng buộc/xóa mục đang dùng phải giữ popup và nháp, không giả báo thành công.
+4. **Quyền và dữ liệu**: kiểm 401/403 và quyền CRUD từng thao tác, dùng được mục do người khác tạo theo quyền danh mục dùng chung. Không tự lọc owner hoặc thêm scope cá nhân/hệ thống cho danh mục; dữ liệu nghiệp vụ vẫn owner isolation, Admin theo rule hiện hành. Xóa/thay thế/bulk sai phải rollback, không để tham chiếu hỏng.
+5. **Validate đúng ô**: schema FE khớp giới hạn và ý nghĩa API, snake_case/camelCase và lỗi FK ánh xạ tới field hiển thị; lỗi inline ở đúng dòng, lỗi chung chỉ khi không có field phù hợp. Sửa lại lựa chọn/giá trị cập nhật lỗi; thử trống, khoảng trắng, trùng, quá dài và URL/số/ngày sai khi có. Không ẩn lỗi ở field ID không render.
+6. **Focus, nháp và request**: giữ nội dung form cha khi thêm/sửa/xóa hoặc refetch danh mục; không disable ô đang gõ làm mất focus. Thêm xong focus ô thêm; Sửa focus ô tên của dòng; lưu/hủy sửa focus nút Sửa; đóng popup trả focus nút mở. Chặn double-submit, kiểm request chậm/thất bại và phản hồi đến muộn; mutation thành công mới chọn ID, invalidate đúng cache. Không mất chỉnh sửa mới do response cũ.
+7. **Thông báo và control chung**: mỗi kết quả thao tác chỉ một Sonner từ nơi chịu trách nhiệm, không giấu toast trùng bằng debounce/ID chung. Select có search, trigger h-10, popup co theo ít kết quả và chỉ giới hạn chiều cao với danh sách dài. Ngày/tháng/năm dùng common phù hợp, năm gợi ý hiện tại; nhãn/mốc ngày dạng chip thêm bằng Enter/dấu phẩy, không nút Thêm dư. Áp các mục này khi field tương ứng tồn tại.
+8. **Kiểm chứng và báo cáo**: chạy test FE/BE đúng luồng trên PostgreSQL local `postgres` với `--reuse-db`, không tự chạy toàn bộ suite. Trình duyệt thật kiểm CRUD/reload, loading/empty/error/forbidden, keyboard, focus, mobile 375px, desktop, Light/Dark, vi/en, console/Network; dùng dữ liệu QA và dọn sau kiểm, không gửi thông báo bên thứ ba thật chỉ để test. Caller dùng chung cùng contract có thể tái sử dụng bằng chứng test common nhưng vẫn phải kiểm wiring của từng caller. Báo từng nơi Đạt/Đã sửa/Chưa kiểm, phân biệt đọc source và chạy thật; môi trường chặn thì ghi lý do, không đánh dấu PASS cho phần chưa xác minh.
+
+- **Shortcut chỉ cho danh mục đơn giản 2–3 trường cơ bản**: tài nguyên nhiều cấu hình, quy tắc hoặc luồng phụ dùng trang quản lý riêng; không rút gọn hoặc ẩn trường để ép thành shortcut. Nền tảng thu nhập (`Platform`) chỉ có ô chọn có search trên form Thu nhập, không nút `+`/popup CRUD. Reviewcode phải kiểm điều kiện được phép có shortcut trước các bước CRUD.

@@ -28,3 +28,14 @@
 | Bàn giao Git | Diff có lẫn secret/build output hoặc đụng nhầm thay đổi ngoài phạm vi? Không tự gợi ý/thao tác commit khi chưa được yêu cầu; nếu có yêu cầu commit (`commit-demo` / `commit-push`), message chuẩn `docs/rules/git.md` và không có `Co-Authored-By:`. | `git status`/diff chỉ đọc, `docs/rules/git.md`. |
 
 Sau khi sửa, quay lại chính các hàng từng có phát hiện để xác nhận lỗi đã hết. Nếu công cụ hoặc môi trường không cho kiểm giao diện/hiệu năng thật, báo giới hạn đó thay vì ghi “đã đạt”.
+
+## Shortcode — luôn áp dụng khi reviewcode
+
+Theo checklist nguồn tại `docs/rules/frontend.md` mục **Rà soát shortcode và danh mục khi reviewcode**; inventory toàn bộ caller kể cả ngoài diff/đã PASS.
+
+| Nhóm | Bằng chứng bắt buộc |
+| --- | --- |
+| DB/seed/FK | Options = bản ghi DB, seed không khôi phục/xóa tùy chỉnh, UUID lưu/reload đúng, snapshot không thành mục giả. |
+| CRUD/quyền/validate | Thêm, sửa inline check/X, hủy, xóa/ràng buộc, 401/403, dùng mục của người khác, owner nghiệp vụ và rollback; lỗi đúng ô/dòng. |
+| Nháp/focus/race/toast | Form cha và focus giữ đúng; refetch/request chậm/lỗi/double-click không mất nháp hoặc gửi trùng; mỗi kết quả một toast. |
+| UI/caller | Search select, h-10, giới hạn popup, chip Enter/dấu phẩy khi có; keyboard/mobile/Light-Dark/vi-en, console/Network. Ghi Đạt/Đã sửa/Chưa kiểm cho từng nơi. |

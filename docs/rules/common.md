@@ -255,7 +255,7 @@ Chi tiết luồng: [docs/features/attachment-visibility.md](../features/attachm
 - **Chỉ chạy kiểm tra liên quan tới phần đã sửa trong lần đó**, không chạy toàn bộ (chậm):
   - BE: `ruff format`/`ruff check`/`mypy` trên file đã sửa; `pytest` đúng file test của endpoint/service bị ảnh
     hưởng (`uv run pytest --reuse-db app/<m>/tests/test_<x>.py`). `DATABASE_URL` khi test bắt buộc trỏ về PostgreSQL
-    local (`postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer`, user `postgress`, pass `123456`),
+    local (`postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer`, user `postgres`, pass `123456`),
     tuyệt đối không dùng DB cloud/server (Neon) để tránh chậm mạng và timeout. Đổi route, view, quyền, serializer
     thì chạy thêm `core/tests/test_endpoint_access.py`, `test_module_conventions.py`, `test_openapi_schema.py`.
     **Đổi bất kỳ thứ gì đi vào OpenAPI** (route, view, serializer, `@extend_schema`, `help_text`, mã lỗi, **kể cả
@@ -306,3 +306,5 @@ Chi tiết luồng: [docs/features/attachment-visibility.md](../features/attachm
   commit trong khối `text` để dán vào VS Code khi được yêu cầu (`commit-demo`), và chỉ stage/commit/push khi được gọi rõ
   (`commit-push`). Tuyệt đối không thêm nguồn hay chữ ký bên ngoài (như `Co-Authored-By: Claude ...`) vào thông điệp
   commit; không trả lệnh Git thay nội dung commit khi soạn bản demo.
+
+- **Reviewcode bắt buộc rà toàn bộ shortcode/danh mục dùng chung**: mỗi lượt `reviewcode` / `review-code` lập inventory mọi nơi dùng shortcut (kể cả file ngoài diff hoặc đã PASS), đối chiếu checklist tại `docs/rules/frontend.md` mục Rà soát shortcode và danh mục khi reviewcode. Kiểm nguồn DB/seed/FK, CRUD inline, quyền, validate, focus/giữ nháp, cache/race, một toast, select/nhãn và UI thật; báo từng nơi Đạt/Đã sửa/Chưa kiểm kèm bằng chứng, không ghi đạt chỉ từ đọc code. Đây là ngoại lệ có chủ đích của phạm vi tracker, không cho phép tự chạy toàn bộ suite.

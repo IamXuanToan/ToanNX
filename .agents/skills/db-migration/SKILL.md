@@ -10,6 +10,7 @@ Skill này đảm bảo mọi thay đổi schema PostgreSQL trong `backend/` tu�
 ## 1. Kiểm chuẩn Model trước khi `makemigrations`
 
 Đọc `docs/rules/backend.md`, `docs/architecture/architecture.md`, `docs/architecture/infrastructure.md`, `AGENTS.md`:
+
 1. **Kế thừa & Thứ tự MRO**:
    - Mọi model kế thừa `CoreModel` (UUID primary key, timestamps UTC, audit fields, soft delete `deleted_at` nếu áp dụng).
    - Nếu cần ghi lịch sử thay đổi (Journal), đặt `JournalTracker` **trước** `CoreModel`: `class Invoice(JournalTracker, CoreModel)`.
@@ -42,7 +43,7 @@ Skill này đảm bảo mọi thay đổi schema PostgreSQL trong `backend/` tu�
 
 ## 3. Áp dụng local & đồng bộ dây chuyền
 
-1. Đảm bảo `DATABASE_URL` trong `backend/.env.local` trỏ về **PostgreSQL local** (`postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer`), không chạy lệnh thử nghiệm lên Neon production.
+1. Đảm bảo `DATABASE_URL` trong `backend/.env.local` trỏ về **PostgreSQL local** (`postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer`), không chạy lệnh thử nghiệm lên Neon production.
 2. Chạy migrate local và kiểm OpenAPI / test:
    ```powershell
    uv run --project backend python backend/manage.py migrate

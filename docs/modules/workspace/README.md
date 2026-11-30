@@ -71,7 +71,7 @@ Khai báo trong `app/workspace/module.py` (`scope="PERSONAL"`, `audience="OWNER"
 
 ## Nhắc việc âm lịch và danh mục tại ô chọn (29/11/2026)
 
-- `Reminder` chọn SOLAR/LUNAR, nhập ngày âm và xem ngày dương. `LunarCalendarService` chỉ bọc `lunar-vn` chạy offline UTC+7, không giữ công thức thiên văn; hỗ trợ ngày dương 1900–2100. API `/workspace/calendar/convert-date` là nội bộ; cặp ngày mâu thuẫn bị từ chối.
+- `Reminder` chọn SOLAR/LUNAR, không có nút tháng nhuận. Âm lịch lặp hàng tháng chỉ nhập ngày, hàng năm nhập ngày/tháng, không lặp nhập đủ ngày/tháng/năm. API `/workspace/calendar/convert-date` tìm kỳ đầu từ `due_date` tham chiếu (mặc định hôm nay UTC+7) khi thiếu tháng/năm theo kiểu lặp; trả ngày dương và ngày âm đầy đủ để lưu, không dùng lại giá trị tháng/năm đang ẩn trên form. `LunarCalendarService` dùng `lunar-vn` offline UTC+7, hỗ trợ ngày dương 1900–2100; cặp ngày mâu thuẫn vẫn bị từ chối.
 - Lặp tháng/năm lấy cả tháng thường/nhuận cùng số, không bỏ mất kỳ nhuận. Ngày 30 mặc định nhắc ngày cuối tháng nếu thiếu; giữ ngày gốc cho kỳ sau. Chính sách thiếu ngày legacy `SKIP` vẫn được tôn trọng cho dữ liệu cũ; `lunar_leap_policy` giữ để tương thích nhưng không còn giới hạn kỳ lặp. Hoàn thành kỳ hiện tại mới sinh kỳ tiếp theo, giống luồng cũ.
 - Mọi shortcode dùng chung một icon `+` → thêm/sửa ngay trên danh sách; Sửa/Xóa theo từng dòng, gồm cả Chủ đề nhắc việc. Chủ đề mặc định cũng Sửa/Xóa theo quyền CRUD; danh sách chọn lấy đủ qua `listAll`, không cắt ở 100 dòng. Đóng popup trả focus về nút cộng, không submit form cha.
 - CRUD `workspace-options` và `subscription-providers`: dùng chung, quyền từng model, history/bulk đầy đủ. Kind và semantic_code bất biến; Asset giữ các enum nền để không đổi nghiệp vụ bảo hành/kênh mua. Chọn FK sai kind hoặc danh mục đã tắt bị từ chối.
@@ -86,3 +86,40 @@ Các bộ lọc category/status/warranty_type/purchase_channel nhận đồng th
 Ngày âm giữ ngày/tháng/năm/tháng nhuận gốc, ngày dương quy đổi UTC+7 phục vụ lịch/thông báo. Form cho nhập âm/dương, xem ngày dương ngay; chính sách ngày 30 và lặp từ tháng nhuận có ô lựa chọn, không dựa vào câu trả lời của LLM.
 
 Danh mục shortcode dùng chung không phân scope; owner chỉ ghi nhận người tạo. Không cần manage_all để sửa mục do người khác tạo. Quyền READ/CREATE/UPDATE/DELETE được giữ ở API; tham chiếu danh mục không mở quyền xem/sửa nhắc việc, tài sản, dịch vụ hoặc két sắt của người khác.
+
+Shortcut danh mục sửa trực tiếp trong dòng qua `InlineLookupManager.editingId`: form thay nội dung dòng, ✓ Lưu / × Hủy thay icon bút/thùng rác. Form đầy đủ vẫn được tái sử dụng; không lặp thanh nút footer khi sửa, giữ popup sau lưu/hủy và trả focus về nút Sửa. Xem [luồng Portal](../../features/portal-public-pages-and-reports.md).
+
+Kiểm thử Nhắc việc: xem [báo cáo CRUD và thông báo](../../reports/reminder-crud-notifications-test.md). Form kiểm tối đa 12 mốc ngày nhắc trước (1–365), cùng giới hạn API; ô Chủ đề/Ưu tiên chia hai cột từ desktop để tablet không cắt nhãn.
+
+### Form dịch vụ định kỳ
+
+- `WorkspaceOption.Kind.PAYMENT_METHOD` là danh mục thanh toán dùng chung; `Subscription.payment_method_ref` bảo vệ tham chiếu, `payment_method` giữ snapshot và tương thích client cũ. Xóa/thay thế dùng cùng cơ chế với nhóm dịch vụ.
+- Migration `0018` bổ sung nhóm dịch vụ còn thiếu và Tiền mặt/Chuyển khoản khi DB đã có tài khoản; không ghi đè tên hoặc trạng thái đã chỉnh sửa. Enum được ghép với danh mục thật, không hiện lựa chọn trùng.
+- Nhà cung cấp không còn lựa chọn rỗng “—”; URL quản lý trên form bị khóa nhập, lấy theo nhà cung cấp đang chọn và có nút Mở nhanh ở tab mới; sửa URL tại danh mục Nhà cung cấp.
+- Ngày cố định trong tháng chỉ hiện cho chu kỳ theo tháng/quý/năm; để trống lấy ngày gia hạn tới. Tháng ngắn dùng ngày cuối tháng và vẫn giữ ngày gốc cho kỳ sau. PATCH `anchor_day: null` được chuẩn hóa trước khi ghi DB.
+- `auto_renew` ghi nhận cài đặt tại nhà cung cấp, không tự thu tiền hoặc sinh thanh toán. `is_active` điều khiển nhắc hạn và chi phí dự kiến; tắt không xóa lịch sử.
+- Mốc nhắc là chip Enter/dấu phẩy, giới hạn 0–365; phí cho phép 0 như API. Lỗi tham chiếu hiện tại ô danh mục tương ứng, không nằm ở field ID ẩn. Tải lại tiền tệ không xóa bản nháp.
+
+### Telegram AI theo tài khoản người gửi (30/11/2026)
+
+- Người gửi phải có liên kết private DM hợp lệ, tài khoản còn hoạt động và quyền workspace.assistant.chat. Nhóm chỉ xác định nơi phản hồi/chế độ mention; không dùng owner của phòng làm danh tính người gửi. Mọi tool tiếp tục kiểm RBAC và phạm vi cá nhân của tài khoản đã liên kết.
+- Webhook gửi reply “Đang xử lý…” trước khi gọi AI/đẩy QStash, mang message_id vào worker và sửa chính tin đó thành kết quả/lỗi. Edit thất bại mới gửi tin dự phòng; câu trả lời dài có thể chia đoạn. Bàn phím nhóm gắn Telegram ID người hỏi, người khác không bấm thay được. Telegram chỉ cho sửa tin có inline keyboard; câu hỏi nhập tự do sau edit cần người dùng chủ động trả lời.
+- Cài đặt workspace_ai_timeout_seconds mặc định 60 giây/model, giới hạn 1–60; fallback dùng tổng ngân sách 180 giây, frontend chờ 185 giây. ENV XKIRO_TIMEOUT_SECONDS là dự phòng; không bảo đảm vượt giới hạn runtime của nền tảng hosting.
+
+
+### Thiết bị — danh mục lưu DB và form (30/11/2026)
+
+`WorkspaceOptionSelect` không ghép enum/chuỗi legacy vào options. Mọi mục chọn/CRUD lấy từ DB (kể cả tham chiếu cũ có trong response thiết bị); snapshot chưa có FK chỉ hiện nhãn giữ chỗ. Migration `0020_seed_asset_catalogs` bổ sung 25 mã mẫu thuộc phân loại/trạng thái/kênh mua/loại bảo hành; không đổi tên/cờ có sẵn, không khôi phục mã từng bị xóa. Không seed hãng tùy ý.
+
+Tạo thiết bị gắn ID DB cho các mặc định khi danh mục tải xong. Tải lại tiền tệ/danh mục không reset form đang nhập; ngày mua theo ngày local. Lỗi API `*_ref_id` được đổi camelCase rồi gắn vào ô người dùng thấy, không giấu ở field FK.
+
+Form: Định danh + Mua hàng/Ghi chú ở cột chính; Bảo hành + Chứng từ riêng tư ở cột phụ. Mobile xếp lần lượt theo thứ tự này. Loại BH có trọn hàng để ô chọn và nút + không bị rớt; tiền/tỷ giá giữ chuỗi thập phân. Giữ nguyên quyền, API/enum nghiệp vụ và phạm vi dữ liệu cá nhân.
+
+### Két sắt — danh mục DB và form (30/11/2026)
+
+Migration `0021_seed_vault_catalog` bổ sung 6 phân loại mẫu vào DB, không khôi phục mục đã xóa hoặc ghi đè tùy chỉnh. Form tạo mặc định Tài khoản (`ACCOUNT`, khớp model), gắn ID của mục đang hoạt động sau khi tải danh mục; không thay lựa chọn của người dùng hoặc dữ liệu bản ghi cũ. Lỗi `category_ref_id` hiện tại ô Phân loại.
+
+Form dùng `FormLayout`: Thông tin bí mật ở cột chính, Phân loại & Ghi chú ở cột phụ; mobile xếp một cột. Giữ common PasswordInput để che nội dung mặc định, dùng TagsInput nhận Enter/dấu phẩy và giới hạn bí mật 10000 ký tự theo API. Bỏ trống secret khi sửa không gửi trường này lên API; không đưa bản rõ vào response đọc thông thường. Ghi chú có hướng dẫn không nhập bí mật. Giữ RBAC, mã hóa và phạm vi owner hiện có.
+### Hồi quy Telegram trước push (30/11/2026)
+
+`TelegramAssistantReplyService` giữ sửa tin đang xử lý cho phản hồi thường/inline keyboard. Với `ForceReply`, gửi tin mới rồi dọn tin trạng thái sau thành công vì Bot API không hỗ trợ gắn ForceReply khi edit. Test fake Bot API mô phỏng cả gửi/sửa và dùng callback_data thật (kèm ID người gửi trong nhóm); test âm vẫn chặn người khác bấm lựa chọn. Test timeout fallback cấu hình rõ timeout nội bộ, không dựa ENV khi Setting đã có giá trị.

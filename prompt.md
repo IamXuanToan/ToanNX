@@ -131,7 +131,7 @@ trước khi viết code Next.
   **kể cả chỉ sửa docstring của class view hoặc method `get`/`post`/...** (drf-spectacular đưa docstring vào mô tả
   OpenAPI). CI chạy `git diff --exit-code` trên file này, lệch một dòng mô tả cũng đỏ (rule backend §6).
 - **Database test Backend**: Khi chạy test backend (`pytest`), `DATABASE_URL` trong `backend/.env` bắt buộc trỏ về
-  PostgreSQL local (`postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer`, user `postgress`, pass `123456`).
+  PostgreSQL local (`postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer`, user `postgres`, pass `123456`).
   Tuyệt đối không dùng DB trên server/cloud (Neon) để tránh chậm và timeout; luôn truyền cờ `--reuse-db`
   (`uv run pytest --reuse-db ...`).
 
@@ -317,7 +317,7 @@ Chi tiết: `docs/features/attachment-visibility.md`, rule chung §5.2.
    quá lâu và không cần, kể cả khi đã sửa nhiều file:
    - Backend: `uv run ruff format --check <file>`, `uv run ruff check <file>`, `uv run mypy <file>`,
      `uv run pytest --reuse-db app/<m>/tests/test_<x>.py` (đúng file test của endpoint/service bị ảnh hưởng; DB test
-     bắt buộc là PostgreSQL local: user `postgress`, pass `123456`). Đổi route/view/quyền/serializer thì thêm
+     bắt buộc là PostgreSQL local: user `postgres`, pass `123456`). Đổi route/view/quyền/serializer thì thêm
      `app/core/tests/test_endpoint_access.py`, `test_module_conventions.py`, `test_openapi_schema.py`; đổi bất kỳ thứ gì
      đi vào OpenAPI (cả docstring view/method) thì `pnpm api:types` và commit `api-schema.gen.ts`.
    - Frontend: `pnpm exec eslint <file>`, `pnpm exec prettier --check <file>`, `pnpm typecheck`,
@@ -370,7 +370,7 @@ Backend:
 - [ ] Token bên thứ ba của từng người dùng lưu DB qua `SecretCipher`, không qua env.
 - [ ] Bí mật tự tạo/tự kiểm dẫn xuất từ `DJANGO_SECRET_KEY`; bí mật bên thứ ba dùng biến riêng; `.env.example` không chứa giá trị bí mật thật.
 - [ ] Biến môi trường mới/đổi đã có trong `.env.example` kèm chú thích tiếng Việt (và `docs/guides/deployment.md` nếu production).
-- [ ] Chạy test backend trên PostgreSQL local: `DATABASE_URL` trỏ `postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer` với cờ `--reuse-db` (không dùng cloud DB).
+- [ ] Chạy test backend trên PostgreSQL local: `DATABASE_URL` trỏ `postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer` với cờ `--reuse-db` (không dùng cloud DB).
 - [ ] Luồng nhạy cảm đã kiểm ranh giới tin cậy, quyền/owner và nhánh từ chối; đường nóng có số đo/test hiệu năng
       liên quan, truy vấn đặt đúng repository, không tăng chi phí gói free vô cớ.
 - [ ] Không tự viết lại thứ đã có trong `docs/common-catalog.md` mục 1–3 (filter, exception, tiện ích, base...).
@@ -449,6 +449,23 @@ Ngắn gọn, đủ các ý:
 ## Chuẩn lịch và shortcut danh mục
 
 - **Lịch âm/dương nội bộ và API ngoài**: lịch Việt Nam UTC+7 qua `LunarCalendarService` dùng `lunar-vn`, không tự viết công thức thiên văn và không gọi API lịch bên ngoài; giới hạn nhập khớp thư viện. Lặp tính cả tháng thường và tháng nhuận cùng số; ngày 30 mặc định nhắc cuối tháng nếu chỉ có 29 ngày, giữ ngày gốc. Thêm/đổi/xóa điểm gọi ngoài (kể cả SDK/ảnh/script/iframe) cập nhật `docs/architecture/external-api-inventory.md`, không ghi bí mật.
-- **Shortcut danh mục gọn, dùng chung**: một icon `+` mở một màn danh sách duy nhất; thêm/sửa ngay trên danh sách, Sửa/Xóa bên phải từng dòng. Chỉ field cơ bản, ô nhập và nút cùng một hàng khi đủ chỗ; không hiện nhóm nghiệp vụ nền, checkbox cho phép hoặc trường phạm vi. Danh mục dùng chung toàn hệ thống: ai có quyền Thêm/Sửa/Xóa tương ứng thì thao tác, kể cả mục mặc định; không giới hạn theo người tạo. Không thêm cơ chế cá nhân/hệ thống cho shortcode. Dữ liệu nghiệp vụ Portal (nhắc việc, tài sản, thu nhập, hóa đơn…) vẫn giữ phạm vi riêng. Khi lưu không disable ô đang gõ làm mất focus; sau lưu/chọn sửa focus về ô tên.
+- **Shortcut danh mục gọn, dùng chung**: một icon `+` mở một màn danh sách duy nhất; thêm ở đầu danh sách; bấm Sửa thì form xuất hiện ngay tại dòng đó, hai icon bút/thùng rác đổi thành ✓ Lưu và × Hủy bên phải. Dòng đang sửa có nền/viền nhận diện, không đổ dữ liệu lên form thêm và không lặp nút lưu ở footer. Chỉ một dòng sửa tại một thời điểm; Enter gửi form, Escape hủy nháp tại dòng (không đóng popup), không tự lưu khi blur. Lỗi giữ nháp và hiện ngay tại dòng; đang lưu khóa thao tác gửi/hủy nhưng giữ focus ô nhập. Lưu thành công hoặc hủy trả dòng về chế độ xem và focus về nút Sửa của dòng; popup vẫn mở. Chỉ field cơ bản, ô nhập và nút cùng một hàng khi đủ chỗ; không hiện nhóm nghiệp vụ nền, checkbox cho phép hoặc trường phạm vi. Danh mục dùng chung toàn hệ thống: ai có quyền Thêm/Sửa/Xóa tương ứng thì thao tác, kể cả mục mặc định; không giới hạn theo người tạo. Không thêm cơ chế cá nhân/hệ thống cho shortcode. Dữ liệu nghiệp vụ Portal (nhắc việc, tài sản, thu nhập, hóa đơn…) vẫn giữ phạm vi riêng. Khi lưu không disable ô đang gõ làm mất focus; sau thêm focus về ô tên; chọn Sửa focus vào ô tên của chính dòng.
 
 - **Tiêu đề và footer**: tiêu đề trang có hậu tố `- ToanNX`, tránh lặp hậu tố ở metadata absolute; footer công khai cơ bản, sát đáy và không tạo khoảng trống thừa.
+
+## Ngày/tháng và ô nhập nhiều giá trị
+
+- Ngày/tháng nhập rời dùng common `DaySelect` / `MonthSelect`, giới hạn ngày đúng loại lịch (âm tối đa 30, dương tối đa 31); không cho nhập số ngày/tháng tự do.
+- Ô nhập nhiều giá trị dùng `TagsInput` / `ChipListInput`: chip nằm trong cùng khung nhập, Enter hoặc dấu phẩy để thêm, dán danh sách phân cách bằng dấu phẩy/xuống dòng, xóa bằng nút × hoặc Backspace khi ô trống; không có nút Thêm riêng. Giữ kiểm tra giá trị, chống trùng, sắp xếp và xử lý bộ gõ IME; phần nhập sai phải được giữ để sửa.
+
+- Select dùng common `SelectField` có tìm kiếm mặc định, gồm cả `DaySelect` / `MonthSelect` / `YearSelect`. Ô mở cao 40px; dropdown vừa nội dung khi ít mục hoặc lọc ít/rỗng, tối đa 320px và không vượt viewport; danh sách dài cuộn kết quả bên trong.
+
+- **Sonner chỉ một nơi báo cho mỗi kết quả thao tác**: chỉ một `Toaster` ở `AppProviders`. `useResourceMutation` mặc định phát thành công/lỗi; form, bảng và callback cha không phát lại. Cần câu riêng thì truyền `success` vào mutation; chỉ dùng `success: false` khi nơi gọi chịu trách nhiệm báo (ví dụ thao tác nháp hoặc nhiều bước). Lỗi hiển thị theo field/root dùng `toastError: false`; không vừa để mutation báo lỗi vừa `toast.error` trong catch. Không dùng ID toàn cục, debounce hoặc giới hạn số toast để che lỗi gọi trùng; các thao tác độc lập vẫn được báo riêng. Test `toast-ownership.test.ts` quét mọi module và `resource-mutation-toast.test.tsx` kiểm số lần thông báo.
+
+- **Cài đặt nội bộ (`Setting`) không được xóa**, kể cả Admin: bảng chỉ Xem/Sửa, không nút Xóa/chọn nhiều/xóa lô; API từ chối DELETE và không đăng ký bulk-delete. Telegram AI phải xác minh liên kết riêng một-một và dùng quyền/dữ liệu cá nhân của người gửi; nhóm không kế thừa dữ liệu chủ phòng. Tin AI tự nhiên phản hồi ngay trạng thái đang xử lý rồi sửa chính tin đó thành kết quả; kiểm quyền gửi/đọc nhóm thực tế trước khi bật nhận mọi tin.
+
+- **Danh mục có CRUD/shortcut chỉ liệt kê bản ghi đã lưu DB**: không ghép enum hoặc chuỗi ngoài vào danh sách chọn như một danh mục thật. Mẫu mặc định phải seed DB; enum chỉ dùng ánh xạ nghiệp vụ. Snapshot cũ chưa có FK chỉ hiện nhãn giữ chỗ, không thành lựa chọn có thể chọn/tạo ngầm. Thêm/sửa chờ API thành công và dùng ID trả về; lỗi giữ nháp.
+
+- **Reviewcode bắt buộc rà toàn bộ shortcode/danh mục dùng chung**: mỗi lượt `reviewcode` / `review-code` lập inventory mọi nơi dùng shortcut (kể cả file ngoài diff hoặc đã PASS), đối chiếu checklist tại `docs/rules/frontend.md` mục Rà soát shortcode và danh mục khi reviewcode. Kiểm nguồn DB/seed/FK, CRUD inline, quyền, validate, focus/giữ nháp, cache/race, một toast, select/nhãn và UI thật; báo từng nơi Đạt/Đã sửa/Chưa kiểm kèm bằng chứng, không ghi đạt chỉ từ đọc code. Đây là ngoại lệ có chủ đích của phạm vi tracker, không cho phép tự chạy toàn bộ suite.
+
+- **Shortcut chỉ cho danh mục đơn giản 2–3 trường cơ bản**: tài nguyên nhiều cấu hình, quy tắc hoặc luồng phụ dùng trang quản lý riêng; không rút gọn hoặc ẩn trường để ép thành shortcut. Nền tảng thu nhập (`Platform`) chỉ có ô chọn có search trên form Thu nhập, không nút `+`/popup CRUD. Reviewcode phải kiểm điều kiện được phép có shortcut trước các bước CRUD.

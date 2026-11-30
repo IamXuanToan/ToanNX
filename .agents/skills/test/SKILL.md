@@ -82,3 +82,9 @@ Nếu server local chưa chạy ở `3001`/`8001` hoặc cần môi trường đ
 ## 5. Chốt kết quả
 
 Ghi nhận các file test/code vừa tạo hoặc sửa lỗi vào `docs/reports/code-audit-tracker.md` qua `uv run --no-project python scripts/audit_tracker.py mark-changed --files <files...> --source test --note "<tóm tắt>"`. Kiểm lại bằng `.agents/rules/90-done-checklist.md`. Nếu người dùng nêu quy chuẩn test mới chưa có trong `docs/rules/`, tự động cập nhật đồng bộ ngay vào `docs/rules/`, `.agents/rules/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md` và chạy `python scripts/sync-ai-rules.py` (`--check`) trong cùng lượt. Báo cáo rõ: test nào vừa tạo/cập nhật, lệnh đã chạy + số case pass, ảnh đã chụp & vấn đề thị giác đã phát hiện/sửa (hoặc ghi rõ lý do nếu môi trường không mở được trình duyệt), kết quả monkey test (`MONKEY_SEED`, số bước, URL đã quét, bug bóc được & regression test đi kèm). Không tự thao tác Git hay tự gợi ý commit nếu chưa được yêu cầu.
+
+### Hồi quy shortcode/danh mục
+
+Khi phạm vi có shortcode/danh mục, áp đủ checklist tại `docs/rules/frontend.md` mục **Rà soát shortcode và danh mục khi reviewcode** cho các caller liên quan: DB/seed/FK, CRUD inline, quyền, validate, focus/nháp, race/cache, Sonner và control chung. Lưu/reload xác nhận DB thật; không coi enum được ghép ở FE là bản ghi. Không tự mở rộng fix/test thành audit toàn repo; riêng `review-code` luôn inventory toàn bộ shortcode/danh mục dùng chung theo rule đó.
+
+Trước khi kiểm shortcut, đối chiếu giới hạn 2–3 trường cơ bản tại `docs/rules/frontend.md`: tài nguyên nhiều cấu hình phải dùng trang riêng, không ẩn bớt trường để ép vào popup. `Platform` trên form Thu nhập chỉ là search select, không có shortcut CRUD.

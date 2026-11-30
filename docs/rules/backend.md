@@ -513,7 +513,7 @@ class UserRoleView(CoreApiView):
 - Dữ liệu test phải thoả mọi ràng buộc unique của model (ví dụ `Notification(recipient, event_code, dedup_key)`):
   helper tạo nhiều bản ghi thì sinh giá trị riêng (`dedup_key=f"test-{uuid4()}"`, `code=f"X{n}"`).
 - pytest + pytest-django trên PostgreSQL (`test_toannx`). Fixture chung ở `backend/conftest.py`.
-  - **Bắt buộc dùng PostgreSQL local**: `DATABASE_URL` khi chạy test bắt buộc trỏ về local `postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer` (user `postgress`, pass `123456`), tuyệt đối không dùng DB cloud/server (Neon) để tránh chậm mạng và timeout.
+  - **Bắt buộc dùng PostgreSQL local**: `DATABASE_URL` khi chạy test bắt buộc trỏ về local `postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer` (user `postgres`, pass `123456`), tuyệt đối không dùng DB cloud/server (Neon) để tránh chậm mạng và timeout.
   - **Luôn truyền `--reuse-db`**: `uv run pytest --reuse-db app/<m>/tests/test_<x>.py` để tái sử dụng DB test local và đạt tốc độ tối đa.
 - Base assertion: `app/core/tests/base/base_api_test_case.py`. Factory/helper IAM: `app/system/tests/`.
 - **Nguyên tắc tổ chức test: Mỗi endpoint một file test riêng biệt** (`test_<resource>_<action>_api.py`).
@@ -553,3 +553,5 @@ uv run python manage.py spectacular --validate --fail-on-warn --file schema.yaml
 Khi làm việc chỉ chạy phần liên quan tới chỗ sửa ([common.md](common.md) mục 7).
 
 - **Danh mục shortcode dùng chung theo RBAC**: WorkspaceOption, SubscriptionProvider, InvoiceType, ReminderTopic, Platform, ClassificationRule và PagePath không giới hạn người tạo khi đọc/sửa/xóa. Chỉ cần quyền CRUD tương ứng, kể cả mục mặc định đã seed; không thêm SYSTEM/PERSONAL. Field owner legacy chỉ ghi nhận nguồn tạo, không dùng làm ranh giới truy cập danh mục. Không mở phạm vi dữ liệu nghiệp vụ tham chiếu: thay thế danh mục vẫn kiểm quyền và owner của từng tài sản/dịch vụ/hóa đơn, transaction rollback nếu không được phép.
+
+- **Cài đặt nội bộ (`Setting`) không được xóa**, kể cả Admin: bảng chỉ Xem/Sửa, không nút Xóa/chọn nhiều/xóa lô; API từ chối DELETE và không đăng ký bulk-delete. Telegram AI phải xác minh liên kết riêng một-một và dùng quyền/dữ liệu cá nhân của người gửi; nhóm không kế thừa dữ liệu chủ phòng. Tin AI tự nhiên phản hồi ngay trạng thái đang xử lý rồi sửa chính tin đó thành kết quả; kiểm quyền gửi/đọc nhóm thực tế trước khi bật nhận mọi tin.

@@ -40,7 +40,15 @@ Cập nhật ngày 29/11/2026, đối chiếu các điểm gọi trong source ba
 
 ## Lịch âm/dương và API nội bộ
 
+- Icon Telegram tải một lần từ `https://web.telegram.org/a/favicon.svg`, lưu tại `frontend/public/icons/telegram.svg`. Card tài khoản dùng `ICON_PATHS.telegram` với `next/image`, trình duyệt không tải icon từ Telegram khi chạy ứng dụng.
+
+- Nút **Mở nhanh** trên form dịch vụ chỉ điều hướng tới URL HTTP/HTTPS đã lưu tại nhà cung cấp, sau khi người dùng bấm; mở tab mới với `noopener noreferrer`. Không gọi API ngoài, không tải trước trang quản lý và không gửi dữ liệu dịch vụ/token tới nhà cung cấp. Source: `frontend/src/modules/workspace/components/subscription/subscription-form.tsx`.
+
 - Chuyển đổi lịch chạy bằng **`lunar-vn` 1.4.x**, UTC+7, không gọi mạng và không phụ thuộc API lịch bên ngoài. Source: [LunarCalendarService](../../backend/app/workspace/services/lunar_calendar_service.py); [tài liệu thư viện](https://pypi.org/project/lunar-vn/). Ứng dụng không giữ bản sao công thức thiên văn.
 - Phạm vi ngày dương thư viện hỗ trợ: **01/01/1900–31/12/2100**; ngày âm cuối năm 2100 nếu sang 2101 không đổi được. Form/API báo lỗi nhập liệu thay vì lỗi máy chủ.
 - `GET /api/v1/workspace/calendar/convert-date` là **API của chính hệ thống**, để frontend thấy request trên Network. Tương tự, React Query → `apiClient`, metadata public và sitemap gọi backend của ứng dụng; không tính vào danh sách API ngoài.
 - Khi thêm/đổi/xóa một điểm gọi ngoài, cập nhật bảng này cùng lần, ghi rõ đích, dữ liệu gửi, điều kiện bật, timeout và fallback. Không ghi giá trị bí mật. Danh sách này là kiểm kê source; muốn biết cấu hình nào đang chạy phải kiểm Network/log của môi trường đó và container GTM riêng.
+
+
+- Telegram Bot API: TelegramClient.get_chat gọi getChat để đọc quyền gửi mặc định của nhóm; getChatMember/getMe xác minh vai trò và Privacy Mode. edit_message gọi editMessageText để thay tin đang xử lý bằng đáp án; timeout dùng TELEGRAM_TIMEOUT_SECONDS, token bot chung chỉ từ ENV, không log token.
+Telegram Trợ lý: `TelegramAssistantReplyService.send_reply` gửi `sendMessage` cho câu hỏi ForceReply thay vì `editMessageText`; sau gửi thành công gọi `deleteMessage` dọn tin trạng thái. Vẫn dùng `TelegramClient` và timeout hiện có, không thêm domain hoặc khóa mới. Test chỉ mock Bot API.

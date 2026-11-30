@@ -123,3 +123,11 @@ Cấu hình `public_feedback_config` trong Hệ thống → Cấu hình có bộ
 POST `/system/telegram-chats/{id}/test` nhận `idempotency_key` UUID tùy chọn, giữ các trường chat và thêm `delivery_id`, `delivery_status`. GET `.../{id}/test-status?delivery_id=...` yêu cầu quyền CREATE hoặc UPDATE, giới hạn đúng chat/owner/event; UI đọc tối đa 5 lần. Không xem trạng thái queued là đã gửi. Mã chờ xuất hiện trong API chỉ trong phạm vi quyền chat, bị xóa khi xác minh.
 
 Avatar FAB lưu bằng attachment UUID trong `public_feedback_config` nội bộ; API công khai chỉ trả URL ảnh công khai qua `settings.public_feedback_avatar_url`. Xóa/chuyển ảnh sang riêng tư làm mất cache cấu hình sau commit.
+
+### Cài đặt nội bộ và liên kết Telegram (30/11/2026)
+
+- Cài đặt dùng một màn duy nhất: khối vận hành bot và bảng tham số có tìm kiếm/lọc nhóm, chỉ Xem/Sửa. Không chia tab/lặp các cờ đăng nhập ở thẻ riêng; link tab cũ được chuẩn hóa, giữ query Hồ sơ và bộ lọc. DELETE bị từ chối, bulk-delete không có route.
+- Telegram cá nhân là một card trong cùng danh sách với Google/GitHub tại Hồ sơ → Tài khoản liên kết (popup và trang); nhóm nhận tin ở Thông báo. Một tài khoản chỉ có một định danh riêng đã xác minh, một Telegram ID không được liên kết nhiều tài khoản. Migration 0019 giữ bản ghi mơ hồ nhưng yêu cầu xác minh lại.
+- Danh sách Hồ sơ gọi `GET /system/telegram-chats?mine=true`, chỉ trả liên kết của chính tài khoản kể cả Admin; không truyền bộ lọc này vẫn giữ phạm vi `manage_all` cho vận hành. API tùy chọn thông báo chỉ nhận nơi nhận của chính người lưu.
+- Quyền bot nhóm lấy qua getMe/getChatMember/getChat: cần quyền gửi; chế độ mọi tin còn cần quyền đọc mọi tin (admin hoặc tắt Privacy Mode). Không bắt buộc admin chỉ để gửi/sửa tin của bot. Nút Kiểm quyền bot cập nhật lại trạng thái.
+- Tùy chọn thông báo chia theo cụm chức năng mở/đóng độc lập, không phân trang/tìm kiếm/bộ lọc. Hiển thị đầy đủ sự kiện được API cấp quyền, gồm kỹ thuật có nhãn riêng; giữ nháp khi đóng cụm và lưu toàn bộ lựa chọn. Mỗi dòng có nhãn kênh bấm được, mobile xuống hàng không cuộn bảng ngang. Kênh trình duyệt có trạng thái bật/chặn, nhóm Telegram có nút Thêm nhóm ở tiêu đề và xác nhận trước khi gỡ.

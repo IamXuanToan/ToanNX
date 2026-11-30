@@ -8,7 +8,7 @@ uv run pytest --reuse-db -q
 ```
 
 - Settings: `config.settings` (đọc `backend/.env`).
-- **Database test**: Bắt buộc dùng PostgreSQL local qua URL `postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer` (user `postgress`, pass `123456`). Tuyệt đối không trỏ tới cloud/server DB (Neon) khi chạy test để tránh mạng chậm và timeout.
+- **Database test**: Bắt buộc dùng PostgreSQL local qua URL `postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer` (user `postgres`, pass `123456`). Tuyệt đối không trỏ tới cloud/server DB (Neon) khi chạy test để tránh mạng chậm và timeout.
 - Database test `test_toannx` do pytest-django tạo/hủy trên PostgreSQL local; cờ `--reuse-db` tái sử dụng database test giúp chạy toàn bộ test trong ~4 phút; không dùng SQLite. Fixture tự đổi hasher sang MD5 cho nhanh (test riêng xác nhận cấu hình thật là Argon2).
 - `post_migrate` đồng bộ quyền/vai trò hệ thống vào DB test.
 - **Dữ liệu seed qua test `transaction=True`**: test transactional `flush` toàn bộ bảng khi kết thúc (`serialized_rollback` chỉ nạp lại lúc bắt đầu test). `conftest.py` chụp snapshot dữ liệu seed từ data migration ngay sau khi dựng DB test (chỉ khi phiên có test transactional) rồi nạp lại sau mỗi test transactional, kể cả test cuối phiên, nên DB `--reuse-db` luôn còn đủ seed. DB `--reuse-db` đã mất seed từ trước (bảng `system_setting` rỗng) được tự tạo lại. Không chép tay danh sách seed vào fixture; data migration mới tự có trong snapshot. Hồi quy: `app/core/tests/test_transactional_seed_restore.py`.

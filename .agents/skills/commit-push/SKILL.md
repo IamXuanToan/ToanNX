@@ -8,11 +8,12 @@ description: "Kiểm tra, tái lập đầy đủ và sửa lỗi các cổng CI
 Skill này tái lập đầy đủ pipeline CI của `.github/workflows/ci.yml` cùng `scripts/check-all.ps1` / `scripts/check-all.sh` để bảo đảm mọi cổng kiểm tra đều xanh trước khi đẩy, rồi thực hiện **`git add` → `git commit` → `git push`** lên remote khi người dùng **gọi rõ ràng** (`/commit-push`, `$commit-push`, yêu cầu kiểm tra CI để push hoặc yêu cầu commit và push lên). Tuyệt đối không tự kích hoạt ở cuối các task khác.
 
 > **Nguyên tắc an toàn cứng:**
+>
 > - **TUYỆT ĐỐI KHÔNG chèn nguồn hoặc chữ ký AI bên ngoài** (`Co-Authored-By: Claude ...`, `Co-Authored-By: ... <noreply@anthropic.com>`, `Generated with ...`) vào bất kỳ commit nào.
 > - **TUYỆT ĐỐI KHÔNG dùng `--no-verify`** để lách `.githooks/commit-msg` hoặc `.githooks/pre-push`.
 > - **CẤM `--force`** lên `main`, `develop`, `release/*`; mọi thao tác viết lại lịch sử hay force push đều phải do người dùng yêu cầu tường minh.
 > - **Kiểm CI đầy đủ nhưng không tự ý chạy full E2E**: khi chạy `commit-push` (hoặc được yêu cầu kiểm CI trước push), chạy đầy đủ 4 pha CI bên dưới là yêu cầu tường minh; riêng `pnpm e2e` nằm ngoài `.github/workflows/ci.yml` nên chỉ chạy khi được yêu cầu.
-> - **PostgreSQL local khi test BE**: `DATABASE_URL` phải trỏ PostgreSQL local (`postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer`) và chạy `uv run pytest --reuse-db` (`backend/conftest.py` tự chặn DB cloud/Neon).
+> - **PostgreSQL local khi test BE**: `DATABASE_URL` phải trỏ PostgreSQL local (`postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer`) và chạy `uv run pytest --reuse-db` (`backend/conftest.py` tự chặn DB cloud/Neon).
 > - **Không lách cổng kiểm**: cấm thêm `# noqa`, `# type: ignore`, `eslint-disable`, skip test, nới assertion hay bỏ kiểm convention để xanh giả. Mọi bản sửa phải tuân thủ `docs/rules/` (`common.md`, `backend.md`, `frontend.md`, `git.md`).
 
 ---
@@ -49,17 +50,20 @@ Xem bảng tra cứu lỗi thường gặp và cách sửa chuẩn tại [bảng
 ### 2.1 Pha 0 — Rule AI, Skill, Sổ theo dõi Audit & Lockfile
 
 Từ gốc repo:
+
 ```powershell
 uv run --no-project python scripts/sync-ai-rules.py --check
 uv run --no-project python scripts/check-workflow-skills.py
 uv run --no-project python scripts/audit_tracker.py sync
 ```
+
 Kiểm tra `uv run --no-project python scripts/audit_tracker.py list-pending --format table` để biết còn file nào vừa sửa đang `NEEDS_CHECK` (nếu có và người dùng yêu cầu kiểm đủ trước khi push thì nhắc hoặc thực hiện audit đúng trục trước khi commit; nếu đồng bộ tạo thay đổi ở `docs/reports/code-audit-tracker.md`, nhớ kiểm tra và stage kèm).
 Nếu có sửa dependency (`backend/pyproject.toml` hoặc `frontend/package.json`), kiểm khóa version tương ứng CI: `uv sync --frozen` (trong `backend/`) và `pnpm install --frozen-lockfile` (trong `frontend/`).
 
 ### 2.2 Pha 1 — Job `backend` (`.github/workflows/ci.yml`)
 
 Chạy trong `backend/` với `PYTHONUTF8=1`:
+
 1. Format, Lint & Type check:
    ```powershell
    uv run ruff format --check .
@@ -85,15 +89,18 @@ Chạy trong `backend/` với `PYTHONUTF8=1`:
 ### 2.3 Pha 2 — Job `api-types` (OpenAPI ↔ TypeScript)
 
 CI chạy `pnpm -s api:types` rồi kiểm `git diff --exit-code -- frontend/src/shares/types/api-schema.gen.ts`. Mọi thay đổi đi vào OpenAPI (route, view, serializer, `help_text`, `@extend_schema`, error code **hoặc chỉ docstring của class view/HTTP method**) đều làm job này đỏ nếu quên sinh lại:
+
 ```powershell
 pnpm --dir frontend -s api:types
 git diff -- frontend/src/shares/types/api-schema.gen.ts
 ```
+
 Nếu `api-schema.gen.ts` thay đổi hợp lệ theo sửa đổi BE hiện tại, giữ thay đổi đó để commit cùng lần và chạy `pnpm --dir frontend -s typecheck` + `pnpm --dir frontend exec vitest run tests/unit/api-contract.test.ts`.
 
 ### 2.4 Pha 3 — Job `frontend` (`.github/workflows/ci.yml`)
 
 Chạy trong `frontend/`:
+
 ```powershell
 pnpm -s lint
 pnpm -s format:check
@@ -101,6 +108,7 @@ pnpm -s typecheck
 pnpm -s test
 pnpm -s build
 ```
+
 - `pnpm -s lint` dùng `--max-warnings 0`: bất kỳ warning ESLint nào cũng làm CI fail.
 - `pnpm -s test` bao gồm các test quy ước kiến trúc (`one-unit-per-file`, `module-structure`, `table-conventions`, `module-registry`, `theme-tokens`, `messages`, `api-contract`, `code-conventions`).
 - Sau `pnpm -s build` (hoặc khi từng chạy `.next-e2e`), kiểm `git diff -- frontend/tsconfig.json` để bảo đảm không bị ghi đè ngoài ý muốn.
@@ -108,6 +116,7 @@ pnpm -s build
 ### 2.5 Khoanh vùng sai lệch Local ↔ GitHub Runner & Sửa tận gốc
 
 Nếu có bước fail hoặc CI trên GitHub đỏ dù máy local xanh, đối chiếu 6 nguyên nhân phổ biến sau, sửa đúng nguyên nhân gốc rồi chạy lại toàn bộ các pha bị ảnh hưởng đến khi exit code `0`:
+
 1. **`DJANGO_DEBUG=False` vs `.env.local`**: CI không có `.env.local`; kiểm tra nhánh code phụ thuộc env local.
 2. **Linux case-sensitive vs Windows**: rà chữ hoa/thường trong import và đường dẫn `public/`.
 3. **Database sạch trên CI**: test không được phụ thuộc dữ liệu dev tạo sẵn ngoài fixture/migration.
@@ -158,6 +167,7 @@ Nếu có bước fail hoặc CI trên GitHub đỏ dù máy local xanh, đối 
 ## Bước 5 — Báo cáo kết quả
 
 Báo ngắn gọn bằng **tiếng Việt có dấu**:
+
 - Từng cổng CI đã chạy across 4 pha (Rules/Skills, Backend format/lint/mypy/spectacular/makemigrations/pytest, `api-types`, Frontend lint/format/typecheck/test/build) và kết quả thật (exit code / số test pass), lỗi gốc đã sửa (nếu có), phần chưa chạy (như `pnpm e2e` nếu không yêu cầu).
 - Nhánh đã push và tên remote (`origin/<branch>`).
 - Danh sách commit vừa tạo (`hash ngắn` + tiêu đề + nhóm file tương ứng), xác nhận đã vượt qua `.githooks` và không có `Co-Authored-By:` hay nguồn bên ngoài.

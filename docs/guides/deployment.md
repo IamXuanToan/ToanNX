@@ -89,7 +89,7 @@ Biến môi trường (Vercel → Settings → Environment Variables):
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_BOT_USERNAME` | **Bí mật** token Bot Telegram dùng chung toàn hệ thống (lấy từ @BotFather) và `@username` tùy chọn (tự lấy qua `getMe` nếu trống) |
 | `XKIRO_API_BASE` / `XKIRO_API_KEY` | Endpoint OpenAI-compatible và khóa API bí mật cho Trợ lý AI Workspace |
 | `GEMINI_API_KEY` / `GEMINI_EMBEDDING_MODEL` | Khóa Google Gemini (gói free) và model embedding (`gemini-embedding-001`, 768 chiều) cho trí nhớ Trợ lý AI; trống key → chỉ tìm full-text |
-| `XKIRO_MODEL` / `XKIRO_FALLBACK_MODELS` / `XKIRO_TIMEOUT_SECONDS` / `XKIRO_COOLDOWN_SECONDS` | Model AI mặc định, danh sách model fallback (phân tách dấu phẩy), timeout mỗi lượt (`1..5s`, mặc định `4.5`) và thời gian tạm né model lỗi trong Redis (`120s`) |
+| `XKIRO_MODEL` / `XKIRO_FALLBACK_MODELS` / `XKIRO_TIMEOUT_SECONDS` / `XKIRO_COOLDOWN_SECONDS` | Model AI mặc định, danh sách model fallback (phân tách dấu phẩy), timeout mỗi lần gọi model (`1..60s`, mặc định `60`; ghi đè qua cài đặt nội bộ `workspace_ai_timeout_seconds`, tổng ngân sách một lượt AI `180s`, client chờ `185s`) và thời gian tạm né model lỗi trong Redis (`120s`) |
 
 Frontend (project Vercel của FE): `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`,
 `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `NEXT_PUBLIC_FIREBASE_VAPID_KEY` (công khai).

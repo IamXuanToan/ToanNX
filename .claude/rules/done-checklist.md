@@ -61,3 +61,7 @@ kèm lý do. Bản đầy đủ: `prompt.md` mục 5.
 - [ ] Không tự thao tác Git và không tự gợi ý nội dung commit khi chưa được yêu cầu; nếu có soạn/tạo commit
       (`commit-demo` / `commit-push`), nội dung đúng `docs/rules/git.md` và tuyệt đối không có `Co-Authored-By:` hay
       nguồn AI bên ngoài.
+
+- [ ] Khi reviewcode: inventory toàn bộ shortcode/danh mục dùng chung kể cả ngoài diff/đã PASS; đủ checklist DB/seed/FK, CRUD inline, quyền, validate, focus/nháp, race/cache, Sonner, search/chip và UI thật theo `docs/rules/frontend.md`; báo kết quả từng nơi, không bỏ qua chỉ vì tracker không pending.
+
+- [ ] Shortcut chỉ áp dụng danh mục đơn giản 2–3 trường; tài nguyên nhiều cấu hình dùng trang riêng, không ẩn trường để ép thành popup. Nền tảng Thu nhập không có nút `+` hoặc popup CRUD.

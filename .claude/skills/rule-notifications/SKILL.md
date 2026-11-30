@@ -43,3 +43,5 @@ Chi tiết: `docs/rules/backend.md` §9, `docs/features/web-push.md`, `docs/guid
 ## Test
 
 Mock `FcmClient`/`TelegramClient`/`QstashClient`; gửi bằng `dispatch_pending()` thay vì kỳ vọng gửi trong `notify`.
+
+- **Cài đặt nội bộ (`Setting`) không được xóa**, kể cả Admin: bảng chỉ Xem/Sửa, không nút Xóa/chọn nhiều/xóa lô; API từ chối DELETE và không đăng ký bulk-delete. Telegram AI phải xác minh liên kết riêng một-một và dùng quyền/dữ liệu cá nhân của người gửi; nhóm không kế thừa dữ liệu chủ phòng. Tin AI tự nhiên phản hồi ngay trạng thái đang xử lý rồi sửa chính tin đó thành kết quả; kiểm quyền gửi/đọc nhóm thực tế trước khi bật nhận mọi tin.

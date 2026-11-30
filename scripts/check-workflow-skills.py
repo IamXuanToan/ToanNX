@@ -152,6 +152,29 @@ def main() -> int:
             errors.append(f"{name}: thiếu description để chọn theo ngữ nghĩa")
         if content != mirror.read_text(encoding="utf-8").replace("\r\n", "\n"):
             errors.append(f"{name}: bản Claude khác nguồn .agents")
+    # Giữ cổng review shortcode được nối từ skill tới rule nguồn và checklist.
+    shortcode_requirements = {
+        "docs/rules/frontend.md": (
+            "## Rà soát shortcode và danh mục khi reviewcode",
+            "Inventory",
+            "DB là nguồn dữ liệu",
+            "Shortcut chỉ cho danh mục đơn giản 2–3 trường cơ bản",
+        ),
+        ".agents/skills/review-code/SKILL.md": (
+            "### 2.1. Cổng bắt buộc",
+            "ngoài diff hoặc đã PASS",
+            "docs/rules/frontend.md",
+        ),
+        ".agents/skills/review-code/references/review-matrix.md": (
+            "## Shortcode — luôn áp dụng khi reviewcode",
+        ),
+        ".agents/rules/90-done-checklist.md": ("Khi reviewcode: inventory toàn bộ shortcode",),
+    }
+    for relative, required in shortcode_requirements.items():
+        content = (ROOT / relative).read_text(encoding="utf-8")
+        for fragment in required:
+            if fragment not in content:
+                errors.append(f"{relative}: thiếu cổng review shortcode: {fragment}")
     for error in errors:
         sys.stderr.write(f"Lỗi: {error}\n")
     if errors:

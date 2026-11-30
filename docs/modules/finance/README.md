@@ -72,3 +72,17 @@ Bộ lọc loại hóa đơn nhận cả enum cũ và UUID danh mục trong cùn
 Shortcut Quy tắc phân loại của nền tảng cũng dùng `InlineLookupManager`: chỉ icon `+`, một màn thêm/sửa và danh sách, Sửa/Xóa từng dòng. Giữ regex tester và quy tắc nháp; bật/tắt trong form sửa, xóa nháp cũng có xác nhận. Dữ liệu danh sách dùng `listAll`; hook component gọi mutation module thay vì service trực tiếp.
 
 Danh mục InvoiceType, Platform và ClassificationRule dùng chung theo quyền CRUD, không yêu cầu manage_all để thao tác mục người khác tạo. Nền tảng trong Portal không còn lọc owner; seed mặc định dùng lại danh mục theo code, không tạo bộ riêng cho mỗi user. Quy tắc phân loại đang bật áp dụng chung. Khoản thu, hóa đơn, file và báo cáo vẫn giữ kiểm quyền/owner hiện có.
+
+Shortcut danh mục sửa trực tiếp trong dòng qua `InlineLookupManager.editingId`: form thay nội dung dòng, ✓ Lưu / × Hủy thay icon bút/thùng rác. Form đầy đủ vẫn được tái sử dụng; không lặp thanh nút footer khi sửa, giữ popup sau lưu/hủy và trả focus về nút Sửa. Xem [luồng Portal](../../features/portal-public-pages-and-reports.md).
+
+### Form Thu nhập và shortcut Nền tảng (30/11/2026)
+
+- Form tạo không reset bằng `values` khi tiền tệ refetch; chỉ điền tiền tệ gốc nếu chưa chọn, giữ ngày nhận và nội dung đang nhập. Đổi tên nền tảng đã chọn không ghi đè tiền tệ người dùng vừa chọn.
+- Tiền gốc/tỷ giá giữ chuỗi thập phân khi đọc bản ghi và gửi API; xem trước vẫn là ước tính, backend tính chính thức. Ngày tra tỷ giá/mốc thuế lấy từ ngày đang chọn, không cắt ngày UTC sau khi chuyển múi giờ.
+- Lỗi API snake_case ánh xạ tới field FE tương ứng. Schema chặn tiền/tỷ giá bằng 0, ngày không hợp lệ, thuế ngoài 0–99.99%; không bắt tỷ giá tay đang ẩn khi dùng tiền gốc. Trường số gốc để trống của giao dịch ngân hàng đã khóa được bỏ khỏi payload sửa.
+- Cột chính gồm thông tin nhận tiền, tiền tệ/số gốc, tỷ giá khi cần và nội dung/ghi chú; cột phụ xem trước và khấu trừ. Trạng thái đang tra/lỗi được phân biệt, chưa có tỷ giá thì không hiển thị số 0 như kết quả quy đổi thành công.
+- Giữ API, quyền danh mục dùng chung và owner isolation của khoản thu. Không đổi schema/model backend hoặc gọi dịch vụ tỷ giá ngoài trong test UI.
+
+### Nền tảng dùng trang quản lý riêng
+
+Nền tảng có nhiều cấu hình (tiền tệ, trạng thái, ghi chú, quy tắc và mốc thuế), nên form Thu nhập chỉ hiển thị ô chọn có tìm kiếm từ DB, không có nút `+` hoặc popup CRUD. Thêm/sửa nền tảng tại mục Nền tảng trong menu Tài chính. Không ẩn bớt trường để ép thành shortcut; shortcut chỉ cho danh mục đơn giản khoảng 2–3 trường cơ bản. Danh mục vẫn dùng chung theo quyền, khoản thu vẫn riêng theo owner.
