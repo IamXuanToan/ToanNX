@@ -1,0 +1,132 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import { sanitizeCodeInput, sanitizeSlugInput } from "@/shares/lib/code-slug-input";
+import { toSafeHttpUrl, toSafeImageSrc } from "@/shares/lib/safe-url";
+
+import { isValidPlatformRegex } from "../../../constants/affiliate-platforms";
+import type { AffiliatePlatformConfig, AffiliatePlatformDraft } from "../../../types/page.types";
+
+const empty: AffiliatePlatformDraft = {
+  name: "",
+  code: "",
+  urlPattern: "",
+  color: "#3D812E",
+  websiteUrl: "",
+  iconUrl: "",
+};
+
+/** Giữ toàn bộ nháp ở dòng, chỉ cập nhật form trang khi xác nhận; Hủy phục hồi đủ mọi trường. */
+export function usePageAffiliatePlatformsEditor({
+  platforms,
+  onAdd,
+  onUpdate,
+  disabled,
+}: {
+  platforms: AffiliatePlatformConfig[];
+  onAdd: (value: AffiliatePlatformDraft) => void;
+  onUpdate: (id: string, value: AffiliatePlatformDraft) => void;
+  disabled: boolean;
+}) {
+  const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<AffiliatePlatformDraft>({ ...empty });
+  const [error, setError] = useState<
+    | ""
+    | "requiredError"
+    | "duplicateCodeError"
+    | "invalidRegexError"
+    | "invalidWebsiteError"
+    | "invalidIconError"
+    | "invalidColorError"
+  >("");
+  const [codeTouched, setCodeTouched] = useState(false);
+  const [deleting, setDeleting] = useState<AffiliatePlatformConfig | null>(null);
+  const [testUrl, setTestUrl] = useState("");
+  const formRef = useRef<HTMLDivElement>(null);
+  const editButtons = useRef(new Map<string, HTMLButtonElement>());
+  const returnId = useRef<string | null>(null);
+  const returnToAdd = useRef(false);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (adding || editingId) formRef.current?.querySelector("input")?.focus();
+    else if (returnId.current) {
+      editButtons.current.get(returnId.current)?.focus();
+      returnId.current = null;
+    } else if (returnToAdd.current) {
+      addButtonRef.current?.focus();
+      returnToAdd.current = false;
+    }
+  }, [adding, editingId]);
+  const patch = (key: keyof AffiliatePlatformDraft, value: string) => {
+    setDraft((current) => ({
+      ...current,
+      [key]: value,
+      ...(key === "name" && !codeTouched
+        ? { code: sanitizeSlugInput(value).replaceAll("-", "_").slice(0, 64) }
+        : {}),
+    }));
+    if (key === "code") setCodeTouched(true);
+    setError("");
+  };
+  const cancel = () => {
+    if (disabled) return;
+    returnId.current = editingId;
+    returnToAdd.current = !editingId;
+    setAdding(false);
+    setEditingId(null);
+    setError("");
+    setDraft({ ...empty });
+  };
+  const save = () => {
+    if (disabled) return;
+    const value = {
+      ...draft,
+      name: draft.name.trim(),
+      code: sanitizeCodeInput(draft.code.trim().toLowerCase()),
+      urlPattern: draft.urlPattern.trim(),
+      websiteUrl: draft.websiteUrl?.trim() ?? "",
+      iconUrl: draft.iconUrl?.trim() ?? "",
+    };
+    if (!value.name || !value.code) return setError("requiredError");
+    if (
+      value.code === "custom" ||
+      platforms.some((p) => p.id !== editingId && p.code.toLowerCase() === value.code)
+    )
+      return setError("duplicateCodeError");
+    if (!isValidPlatformRegex(value.urlPattern)) return setError("invalidRegexError");
+    if (value.websiteUrl && !toSafeHttpUrl(value.websiteUrl, { allowRelative: false }))
+      return setError("invalidWebsiteError");
+    if (value.iconUrl && !toSafeImageSrc(value.iconUrl)) return setError("invalidIconError");
+    if (value.color && !/^#[\da-f]{6}$/i.test(value.color)) return setError("invalidColorError");
+    if (editingId) onUpdate(editingId, value);
+    else onAdd(value);
+    cancel();
+  };
+  const start = (platform?: AffiliatePlatformConfig) => {
+    if (disabled) return;
+    setError("");
+    setAdding(!platform);
+    setEditingId(platform?.id ?? null);
+    setCodeTouched(Boolean(platform));
+    setDraft(platform ? { ...empty, ...platform } : { ...empty });
+  };
+  return {
+    adding,
+    editingId,
+    draft,
+    error,
+    patch,
+    save,
+    cancel,
+    start,
+    deleting,
+    setDeleting,
+    testUrl,
+    setTestUrl,
+    formRef,
+    editButtons,
+    addButtonRef,
+  };
+}

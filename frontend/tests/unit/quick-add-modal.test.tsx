@@ -114,3 +114,40 @@ describe("Biên tập sản phẩm", () => {
     expect(result.current.url).toBe("https://example.com/new");
   });
 });
+
+describe("Website và shop", () => {
+  for (const kind of ["website", "shop"] as const) {
+    it(kind + " ẩn giá và có CTA đúng loại; giá nháp không hợp lệ không chặn lưu liên kết", () => {
+      const onAdd = vi.fn();
+      const { result } = renderHook(() => useQuickAddModal({ onAdd, onClose: vi.fn() }));
+      act(() => {
+        result.current.setUrl("https://example.com");
+        result.current.setTitle("Example");
+        result.current.setPrice("invalid");
+        result.current.setItemKind(kind);
+      });
+      act(() => result.current.handleConfirm());
+      expect(onAdd).toHaveBeenCalledWith(
+        expect.objectContaining({
+          displayMode: "link",
+          linkType: kind,
+          categoryId: "",
+          priceConfig: expect.objectContaining({ mode: "hidden" }),
+          buttonConfig: expect.objectContaining({
+            label: kind === "shop" ? "visitShop" : "visitWebsite",
+          }),
+        }),
+      );
+    });
+  }
+
+  it("Có thể bỏ phân loại cũ khi sửa nội dung", () => {
+    const onSave = vi.fn();
+    const { result } = renderHook(() =>
+      useQuickAddModal({ editingItem: existing, onSave, onClose: vi.fn() }),
+    );
+    act(() => result.current.setCategoryId(""));
+    act(() => result.current.handleConfirm());
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ categoryId: "" }));
+  });
+});

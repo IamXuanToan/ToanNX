@@ -1,7 +1,7 @@
 import type { ApiModel } from "@/shares/types/api-schema";
 import type { ListParams } from "@/shares/types/api.types";
 
-/** Danh mục cá nhân có API contract sinh từ backend. */
+/** Danh mục dùng chung có API contract sinh từ backend. */
 export type WorkspaceOption = ApiModel<"WorkspaceOptionResponse">;
 export type WorkspaceOptionInput = ApiModel<"WorkspaceOptionCreateValidateRequest">;
 export type WorkspaceOptionPatch = ApiModel<"PatchedWorkspaceOptionUpdateValidateRequest">;
@@ -22,6 +22,7 @@ export type WorkspaceOptionSelectProps = {
   legacyOptions?: import("@/shares/components/common/select-field").SelectOption[];
   disabled?: boolean;
   invalid?: boolean;
+  nameMaxLength?: number;
   onSelectionChange: (
     entry: import("@/shares/components/common/inline-lookup-select.types").InlineLookupEntry | null,
     legacyValue: string,

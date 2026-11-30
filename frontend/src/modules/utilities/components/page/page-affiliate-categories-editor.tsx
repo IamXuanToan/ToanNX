@@ -2,7 +2,7 @@
 
 import { Check, Pencil, Plus, Tag, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { SortableList } from "@/shares/components/common/sortable-list";
@@ -35,14 +35,25 @@ export function PageAffiliateCategoriesEditor({
 }) {
   const t = useTranslations("utilities.customPages.pages.categoriesEditor");
   const tCommon = useTranslations("common.actions");
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const editButtons = useRef(new Map<string, HTMLButtonElement>());
   const [newCatName, setNewCatName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
+  const returnId = useRef<string | null>(null);
+  useEffect(() => {
+    if (!editingId && returnId.current) {
+      editButtons.current.get(returnId.current)?.focus();
+      returnId.current = null;
+    }
+  }, [editingId]);
 
   const handleAdd = () => {
-    if (!newCatName.trim()) return;
+    if (disabled || !newCatName.trim()) return;
     onAddCategory(newCatName.trim());
     setNewCatName("");
+    inputRef.current?.focus();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -53,22 +64,24 @@ export function PageAffiliateCategoriesEditor({
   };
 
   const startEdit = (cat: AffiliateCategory) => {
+    if (disabled) return;
     setEditingId(cat.id);
     setEditingName(cat.name);
   };
 
   const cancelEdit = () => {
+    if (disabled) return;
+    returnId.current = editingId;
     setEditingId(null);
     setEditingName("");
   };
 
   const saveEdit = (id: string) => {
-    if (!editingName.trim()) return;
+    if (disabled || !editingName.trim()) return;
     if (onUpdateCategory) {
       onUpdateCategory(id, editingName.trim());
     }
-    setEditingId(null);
-    setEditingName("");
+    cancelEdit();
   };
 
   return (
@@ -81,19 +94,23 @@ export function PageAffiliateCategoriesEditor({
       {/* Ô nhập thêm danh mục */}
       <div className="flex gap-2">
         <Input
+          ref={inputRef}
+          id={id}
+          aria-label={t("placeholder")}
+          maxLength={150}
           placeholder={t("placeholder")}
           value={newCatName}
           onChange={(e) => setNewCatName(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={disabled}
-          className="h-9 flex-1 text-xs"
+          className="h-10 flex-1 text-sm"
         />
         <Button
           type="button"
           size="sm"
           onClick={handleAdd}
           disabled={disabled || !newCatName.trim()}
-          className="h-9 gap-1 text-xs font-semibold"
+          className="h-10 gap-1 text-sm font-semibold"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>{t("add")}</span>
@@ -110,7 +127,7 @@ export function PageAffiliateCategoriesEditor({
           <SortableList
             items={categories}
             onReorder={onReorderCategories ?? (() => {})}
-            disabled={disabled || !onReorderCategories}
+            disabled={disabled || !onReorderCategories || Boolean(editingId)}
             dragHandlePosition="left"
             keyExtractor={(cat, idx) => cat.id || `cat-${idx}`}
             className="space-y-2"
@@ -131,19 +148,32 @@ export function PageAffiliateCategoriesEditor({
                           value={editingName}
                           onChange={(e) => setEditingName(e.target.value)}
                           onKeyDown={(e) => {
-                            if (e.key === "Enter") saveEdit(cat.id);
-                            if (e.key === "Escape") cancelEdit();
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              saveEdit(cat.id);
+                            }
+                            if (e.key === "Escape") {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              cancelEdit();
+                            }
                           }}
                           autoFocus
-                          className="h-7 text-xs font-medium"
+                          className="h-10 text-sm font-medium"
+                          aria-label={t("editCategory")}
+                          maxLength={150}
+                          disabled={disabled}
                         />
                         <AppTooltip content={t("saveCategory")}>
                           <Button
                             type="button"
                             size="icon-xs"
                             variant="ghost"
+                            disabled={disabled}
+                            aria-label={t("saveCategory")}
                             onClick={() => saveEdit(cat.id)}
-                            className="text-primary hover:bg-primary/10 size-7"
+                            className="text-primary hover:bg-primary/10 size-10"
                           >
                             <Check className="size-3.5" />
                           </Button>
@@ -153,8 +183,10 @@ export function PageAffiliateCategoriesEditor({
                             type="button"
                             size="icon-xs"
                             variant="ghost"
+                            disabled={disabled}
+                            aria-label={tCommon("cancel")}
                             onClick={cancelEdit}
-                            className="text-muted-foreground hover:bg-muted size-7"
+                            className="text-muted-foreground hover:bg-muted size-10"
                           >
                             <X className="size-3.5" />
                           </Button>
@@ -180,9 +212,13 @@ export function PageAffiliateCategoriesEditor({
                               type="button"
                               variant="ghost"
                               size="icon-xs"
+                              ref={(element) => {
+                                if (element) editButtons.current.set(cat.id, element);
+                                else editButtons.current.delete(cat.id);
+                              }}
                               onClick={() => startEdit(cat)}
                               disabled={disabled}
-                              className="text-muted-foreground hover:bg-muted hover:text-foreground size-7 rounded-md"
+                              className="text-muted-foreground hover:bg-muted hover:text-foreground size-10 rounded-md"
                               aria-label={t("editCategory")}
                             >
                               <Pencil className="size-3" />
@@ -196,9 +232,11 @@ export function PageAffiliateCategoriesEditor({
                             type="button"
                             variant="ghost"
                             size="icon-xs"
-                            onClick={() => onRemoveCategory(cat.id)}
+                            onClick={() => {
+                              if (!disabled) onRemoveCategory(cat.id);
+                            }}
                             disabled={disabled}
-                            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive size-7 rounded-md"
+                            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive size-10 rounded-md"
                             aria-label={t("deleteCategory", { name: cat.name })}
                           >
                             <Trash2 className="size-3.5" />

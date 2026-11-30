@@ -49,6 +49,7 @@ export function useWorkspaceOptionSelect(
   return {
     id: props.id,
     label: props.label,
+    nameMaxLength: props.nameMaxLength,
     value: selected ? `ref:${selected.id}` : "",
     placeholder: props.legacyValue
       ? (legacyOptions.find((option) => option.value === props.legacyValue)?.label ??

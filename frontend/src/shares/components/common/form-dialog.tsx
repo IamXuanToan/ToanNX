@@ -31,6 +31,7 @@ export function FormDialog({
   children,
   fixedHeight = false,
   onCloseAutoFocus,
+  onEscapeKeyDown,
   testId,
 }: {
   open: boolean;
@@ -40,6 +41,7 @@ export function FormDialog({
   children: ReactNode;
   fixedHeight?: boolean;
   onCloseAutoFocus?: (event: Event) => void;
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
   testId?: string;
 }) {
   const { slot, setSlot } = useFormDialog();
@@ -49,6 +51,7 @@ export function FormDialog({
       <DialogContent
         data-testid={testId}
         onCloseAutoFocus={onCloseAutoFocus}
+        onEscapeKeyDown={onEscapeKeyDown}
         className={cn(
           "flex max-h-[90svh] flex-col gap-0 overflow-hidden rounded-xl p-0 sm:max-w-4xl",
           fixedHeight && "h-[85svh]",

@@ -24,6 +24,7 @@ import type {
   AffiliateContentConfig,
   AffiliateItem,
   AffiliatePlatformConfig,
+  AffiliatePlatformDraft,
   BioContentConfig,
   DonationContentConfig,
   DonationQrItem,
@@ -247,6 +248,9 @@ export function usePageForm({
     const updated = {
       ...(contentConfig ?? {}),
       categories: affiliateCategories.filter((c) => c.id !== catId),
+      items: affiliateItems.map((item) =>
+        item.categoryId === catId ? { ...item, categoryId: "" } : item,
+      ),
     };
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
@@ -270,9 +274,10 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
-  const addPlatform = (input: { name: string; code: string; urlPattern: string }) => {
+  const addPlatform = (input: AffiliatePlatformDraft) => {
     const newPlat: AffiliatePlatformConfig = {
-      id: "plat-" + Date.now(),
+      ...input,
+      id: "plat-" + crypto.randomUUID(),
       code: input.code.trim(),
       name: input.name.trim(),
       urlPattern: input.urlPattern.trim(),
@@ -298,6 +303,11 @@ export function usePageForm({
     const updated = {
       ...(contentConfig ?? {}),
       platforms: affiliatePlatforms.map((p) => (p.id === platId ? { ...p, ...patch } : p)),
+      items: affiliateItems.map((item) =>
+        patch.code && item.platform === affiliatePlatforms.find((p) => p.id === platId)?.code
+          ? { ...item, platform: patch.code }
+          : item,
+      ),
     };
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
@@ -306,6 +316,11 @@ export function usePageForm({
     const updated = {
       ...(contentConfig ?? {}),
       platforms: affiliatePlatforms.filter((p) => p.id !== platId),
+      items: affiliateItems.map((item) =>
+        item.platform === affiliatePlatforms.find((p) => p.id === platId)?.code
+          ? { ...item, platform: "custom" }
+          : item,
+      ),
     };
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };

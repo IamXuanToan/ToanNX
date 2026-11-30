@@ -664,7 +664,8 @@
       "ASSET_STATUS": "Asset status",
       "ASSET_PURCHASE_CHANNEL": "Purchase channel",
       "ASSET_WARRANTY_TYPE": "Warranty type",
-      "VAULT_CATEGORY": "Vault category"
+      "VAULT_CATEGORY": "Vault category",
+      "PAGE_BADGE": "Product labels"
     }
   }
 }

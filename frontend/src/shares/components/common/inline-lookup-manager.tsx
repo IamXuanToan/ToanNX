@@ -37,6 +37,12 @@ export function InlineLookupManager(props: InlineLookupManagerProps) {
           if (!props.pending) props.onOpenChange(open);
         }}
         onCloseAutoFocus={restoreFocus}
+        onEscapeKeyDown={(event) => {
+          if (props.editingId) {
+            event.preventDefault();
+            if (!props.pending) props.onCreate();
+          }
+        }}
       >
         <div ref={bodyRef} className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-1">
           {!props.editingId && props.can.create ? (

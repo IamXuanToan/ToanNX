@@ -27,7 +27,7 @@ class WorkspaceOptionService(CoreCrudService[WorkspaceOption, WorkspaceOptionRep
         payload = dict(data)
         payload.pop("owner_id", None)
         payload["owner"] = actor
-        payload["name"] = payload["name"].strip()
+        payload["name"] = self._validate_name(payload["kind"], payload["name"])
         kind = payload["kind"]
         choices = OPTION_SEMANTICS.get(kind)
         code = payload.get("semantic_code", "")
@@ -37,26 +37,39 @@ class WorkspaceOptionService(CoreCrudService[WorkspaceOption, WorkspaceOptionRep
             if code not in choices.values:
                 raise ValidationError(details={"semantic_code": ["Chọn ý nghĩa nghiệp vụ cho danh mục."]})
         elif code:
-            raise ValidationError(details={"semantic_code": ["Hãng sản xuất không có mã nghiệp vụ."]})
+            raise ValidationError(details={"semantic_code": ["Nhóm danh mục này không có mã nghiệp vụ."]})
         payload["semantic_code"] = code
-        if not payload["name"]:
-            raise ValidationError(details={"name": ["Tên không được trống."]})
         return super().create(actor, payload)
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> WorkspaceOption:
         """Ngữ nghĩa không thay đổi sau tạo, kể cả caller nội bộ."""
         current = self.get_for_write(actor, pk)
+        if "name" in data:
+            data = {**data, "name": self._validate_name(current.kind, data["name"])}
         for field in ("kind", "semantic_code"):
             if field in data and data[field] != getattr(current, field):
                 raise ValidationError(details={field: ["Trường này không đổi sau khi tạo."]})
         return super().update(actor, pk, data)
 
+    def _validate_name(self, kind: str, name: str) -> str:
+        """Nhãn sản phẩm khớp giới hạn 40 ký tự của cấu hình trang công khai."""
+        name = name.strip()
+        if not name:
+            raise ValidationError(details={"name": ["Tên không được trống."]})
+        if kind == WorkspaceOption.Kind.PAGE_BADGE and len(name) > 40:
+            raise ValidationError(details={"name": ["Nhãn sản phẩm tối đa 40 ký tự."]})
+        return name
+
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
         """Không xóa danh mục còn tham chiếu, đề nghị tắt hoặc thay thế."""
         current = self.get_for_write(actor, pk)
-        count = self.repository.reference_count(current.pk)
+        count = (
+            0
+            if current.kind == WorkspaceOption.Kind.PAGE_BADGE
+            else self.repository.reference_count(current.pk)
+        )
         if count:
             raise ConflictError(
                 "Danh mục đang được sử dụng. Hãy thay thế hoặc tắt sử dụng.", details={"references": count}

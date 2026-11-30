@@ -28,6 +28,7 @@ import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { AttachmentImageUploadView } from "@/modules/system/views/attachment/attachment-image-upload-view";
 import { AttachmentTiptapImagePlugin } from "@/modules/system/views/attachment/attachment-tiptap-image-plugin";
 import { Form } from "@/shares/components/common/form";
+import { FormBackButton } from "@/shares/components/common/form-back-button";
 import { FormActions } from "@/shares/components/common/form-actions";
 import { FormField } from "@/shares/components/common/form-field";
 import { FormSection } from "@/shares/components/common/form-section";
@@ -159,7 +160,9 @@ export function PageForm({
       form.setValue("backgroundColor", preset.bg, { shouldDirty: true, shouldValidate: true });
       form.setValue("textColor", preset.text, { shouldDirty: true, shouldValidate: true });
     }
-    const currentStyleConfig = form.getValues("styleConfig") ?? {};
+    const currentStyleConfig = { ...(form.getValues("styleConfig") ?? {}) };
+    delete currentStyleConfig.backgroundColor;
+    delete currentStyleConfig.textColor;
     form.setValue(
       "styleConfig",
       {
@@ -193,7 +196,7 @@ export function PageForm({
           />
         )}
       </FormField>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 @2xl:grid-cols-2">
         <FormField control={form.control} name="title" label={t("fields.title")} required>
           {(field) => <Input {...field} maxLength={150} disabled={locked} autoFocus={!page} />}
         </FormField>
@@ -277,7 +280,7 @@ export function PageForm({
                   void navigator.clipboard.writeText(page.publicUrl);
                   toast.success(t("copied"));
                 }}
-                className="h-8 gap-1.5 px-2.5 text-xs font-medium"
+                className="h-10 gap-1.5 px-2.5 text-xs font-medium"
               >
                 <Copy className="size-3.5" />
                 <span>{t("copyLink")}</span>
@@ -286,7 +289,7 @@ export function PageForm({
                 asChild
                 variant="ghost"
                 size="sm"
-                className="h-8 gap-1.5 px-2.5 text-xs font-medium"
+                className="h-10 gap-1.5 px-2.5 text-xs font-medium"
               >
                 <Link href={page.publicUrl as never} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="size-3.5" />
@@ -342,7 +345,7 @@ export function PageForm({
                 size="sm"
                 variant="outline"
                 asChild
-                className="h-8 gap-1.5 text-xs font-medium"
+                className="h-10 gap-1.5 text-xs font-medium"
               >
                 <Link href={UTILITIES_ROUTES.demo} target="_blank">
                   <Sparkles className="text-primary size-3.5" />
@@ -355,7 +358,8 @@ export function PageForm({
               size="sm"
               variant="ghost"
               onClick={() => setShowLivePreview(!showLivePreview)}
-              className="text-muted-foreground hover:text-foreground h-8 gap-1.5 text-xs"
+              aria-label={showLivePreview ? t("togglePreview.hide") : t("togglePreview.show")}
+              className="text-muted-foreground hover:text-foreground h-10 gap-1.5 text-xs"
             >
               {showLivePreview ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
               <span className="hidden sm:inline">
@@ -369,26 +373,26 @@ export function PageForm({
           {/* Form Section bên trái */}
           <div className={showPreviewPanel ? "min-w-0 xl:col-span-6 2xl:col-span-7" : "min-w-0"}>
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="mb-4 w-full max-w-full scrollbar-none justify-start overflow-x-auto">
+              <TabsList className="mb-4 h-auto w-full max-w-full flex-wrap justify-start overflow-visible">
                 {isAffiliate ? (
                   <>
                     <TabsTrigger
                       value="products"
-                      className="gap-1.5 px-3 py-1.5 text-xs font-medium"
+                      className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
                     >
                       <Package className="size-3.5" />
                       <span>{t("tabs.products")}</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="categories"
-                      className="gap-1.5 px-3 py-1.5 text-xs font-medium"
+                      className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
                     >
                       <FolderTree className="size-3.5" />
                       <span>{t("tabs.categories")}</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="platforms"
-                      className="gap-1.5 px-3 py-1.5 text-xs font-medium"
+                      className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
                     >
                       <Store className="size-3.5" />
                       <span>{t("tabs.platforms")}</span>
@@ -396,35 +400,53 @@ export function PageForm({
                   </>
                 ) : null}
                 {isBio ? (
-                  <TabsTrigger value="bio" className="gap-1.5 px-3 py-1.5 text-xs font-medium">
+                  <TabsTrigger
+                    value="bio"
+                    className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
+                  >
                     <UserCheck className="size-3.5" />
                     <span>{t("tabs.bio")}</span>
                   </TabsTrigger>
                 ) : null}
                 {isDonation ? (
-                  <TabsTrigger value="donation" className="gap-1.5 px-3 py-1.5 text-xs font-medium">
+                  <TabsTrigger
+                    value="donation"
+                    className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
+                  >
                     <Heart className="size-3.5" />
                     <span>{t("tabs.donation")}</span>
                   </TabsTrigger>
                 ) : null}
                 {isLegacy ? (
-                  <TabsTrigger value="content" className="gap-1.5 px-3 py-1.5 text-xs font-medium">
+                  <TabsTrigger
+                    value="content"
+                    className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
+                  >
                     <FileText className="size-3.5" />
                     <span>{t("tabs.content")}</span>
                   </TabsTrigger>
                 ) : null}
                 {!isLegacy ? (
-                  <TabsTrigger value="design" className="gap-1.5 px-3 py-1.5 text-xs font-medium">
+                  <TabsTrigger
+                    value="design"
+                    className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
+                  >
                     <Palette className="size-3.5" />
                     <span>{t("tabs.design")}</span>
                   </TabsTrigger>
                 ) : null}
-                <TabsTrigger value="settings" className="gap-1.5 px-3 py-1.5 text-xs font-medium">
+                <TabsTrigger
+                  value="settings"
+                  className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
+                >
                   <Settings className="size-3.5" />
                   <span>{t("tabs.settings")}</span>
                 </TabsTrigger>
                 {history ? (
-                  <TabsTrigger value="history" className="gap-1.5 px-3 py-1.5 text-xs font-medium">
+                  <TabsTrigger
+                    value="history"
+                    className="min-h-10 gap-1.5 px-3 py-1.5 text-xs font-medium"
+                  >
                     <History className="size-3.5" />
                     <span>{tTabs("history")}</span>
                   </TabsTrigger>
@@ -435,7 +457,7 @@ export function PageForm({
                 className={
                   activeTab === "history"
                     ? "hidden"
-                    : "border-border bg-card rounded-xl border p-4 shadow-2xs"
+                    : "border-border bg-card @container rounded-xl border p-4 shadow-2xs"
                 }
               >
                 {isAffiliate ? (
@@ -444,6 +466,7 @@ export function PageForm({
                       <PageAffiliateItemsEditor
                         items={state.affiliateItems}
                         categories={state.affiliateCategories}
+                        platforms={state.affiliatePlatforms}
                         onRemoveItem={state.removeAffiliateProduct}
                         onEditItem={state.openEditProduct}
                         onReorderItems={state.reorderAffiliateProducts}
@@ -541,7 +564,7 @@ export function PageForm({
                 {!isLegacy ? (
                   <TabsContent value="design" className="space-y-6">
                     <FormSection title={t("sections.images")}>
-                      <div className="grid gap-5 sm:grid-cols-2">
+                      <div className="grid gap-5 @2xl:grid-cols-2">
                         <FormField
                           control={form.control}
                           name="avatar"
@@ -629,16 +652,26 @@ export function PageForm({
 
       <FormActions start={form.formState.isDirty ? tCommon("unsaved") : undefined}>
         {page?.publicUrl ? (
-          <Button type="button" variant="outline" asChild className="gap-1.5">
-            <Link href={page.publicUrl as never} target="_blank" rel="noreferrer">
-              <ExternalLink className="size-3.5" />
-              <span>{t("view")}</span>
-            </Link>
-          </Button>
+          <AppTooltip content={t("view")}>
+            <Button
+              type="button"
+              variant="outline"
+              asChild
+              className="size-10 gap-1.5 p-0 sm:h-10 sm:w-auto sm:px-4"
+            >
+              <Link
+                href={page.publicUrl as never}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={t("view")}
+              >
+                <ExternalLink className="size-3.5" />
+                <span className="hidden sm:inline">{t("view")}</span>
+              </Link>
+            </Button>
+          </AppTooltip>
         ) : null}
-        <Button type="button" variant="outline" asChild>
-          <Link href={(backHref ?? UTILITIES_ROUTES.pages) as never}>{tCommon("back")}</Link>
-        </Button>
+        <FormBackButton href={(backHref ?? UTILITIES_ROUTES.pages) as never} />
         {disabled ? null : (
           <FormSubmitButton
             isSubmitting={state.isSubmitting}

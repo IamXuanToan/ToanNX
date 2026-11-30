@@ -11,7 +11,11 @@ import { Button } from "@/shares/components/ui/button";
 import { Checkbox } from "@/shares/components/ui/checkbox";
 import { Label } from "@/shares/components/ui/label";
 
-import type { AffiliateCategory, AffiliateItem } from "../../types/page.types";
+import type {
+  AffiliateCategory,
+  AffiliateItem,
+  AffiliatePlatformConfig,
+} from "../../types/page.types";
 import { PageAffiliateImportDialog } from "./page-affiliate-import-dialog";
 import { PageAffiliateItemRow } from "./page-affiliate-item-row";
 
@@ -24,6 +28,7 @@ import { PageAffiliateItemRow } from "./page-affiliate-item-row";
 export function PageAffiliateItemsEditor({
   items,
   categories = [],
+  platforms = [],
   onRemoveItem,
   onEditItem,
   onReorderItems,
@@ -36,6 +41,7 @@ export function PageAffiliateItemsEditor({
 }: {
   items: AffiliateItem[];
   categories?: AffiliateCategory[];
+  platforms?: AffiliatePlatformConfig[];
   onRemoveItem: (id: string) => void;
   onEditItem?: (item: AffiliateItem) => void;
   onReorderItems?: (items: AffiliateItem[]) => void;
@@ -113,7 +119,7 @@ export function PageAffiliateItemsEditor({
                 variant="default"
                 onClick={onOpenAddManual}
                 disabled={disabled}
-                className="h-8 gap-1.5 text-xs font-semibold shadow-2xs"
+                className="h-10 gap-1.5 text-xs font-semibold shadow-2xs"
               >
                 <Plus className="size-3.5" />
                 <span>{t("addProduct")}</span>
@@ -130,7 +136,7 @@ export function PageAffiliateItemsEditor({
                 variant="outline"
                 onClick={onOpenQuickAdd}
                 disabled={disabled}
-                className="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+                className="h-10 gap-1.5 text-xs font-medium shadow-2xs"
               >
                 <Sparkles className="text-primary size-3.5" />
                 <span>{tPages("quickAdd")}</span>
@@ -147,7 +153,7 @@ export function PageAffiliateItemsEditor({
                 variant="outline"
                 onClick={handleExportJson}
                 disabled={disabled || items.length === 0}
-                className="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+                className="h-10 gap-1.5 text-xs font-medium shadow-2xs"
               >
                 <Download className="size-3.5" />
                 <span>{t("export")}</span>
@@ -165,7 +171,7 @@ export function PageAffiliateItemsEditor({
                   variant="outline"
                   onClick={() => setImportDialogOpen(true)}
                   disabled={disabled}
-                  className="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+                  className="h-10 gap-1.5 text-xs font-medium shadow-2xs"
                 >
                   <Upload className="size-3.5" />
                   <span>{t("import")}</span>
@@ -233,6 +239,9 @@ export function PageAffiliateItemsEditor({
           renderItem={(item) => (
             <PageAffiliateItemRow
               item={item}
+              categoryName={categories.find((category) => category.id === item.categoryId)?.name}
+              platforms={platforms}
+              showPrice={showPrice}
               onRemove={onRemoveItem}
               onEdit={onEditItem}
               disabled={disabled}

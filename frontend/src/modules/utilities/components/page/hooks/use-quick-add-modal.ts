@@ -10,6 +10,7 @@ import { CURRENCY_CODES, DEFAULT_CURRENCY, type MoneyCurrency } from "@/shares/c
 
 import {
   DEFAULT_AFFILIATE_PLATFORMS,
+  getAffiliatePlatformPattern,
   matchAffiliatePlatformByUrl,
 } from "../../../constants/affiliate-platforms";
 import { useFetchPageMetadata } from "../../../hooks/use-fetch-page-metadata";
@@ -60,6 +61,9 @@ function extractSlugTitle(rawUrl: string): string {
   }
 }
 
+import { getAffiliateItemKind, type AffiliateItemKind } from "../../../lib/affiliate-item-display";
+import { getAffiliatePlatformName } from "../../../constants/affiliate-platforms";
+
 /**
  * Hook xử lý nhập URL, gọi API trích xuất metadata và chuyển đổi/chỉnh sửa sản phẩm Affiliate.
  *
@@ -84,6 +88,7 @@ export function useQuickAddModal({
 }) {
   const t = useTranslations("utilities.customPages.quickAdd");
 
+  const [itemKind, setItemKind] = useState<AffiliateItemKind>("product");
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [metadata, setMetadata] = useState<PageMetadataResult | null>(null);
@@ -98,7 +103,7 @@ export function useQuickAddModal({
   const [originalPrice, setOriginalPrice] = useState("");
   const [showPrice, setShowPrice] = useState(true);
   const [badgeText, setBadgeText] = useState("");
-  const [badgeBgColor, setBadgeBgColor] = useState("#EF4444");
+  const [badgeBgColor, setBadgeBgColor] = useState("#DC2626");
   const [badgeTextColor, setBadgeTextColor] = useState("#FFFFFF");
   const [categoryId, setCategoryId] = useState("");
   const [platform, setPlatform] = useState<AffiliateItem["platform"]>("custom");
@@ -125,6 +130,7 @@ export function useQuickAddModal({
     setPrevEditingItem(currentItem);
     setLoading(false);
     if (currentItem) {
+      setItemKind(getAffiliateItemKind(currentItem));
       setUrl(currentItem.destinationUrl || "");
       setTitle(currentItem.title || "");
       setDescription(currentItem.description || "");
@@ -147,7 +153,7 @@ export function useQuickAddModal({
           currentItem.priceConfig?.amount != null,
       );
       setBadgeText(currentItem.badge?.text || "");
-      setBadgeBgColor(currentItem.badge?.bgColor || "#EF4444");
+      setBadgeBgColor(currentItem.badge?.bgColor || "#DC2626");
       setBadgeTextColor(currentItem.badge?.textColor || "#FFFFFF");
       setCategoryId(currentItem.categoryId || "");
       setPlatform(currentItem.platform || "custom");
@@ -166,6 +172,7 @@ export function useQuickAddModal({
         destinationUrl: currentItem.destinationUrl,
       });
     } else {
+      setItemKind("product");
       setUrl("");
       setTitle("");
       setDescription("");
@@ -178,7 +185,7 @@ export function useQuickAddModal({
       setOriginalPrice("");
       setShowPrice(true);
       setBadgeText("");
-      setBadgeBgColor("#EF4444");
+      setBadgeBgColor("#DC2626");
       setBadgeTextColor("#FFFFFF");
       setCategoryId("");
       setPlatform("custom");
@@ -212,8 +219,8 @@ export function useQuickAddModal({
       const data = await fetchMetadata.mutateAsync([
         cleanedUrl,
         platforms
-          .filter((p) => p.isVisible !== false && p.code && p.urlPattern.trim())
-          .map((p) => ({ code: p.code, name: p.name, urlPattern: p.urlPattern })),
+          .filter((p) => p.isVisible !== false && p.code && getAffiliatePlatformPattern(p))
+          .map((p) => ({ code: p.code, name: p.name, urlPattern: getAffiliatePlatformPattern(p) })),
       ]);
       if (
         sequence !== requestSequence.current ||
@@ -248,7 +255,8 @@ export function useQuickAddModal({
         currentFields.current.platform === before.platform &&
         (!editingItem || before.platform === "custom") &&
         data.platform &&
-        data.platform !== "custom"
+        data.platform !== "custom" &&
+        platforms.some((entry) => entry.code === data.platform && entry.isVisible !== false)
       ) {
         setPlatform(data.platform);
       } else if (
@@ -301,8 +309,12 @@ export function useQuickAddModal({
       toast.error(t("invalidImageUrl"));
       return;
     }
-    const numPrice = showPrice && price.trim() ? Number(price) : undefined;
-    const numOriginalPrice = showPrice && originalPrice.trim() ? Number(originalPrice) : undefined;
+    const numPrice =
+      itemKind === "product" && showPrice && price.trim() ? Number(price) : undefined;
+    const numOriginalPrice =
+      itemKind === "product" && showPrice && originalPrice.trim()
+        ? Number(originalPrice)
+        : undefined;
     if (
       [numPrice, numOriginalPrice].some(
         (value) =>
@@ -328,40 +340,54 @@ export function useQuickAddModal({
     const badgeUnchanged =
       editingItem &&
       badgeText === (editingItem.badge?.text ?? "") &&
-      badgeBgColor === (editingItem.badge?.bgColor ?? "#EF4444") &&
+      badgeBgColor === (editingItem.badge?.bgColor ?? "#DC2626") &&
       badgeTextColor === (editingItem.badge?.textColor ?? "#FFFFFF");
 
+    const defaultLabel =
+      itemKind === "website"
+        ? t("visitWebsite")
+        : itemKind === "shop"
+          ? t("visitShop")
+          : platform === "custom"
+            ? t("viewProduct")
+            : t("buyAt", {
+                platform: getAffiliatePlatformName(platform, platforms, t("platformCustom")),
+              });
     const finalItem: AffiliateItem = {
       ...editingItem,
-      id: editingItem?.id ?? "item-" + Date.now(),
-      displayMode: editingItem?.displayMode ?? "product",
+      id: editingItem?.id ?? "item-" + crypto.randomUUID(),
+      displayMode: itemKind === "product" ? "product" : "link",
+      ...(editingItem && getAffiliateItemKind(editingItem) === itemKind && !editingItem.linkType
+        ? {}
+        : { linkType: itemKind === "product" ? undefined : itemKind }),
       title: title.trim(),
       rawTitle: editingItem?.rawTitle ?? metadata?.title ?? title.trim(),
       description: description.trim(),
-      categoryId: categoryId || editingItem?.categoryId || "cat-default",
+      categoryId,
       destinationUrl: cleanedUrl || url.trim(),
       platform,
       imageUrl: imageUrl.trim() || undefined,
-      priceConfig: priceUnchanged
-        ? { ...editingItem.priceConfig }
-        : {
-            ...editingItem?.priceConfig,
-            mode: showPrice && numPrice !== undefined ? "fixed" : "view_at_store",
-            amount: numPrice,
-            originalAmount: numOriginalPrice,
-            currency,
-            priceNote:
-              showPrice && numPrice
-                ? t("referencePrice")
-                : t("buyAt", { platform: platform.toUpperCase() }),
-          },
-      buttonConfig: buttonUnchanged
-        ? { ...editingItem.buttonConfig }
-        : {
-            ...editingItem?.buttonConfig,
-            label: buttonLabel.trim() || t("buyAt", { platform: platform.toUpperCase() }),
-            openInNewTab,
-          },
+      priceConfig:
+        priceUnchanged && editingItem && getAffiliateItemKind(editingItem) === itemKind
+          ? { ...editingItem.priceConfig }
+          : itemKind !== "product"
+            ? { ...editingItem?.priceConfig, mode: "hidden" }
+            : {
+                ...editingItem?.priceConfig,
+                mode: showPrice && numPrice !== undefined ? "fixed" : "view_at_store",
+                amount: numPrice,
+                originalAmount: numOriginalPrice,
+                currency,
+                priceNote: showPrice && numPrice ? t("referencePrice") : defaultLabel,
+              },
+      buttonConfig:
+        buttonUnchanged && (!editingItem || getAffiliateItemKind(editingItem) === itemKind)
+          ? { ...editingItem.buttonConfig }
+          : {
+              ...editingItem?.buttonConfig,
+              label: buttonLabel.trim() || defaultLabel,
+              openInNewTab,
+            },
       badge: badgeUnchanged
         ? editingItem.badge
         : badgeText.trim()
@@ -387,6 +413,12 @@ export function useQuickAddModal({
   };
 
   return {
+    itemKind,
+    setItemKind: (kind: AffiliateItemKind) => {
+      if (kind === itemKind) return;
+      setItemKind(kind);
+      setButtonLabel("");
+    },
     url,
     setUrl,
     loading,

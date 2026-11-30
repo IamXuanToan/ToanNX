@@ -2,7 +2,6 @@
 
 import {
   Ban,
-  Check,
   ImageIcon,
   Link2,
   Loader2,
@@ -16,6 +15,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cn } from "cn";
 
+import { WorkspaceOptionSelect } from "@/modules/workspace/components/workspace-option/workspace-option-select";
 import { AttachmentImageUploadView } from "@/modules/system/views/attachment/attachment-image-upload-view";
 import { ColorInput } from "@/shares/components/common/color-input";
 import { SelectField } from "@/shares/components/common/select-field";
@@ -43,22 +43,12 @@ import type {
 } from "../../types/page.types";
 import { useQuickAddModal } from "./hooks/use-quick-add-modal";
 
-const BADGE_PRESETS = [
-  { key: "recommended", defaultBg: "#EF4444", defaultText: "#FFFFFF" },
-  { key: "featured", defaultBg: "#F97316", defaultText: "#FFFFFF" },
-  { key: "bestSeller", defaultBg: "#10B981", defaultText: "#FFFFFF" },
-  { key: "sale", defaultBg: "#EF4444", defaultText: "#FFFFFF" },
-  { key: "hotDeal", defaultBg: "#DC2626", defaultText: "#FFFFFF" },
-  { key: "newest", defaultBg: "#3B82F6", defaultText: "#FFFFFF" },
-  { key: "discount50", defaultBg: "#8B5CF6", defaultText: "#FFFFFF" },
-] as const;
-
 const BADGE_COLOR_PRESETS = [
-  { key: "red", bg: "#EF4444", text: "#FFFFFF" },
-  { key: "orange", bg: "#F97316", text: "#FFFFFF" },
-  { key: "green", bg: "#10B981", text: "#FFFFFF" },
-  { key: "blue", bg: "#3B82F6", text: "#FFFFFF" },
-  { key: "purple", bg: "#8B5CF6", text: "#FFFFFF" },
+  { key: "red", bg: "#DC2626", text: "#FFFFFF" },
+  { key: "orange", bg: "#F97316", text: "#0F172A" },
+  { key: "green", bg: "#10B981", text: "#0F172A" },
+  { key: "blue", bg: "#2563EB", text: "#FFFFFF" },
+  { key: "purple", bg: "#7C3AED", text: "#FFFFFF" },
   { key: "black", bg: "#18181B", text: "#FFFFFF" },
   { key: "light", bg: "#F1F5F9", text: "#0F172A" },
 ] as const;
@@ -101,6 +91,8 @@ export function QuickAddModal({
   }
 
   const {
+    itemKind,
+    setItemKind,
     url,
     setUrl,
     loading,
@@ -145,7 +137,9 @@ export function QuickAddModal({
 
   const platformOptions = [
     ...platforms
-      .filter((p) => p.isVisible !== false && p.code)
+      .filter(
+        (p) => p.code !== "custom" && p.code && (p.isVisible !== false || p.code === platform),
+      )
       .map((p) => ({ value: p.code, label: p.name })),
     { value: "custom", label: t("platformCustom") },
   ];
@@ -157,8 +151,8 @@ export function QuickAddModal({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl md:max-w-3xl">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90svh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl md:max-w-3xl">
+        <DialogHeader className="shrink-0 border-b p-4 pr-12">
           <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             {isEditing ? (
               <>
@@ -179,7 +173,19 @@ export function QuickAddModal({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+          <div className="space-y-2">
+            <Label htmlFor="quick-add-kind">{t("kindLabel")}</Label>
+            <SelectField
+              id="quick-add-kind"
+              value={itemKind}
+              onValueChange={(value) => setItemKind(value as typeof itemKind)}
+              options={(["product", "website", "shop"] as const).map((value) => ({
+                value,
+                label: t(`kinds.${value}`),
+              }))}
+            />
+          </div>
           {/* Bộ chuyển đổi chế độ Thêm thường vs Thêm nhanh khi thêm mới */}
           {!isEditing ? (
             <div className="bg-muted/50 border-border flex items-center rounded-xl border p-1">
@@ -189,7 +195,7 @@ export function QuickAddModal({
                 size="sm"
                 onClick={() => setCurrentMode("manual")}
                 className={cn(
-                  "flex-1 gap-1.5 text-xs font-semibold",
+                  "h-10 flex-1 gap-1.5 text-sm font-semibold",
                   currentMode === "manual" && "shadow-xs",
                 )}
               >
@@ -202,7 +208,7 @@ export function QuickAddModal({
                 size="sm"
                 onClick={() => setCurrentMode("quick")}
                 className={cn(
-                  "flex-1 gap-1.5 text-xs font-semibold",
+                  "h-10 flex-1 gap-1.5 text-sm font-semibold",
                   currentMode === "quick" && "shadow-xs",
                 )}
               >
@@ -216,7 +222,7 @@ export function QuickAddModal({
           <div className="border-border bg-muted/20 space-y-2 rounded-xl border p-3.5">
             <Label
               htmlFor="quick-add-url"
-              className="flex items-center gap-1 text-xs font-semibold"
+              className="flex items-center gap-1 text-sm font-semibold"
             >
               <span>{currentMode === "quick" ? t("urlLabel") : t("manualUrlLabel")}</span>
               <span aria-hidden className="text-destructive text-sm leading-none font-medium">
@@ -231,13 +237,13 @@ export function QuickAddModal({
                 }
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                className="h-10 text-xs"
+                className="h-10 text-sm"
               />
               <Button
                 type="button"
                 onClick={handleFetch}
                 disabled={loading || !url.trim()}
-                className="h-9 shrink-0 gap-1.5 px-3 text-xs font-medium"
+                className="h-10 shrink-0 gap-1.5 px-3 text-sm font-medium"
               >
                 {loading ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -253,7 +259,7 @@ export function QuickAddModal({
                 </span>
               </Button>
             </div>
-            <p className="text-muted-foreground text-[11px]">
+            <p className="text-muted-foreground text-xs">
               {currentMode === "quick" ? t("quickUrlHint") : t("manualUrlHint")}
             </p>
           </div>
@@ -264,7 +270,7 @@ export function QuickAddModal({
             <div className="space-y-1.5">
               <Label
                 htmlFor="quick-add-title"
-                className="flex items-center gap-1 text-xs font-medium"
+                className="flex items-center gap-1 text-sm font-medium"
               >
                 <span>{t("titleLabel")}</span>
                 <span aria-hidden className="text-destructive text-sm leading-none font-medium">
@@ -276,7 +282,7 @@ export function QuickAddModal({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder={t("titlePlaceholder")}
-                className="h-9 text-xs font-medium"
+                className="h-10 text-sm font-medium"
               />
             </div>
 
@@ -293,14 +299,14 @@ export function QuickAddModal({
             {/* Hình ảnh sản phẩm (Hỗ trợ URL hoặc Tải từ thư viện) */}
             <div className="border-border bg-muted/20 space-y-3 rounded-xl border p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Label className="text-xs font-semibold">{t("imageSection")}</Label>
+                <Label className="text-sm font-semibold">{t("imageSection")}</Label>
                 <div className="border-border bg-background flex items-center rounded-lg border p-0.5">
                   <Button
                     type="button"
                     size="sm"
                     variant={imageTab === "url" ? "secondary" : "ghost"}
                     onClick={() => setImageTab("url")}
-                    className="h-6.5 gap-1 px-2.5 text-[11px]"
+                    className="h-6.5 gap-1 px-2.5 text-xs"
                   >
                     <Link2 className="size-3" />
                     <span>{t("imageTabUrl")}</span>
@@ -310,7 +316,7 @@ export function QuickAddModal({
                     size="sm"
                     variant={imageTab === "upload" ? "secondary" : "ghost"}
                     onClick={() => setImageTab("upload")}
-                    className="h-6.5 gap-1 px-2.5 text-[11px]"
+                    className="h-6.5 gap-1 px-2.5 text-xs"
                   >
                     <Upload className="size-3" />
                     <span>{t("imageTabUpload")}</span>
@@ -330,7 +336,7 @@ export function QuickAddModal({
                       className="object-cover"
                     />
                   ) : (
-                    <div className="text-muted-foreground flex flex-col items-center justify-center gap-1 p-2 text-center text-[10px]">
+                    <div className="text-muted-foreground flex flex-col items-center justify-center gap-1 p-2 text-center text-xs">
                       <ImageIcon className="size-5 opacity-40" />
                       <span>{t("noImage")}</span>
                     </div>
@@ -345,9 +351,9 @@ export function QuickAddModal({
                         value={imageUrl}
                         onChange={(e) => setImageUrl(e.target.value)}
                         placeholder={t("imageUrlPlaceholder")}
-                        className="h-9 text-xs"
+                        className="h-10 text-sm"
                       />
-                      <p className="text-muted-foreground text-[10px]">{t("imageUrlHint")}</p>
+                      <p className="text-muted-foreground text-xs">{t("imageUrlHint")}</p>
                     </div>
                   ) : (
                     <AttachmentImageUploadView
@@ -363,95 +369,96 @@ export function QuickAddModal({
             </div>
 
             {/* Giá bán & Giá gốc niêm yết */}
-            <div className="border-border bg-muted/20 space-y-3 rounded-xl border p-3.5">
-              <div className="flex items-center justify-between">
-                <Label
-                  htmlFor="quick-add-show-price"
-                  className="cursor-pointer text-xs font-semibold"
-                >
-                  {t("priceConfigTitle")}
-                </Label>
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    id="quick-add-show-price"
-                    checked={showPrice}
-                    onCheckedChange={(checked) => setShowPrice(Boolean(checked))}
-                  />
+            {itemKind === "product" ? (
+              <div className="border-border bg-muted/20 space-y-3 rounded-xl border p-3.5">
+                <div className="flex items-center justify-between">
                   <Label
                     htmlFor="quick-add-show-price"
-                    className="cursor-pointer text-xs font-medium"
+                    className="cursor-pointer text-sm font-semibold"
                   >
-                    {t("showPriceCheckbox")}
+                    {t("priceConfigTitle")}
                   </Label>
-                </div>
-              </div>
-
-              {showPrice ? (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="space-y-1.5 sm:col-span-2">
-                    <Label htmlFor="quick-add-currency">{t("currencyLabel")}</Label>
-                    <SelectField
-                      id="quick-add-currency"
-                      value={currency}
-                      onValueChange={(value) => {
-                        if (value === CURRENCY_CODES.VND || value === CURRENCY_CODES.USD)
-                          setCurrency(value);
-                      }}
-                      options={Object.values(CURRENCY_CODES).map((value) => ({
-                        value,
-                        label: value,
-                      }))}
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="quick-add-show-price"
+                      checked={showPrice}
+                      onCheckedChange={(checked) => setShowPrice(Boolean(checked))}
                     />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="quick-add-price" className="text-xs font-medium">
-                      {t("priceLabel")}
+                    <Label
+                      htmlFor="quick-add-show-price"
+                      className="cursor-pointer text-sm font-medium"
+                    >
+                      {t("showPriceCheckbox")}
                     </Label>
-                    <div className="relative flex items-center">
-                      <NumberInput
-                        id="quick-add-price"
-                        value={price}
-                        min={0}
-                        integer={currency === CURRENCY_CODES.VND}
-                        onChange={(value) => setPrice(String(value))}
-                        placeholder={t("pricePlaceholder")}
-                        className="h-9 pr-8 text-xs font-medium"
-                      />
-                      <span className="text-muted-foreground pointer-events-none absolute right-2.5 text-xs font-semibold">
-                        {CURRENCY_SYMBOLS[currency]}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="quick-add-original-price" className="text-xs font-medium">
-                      {t("originalPriceLabel")}
-                    </Label>
-                    <div className="relative flex items-center">
-                      <NumberInput
-                        id="quick-add-original-price"
-                        value={originalPrice}
-                        min={0}
-                        integer={currency === CURRENCY_CODES.VND}
-                        onChange={(value) => setOriginalPrice(String(value))}
-                        placeholder={t("originalPricePlaceholder")}
-                        className="h-9 pr-8 text-xs font-medium"
-                      />
-                      <span className="text-muted-foreground pointer-events-none absolute right-2.5 text-xs font-semibold">
-                        {CURRENCY_SYMBOLS[currency]}
-                      </span>
-                    </div>
                   </div>
                 </div>
-              ) : (
-                <p className="text-muted-foreground text-xs italic">{t("priceDisabledHint")}</p>
-              )}
-            </div>
 
+                {showPrice ? (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label htmlFor="quick-add-currency">{t("currencyLabel")}</Label>
+                      <SelectField
+                        id="quick-add-currency"
+                        value={currency}
+                        onValueChange={(value) => {
+                          if (value === CURRENCY_CODES.VND || value === CURRENCY_CODES.USD)
+                            setCurrency(value);
+                        }}
+                        options={Object.values(CURRENCY_CODES).map((value) => ({
+                          value,
+                          label: value,
+                        }))}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="quick-add-price" className="text-sm font-medium">
+                        {t("priceLabel")}
+                      </Label>
+                      <div className="relative flex items-center">
+                        <NumberInput
+                          id="quick-add-price"
+                          value={price}
+                          min={0}
+                          integer={currency === CURRENCY_CODES.VND}
+                          onChange={(value) => setPrice(String(value))}
+                          placeholder={t("pricePlaceholder")}
+                          className="h-10 pr-8 text-sm font-medium"
+                        />
+                        <span className="text-muted-foreground pointer-events-none absolute right-2.5 text-sm font-semibold">
+                          {CURRENCY_SYMBOLS[currency]}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="quick-add-original-price" className="text-sm font-medium">
+                        {t("originalPriceLabel")}
+                      </Label>
+                      <div className="relative flex items-center">
+                        <NumberInput
+                          id="quick-add-original-price"
+                          value={originalPrice}
+                          min={0}
+                          integer={currency === CURRENCY_CODES.VND}
+                          onChange={(value) => setOriginalPrice(String(value))}
+                          placeholder={t("originalPricePlaceholder")}
+                          className="h-10 pr-8 text-sm font-medium"
+                        />
+                        <span className="text-muted-foreground pointer-events-none absolute right-2.5 text-sm font-semibold">
+                          {CURRENCY_SYMBOLS[currency]}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm italic">{t("priceDisabledHint")}</p>
+                )}
+              </div>
+            ) : null}
             {/* Danh mục & Nền tảng */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="quick-add-cat" className="text-xs font-medium">
+                <Label htmlFor="quick-add-cat" className="text-sm font-medium">
                   {t("categoryLabel")}
                 </Label>
                 <SelectField
@@ -464,7 +471,7 @@ export function QuickAddModal({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="quick-add-platform" className="text-xs font-medium">
+                <Label htmlFor="quick-add-platform" className="text-sm font-medium">
                   {t("platformLabel")}
                 </Label>
                 <SelectField
@@ -481,14 +488,14 @@ export function QuickAddModal({
             <div className="border-border bg-muted/20 space-y-3 rounded-xl border p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <Label className="text-xs font-semibold">{t("badgeLabel")}</Label>
-                  <p className="text-muted-foreground text-[11px]">{t("badgeHint")}</p>
+                  <Label className="text-sm font-semibold">{t("badgeLabel")}</Label>
+                  <p className="text-muted-foreground text-xs">{t("badgeHint")}</p>
                 </div>
                 {badgeText.trim() ? (
                   <div className="flex items-center gap-1.5">
-                    <span className="text-muted-foreground text-[10px]">{t("preview")}</span>
+                    <span className="text-muted-foreground text-xs">{t("preview")}</span>
                     <span
-                      className="inline-flex h-6.5 shrink-0 items-center justify-center rounded-md px-2.5 text-[11px] font-bold shadow-2xs transition-all"
+                      className="inline-flex h-6.5 shrink-0 items-center justify-center rounded-md px-2.5 text-xs font-bold shadow-2xs transition-all"
                       style={{
                         backgroundColor: badgeBgColor,
                         color: badgeTextColor,
@@ -511,67 +518,38 @@ export function QuickAddModal({
                 placeholder={t("customBadgePlaceholder")}
               />
 
-              {/* Danh sách các nút nhãn có sẵn */}
+              <Label htmlFor="quick-add-badge-catalog">{t("badgeCatalog")}</Label>
+              <WorkspaceOptionSelect
+                id="quick-add-badge-catalog"
+                kind="PAGE_BADGE"
+                label={t("badgeCatalog")}
+                legacyValue={badgeText}
+                nameMaxLength={40}
+                onSelectionChange={(_entry, text) => setBadgeText(text)}
+              />
+              {/* Bỏ nhãn khỏi sản phẩm đang biên tập. */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <Button
                   type="button"
                   size="sm"
                   variant={!badgeText.trim() ? "secondary" : "outline"}
+                  aria-pressed={!badgeText.trim()}
                   onClick={() => setBadgeText("")}
                   className={cn(
-                    "h-7 gap-1 rounded-full px-3 text-xs font-medium transition-all",
+                    "h-10 gap-1 rounded-full px-3 text-sm font-medium transition-all",
                     !badgeText.trim() && "border-primary/40 bg-muted font-semibold",
                   )}
                 >
                   <Ban className="size-3" />
                   <span>{t("noBadge")}</span>
                 </Button>
-
-                {BADGE_PRESETS.map((preset) => {
-                  const presetLabel = t(`badgePresets.${preset.key}`);
-                  const isSelected = badgeText === presetLabel;
-                  return (
-                    <Button
-                      key={preset.key}
-                      type="button"
-                      size="sm"
-                      variant={isSelected ? "default" : "outline"}
-                      onClick={() => {
-                        if (isSelected) {
-                          setBadgeText("");
-                        } else {
-                          setBadgeText(presetLabel);
-                          if (!badgeText) {
-                            setBadgeBgColor(preset.defaultBg);
-                            setBadgeTextColor(preset.defaultText);
-                          }
-                        }
-                      }}
-                      className={cn(
-                        "h-7 gap-1 rounded-full px-3 text-xs font-medium transition-all",
-                        isSelected && "ring-primary font-bold ring-2 ring-offset-1",
-                      )}
-                      style={
-                        isSelected
-                          ? {
-                              backgroundColor: badgeBgColor,
-                              color: badgeTextColor,
-                            }
-                          : undefined
-                      }
-                    >
-                      {isSelected ? <Check className="size-3" /> : null}
-                      <span>{presetLabel}</span>
-                    </Button>
-                  );
-                })}
               </div>
 
               {/* Tùy chỉnh màu sắc riêng cho Nhãn nổi bật (Màu nền & Màu chữ) */}
               {badgeText.trim() ? (
                 <div className="border-border/60 space-y-3 border-t pt-3">
                   <div className="space-y-1.5">
-                    <span className="text-muted-foreground block text-[11px] font-medium">
+                    <span className="text-muted-foreground block text-xs font-medium">
                       {t("paletteFor", { badge: badgeText })}
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -591,7 +569,7 @@ export function QuickAddModal({
                               setBadgeTextColor(p.text);
                             }}
                             className={cn(
-                              "h-7 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all",
+                              "h-10 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all",
                               isSelected
                                 ? "ring-primary ring-2 ring-offset-1"
                                 : "opacity-85 hover:opacity-100",
@@ -611,16 +589,16 @@ export function QuickAddModal({
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <Label className="text-[11px] font-medium">{t("badgeBgColor")}</Label>
+                      <Label className="text-xs font-medium">{t("badgeBgColor")}</Label>
                       <ColorInput
                         value={badgeBgColor}
-                        defaultColor="#EF4444"
+                        defaultColor="#DC2626"
                         pickerLabel={t("pickBadgeBg")}
                         onChange={setBadgeBgColor}
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-[11px] font-medium">{t("badgeTextColor")}</Label>
+                      <Label className="text-xs font-medium">{t("badgeTextColor")}</Label>
                       <ColorInput
                         value={badgeTextColor}
                         defaultColor="#FFFFFF"
@@ -660,15 +638,15 @@ export function QuickAddModal({
           </div>
         </div>
 
-        <DialogFooter className="gap-2 sm:justify-end">
-          <Button type="button" variant="outline" onClick={onClose} className="h-9 text-xs">
+        <DialogFooter className="mx-0 mb-0 shrink-0 gap-2 sm:justify-end">
+          <Button type="button" variant="outline" onClick={onClose} className="h-10 text-sm">
             {t("cancel")}
           </Button>
           <Button
             type="button"
             disabled={!title.trim()}
             onClick={handleConfirm}
-            className="h-9 text-xs font-semibold"
+            className="h-10 text-sm font-semibold"
           >
             {isEditing ? t("save") : t("confirm")}
           </Button>

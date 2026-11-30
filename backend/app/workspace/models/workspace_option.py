@@ -1,4 +1,4 @@
-"""Model danh mục cá nhân do người dùng quản lý tại ô chọn."""
+"""Model danh mục dùng chung do người dùng quản lý tại ô chọn."""
 
 from django.conf import settings
 from django.db import models
@@ -9,7 +9,7 @@ from app.core.tracking.journal_tracker import JournalTracker
 
 
 class WorkspaceOption(JournalTracker, CoreModel):
-    """Danh mục riêng theo owner, giữ ngữ nghĩa cũ cho tài nguyên tham chiếu."""
+    """Danh mục dùng chung; owner ghi nhận nguồn tạo và giữ dữ liệu cũ."""
 
     class Kind(models.TextChoices):
         """Nhóm ô chọn sử dụng danh mục."""
@@ -22,6 +22,7 @@ class WorkspaceOption(JournalTracker, CoreModel):
         ASSET_PURCHASE_CHANNEL = "ASSET_PURCHASE_CHANNEL", "Kênh mua"
         ASSET_WARRANTY_TYPE = "ASSET_WARRANTY_TYPE", "Loại bảo hành"
         VAULT_CATEGORY = "VAULT_CATEGORY", "Phân loại két sắt"
+        PAGE_BADGE = "PAGE_BADGE", "Nhãn sản phẩm"
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,

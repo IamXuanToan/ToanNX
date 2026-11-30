@@ -76,6 +76,19 @@ export function isValidPlatformRegex(pattern: string): boolean {
   }
 }
 
+/** Dùng website chính khi chủ trang không khai báo quy tắc riêng. */
+export function getAffiliatePlatformPattern(platform: AffiliatePlatformConfig): string {
+  if (platform.urlPattern.trim()) return platform.urlPattern.trim();
+  try {
+    const url = new URL(platform.websiteUrl ?? "");
+    if (!["http:", "https:"].includes(url.protocol)) return "";
+    const hostname = url.hostname.replace(/^www\./i, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return "^https?://(?:www\\.)?" + hostname + "(?::\\d+)?(?:[/?#]|$)";
+  } catch {
+    return "";
+  }
+}
+
 /** Khớp URL với danh sách nơi bán (regex hoặc danh sách domain phân cách dấu phẩy) của chính trang đó. */
 export function matchAffiliatePlatformByUrl(
   url: string,
@@ -86,7 +99,7 @@ export function matchAffiliatePlatformByUrl(
 
   for (const plat of platforms) {
     const code = plat.code.trim();
-    const pattern = plat.urlPattern.trim();
+    const pattern = getAffiliatePlatformPattern(plat);
     if (!code || !pattern || plat.isVisible === false) continue;
 
     try {

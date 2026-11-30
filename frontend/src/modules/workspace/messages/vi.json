@@ -664,7 +664,8 @@
       "ASSET_STATUS": "Trạng thái thiết bị",
       "ASSET_PURCHASE_CHANNEL": "Kênh mua",
       "ASSET_WARRANTY_TYPE": "Loại bảo hành",
-      "VAULT_CATEGORY": "Phân loại két sắt"
+      "VAULT_CATEGORY": "Phân loại két sắt",
+      "PAGE_BADGE": "Nhãn sản phẩm"
     }
   }
 }

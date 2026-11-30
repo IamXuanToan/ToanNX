@@ -27,3 +27,16 @@ def test_create_validation_and_permissions(user: Any, client: Any, login: Any) -
     assert full.status_code == 201
     assert full.json()["data"]["is_active"] is False
     assert api.post(URL, {**EXTRA, "name": "danh mục mới"}, format="json").status_code == 409
+
+
+def test_page_badge_name_limit(user: Any, login: Any, client: Any) -> None:
+    """Nhãn dùng cùng quyền CRUD, giới hạn khớp nội dung sản phẩm 40 ký tự."""
+    payload = {"kind": "PAGE_BADGE", "name": "Nhãn mới"}
+    assert client.post(URL, payload, format="json").status_code == 401
+    assert login(user).post(URL, payload, format="json").status_code == 403
+    grant(user, P.CREATE)
+    api = login(user)
+    assert api.post(URL, {**payload, "name": "N" * 41}, format="json").status_code == 400
+    response = api.post(URL, {**payload, "name": "  " + "N" * 40 + "  "}, format="json")
+    assert response.status_code == 201
+    assert response.json()["data"]["name"] == "N" * 40

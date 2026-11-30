@@ -56,6 +56,8 @@ export type AffiliateButtonConfig = {
 export type AffiliateItem = {
   id: string;
   displayMode: "product" | "link";
+  /** Kiểu liên kết; dữ liệu cũ displayMode=link mặc định là website. */
+  linkType?: "website" | "shop";
   title: string;
   rawTitle?: string;
   description?: string;
@@ -97,6 +99,12 @@ export type AffiliatePlatformConfig = {
   sortOrder: number;
   isVisible: boolean;
 };
+
+/** Nháp đầy đủ của nền tảng/website trong form trang. */
+export type AffiliatePlatformDraft = Pick<
+  AffiliatePlatformConfig,
+  "name" | "code" | "urlPattern" | "color" | "websiteUrl" | "iconUrl"
+>;
 
 /** Toàn bộ cấu hình nội dung trang Affiliate. */
 export type AffiliateContentConfig = {

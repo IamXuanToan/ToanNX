@@ -15780,6 +15780,7 @@ export interface components {
      *     * `ASSET_PURCHASE_CHANNEL` - Kênh mua
      *     * `ASSET_WARRANTY_TYPE` - Loại bảo hành
      *     * `VAULT_CATEGORY` - Phân loại két sắt
+     *     * `PAGE_BADGE` - Nhãn sản phẩm
      * @enum {string}
      */
     WorkspaceOptionKindEnum:
@@ -15790,7 +15791,8 @@ export interface components {
       | "ASSET_STATUS"
       | "ASSET_PURCHASE_CHANNEL"
       | "ASSET_WARRANTY_TYPE"
-      | "VAULT_CATEGORY";
+      | "VAULT_CATEGORY"
+      | "PAGE_BADGE";
     /** @description Thông tin danh mục cá nhân, không chứa dữ liệu nhạy cảm. */
     WorkspaceOptionResponse: {
       /**
@@ -15832,6 +15834,7 @@ export interface components {
        *     * `ASSET_PURCHASE_CHANNEL` - Kênh mua
        *     * `ASSET_WARRANTY_TYPE` - Loại bảo hành
        *     * `VAULT_CATEGORY` - Phân loại két sắt
+       *     * `PAGE_BADGE` - Nhãn sản phẩm
        */
       readonly kind: components["schemas"]["WorkspaceOptionKindEnum"];
       /**
@@ -30083,6 +30086,7 @@ export interface operations {
          *     * `ASSET_PURCHASE_CHANNEL` - Kênh mua
          *     * `ASSET_WARRANTY_TYPE` - Loại bảo hành
          *     * `VAULT_CATEGORY` - Phân loại két sắt
+         *     * `PAGE_BADGE` - Nhãn sản phẩm
          */
         kind?: (
           | "ASSET_BRAND"
@@ -30090,6 +30094,7 @@ export interface operations {
           | "ASSET_PURCHASE_CHANNEL"
           | "ASSET_STATUS"
           | "ASSET_WARRANTY_TYPE"
+          | "PAGE_BADGE"
           | "PAYMENT_METHOD"
           | "SUBSCRIPTION_CATEGORY"
           | "VAULT_CATEGORY"
@@ -30270,6 +30275,7 @@ export interface operations {
          *     * `ASSET_PURCHASE_CHANNEL` - Kênh mua
          *     * `ASSET_WARRANTY_TYPE` - Loại bảo hành
          *     * `VAULT_CATEGORY` - Phân loại két sắt
+         *     * `PAGE_BADGE` - Nhãn sản phẩm
          */
         kind?: (
           | "ASSET_BRAND"
@@ -30277,6 +30283,7 @@ export interface operations {
           | "ASSET_PURCHASE_CHANNEL"
           | "ASSET_STATUS"
           | "ASSET_WARRANTY_TYPE"
+          | "PAGE_BADGE"
           | "PAYMENT_METHOD"
           | "SUBSCRIPTION_CATEGORY"
           | "VAULT_CATEGORY"

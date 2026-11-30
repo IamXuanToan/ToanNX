@@ -28,3 +28,15 @@ def test_list_shared_catalog(user: Any, login: Any, client: Any) -> None:
     assert {row["id"] for row in data["data"]} == {str(own.pk), str(foreign.pk)}
     grant(user, P.MANAGE_ALL)
     assert str(foreign.pk) in {row["id"] for row in login(user).get(URL).json()["data"]}
+
+
+def test_list_only_page_badges_from_shared_catalog(user: Any, login: Any) -> None:
+    """Lọc đúng nhóm nhãn, gồm mẫu do người khác tạo, không ghép danh mục nhóm khác."""
+    entry = WorkspaceOption.objects.create(
+        owner=cast(User, UserFactory()), kind="PAGE_BADGE", name="Nhãn chung"
+    )
+    WorkspaceOption.objects.create(owner=user, name="Nhóm khác", **EXTRA)
+    grant(user, P.READ)
+    response = login(user).get(URL, {"kind": "PAGE_BADGE"})
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()["data"]] == [str(entry.pk)]

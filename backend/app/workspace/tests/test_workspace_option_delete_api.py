@@ -30,3 +30,17 @@ def test_delete_permissions_for_shared_catalog(user: Any, login: Any, client: An
     assert own.deleted_at is not None
     grant(user, P.MANAGE_ALL)
     assert login(user).delete(f"{URL}/{other.pk}").status_code == 404
+
+
+def test_delete_shared_page_badge(user: Any, login: Any, client: Any) -> None:
+    """Nhãn mẫu dùng chung xóa mềm theo quyền; không giới hạn người tạo."""
+    entry = WorkspaceOption.objects.create(
+        owner=cast(User, UserFactory()), kind="PAGE_BADGE", name="Mẫu cần xóa"
+    )
+    url = f"{URL}/{entry.pk}"
+    assert client.delete(url).status_code == 401
+    assert login(user).delete(url).status_code == 403
+    grant(user, P.DELETE)
+    assert login(user).delete(url).status_code == 204
+    entry.refresh_from_db()
+    assert entry.deleted_at is not None

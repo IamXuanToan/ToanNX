@@ -1,5 +1,12 @@
 # Module Workspace (`workspace`)
 
+`WorkspaceOption` bổ sung nhóm `PAGE_BADGE` cho nhãn gợi ý ở trang sản phẩm: 7 mẫu DB qua migration
+`0022_page_badge_catalog`, dùng quyền CRUD danh mục hiện có, chia sẻ cho mọi người dùng có quyền.
+API create/update giới hạn riêng tên nhóm này tối đa 40 ký tự; semantic code để trống. Seed có ID ổn định
+và không hồi sinh mẫu đã sửa/xóa. Nhãn trên sản phẩm lưu bản chụp chữ/màu, không có FK tới danh mục,
+nên xóa mẫu không sửa nội dung trang của người khác. Metadata enum của tool/schema lấy từ model;
+hướng dẫn biên tập nằm trong tri thức `client_portal/trang-ca-nhan-duong-dan-giua.md`.
+
 Trợ lý cá nhân toàn diện trong Client Portal (`/ca-nhan` · `/en/portal`) và Quản trị Chatbot AI & Lịch bản tin dùng chung trong Admin (`/quan-tri/he-thong/tro-ly-ai`): theo dõi Thiết bị & Bảo hành/Sửa chữa, Dịch vụ định kỳ & Lịch sử thanh toán gia hạn, Két sắt bí mật mã hóa AES-256, Nhắc việc cá nhân (kèm mốc ngày nhắc trước), Lịch tổng hợp 6 nguồn (kèm Tiền vào & Donate), Bản tin Digest tự động (mọi kênh thông báo Website/Telegram/Email cấu hình tập trung tại **Hồ sơ → Thông báo**) và Chatbot AI 1 luồng Web + Telegram (OpenAI-compatible `xKiro`).
 
 - BE: `backend/app/workspace/` · FE: `frontend/src/modules/workspace/`

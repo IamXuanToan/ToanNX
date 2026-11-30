@@ -31,3 +31,19 @@ def test_update_permissions_for_shared_catalog(user: Any, login: Any, client: An
     assert api.patch(f"{URL}/{other.pk}", {"name": "Sửa danh mục chung"}, format="json").status_code == 200
     grant(user, P.MANAGE_ALL)
     assert login(user).patch(f"{URL}/{other.pk}", {"name": "Admin sửa"}, format="json").status_code == 200
+
+
+def test_update_shared_page_badge(user: Any, login: Any) -> None:
+    """Người có quyền sửa được nhãn người khác tạo và không vượt giới hạn 40 ký tự."""
+    entry = WorkspaceOption.objects.create(
+        owner=cast(User, UserFactory()), kind="PAGE_BADGE", name="Khuyên dùng"
+    )
+    grant(user, P.UPDATE)
+    api = login(user)
+    url = f"{URL}/{entry.pk}"
+    assert api.patch(url, {"name": "A" * 41}, format="json").status_code == 400
+    entry.refresh_from_db()
+    assert entry.name == "Khuyên dùng"
+    assert api.patch(url, {"name": "Nhãn đã sửa"}, format="json").status_code == 200
+    entry.refresh_from_db()
+    assert entry.name == "Nhãn đã sửa"
