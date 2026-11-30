@@ -13,6 +13,7 @@ import {
 
 import { FormPageActionsContext } from "./hooks/use-form-page-header";
 import { useFormDialog } from "./hooks/use-form-dialog";
+import { FormActionsHiddenContext } from "./form-actions-hidden-context";
 
 /**
  * Dialog chứa **đúng form đầy đủ** của một tài nguyên (cùng component form với trang riêng), dùng để
@@ -65,7 +66,11 @@ export function FormDialog({
             fixedHeight ? "overflow-hidden" : "overflow-y-auto",
           )}
         >
-          <FormPageActionsContext.Provider value={slot}>{children}</FormPageActionsContext.Provider>
+          <FormActionsHiddenContext.Provider value={false}>
+            <FormPageActionsContext.Provider value={slot}>
+              {children}
+            </FormPageActionsContext.Provider>
+          </FormActionsHiddenContext.Provider>
         </div>
         <div
           ref={setSlot}

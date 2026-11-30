@@ -40,9 +40,13 @@ khi hoàn thành tự sinh lần kế tiếp (giữ nguyên chủ đề).
 - Xóa: `delete_personal_record` với `resource_type="reminder"`, luôn xác nhận 2 bước.
 
 ## Nhập âm lịch hoặc dương lịch
-Form có lựa chọn `SOLAR`/`LUNAR`. Khi chọn âm lịch nhập ngày, tháng, năm âm và đánh dấu tháng nhuận nếu chọn lần nhuận; luôn xem được ngày dương tương ứng UTC+7. Backend dùng thư viện `lunar-vn` chạy nội bộ, không gọi API lịch ngoài, không tự viết công thức thiên văn. Hỗ trợ ngày dương 1900–2100; ngày âm chuyển sang ngoài khoảng này sẽ báo lỗi nhập liệu.
-Lặp tháng/năm tính cả tháng thường và tháng nhuận cùng số, có thể nhắc hai lần trong năm nhuận. Không cần chọn chính sách chỉ lặp tháng nhuận. Ngày 30 thiếu thì mặc định nhắc ngày cuối tháng và giữ ngày 30 cho kỳ sau. Hoàn thành việc mới sinh kỳ kế tiếp theo luồng hiện có.
-Công cụ nhận `calendar_type`, `lunar_day`, `lunar_month`, `lunar_year`, `lunar_is_leap_month`; không hỏi chính sách ngày thiếu/tháng nhuận. Không suy ngày âm theo lịch Trung Quốc UTC+8.
-Chủ đề chọn trong form có một icon `+` mở một màn thêm/sửa và danh sách; trong danh sách có Sửa/Xóa từng dòng, chủ đề mặc định cũng sửa/xóa theo quyền tương ứng. Tạo xong tự chọn chủ đề mới.
 
-Danh mục shortcode là danh mục dùng chung toàn hệ thống, ai có quyền CRUD tương ứng thì thao tác, không chia phạm vi cá nhân/hệ thống. Các bản ghi nghiệp vụ gắn danh mục vẫn riêng theo owner. Ô thêm/sửa và nút chung một hàng khi đủ chỗ; lưu xong giữ popup và focus về ô tên.
+Ngày và tháng âm chọn trong danh sách cố định, không gõ số tự do. Các mốc thông báo trước nằm thành chip trong cùng ô: Enter hoặc dấu phẩy để thêm, dán danh sách để thêm nhiều mốc, × để bỏ; không cần nút Thêm riêng.
+Form có lựa chọn `SOLAR`/`LUNAR`, không có nút tháng nhuận. Âm lịch lặp hàng tháng chỉ nhập ngày (ngày rằm là ngày 15), hàng năm nhập ngày/tháng, không lặp nhập đủ ngày/tháng/năm. Kỳ đầu tính từ ngày tham chiếu và tự xác định tháng/năm; luôn xem được ngày dương tương ứng UTC+7. Backend dùng thư viện `lunar-vn` chạy nội bộ, không gọi API lịch ngoài, không tự viết công thức thiên văn. Hỗ trợ ngày dương 1900–2100; ngày âm chuyển sang ngoài khoảng này sẽ báo lỗi nhập liệu.
+Lặp tháng/năm tính cả tháng thường và tháng nhuận cùng số, có thể nhắc hai lần trong năm nhuận. Không cần chọn chính sách chỉ lặp tháng nhuận. Ngày 30 thiếu thì mặc định nhắc ngày cuối tháng và giữ ngày 30 cho kỳ sau. Hoàn thành việc mới sinh kỳ kế tiếp theo luồng hiện có.
+Công cụ nhận `calendar_type`, `lunar_day`, `lunar_month`, `lunar_year`; không hỏi tháng nhuận hay chính sách ngày thiếu/tháng nhuận. `lunar_is_leap_month` chỉ giữ để tương thích dữ liệu nội bộ. Không suy ngày âm theo lịch Trung Quốc UTC+8.
+Chủ đề chọn trong form có một icon `+` mở một màn thêm/sửa và danh sách; trong danh sách có Sửa/Xóa từng dòng. Bấm Sửa thì nhập tên/màu ngay tại dòng đó; bút/thùng rác đổi thành ✓ Lưu và × Hủy. Enter lưu, Escape hủy nháp; lỗi giữ nháp tại dòng, lưu/hủy vẫn giữ popup mở. Các chủ đề mặc định cũng sửa/xóa theo quyền tương ứng. Tạo xong tự chọn chủ đề mới.
+
+Danh mục shortcode là danh mục dùng chung toàn hệ thống, ai có quyền CRUD tương ứng thì thao tác, không chia phạm vi cá nhân/hệ thống. Các bản ghi nghiệp vụ gắn danh mục vẫn riêng theo owner. Ô thêm/sửa và nút chung một hàng khi đủ chỗ; thêm xong focus về ô tên; lưu/hủy sửa trả focus nút Sửa của dòng, giữ popup mở.
+
+Mỗi nhắc việc chọn tối đa 12 mốc ngày thông báo trước, mỗi mốc 1–365 ngày. Form báo lỗi ngay khi vượt giới hạn, không gửi request lưu sai.

@@ -67,7 +67,8 @@ export function usePagePathSelect(
     onSaved: (entry: PagePath) => {
       setIsSaving(false);
       if (dialog === "create" || editing?.id === value) onChange(entry.id);
-      setDialog(null);
+      setEditing(undefined);
+      setDialog("create");
     },
   };
 }

@@ -43,3 +43,18 @@ def test_permission_and_validation(user: Any, client: Any, login: Any) -> None:
         ).status_code
         == 400
     )
+
+
+def test_monthly_full_moon_without_month_year_or_leap_choice(user: Any, login: Any) -> None:
+    """Form chỉ cần ngày 15; API tự tìm rằm tháng nhuận sau kỳ thường đã qua."""
+    grant(user, ReminderPermission.CREATE)
+    response = login(user).get(
+        URL,
+        {"calendar_type": "LUNAR", "lunar_day": 15, "recurrence": "MONTHLY", "due_date": "2023-03-07"},
+    )
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["due_date"] == "2023-04-05"
+    assert data["lunar_month"] == 2
+    assert data["lunar_year"] == 2023
+    assert data["lunar_is_leap_month"] is True

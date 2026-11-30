@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 
 import type { Attachment } from "@/modules/system/types/attachment.types";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
@@ -20,7 +19,6 @@ import type { Subscription } from "../../../types/subscription.types";
 
 /** @param subscription - Dịch vụ cần gia hạn. @returns State form modal Gia hạn. */
 export function useSubscriptionRenewDialog(subscription: Subscription, onSuccessClose: () => void) {
-  const t = useTranslations("workspace.subscriptions");
   const tValidation = useTranslations("workspace.validation");
   const renew = useRenewSubscription(subscription.id);
   const errorMessage = useApiErrorMessage();
@@ -51,7 +49,7 @@ export function useSubscriptionRenewDialog(subscription: Subscription, onSuccess
         note: values.note,
         advanceFrom: values.advanceFrom,
       });
-      toast.success(t("renewSuccess"));
+
       onSuccessClose();
     } catch (error) {
       const fields = isApiError(error) ? error.fieldErrors() : {};

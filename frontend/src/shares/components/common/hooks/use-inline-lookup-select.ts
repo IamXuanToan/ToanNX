@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
+import { keysToCamel } from "@/shares/lib/api/case-conversion";
 
 import type { InlineLookupEntry, InlineLookupSelectProps } from "../inline-lookup-select.types";
 
@@ -31,6 +32,7 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
   const [defaultManageUrl, setDefaultManageUrl] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const open = (next: NonNullable<typeof mode>, target?: InlineLookupEntry) => {
     const entry = next === "create" ? null : (target ?? props.selected);
     setEditingEntry(entry ?? null);
@@ -41,8 +43,9 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
     setDefaultManageUrl(entry?.defaultManageUrl ?? "");
     setIsActive(entry?.isActive ?? true);
     setError("");
+    setFieldErrors({});
     setMode(next);
-    focusName();
+    if (!editingEntry) focusName();
   };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -54,20 +57,25 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
     )
       return;
     if (!name.trim()) {
-      setError(t("nameRequired"));
+      setFieldErrors({ name: t("nameRequired") });
       return;
     }
     setPending(true);
     setError("");
+    setFieldErrors({});
     try {
       const entry = await props.onSave(
-        { name: name.trim(), isActive: true, semanticCode, defaultManageUrl },
+        { name: name.trim(), isActive, semanticCode, defaultManageUrl },
         mode === "edit" ? editingEntry?.id : undefined,
       );
       props.onSaved(entry, mode === "edit" ? editingEntry?.id : undefined);
       open("create");
     } catch (failure) {
-      setError(errorMessage(failure));
+      const fields = isApiError(failure)
+        ? keysToCamel<Record<string, string>>(failure.fieldErrors())
+        : {};
+      setFieldErrors(fields);
+      if (!fields.name && !fields.defaultManageUrl) setError(errorMessage(failure));
     } finally {
       setPending(false);
     }
@@ -93,6 +101,7 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
     }
   };
   return {
+    editingEntry,
     nameInputRef,
     replacementId,
     setReplacementId,
@@ -119,6 +128,7 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
     isActive,
     setIsActive,
     error,
+    fieldErrors,
     open,
     submit,
     remove,

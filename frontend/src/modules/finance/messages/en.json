@@ -182,6 +182,10 @@
       "source": "Source"
     },
     "rateUnavailable": "No rate for this day, enter it manually.",
+    "rateLoading": "Loading exchange rate…",
+    "taxLoading": "Loading withholding history…",
+    "taxUnavailable": "Withholding history is unavailable. Try again or enter it from your statement.",
+    "previewHint": "This is a preview. Final amounts are calculated and saved when you confirm.",
     "rateDate": "on {date}",
     "notWithheld": "Not withheld",
     "noTaxEntry": "The platform has no tax entry for this date.",

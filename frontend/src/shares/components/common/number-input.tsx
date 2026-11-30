@@ -10,6 +10,8 @@ export type NumberInputProps = Omit<
 > & {
   value?: number | string | null;
   onChange?: (value: number | "") => void;
+  /** Giữ nguyên chuỗi thập phân cho tiền/tỷ giá, không chuyển qua float. */
+  onStringChange?: (value: string) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -19,6 +21,7 @@ export type NumberInputProps = Omit<
 export function NumberInput({
   value,
   onChange,
+  onStringChange,
   min,
   max,
   step = 1,
@@ -47,20 +50,27 @@ export function NumberInput({
       placeholder={placeholder ?? (integer ? t("placeholderInteger") : t("placeholder"))}
       className={cn("tabular-nums", className)}
       onValueChange={(values, source) => {
-        if (source.source === "event") onChange?.(values.floatValue ?? "");
+        if (source.source === "event") {
+          if (onStringChange) onStringChange(values.value);
+          else onChange?.(values.floatValue ?? "");
+        }
       }}
       onBlur={(event) => {
         if (value !== null && value !== undefined && value !== "") {
           const number = Number(value);
           if (Number.isFinite(number)) {
             const next = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, number));
-            if (next !== number) onChange?.(next);
+            if (next !== number) {
+              if (onStringChange) onStringChange(String(next));
+              else onChange?.(next);
+            }
           }
         }
         onBlur?.(event);
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
+        if (onStringChange) return;
         if (event.defaultPrevented || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
         event.preventDefault();
         const number = Number(value || 0) + (event.key === "ArrowUp" ? step : -step);

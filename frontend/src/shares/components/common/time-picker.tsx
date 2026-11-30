@@ -22,6 +22,7 @@ import { TimePickerPopover } from "./time-picker-popover";
  * @returns Ô chọn giờ gọn.
  */
 export function TimePicker({
+  id,
   value,
   onChange,
   disabled,
@@ -30,6 +31,7 @@ export function TimePicker({
   placeholder,
   className,
 }: {
+  id?: string;
   value?: string | null;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -52,6 +54,7 @@ export function TimePicker({
       )}
     >
       <TimePickerPopover
+        id={id}
         inline
         hour={hour}
         minute={minute}

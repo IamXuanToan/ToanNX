@@ -31,19 +31,28 @@ export function useSubscriptionProviderSelect(
   const entries = [...(query.data ?? [])];
   if (props.currentReference && !entries.some((entry) => entry.id === props.currentReference!.id))
     entries.push(props.currentReference);
-  const selected = entries.find((entry) => entry.id === props.referenceId);
+  const selected = entries.find((entry) =>
+    props.referenceId
+      ? entry.id === props.referenceId
+      : props.legacyValue !== "" && entry.name === props.legacyValue,
+  );
   const legacyOptions = props.legacyOptions ?? [];
   const fallbackOptions = legacyOptions.map((option) => ({
     ...option,
     value: `legacy:${option.value}`,
   }));
-  if (!legacyOptions.some((option) => option.value === props.legacyValue))
+  if (
+    props.legacyValue &&
+    !selected &&
+    !legacyOptions.some((option) => option.value === props.legacyValue)
+  )
     fallbackOptions.push({ value: `legacy:${props.legacyValue}`, label: props.legacyValue || "—" });
   const options = [
     ...fallbackOptions,
     ...entries.map((entry) => ({
       value: `ref:${entry.id}`,
       label: entry.name,
+      description: entry.defaultManageUrl,
       disabled: !entry.isActive && entry.id !== props.referenceId,
     })),
   ];
@@ -55,7 +64,7 @@ export function useSubscriptionProviderSelect(
     id: props.id,
     nameMaxLength: 150,
     label: props.label,
-    value: props.referenceId ? `ref:${props.referenceId}` : `legacy:${props.legacyValue}`,
+    value: selected ? `ref:${selected.id}` : props.legacyValue ? `legacy:${props.legacyValue}` : "",
     options,
     selected,
     entries,

@@ -29,6 +29,7 @@ class SubscriptionCreateValidateSerializer(CoreValidateSerializer):
     )
     custom_cycle_days = serializers.IntegerField(
         min_value=1,
+        max_value=3650,
         required=False,
         allow_null=True,
         default=None,
@@ -61,10 +62,12 @@ class SubscriptionCreateValidateSerializer(CoreValidateSerializer):
     )
     renew_date = serializers.DateField(help_text="Ngày gia hạn tiếp theo (YYYY-MM-DD).")
     auto_renew = serializers.BooleanField(
-        required=False, default=False, help_text="Tự động trừ tiền qua thẻ/ví."
+        required=False,
+        default=False,
+        help_text="Ghi nhận tự động gia hạn tại nhà cung cấp; ứng dụng không tự thanh toán.",
     )
     payment_method = serializers.CharField(
-        max_length=150, required=False, allow_blank=True, default="", help_text="Phương thức thanh toán."
+        max_length=150, required=False, allow_blank=True, help_text="Phương thức thanh toán."
     )
     manage_url = serializers.URLField(
         max_length=2048,
@@ -87,4 +90,7 @@ class SubscriptionCreateValidateSerializer(CoreValidateSerializer):
     )
     category_ref_id = serializers.UUIDField(
         required=False, allow_null=True, help_text="ID danh mục category của chủ sở hữu."
+    )
+    payment_method_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục phương thức thanh toán dùng chung."
     )

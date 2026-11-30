@@ -18,9 +18,9 @@ import { SelectField } from "./select-field";
 /** Ô chọn có nút CRUD tại chỗ, dùng đúng quyền của danh mục độc lập với form cha. */
 export function InlineLookupSelect(props: InlineLookupSelectProps) {
   const t = useTranslations("common.inlineLookup");
-  const ta = useTranslations("common.actions");
   const {
     mode,
+    editingEntry,
     pending,
     setMode,
     open,
@@ -32,6 +32,7 @@ export function InlineLookupSelect(props: InlineLookupSelectProps) {
     defaultManageUrl,
     setDefaultManageUrl,
     error,
+    fieldErrors,
     deleting,
     setDeleting,
     deleteEntry,
@@ -47,6 +48,7 @@ export function InlineLookupSelect(props: InlineLookupSelectProps) {
         <div className="min-w-32 flex-1">
           <SelectField
             id={props.id}
+            placeholder={props.placeholder}
             value={props.value}
             onValueChange={props.onValueChange}
             options={props.options}
@@ -58,6 +60,7 @@ export function InlineLookupSelect(props: InlineLookupSelectProps) {
         <InlineLookupManager
           label={props.label}
           open={mode !== null}
+          editingId={mode === "edit" ? editingEntry?.id : undefined}
           onOpenChange={(open) => {
             if (!open && !pending) setMode(null);
           }}
@@ -82,7 +85,7 @@ export function InlineLookupSelect(props: InlineLookupSelectProps) {
           <Form
             onSubmit={(event) => void submit(event)}
             className={cn(
-              "grid items-end gap-3",
+              "grid items-start gap-3",
               props.showManageUrl
                 ? "sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
                 : "sm:grid-cols-[minmax(0,1fr)_auto]",
@@ -100,7 +103,18 @@ export function InlineLookupSelect(props: InlineLookupSelectProps) {
                 onChange={(event) => setName(event.target.value)}
                 autoComplete="off"
                 autoFocus
+                aria-invalid={Boolean(fieldErrors.name)}
+                aria-describedby={fieldErrors.name ? `${props.id}-lookup-name-error` : undefined}
               />
+              {fieldErrors.name ? (
+                <p
+                  id={`${props.id}-lookup-name-error`}
+                  role="alert"
+                  className="text-destructive text-sm"
+                >
+                  {fieldErrors.name}
+                </p>
+              ) : null}
             </div>
             {props.showManageUrl ? (
               <div className="space-y-2">
@@ -112,7 +126,21 @@ export function InlineLookupSelect(props: InlineLookupSelectProps) {
                   maxLength={2048}
                   onChange={(event) => setDefaultManageUrl(event.target.value)}
                   readOnly={locked || pending}
+                  placeholder="https://example.com/billing"
+                  aria-invalid={Boolean(fieldErrors.defaultManageUrl)}
+                  aria-describedby={
+                    fieldErrors.defaultManageUrl ? `${props.id}-lookup-url-error` : undefined
+                  }
                 />
+                {fieldErrors.defaultManageUrl ? (
+                  <p
+                    id={`${props.id}-lookup-url-error`}
+                    role="alert"
+                    className="text-destructive text-sm"
+                  >
+                    {fieldErrors.defaultManageUrl}
+                  </p>
+                ) : null}
               </div>
             ) : null}
             {error ? (
@@ -120,19 +148,23 @@ export function InlineLookupSelect(props: InlineLookupSelectProps) {
                 {error}
               </p>
             ) : null}
-            <div className="flex items-end justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() => open("create")}
-              >
-                {t("create")}
-              </Button>
-              {mode !== "view" ? (
-                <FormSubmitButton isSubmitting={pending}>{ta("save")}</FormSubmitButton>
-              ) : null}
-            </div>
+            {mode !== "edit" ? (
+              <div className="flex items-end justify-end gap-2 sm:pt-7">
+                {mode === "view" && props.can.create ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => open("create")}
+                  >
+                    {t("create")}
+                  </Button>
+                ) : null}
+                {mode !== "view" ? (
+                  <FormSubmitButton isSubmitting={pending}>{t("create")}</FormSubmitButton>
+                ) : null}
+              </div>
+            ) : null}
           </Form>
         </InlineLookupManager>
       </div>

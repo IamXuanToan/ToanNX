@@ -22,7 +22,16 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           {children}
-          <Toaster richColors closeButton position="top-right" />
+          <Toaster
+            richColors
+            closeButton
+            position="bottom-right"
+            mobileOffset={{
+              bottom: "calc(env(safe-area-inset-bottom) + 80px)",
+              left: 16,
+              right: 16,
+            }}
+          />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

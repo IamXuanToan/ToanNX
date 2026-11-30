@@ -37,7 +37,7 @@
   },
   "validation": {
     "required": "Vui lòng nhập trường này.",
-    "nonNegative": "Vui lòng nhập số không âm.",
+    "nonNegative": "Nhập số tiền từ 0, tối đa 16 chữ số và 2 số thập phân.",
     "positive": "Giá trị phải lớn hơn 0.",
     "url": "URL phải bắt đầu bằng http:// hoặc https://.",
     "months": "Số tháng bảo hành hợp lệ từ 0 đến 240.",
@@ -45,10 +45,14 @@
     "anchorDay": "Ngày cố định trong tháng phải từ 1 đến 31.",
     "notifyMinutes": "Số phút báo trước tối đa 10080 phút.",
     "reminderDays": "Số ngày nhắc trước phải từ 1 đến 365.",
+    "reminderDaysLimit": "Chọn tối đa 12 mốc ngày nhắc trước.",
     "timeSlot": "Khung giờ phải đúng định dạng HH:MM (ví dụ 08:00).",
     "alertDay": "Số ngày cảnh báo phải là số nguyên từ 0 đến 365.",
     "positiveInt": "Giá trị tối thiểu phải từ 100 trở lên.",
-    "daysList": "Danh sách số ngày phải cách nhau bởi dấu phẩy (0–365)."
+    "daysList": "Danh sách số ngày phải cách nhau bởi dấu phẩy (0–365).",
+    "lunarDate": "Ngày âm phải từ 1–30, tháng từ 1–12, năm từ 1900–2100.",
+    "subscriptionReminderDays": "Số ngày nhắc trước từ 0 đến 365.",
+    "maxLength": "Nhập tối đa {count} ký tự."
   },
   "calendar": {
     "title": "Lịch việc & Gia hạn",
@@ -87,12 +91,12 @@
     "subtitle": "Quản lý thiết bị phần cứng, nơi mua, hóa đơn riêng tư và theo dõi hạn bảo hành.",
     "searchPlaceholder": "Tìm theo tên, hãng, serial, IMEI...",
     "create": "Thêm thiết bị",
-    "createTitle": "Thêm thiết bị mới",
+    "createTitle": "Tạo thiết bị",
     "editTitle": "Chi tiết thiết bị",
     "newClaim": "Tạo phiếu bảo hành",
     "tabClaims": "Bảo hành & Sửa chữa ({count})",
     "claimsSummary": "{claims} bảo hành · {repairs} sửa chữa · {open} đang mở · Tổng chi phí {cost}",
-    "invoicesSection": "Hóa đơn / Chứng từ đính kèm (riêng tư)",
+    "invoicesSection": "Hóa đơn & chứng từ",
     "sections": {
       "identity": "Định danh thiết bị",
       "purchase": "Thông tin mua & Chi phí",
@@ -164,7 +168,8 @@
       "STORE": "Bảo hành cửa hàng",
       "EXTENDED": "Bảo hành mở rộng",
       "NONE": "Không bảo hành"
-    }
+    },
+    "invoicesHint": "Đính kèm hóa đơn mua hàng hoặc giấy bảo hành. Tệp được lưu riêng tư."
   },
   "warrantyClaims": {
     "title": "Phiếu bảo hành & Sửa chữa",
@@ -243,19 +248,20 @@
       "category": "Nhóm dịch vụ",
       "billingCycle": "Chu kỳ thanh toán",
       "customCycleDays": "Số ngày mỗi chu kỳ",
-      "anchorDay": "Ngày neo trong tháng",
+      "anchorDay": "Ngày gia hạn cố định trong tháng",
       "amount": "Phí định kỳ (nguyên tệ)",
       "currencyId": "Tiền tệ",
       "exchangeRate": "Tỷ giá",
       "amountVnd": "Quy đổi VNĐ",
       "renewDate": "Ngày gia hạn tới",
-      "autoRenew": "Tự động gia hạn",
+      "autoRenew": "Nhà cung cấp tự động gia hạn",
       "paymentMethod": "Phương thức thanh toán",
       "manageUrl": "Trang quản lý dịch vụ",
-      "isActive": "Đang theo dõi",
+      "isActive": "Bật theo dõi và nhắc gia hạn",
       "notes": "Ghi chú",
       "providerRef": "Nhà cung cấp",
-      "categoryRef": "Nhóm dịch vụ"
+      "categoryRef": "Nhóm dịch vụ",
+      "reminderDaysBefore": "Nhắc trước hạn (ngày)"
     },
     "renewFields": {
       "paidOn": "Ngày thanh toán",
@@ -281,7 +287,16 @@
       "SEMI_ANNUAL": "6 tháng",
       "YEARLY": "Hàng năm",
       "CUSTOM_DAYS": "Tùy chỉnh theo ngày"
-    }
+    },
+    "openManageUrl": "Mở nhanh",
+    "hints": {
+      "manageUrl": "Lấy từ nhà cung cấp đã chọn. Thêm hoặc sửa đường dẫn trong danh mục Nhà cung cấp.",
+      "anchorDay": "Để trống để lấy ngày gia hạn tới. Chọn 31 thì tháng ngắn hơn dùng ngày cuối tháng; tháng sau vẫn giữ ngày 31.",
+      "autoRenew": "Chỉ ghi nhận cài đặt tại nhà cung cấp. Ứng dụng không tự trừ tiền hoặc xác nhận thanh toán.",
+      "isActive": "Tắt để dừng nhắc gia hạn và theo dõi dịch vụ; dữ liệu và lịch sử thanh toán vẫn được giữ.",
+      "reminderDaysBefore": "Enter hoặc dấu phẩy để thêm mốc; 0 là đúng ngày đến hạn. Xóa hết để tắt nhắc."
+    },
+    "anchorFromRenewDate": "Theo ngày gia hạn tới"
   },
   "subscriptionPayments": {
     "title": "Lịch sử thanh toán gia hạn",
@@ -303,7 +318,11 @@
     "subtitle": "Lưu mật khẩu, SSH key, API key và ENV được mã hóa AES-256 trên máy chủ.",
     "searchPlaceholder": "Tìm theo tiêu đề, tên đăng nhập, nhãn...",
     "create": "Thêm bí mật",
-    "createTitle": "Lưu mục Két sắt mới",
+    "createTitle": "Thêm bí mật",
+    "informationSection": "Thông tin bí mật",
+    "organizationSection": "Phân loại & Ghi chú",
+    "secretCreateHint": "Bí mật được mã hóa khi lưu; cần quyền riêng để giải mã xem lại.",
+    "notesHint": "Chỉ ghi thông tin gợi nhớ, không nhập mật khẩu hoặc khóa bí mật vào đây.",
     "editTitle": "Chi tiết mục Két sắt",
     "reveal": "Giải mã xem bí mật",
     "revealTitle": "Nội dung đã giải mã",
@@ -391,10 +410,10 @@
       "deleteTooltip": "Xóa chủ đề",
       "closeButton": "Đóng"
     },
-    "reminderDaysDesc": "Chọn nhanh các mốc mẫu hoặc gõ số ngày bất kỳ (VD: 3, 6, 8) rồi nhấn Enter.",
-    "addReminderDayPlaceholder": "VD: 3, 6, 8",
-    "addReminderDay": "Thêm mốc",
-    "reminderDaysTooltip": "Nhập số ngày nguyên (1–365) rồi nhấn Enter hoặc bấm Thêm mốc.",
+    "reminderDaysDesc": "Chọn mốc mẫu hoặc nhập số ngày rồi nhấn Enter hay dấu phẩy (,).",
+    "addReminderDayPlaceholder": "3, 6, 8",
+    "addReminderDay": "Thêm",
+    "reminderDaysTooltip": "Nhập số ngày nguyên (1–365), nhấn Enter hoặc dấu phẩy (,) để thêm. Bấm × để bỏ mốc.",
     "emptyReminderDays": "Chưa chọn ngày nhắc trước (chỉ nhắc đúng ngày đến hạn).",
     "reminderDayUnit": "{days} ngày",
     "priorities": {
@@ -417,11 +436,10 @@
       "day": "Ngày âm",
       "month": "Tháng âm",
       "year": "Năm âm",
-      "leapMonth": "Tháng nhuận",
       "converting": "Đang đổi sang ngày dương…",
       "solarEquivalent": "Ngày dương tương ứng: {date}",
       "enterDate": "Nhập đủ ngày âm để xem ngày dương tương ứng.",
-      "invalidDate": "Ngày âm hoặc tháng nhuận không tồn tại. Kiểm tra lại ngày, tháng và năm.",
+      "invalidDate": "Ngày âm không hợp lệ. Kiểm tra lại các trường đang hiển thị.",
       "missingDayPolicy": "Khi tháng chỉ có 29 ngày",
       "lastDay": "Nhắc vào ngày cuối tháng",
       "skip": "Bỏ qua kỳ không có ngày này",
@@ -429,7 +447,10 @@
       "leapOnly": "Chỉ năm có đúng tháng nhuận",
       "regularFallback": "Dùng tháng thường nếu không có tháng nhuận",
       "time": "Giờ nhắc",
-      "recurrenceHint": "Lịch lặp tính cả tháng thường và tháng nhuận cùng số. Ngày 30 gặp tháng chỉ có 29 ngày sẽ nhắc vào ngày cuối tháng. Hỗ trợ ngày dương 1900–2100."
+      "recurrenceHint": "Lịch lặp tính cả tháng thường và tháng nhuận cùng số. Ngày 30 gặp tháng chỉ có 29 ngày sẽ nhắc vào ngày cuối tháng. Hỗ trợ ngày dương 1900–2100.",
+      "monthlyHint": "Nhắc vào ngày âm này mỗi tháng, gồm cả tháng nhuận. Ngày 15 là ngày rằm.",
+      "yearlyHint": "Nhắc vào ngày và tháng âm này mỗi năm, gồm cả tháng thường và tháng nhuận.",
+      "nextOccurrence": "Kỳ nhắc đầu tiên: {date} (dương lịch)"
     },
     "calendarTypes": {
       "SOLAR": "Dương lịch",
@@ -580,8 +601,8 @@
     },
     "groupPolicies": {
       "DISABLED": "Tắt đọc dữ liệu cá nhân trong nhóm",
-      "OWNER_ONLY": "Chỉ chủ sở hữu (kiểm tra Telegram ID)",
-      "ALL_MEMBERS": "Mọi thành viên trong nhóm đã cấp phép"
+      "OWNER_ONLY": "Tài khoản đã liên kết (chỉ dữ liệu của mình)",
+      "ALL_MEMBERS": "Thành viên đã liên kết (theo quyền từng tài khoản)"
     }
   },
   "settings": {
@@ -603,11 +624,11 @@
     },
     "addSlotPlaceholder": "VD: 08:00",
     "addSlot": "Thêm giờ",
-    "addSlotTooltip": "Nhập khung giờ định dạng HH:MM (ví dụ 08:00) rồi nhấn Enter hoặc bấm Thêm giờ.",
+    "addSlotTooltip": "Nhập giờ HH:MM (ví dụ 08:00), nhấn Enter hoặc dấu phẩy (,) để thêm.",
     "addAlertDayPlaceholder": "VD: 7",
     "addAlertDay": "Thêm ngày",
     "alertDaysUnit": "{days} ngày",
-    "alertDaysTooltip": "Nhập số ngày báo trước (0–365) rồi nhấn Enter hoặc bấm Thêm ngày.",
+    "alertDaysTooltip": "Nhập số ngày báo trước (0–365), nhấn Enter hoặc dấu phẩy (,) để thêm.",
     "emptySlots": "Chưa có khung giờ gửi nào.",
     "emptyAlertDays": "Chưa thiết lập mốc ngày cảnh báo.",
     "telegramBotLinked": "Bot hệ thống: @{username}",

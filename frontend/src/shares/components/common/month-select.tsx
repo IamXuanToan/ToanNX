@@ -12,7 +12,7 @@ const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
  * @param value - Giá trị bất kỳ.
  * @returns Tháng dạng chuỗi, hoặc `undefined` khi không hợp lệ.
  */
-export function normalizeMonthValue(value: unknown): string | undefined {
+function normalizeMonthValue(value: unknown): string | undefined {
   const month = Number(value);
   return Number.isInteger(month) && month >= 1 && month <= 12 ? String(month) : undefined;
 }
@@ -48,7 +48,6 @@ export function MonthSelect({
       value={normalizeMonthValue(value)}
       onValueChange={(next) => onChange(Number(next))}
       options={MONTHS.map((month) => ({ value: String(month), label: t("month", { month }) }))}
-      searchable={false}
       disabled={disabled}
       invalid={invalid}
       placeholder={placeholder ?? t("placeholder")}

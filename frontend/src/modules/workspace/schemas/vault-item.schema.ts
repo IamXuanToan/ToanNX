@@ -32,7 +32,7 @@ export function vaultItemSchema(t: Translate, isCreate: boolean) {
       title: z.string().trim().min(1, t("required")).max(200),
       category: z.enum(VAULT_CATEGORIES),
       username: z.string().trim().max(200),
-      secret: z.string().max(8000),
+      secret: z.string().max(10000),
       url: z.string().trim().max(500),
       notes: z.string().max(2000),
       tags: z.array(z.string()),

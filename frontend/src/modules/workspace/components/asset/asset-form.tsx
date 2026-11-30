@@ -51,15 +51,119 @@ export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled
 
       <FormLayout
         aside={
-          <FormSection title={t("invoicesSection")}>
-            <AssetInvoicesField
-              files={state.files}
-              onAdd={state.addFiles}
-              onRemove={state.removeFile}
-              disabled={locked}
-              error={form.formState.errors.invoiceAttachmentIds?.message}
-            />
-          </FormSection>
+          <>
+            <FormSection title={t("sections.warranty")}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="warrantyType"
+                    label={t("fields.warrantyType")}
+                  >
+                    {(field) => (
+                      <WorkspaceOptionSelect
+                        id={field.id}
+                        label={t("fields.warrantyType")}
+                        kind="ASSET_WARRANTY_TYPE"
+                        referenceId={state.lookupRefIds.warrantyType}
+                        legacyValue={field.value}
+                        currentReference={asset?.warrantyTypeRef}
+                        ownerId={asset?.ownerId}
+                        legacyOptions={ASSET_WARRANTY_TYPES.map((value) => ({
+                          value,
+                          label: t(`warrantyTypes.${value}`),
+                        }))}
+                        disabled={locked}
+                        invalid={field["aria-invalid"]}
+                        onSelectionChange={(entry, value) =>
+                          state.selectLookup("warrantyType", entry, value)
+                        }
+                      />
+                    )}
+                  </FormField>
+                </div>
+                <div className="sm:col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="warrantyMonths"
+                    label={t("fields.warrantyMonths")}
+                  >
+                    {(field) => (
+                      <NumberInput
+                        id={field.id}
+                        aria-invalid={field["aria-invalid"]}
+                        integer
+                        value={field.value}
+                        onStringChange={field.onChange}
+                        disabled={locked}
+                        className="h-10"
+                      />
+                    )}
+                  </FormField>
+                </div>
+                <FormField
+                  control={form.control}
+                  name="warrantyStartDate"
+                  label={t("fields.warrantyStartDate")}
+                >
+                  {(field) => (
+                    <DatePicker
+                      id={field.id}
+                      invalid={field["aria-invalid"]}
+                      value={field.value}
+                      onChange={field.onChange}
+                      disabled={locked}
+                      clearable
+                    />
+                  )}
+                </FormField>
+                <FormField
+                  control={form.control}
+                  name="warrantyEndDate"
+                  label={t("fields.warrantyEndDate")}
+                >
+                  {(field) => (
+                    <DatePicker
+                      id={field.id}
+                      invalid={field["aria-invalid"]}
+                      value={field.value}
+                      onChange={field.onChange}
+                      disabled={locked}
+                      clearable
+                    />
+                  )}
+                </FormField>
+                <div className="sm:col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="warrantyProvider"
+                    label={t("fields.warrantyProvider")}
+                  >
+                    {(field) => <Input {...field} disabled={locked} className="h-10" />}
+                  </FormField>
+                </div>
+                <div className="sm:col-span-2">
+                  <FormField
+                    control={form.control}
+                    name="warrantyNote"
+                    label={t("fields.warrantyNote")}
+                  >
+                    {(field) => <Textarea {...field} disabled={locked} rows={2} />}
+                  </FormField>
+                </div>
+              </div>
+            </FormSection>
+            <FormSection title={t("invoicesSection")}>
+              <p className="text-muted-foreground text-sm">{t("invoicesHint")}</p>
+              <AssetInvoicesField
+                files={state.files}
+                onAdd={state.addFiles}
+                onRemove={state.removeFile}
+                disabled={locked}
+                error={form.formState.errors.invoiceAttachmentIds?.message}
+              />
+            </FormSection>
+          </>
         }
       >
         <FormSection title={t("sections.identity")}>
@@ -151,6 +255,7 @@ export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled
                   value={field.value}
                   onChange={field.onChange}
                   disabled={locked}
+                  clearable={false}
                   invalid={field["aria-invalid"]}
                 />
               )}
@@ -181,7 +286,8 @@ export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled
               {(field) => (
                 <NumberInput
                   {...field}
-                  onChange={(val) => field.onChange(val === "" ? "" : String(val))}
+                  onChange={undefined}
+                  onStringChange={field.onChange}
                   disabled={locked}
                   className="h-10"
                 />
@@ -196,7 +302,8 @@ export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled
                 {(field) => (
                   <NumberInput
                     {...field}
-                    onChange={(val) => field.onChange(val === "" ? "" : String(val))}
+                    onChange={undefined}
+                    onStringChange={field.onChange}
                     disabled={locked}
                     className="h-10"
                   />
@@ -268,94 +375,6 @@ export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled
                 label={t("fields.storeWarrantyContact")}
               >
                 {(field) => <Input {...field} disabled={locked} className="h-10" />}
-              </FormField>
-            </div>
-          </div>
-        </FormSection>
-
-        <FormSection title={t("sections.warranty")}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField control={form.control} name="warrantyType" label={t("fields.warrantyType")}>
-              {(field) => (
-                <WorkspaceOptionSelect
-                  id={field.id}
-                  label={t("fields.warrantyType")}
-                  kind="ASSET_WARRANTY_TYPE"
-                  referenceId={state.lookupRefIds.warrantyType}
-                  legacyValue={field.value}
-                  currentReference={asset?.warrantyTypeRef}
-                  ownerId={asset?.ownerId}
-                  legacyOptions={ASSET_WARRANTY_TYPES.map((value) => ({
-                    value,
-                    label: t(`warrantyTypes.${value}`),
-                  }))}
-                  disabled={locked}
-                  invalid={field["aria-invalid"]}
-                  onSelectionChange={(entry, value) =>
-                    state.selectLookup("warrantyType", entry, value)
-                  }
-                />
-              )}
-            </FormField>
-            <FormField
-              control={form.control}
-              name="warrantyMonths"
-              label={t("fields.warrantyMonths")}
-            >
-              {(field) => (
-                <NumberInput
-                  integer
-                  value={field.value}
-                  onChange={(val) => field.onChange(val === "" ? "" : String(val))}
-                  disabled={locked}
-                  className="h-10"
-                />
-              )}
-            </FormField>
-            <FormField
-              control={form.control}
-              name="warrantyStartDate"
-              label={t("fields.warrantyStartDate")}
-            >
-              {(field) => (
-                <DatePicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabled={locked}
-                  clearable
-                />
-              )}
-            </FormField>
-            <FormField
-              control={form.control}
-              name="warrantyEndDate"
-              label={t("fields.warrantyEndDate")}
-            >
-              {(field) => (
-                <DatePicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabled={locked}
-                  clearable
-                />
-              )}
-            </FormField>
-            <div className="sm:col-span-2">
-              <FormField
-                control={form.control}
-                name="warrantyProvider"
-                label={t("fields.warrantyProvider")}
-              >
-                {(field) => <Input {...field} disabled={locked} className="h-10" />}
-              </FormField>
-            </div>
-            <div className="sm:col-span-2">
-              <FormField
-                control={form.control}
-                name="warrantyNote"
-                label={t("fields.warrantyNote")}
-              >
-                {(field) => <Textarea {...field} disabled={locked} rows={2} />}
               </FormField>
             </div>
             <div className="sm:col-span-2">

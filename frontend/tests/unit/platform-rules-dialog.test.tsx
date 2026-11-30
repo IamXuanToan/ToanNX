@@ -114,13 +114,11 @@ describe("PlatformForm + PlatformRulesDialog (+ shortcut)", () => {
     fireEvent.change(within(dialog).getByLabelText(/Regex/), { target: { value: "SHOPEE" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Lưu" }));
 
-    await waitFor(() => expect(screen.queryByTestId("platform-rules-dialog")).toBeNull());
-
-    fireEvent.click(screen.getByTestId("platform-rules-shortcut-btn"));
+    await waitFor(() => expect(within(dialog).getByText("Shopee Payout")).toBeTruthy());
     const listDialog = await screen.findByTestId("platform-rules-dialog");
     expect(within(listDialog).queryByRole("tab")).toBeNull();
     expect(within(listDialog).getByText("Shopee Payout")).toBeTruthy();
-    fireEvent.click(within(listDialog).getByRole("button", { name: "Close" }));
+    fireEvent.click(listDialog.querySelector('[data-slot="dialog-close"]')!);
     await waitFor(() => expect(screen.queryByTestId("platform-rules-dialog")).toBeNull());
 
     // Đã cập nhật badge số quy tắc chờ lưu

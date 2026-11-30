@@ -1,10 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ExternalLink } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { Button } from "@/shares/components/ui/button";
 import { WorkspaceOptionSelect } from "../workspace-option/workspace-option-select";
 import { SubscriptionProviderSelect } from "../subscription-provider/subscription-provider-select";
 import { Controller } from "react-hook-form";
 
+import { DaySelect } from "@/shares/components/common/day-select";
+import { ChipListInput } from "@/shares/components/common/chip-list-input";
 import { DatePicker } from "@/shares/components/common/date-picker";
 import { Form } from "@/shares/components/common/form";
 import { FormActions } from "@/shares/components/common/form-actions";
@@ -95,8 +100,30 @@ export function SubscriptionForm({
             )}
           </FormField>
           <div className="sm:col-span-2">
-            <FormField control={form.control} name="manageUrl" label={t("fields.manageUrl")}>
-              {(field) => <Input {...field} disabled={locked} className="h-10" />}
+            <FormField
+              control={form.control}
+              name="manageUrl"
+              label={t("fields.manageUrl")}
+              description={t("hints.manageUrl")}
+            >
+              {(field) => (
+                <div className="flex min-w-0 items-center gap-2">
+                  <Input {...field} disabled className="h-10 min-w-0 flex-1" />
+                  {/^https?:\/\//i.test(field.value) ? (
+                    <Button asChild type="button" variant="outline" className="shrink-0">
+                      <Link href={field.value as never} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="size-4" aria-hidden />
+                        {t("openManageUrl")}
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button type="button" variant="outline" disabled className="shrink-0">
+                      <ExternalLink className="size-4" aria-hidden />
+                      {t("openManageUrl")}
+                    </Button>
+                  )}
+                </div>
+              )}
             </FormField>
           </div>
           <div className="sm:col-span-2">
@@ -139,17 +166,26 @@ export function SubscriptionForm({
               )}
             </FormField>
           ) : null}
-          <FormField control={form.control} name="anchorDay" label={t("fields.anchorDay")}>
-            {(field) => (
-              <NumberInput
-                {...field}
-                integer
-                onChange={(val) => field.onChange(val === "" ? "" : String(val))}
-                disabled={locked}
-                className="h-10"
-              />
-            )}
-          </FormField>
+          {state.usesAnchorDay ? (
+            <FormField
+              control={form.control}
+              name="anchorDay"
+              label={t("fields.anchorDay")}
+              description={t("hints.anchorDay")}
+            >
+              {(field) => (
+                <DaySelect
+                  id={field.id}
+                  value={field.value}
+                  onChange={(value) => field.onChange(String(value))}
+                  onClear={() => field.onChange("")}
+                  emptyLabel={t("anchorFromRenewDate")}
+                  disabled={locked}
+                  invalid={field["aria-invalid"]}
+                />
+              )}
+            </FormField>
+          ) : null}
           <FormField control={form.control} name="renewDate" label={t("fields.renewDate")} required>
             {(field) => (
               <DatePicker
@@ -165,7 +201,7 @@ export function SubscriptionForm({
             {(field) => (
               <NumberInput
                 {...field}
-                onChange={(val) => field.onChange(val === "" ? "" : String(val))}
+                onStringChange={field.onChange}
                 disabled={locked}
                 className="h-10"
               />
@@ -194,7 +230,7 @@ export function SubscriptionForm({
               {(field) => (
                 <NumberInput
                   {...field}
-                  onChange={(val) => field.onChange(val === "" ? "" : String(val))}
+                  onStringChange={field.onChange}
                   disabled={locked}
                   className="h-10"
                 />
@@ -202,38 +238,83 @@ export function SubscriptionForm({
             </FormField>
           ) : null}
           <FormField control={form.control} name="paymentMethod" label={t("fields.paymentMethod")}>
-            {(field) => <Input {...field} disabled={locked} className="h-10" />}
+            {(field) => (
+              <WorkspaceOptionSelect
+                id={field.id}
+                label={t("fields.paymentMethod")}
+                kind="PAYMENT_METHOD"
+                referenceId={state.lookupRefIds.paymentMethod}
+                legacyValue={field.value}
+                currentReference={subscription?.paymentMethodRef}
+                disabled={locked}
+                invalid={field["aria-invalid"]}
+                onSelectionChange={(entry, value) =>
+                  state.selectLookup("paymentMethod", entry, value)
+                }
+              />
+            )}
           </FormField>
-          <div className="flex flex-wrap items-center gap-6 pt-2 sm:col-span-2">
-            <div className="flex items-center gap-2">
+          <div className="sm:col-span-2">
+            <FormField
+              control={form.control}
+              name="reminderDaysBefore"
+              label={t("fields.reminderDaysBefore")}
+              description={t("hints.reminderDaysBefore")}
+            >
+              {(field) => (
+                <ChipListInput
+                  id={field.id}
+                  values={field.value.map(String)}
+                  onChange={(items) => field.onChange(items.map(Number))}
+                  parseItem={state.parseReminderDay}
+                  disabled={locked}
+                  maxLength={3}
+                />
+              )}
+            </FormField>
+          </div>
+          <div className="grid gap-5 pt-2 sm:col-span-2">
+            <div className="flex items-start gap-2">
               <Controller
                 control={form.control}
                 name="autoRenew"
                 render={({ field }) => (
                   <Checkbox
                     id="sub-auto-renew"
+                    aria-describedby="sub-auto-renew-hint"
                     checked={field.value}
                     onCheckedChange={(checked) => field.onChange(Boolean(checked))}
                     disabled={locked}
                   />
                 )}
               />
-              <Label htmlFor="sub-auto-renew">{t("fields.autoRenew")}</Label>
+              <div className="space-y-1">
+                <Label htmlFor="sub-auto-renew">{t("fields.autoRenew")}</Label>
+                <p id="sub-auto-renew-hint" className="text-muted-foreground text-sm">
+                  {t("hints.autoRenew")}
+                </p>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-2">
               <Controller
                 control={form.control}
                 name="isActive"
                 render={({ field }) => (
                   <Checkbox
                     id="sub-is-active"
+                    aria-describedby="sub-is-active-hint"
                     checked={field.value}
                     onCheckedChange={(checked) => field.onChange(Boolean(checked))}
                     disabled={locked}
                   />
                 )}
               />
-              <Label htmlFor="sub-is-active">{t("fields.isActive")}</Label>
+              <div className="space-y-1">
+                <Label htmlFor="sub-is-active">{t("fields.isActive")}</Label>
+                <p id="sub-is-active-hint" className="text-muted-foreground text-sm">
+                  {t("hints.isActive")}
+                </p>
+              </div>
             </div>
           </div>
         </div>

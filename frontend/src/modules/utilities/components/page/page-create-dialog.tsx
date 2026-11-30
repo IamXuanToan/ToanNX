@@ -200,7 +200,6 @@ export function PageCreateDialog({
       };
 
       const saved = await create.mutateAsync(input);
-      toast.success(tCreate("success"));
       onOpenChange(false);
 
       if (onSuccess) {

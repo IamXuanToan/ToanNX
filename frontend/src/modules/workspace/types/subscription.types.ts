@@ -9,6 +9,7 @@ export type AdvanceFrom = "cycle" | "today";
 
 /** Dịch vụ định kỳ (khớp `SubscriptionResponse`). */
 export type Subscription = {
+  paymentMethodRef?: ApiModel<"WorkspaceOptionResponse"> | null;
   categoryRef?: ApiModel<"WorkspaceOptionResponse"> | null;
   providerRef?: ApiModel<"SubscriptionProviderResponse"> | null;
   id: string;
@@ -42,6 +43,7 @@ export type Subscription = {
 
 /** Đầu vào tạo/cập nhật Dịch vụ định kỳ. */
 export type SubscriptionInput = {
+  paymentMethodRefId?: string | null;
   categoryRefId?: string | null;
   providerRefId?: string | null;
   name: string;

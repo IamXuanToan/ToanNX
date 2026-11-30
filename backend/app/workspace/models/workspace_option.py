@@ -15,6 +15,7 @@ class WorkspaceOption(JournalTracker, CoreModel):
         """Nhóm ô chọn sử dụng danh mục."""
 
         SUBSCRIPTION_CATEGORY = "SUBSCRIPTION_CATEGORY", "Nhóm dịch vụ"
+        PAYMENT_METHOD = "PAYMENT_METHOD", "Phương thức thanh toán"
         ASSET_BRAND = "ASSET_BRAND", "Hãng sản xuất"
         ASSET_CATEGORY = "ASSET_CATEGORY", "Phân loại thiết bị"
         ASSET_STATUS = "ASSET_STATUS", "Trạng thái thiết bị"

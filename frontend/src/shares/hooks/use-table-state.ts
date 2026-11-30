@@ -95,12 +95,24 @@ export function useTableState<K extends string = never>({
   pageSize: defaultPageSize = DEFAULT_PAGE_SIZE,
   ordering: defaultOrdering,
   filterKeys = [],
-}: { pageSize?: number; ordering?: string; filterKeys?: readonly K[] } = {}) {
+  paramPrefix = "",
+}: { pageSize?: number; ordering?: string; filterKeys?: readonly K[]; paramPrefix?: string } = {}) {
   const searchParams = useSearchParams();
   const defaults = { pageSize: defaultPageSize, ordering: defaultOrdering };
-  const state = readTableUrlState(new URLSearchParams(searchParams.toString()), defaults);
+  const managedKeys = ["search", "page", "pageSize", "ordering", ...filterKeys];
+  const scopedParams = (params: URLSearchParams) => {
+    if (!paramPrefix) return new URLSearchParams(params);
+    const scoped = new URLSearchParams();
+    for (const key of managedKeys) {
+      const value = params.get(paramPrefix + key);
+      if (value !== null) scoped.set(key, value);
+    }
+    return scoped;
+  };
+  const currentParams = scopedParams(new URLSearchParams(searchParams.toString()));
+  const state = readTableUrlState(currentParams, defaults);
   const extraFilters = Object.fromEntries(
-    filterKeys.map((key) => [key, searchParams.get(key) || undefined]),
+    filterKeys.map((key) => [key, currentParams.get(key) || undefined]),
   ) as Record<K, string | undefined>;
   const keyword = state.search.trim();
 
@@ -110,12 +122,20 @@ export function useTableState<K extends string = never>({
     filters: Record<string, string | undefined> = {},
   ) => {
     const params = new URLSearchParams(window.location.search);
-    const next = { ...readTableUrlState(params, defaults), ...patch };
+    const scoped = scopedParams(params);
+    const next = { ...readTableUrlState(scoped, defaults), ...patch };
     for (const [key, value] of Object.entries(filters)) {
-      if (value) params.set(key, value);
-      else params.delete(key);
+      if (value) scoped.set(key, value);
+      else scoped.delete(key);
     }
-    const query = writeTableUrlState(next, defaults, params);
+    const serialized = new URLSearchParams(writeTableUrlState(next, defaults, scoped));
+    if (paramPrefix)
+      for (const key of managedKeys) {
+        const value = serialized.get(key);
+        if (value !== null) params.set(paramPrefix + key, value);
+        else params.delete(paramPrefix + key);
+      }
+    const query = (paramPrefix ? params : serialized).toString();
     // Next đồng bộ useSearchParams cho lệnh history của ứng dụng. Truyền lại state nội bộ
     // của router khiến Next coi đây là lệnh riêng của nó và bỏ qua cập nhật các hook.
     window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);

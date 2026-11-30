@@ -4,15 +4,19 @@ import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
 import type { Attachment } from "@/modules/system/types/attachment.types";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
+import { keysToCamel } from "@/shares/lib/api/case-conversion";
+import { formatIsoDate } from "@/shares/lib/date-time-input";
+import { usePermission } from "@/modules/system/hooks/use-permission";
+import { useWorkspaceOptions } from "../../../hooks/use-workspace-options";
+import { WORKSPACE_OPTION_PERMISSIONS } from "../../../permissions/workspace-option-permission";
 
 import { WORKSPACE_ROUTES } from "../../../constants/routes";
 import { useSaveAsset } from "../../../hooks/use-save-asset";
@@ -64,11 +68,12 @@ function toFormValues(asset: Asset): AssetFormValues {
 /** @param asset - Thiết bị đang sửa (trống khi tạo mới). @returns Form, submit, tệp hóa đơn, tiền tệ. */
 export function useAssetForm(asset?: Asset) {
   const tValidation = useTranslations("workspace.validation");
-  const tCommon = useTranslations("workspace.common");
   const router = useRouter();
   const save = useSaveAsset(asset?.id);
   const errorMessage = useApiErrorMessage();
   const currencies = useCurrencyOptions();
+  const canReadOptions = usePermission(WORKSPACE_OPTION_PERMISSIONS.read);
+  const options = useWorkspaceOptions({}, canReadOptions);
   const baseCurrency = currencies.data?.find((c) => c.isBase);
   const schema = useMemo(() => assetSchema(tValidation), [tValidation]);
   const [files, setFiles] = useState<Attachment[]>(asset?.invoiceAttachments ?? []);
@@ -86,7 +91,7 @@ export function useAssetForm(asset?: Asset) {
     serialNumber: "",
     imei: "",
     status: "IN_USE",
-    purchaseDate: new Date().toISOString().slice(0, 10),
+    purchaseDate: formatIsoDate(new Date()),
     purchasePrice: "0",
     currencyId: baseCurrency?.id ?? "",
     exchangeRate: "",
@@ -109,8 +114,31 @@ export function useAssetForm(asset?: Asset) {
   const form = useForm<AssetFormValues>({
     resolver: zodResolver(schema),
     defaultValues: empty,
-    values: asset ? toFormValues(asset) : baseCurrency ? empty : undefined,
+    values: asset ? toFormValues(asset) : undefined,
   });
+
+  useEffect(() => {
+    if (!asset && baseCurrency && !form.getValues("currencyId"))
+      form.setValue("currencyId", baseCurrency.id);
+  }, [asset, baseCurrency, form]);
+
+  useEffect(() => {
+    if (asset) return;
+    const bindings = [
+      ["category", "ASSET_CATEGORY"],
+      ["status", "ASSET_STATUS"],
+      ["purchaseChannel", "ASSET_PURCHASE_CHANNEL"],
+      ["warrantyType", "ASSET_WARRANTY_TYPE"],
+    ] as const;
+    for (const [field, kind] of bindings) {
+      if (form.getValues(`${field}RefId`)) continue;
+      const entry = options.data?.find(
+        (item) =>
+          item.kind === kind && item.isActive && item.semanticCode === form.getValues(field),
+      );
+      if (entry) form.setValue(`${field}RefId`, entry.id);
+    }
+  }, [asset, options.data, form]);
 
   const currencyId = useWatch({ control: form.control, name: "currencyId" });
   const selectedCurrency = currencies.data?.find((c) => c.id === currencyId);
@@ -138,7 +166,10 @@ export function useAssetForm(asset?: Asset) {
     legacyValue: string,
   ) => {
     form.setValue(`${field}RefId`, entry?.id ?? "", { shouldDirty: true });
-    form.setValue(field, legacyValue as AssetFormValues[typeof field], { shouldDirty: true });
+    form.setValue(field, legacyValue as AssetFormValues[typeof field], {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   };
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -177,15 +208,20 @@ export function useAssetForm(asset?: Asset) {
     try {
       const saved = await save.mutateAsync(input);
       if (!asset) {
-        toast.success(tCommon("created"));
         router.push(WORKSPACE_ROUTES.assetDetail(saved.id));
-      } else {
-        toast.success(tCommon("updated"));
       }
     } catch (error) {
-      const fields = isApiError(error) ? error.fieldErrors() : {};
+      const fields = isApiError(error)
+        ? keysToCamel<Record<string, string>>(error.fieldErrors())
+        : {};
       const matched = ASSET_FORM_FIELDS.filter((name) => fields[name]);
-      for (const name of matched) form.setError(name, { message: fields[name] });
+      for (const name of matched) {
+        const visible = name.endsWith("RefId")
+          ? (name.slice(0, -5) as
+              "brand" | "category" | "status" | "purchaseChannel" | "warrantyType")
+          : name;
+        form.setError(visible, { message: fields[name] });
+      }
       if (!matched.length) form.setError("root", { message: errorMessage(error) });
     }
   });

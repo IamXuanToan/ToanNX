@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
+import { usePermission } from "@/modules/system/hooks/use-permission";
 import { useBulkActions } from "@/shares/hooks/use-bulk-actions";
 import { useResourceMutation } from "@/shares/hooks/use-resource-mutation";
 import { useTableState } from "@/shares/hooks/use-table-state";
@@ -9,10 +10,11 @@ import { withEditMode } from "@/shares/lib/edit-mode";
 import { workspaceKeys } from "../../../constants/query-keys";
 import { WORKSPACE_ROUTES } from "../../../constants/routes";
 import { useDeleteReminder } from "../../../hooks/use-delete-reminder";
-import { useReminderTopics } from "../../../hooks/use-reminder-topics";
+import { useReminderTopicOptions } from "../../../hooks/use-reminder-topic-options";
 import { useReminders } from "../../../hooks/use-reminders";
 import { useWorkspaceOwnerOptions } from "../../../hooks/use-workspace-owner-options";
 import { REMINDER_PERMISSIONS } from "../../../permissions/reminder-permission";
+import { REMINDER_TOPIC_PERMISSIONS } from "../../../permissions/reminder-topic-permission";
 import { reminderService } from "../../../services/reminder.service";
 import type { Reminder, ReminderPriority, ReminderRecurrence } from "../../../types/reminder.types";
 
@@ -22,7 +24,8 @@ const FILTER_KEYS = ["priority", "isCompleted", "recurrence", "topic", "owner"] 
 export function useReminderTable() {
   const router = useRouter();
   const ownerFilter = useWorkspaceOwnerOptions(REMINDER_PERMISSIONS.manageAll);
-  const topicsQuery = useReminderTopics({ pageSize: 100 });
+  const canReadTopics = usePermission(REMINDER_TOPIC_PERMISSIONS.read);
+  const topicsQuery = useReminderTopicOptions(canReadTopics);
   const table = useTableState({ ordering: "due_date", filterKeys: FILTER_KEYS });
   const isCompletedRaw = table.extraFilters.isCompleted;
   const query = useReminders({
@@ -46,7 +49,7 @@ export function useReminderTable() {
   return {
     table,
     query,
-    topicOptions: (topicsQuery.data?.items ?? []).map((topic) => ({
+    topicOptions: (topicsQuery.data ?? []).map((topic) => ({
       value: topic.id,
       label: topic.name,
     })),

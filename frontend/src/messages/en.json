@@ -282,7 +282,7 @@
     "chipListInput": {
       "placeholder": "Enter a value...",
       "add": "Add",
-      "tooltip": "Type a value and press Enter or click Add.",
+      "tooltip": "Press Enter or comma (,) to add a value. You can also paste a list.",
       "tooltipLabel": "Input instructions",
       "remove": "Remove {item}"
     },
@@ -307,6 +307,13 @@
     "monthSelect": {
       "placeholder": "Pick a month",
       "month": "Month {month}"
+    },
+    "yearSelect": {
+      "currentYear": "Current year",
+      "placeholder": "Select year"
+    },
+    "daySelect": {
+      "placeholder": "Pick a day"
     },
     "loadingState": {
       "label": "Loading"

@@ -105,17 +105,28 @@ export function PagePathForm({
                   {...field}
                   maxLength={32}
                   placeholder="qr"
-                  disabled={locked}
+                  disabled={disabled}
+                  readOnly={isSubmitting}
                   autoFocus={!path}
                 />
               )}
             </FormField>
             <FormField control={form.control} name="name" label={t("fields.name")} required>
-              {(field) => <Input {...field} maxLength={100} disabled={locked} />}
+              {(field) => (
+                <Input {...field} maxLength={100} disabled={disabled} readOnly={isSubmitting} />
+              )}
             </FormField>
           </div>
           <FormField control={form.control} name="description" label={t("fields.description")}>
-            {(field) => <Textarea {...field} rows={2} maxLength={300} disabled={locked} />}
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={2}
+                maxLength={300}
+                disabled={disabled}
+                readOnly={isSubmitting}
+              />
+            )}
           </FormField>
         </FormSection>
       </FormLayout>

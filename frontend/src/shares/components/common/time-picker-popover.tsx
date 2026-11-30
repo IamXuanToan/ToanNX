@@ -20,6 +20,7 @@ import { TimeScrollColumn } from "./time-scroll-column";
  * @returns Nút chọn giờ.
  */
 export function TimePickerPopover({
+  id,
   hour,
   minute,
   minuteOptions,
@@ -33,6 +34,7 @@ export function TimePickerPopover({
   onClear,
   className,
 }: {
+  id?: string;
   hour: number;
   minute: number;
   minuteOptions: number[];
@@ -53,11 +55,12 @@ export function TimePickerPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
           variant={inline ? "ghost" : "outline"}
           disabled={disabled}
           aria-expanded={open}
-          aria-label={t("label")}
+          aria-label={id ? undefined : t("label")}
           className={cn(
             inline
               ? "hover:bg-muted/50 h-full gap-1.5 rounded-none px-2.5 text-left text-sm font-normal tabular-nums focus-visible:ring-0"

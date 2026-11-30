@@ -4,12 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
 import type { ChipItemParseResult } from "@/shares/components/common/hooks/use-chip-list-input";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
+import { formatIsoDate } from "@/shares/lib/date-time-input";
 
 import { WORKSPACE_ROUTES } from "../../../constants/routes";
 import { useSaveReminder } from "../../../hooks/use-save-reminder";
@@ -20,8 +20,6 @@ import {
   type ReminderFormValues,
 } from "../../../schemas/reminder.schema";
 import type { Reminder, ReminderInput } from "../../../types/reminder.types";
-
-export const REMINDER_DAY_PRESETS = ["1", "3", "7", "14", "30"] as const;
 
 function sortDaysDesc(items: string[]): string[] {
   return [...items].sort((a, b) => Number(b) - Number(a));
@@ -36,7 +34,6 @@ function toFormValues(item: Reminder): ReminderFormValues {
     lunarDay: String(item.lunarDay ?? ""),
     lunarMonth: String(item.lunarMonth ?? ""),
     lunarYear: String(item.lunarYear ?? ""),
-    lunarIsLeapMonth: item.lunarIsLeapMonth ?? false,
     dueTime: item.dueTime ? item.dueTime.slice(0, 5) : "",
     notifyMinutesBefore: String(item.notifyMinutesBefore ?? 30),
     reminderDaysBefore: (item.reminderDaysBefore ?? []).map(String),
@@ -58,7 +55,6 @@ export function useReminderForm(
   options: { defaultDueDate?: string; onSaved?: (item: Reminder) => void } = {},
 ) {
   const tValidation = useTranslations("workspace.validation");
-  const tCommon = useTranslations("workspace.common");
   const router = useRouter();
   const save = useSaveReminder(reminder?.id);
   const errorMessage = useApiErrorMessage();
@@ -69,12 +65,11 @@ export function useReminderForm(
     defaultValues: {
       title: "",
       description: "",
-      dueDate: options.defaultDueDate || new Date().toISOString().slice(0, 10),
+      dueDate: options.defaultDueDate || formatIsoDate(new Date()),
       calendarType: "SOLAR",
       lunarDay: "",
       lunarMonth: "",
       lunarYear: String(new Date().getFullYear()),
-      lunarIsLeapMonth: false,
       dueTime: "",
       notifyMinutesBefore: "30",
       reminderDaysBefore: [],
@@ -85,24 +80,35 @@ export function useReminderForm(
     values: reminder ? toFormValues(reminder) : undefined,
   });
 
-  const [calendarType, lunarDay, lunarMonth, lunarYear, lunarIsLeapMonth, recurrence] = useWatch({
+  const [calendarType, lunarDay, lunarMonth, lunarYear, recurrence, dueDate] = useWatch({
     control: form.control,
-    name: ["calendarType", "lunarDay", "lunarMonth", "lunarYear", "lunarIsLeapMonth", "recurrence"],
+    name: ["calendarType", "lunarDay", "lunarMonth", "lunarYear", "recurrence", "dueDate"],
   });
+  const isMonthly = recurrence === "MONTHLY";
+  const isYearly = recurrence === "YEARLY";
+  const isLunarRecurring = isMonthly || isYearly;
+  // Không giữ lựa chọn tháng nhuận trên form; khi sửa ngày cũ thì giữ đúng lần đã lưu.
+  const preserveLeapMonth =
+    !isLunarRecurring &&
+    reminder?.lunarIsLeapMonth === true &&
+    Number(lunarMonth) === reminder.lunarMonth &&
+    Number(lunarYear) === reminder.lunarYear;
   const conversion = useCalendarConversion(
     {
       calendarType: "LUNAR",
       lunarDay: Number(lunarDay),
-      lunarMonth: Number(lunarMonth),
-      lunarYear: Number(lunarYear),
-      lunarIsLeapMonth,
+      lunarMonth: isMonthly ? undefined : Number(lunarMonth),
+      lunarYear: isLunarRecurring ? undefined : Number(lunarYear),
+      lunarIsLeapMonth: preserveLeapMonth,
       recurrence,
+      dueDate: isLunarRecurring ? dueDate : undefined,
     },
-    calendarType === "LUNAR" && Boolean(lunarDay && lunarMonth && lunarYear),
+    calendarType === "LUNAR" &&
+      Boolean(lunarDay && (isMonthly || lunarMonth) && (isLunarRecurring || lunarYear)),
   );
 
   const onSubmit = form.handleSubmit(async (values) => {
-    if (values.calendarType === "LUNAR" && !conversion.data) {
+    if (values.calendarType === "LUNAR" && (!conversion.data || conversion.isFetching)) {
       form.setError("lunarDay", {
         message: conversion.error ? errorMessage(conversion.error) : tValidation("required"),
       });
@@ -114,9 +120,9 @@ export function useReminderForm(
       dueDate: values.calendarType === "LUNAR" ? conversion.data!.dueDate : values.dueDate,
       calendarType: values.calendarType,
       lunarDay: values.calendarType === "LUNAR" ? Number(values.lunarDay) : null,
-      lunarMonth: values.calendarType === "LUNAR" ? Number(values.lunarMonth) : null,
-      lunarYear: values.calendarType === "LUNAR" ? Number(values.lunarYear) : null,
-      lunarIsLeapMonth: values.calendarType === "LUNAR" && values.lunarIsLeapMonth,
+      lunarMonth: values.calendarType === "LUNAR" ? conversion.data!.lunarMonth : null,
+      lunarYear: values.calendarType === "LUNAR" ? conversion.data!.lunarYear : null,
+      lunarIsLeapMonth: values.calendarType === "LUNAR" && conversion.data!.lunarIsLeapMonth,
       dueTime: values.dueTime || null,
       notifyMinutesBefore: values.notifyMinutesBefore ? Number(values.notifyMinutesBefore) : 30,
       reminderDaysBefore: values.reminderDaysBefore
@@ -128,7 +134,7 @@ export function useReminderForm(
     };
     try {
       const saved = await save.mutateAsync(input);
-      toast.success(tCommon(reminder ? "updated" : "created"));
+
       if (options.onSaved) {
         options.onSaved(saved);
       } else if (!reminder) {
@@ -161,6 +167,8 @@ export function useReminderForm(
     sortDaysDesc,
     isLunar: calendarType === "LUNAR",
     recurrence,
+    isMonthly,
+    isYearly,
     conversion,
   };
 }

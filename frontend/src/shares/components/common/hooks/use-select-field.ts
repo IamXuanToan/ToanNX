@@ -6,9 +6,6 @@ import { filterOptionsByKeyword } from "@/shares/lib/search-text";
 
 import type { SelectOption } from "../select-field";
 
-/** Từ ngưỡng này trở lên, `SelectField` tự dùng dạng có ô tìm. */
-export const SEARCHABLE_THRESHOLD = 8;
-
 /**
  * State của select có ô tìm: mở/đóng, từ khóa, danh sách đã lọc, mục đang trỏ bằng bàn phím.
  *
@@ -35,6 +32,18 @@ export function useSelectField(options: SelectOption[], onValueChange: (value: s
   const select = (value: string) => {
     onValueChange(value);
     setOpen(false);
+  };
+
+  const onCloseAutoFocus = (event: Event) => {
+    const active = document.activeElement;
+    // Popup vừa đóng không giành focus từ select khác người dùng đã mở trong lúc animation kết thúc.
+    if (
+      active?.closest(
+        '[data-slot="popover-content"][data-state="open"], [role="combobox"][aria-expanded="true"]',
+      )
+    ) {
+      event.preventDefault();
+    }
   };
 
   const onKeywordChange = (value: string) => {
@@ -66,6 +75,7 @@ export function useSelectField(options: SelectOption[], onValueChange: (value: s
     activeIndex,
     setActiveIndex,
     select,
+    onCloseAutoFocus,
     onKeyDown,
   };
 }

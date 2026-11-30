@@ -74,6 +74,98 @@ export function PlatformForm({
   const locked = disabled || isSubmitting;
   const rootError = form.formState.errors.root?.message;
 
+  const information = (
+    <>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField control={form.control} name="name" label={t("fields.name")} required>
+          {(field) => (
+            <Input
+              {...field}
+              maxLength={150}
+              disabled={disabled}
+              readOnly={isSubmitting}
+              autoFocus={!platform}
+            />
+          )}
+        </FormField>
+        <FormField control={form.control} name="code" label={t("fields.code")} required>
+          {(field) => <SlugInput {...field} disabled={disabled} readOnly={isSubmitting} />}
+        </FormField>
+        <FormField
+          control={form.control}
+          name="defaultCurrencyId"
+          label={t("fields.defaultCurrency")}
+          description={t("fields.defaultCurrencyHint")}
+          required
+        >
+          {(field) => (
+            <SelectField
+              id={field.id}
+              options={currencyOptions}
+              value={field.value}
+              onValueChange={field.onChange}
+              disabled={locked}
+              invalid={field["aria-invalid"]}
+            />
+          )}
+        </FormField>
+        <FormField
+          control={form.control}
+          name="color"
+          label={t("fields.color")}
+          description={t("fields.colorHint")}
+        >
+          {(field) => (
+            <div className="space-y-2">
+              <ColorInput
+                value={field.value}
+                onChange={field.onChange}
+                pickerLabel={t("fields.color")}
+                disabled={locked}
+                invalid={Boolean(field["aria-invalid"])}
+              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PLATFORM_COLOR_PRESETS.map((preset) => (
+                  <AppTooltip key={preset} content={preset}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon-xs"
+                      disabled={locked}
+                      aria-label={t("fields.colorPreset", { color: preset })}
+                      onClick={() => field.onChange(preset)}
+                      className="size-6 rounded-full p-0"
+                      style={{ backgroundColor: preset }}
+                    />
+                  </AppTooltip>
+                ))}
+              </div>
+            </div>
+          )}
+        </FormField>
+      </div>
+      <>
+        <FormField control={form.control} name="note" label={t("fields.note")}>
+          {(field) => <Textarea {...field} rows={3} disabled={disabled} readOnly={isSubmitting} />}
+        </FormField>
+        <Controller
+          control={form.control}
+          name="isActive"
+          render={({ field }) => (
+            <ChoiceList
+              control="switch"
+              items={[{ value: "isActive", label: t("fields.isActive") }]}
+              value={field.value ? ["isActive"] : []}
+              onToggle={(_, checked) => field.onChange(checked)}
+              disabled={locked}
+              aria-label={t("fields.isActive")}
+            />
+          )}
+        />
+      </>
+    </>
+  );
+
   return (
     <>
       <Form
@@ -89,86 +181,7 @@ export function PlatformForm({
           </p>
         ) : null}
         <FormLayout>
-          <FormSection title={t("sections.info")}>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <FormField control={form.control} name="name" label={t("fields.name")} required>
-                {(field) => (
-                  <Input {...field} maxLength={150} disabled={locked} autoFocus={!platform} />
-                )}
-              </FormField>
-              <FormField control={form.control} name="code" label={t("fields.code")} required>
-                {(field) => <SlugInput {...field} disabled={locked} />}
-              </FormField>
-              <FormField
-                control={form.control}
-                name="defaultCurrencyId"
-                label={t("fields.defaultCurrency")}
-                description={t("fields.defaultCurrencyHint")}
-                required
-              >
-                {(field) => (
-                  <SelectField
-                    options={currencyOptions}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={locked}
-                    invalid={field["aria-invalid"]}
-                  />
-                )}
-              </FormField>
-              <FormField
-                control={form.control}
-                name="color"
-                label={t("fields.color")}
-                description={t("fields.colorHint")}
-              >
-                {(field) => (
-                  <div className="space-y-2">
-                    <ColorInput
-                      value={field.value}
-                      onChange={field.onChange}
-                      pickerLabel={t("fields.color")}
-                      disabled={locked}
-                      invalid={Boolean(field["aria-invalid"])}
-                    />
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {PLATFORM_COLOR_PRESETS.map((preset) => (
-                        <AppTooltip key={preset} content={preset}>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon-xs"
-                            disabled={locked}
-                            aria-label={t("fields.colorPreset", { color: preset })}
-                            onClick={() => field.onChange(preset)}
-                            className="size-6 rounded-full p-0"
-                            style={{ backgroundColor: preset }}
-                          />
-                        </AppTooltip>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </FormField>
-            </div>
-            <FormField control={form.control} name="note" label={t("fields.note")}>
-              {(field) => <Textarea {...field} rows={3} disabled={locked} />}
-            </FormField>
-            <Controller
-              control={form.control}
-              name="isActive"
-              render={({ field }) => (
-                <ChoiceList
-                  control="switch"
-                  items={[{ value: "isActive", label: t("fields.isActive") }]}
-                  value={field.value ? ["isActive"] : []}
-                  onToggle={(_, checked) => field.onChange(checked)}
-                  disabled={locked}
-                  aria-label={t("fields.isActive")}
-                />
-              )}
-            />
-          </FormSection>
+          <FormSection title={t("sections.info")}>{information}</FormSection>
 
           {canReadRules ? (
             <FormSection title={t("sections.rulesShortcut")}>

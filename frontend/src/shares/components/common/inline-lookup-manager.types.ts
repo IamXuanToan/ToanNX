@@ -5,7 +5,7 @@ import type { InlineLookupEntry, InlineLookupSelectProps } from "./inline-lookup
 export type InlineLookupManagerProps = {
   label: string;
   open: boolean;
-  editing?: boolean;
+  editingId?: string;
   triggerTestId?: string;
   dialogTestId?: string;
   onOpenChange: (open: boolean) => void;

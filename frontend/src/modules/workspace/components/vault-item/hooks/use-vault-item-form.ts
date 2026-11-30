@@ -2,14 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup-select.types";
-import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
+import { keysToCamel } from "@/shares/lib/api/case-conversion";
+import { usePermission } from "@/modules/system/hooks/use-permission";
+import { useWorkspaceOptions } from "../../../hooks/use-workspace-options";
+import { WORKSPACE_OPTION_PERMISSIONS } from "../../../permissions/workspace-option-permission";
 
 import { WORKSPACE_ROUTES } from "../../../constants/routes";
 import { useSaveVaultItem } from "../../../hooks/use-save-vault-item";
@@ -36,11 +39,12 @@ function toFormValues(item: VaultItem): VaultItemFormValues {
 /** @param item - Mục Két sắt đang sửa. @returns Form Két sắt bí mật. */
 export function useVaultItemForm(item?: VaultItem) {
   const tValidation = useTranslations("workspace.validation");
-  const tCommon = useTranslations("workspace.common");
   const router = useRouter();
   const save = useSaveVaultItem(item?.id);
   const errorMessage = useApiErrorMessage();
   const isCreate = !item;
+  const canReadOptions = usePermission(WORKSPACE_OPTION_PERMISSIONS.read);
+  const options = useWorkspaceOptions({ kind: "VAULT_CATEGORY" }, canReadOptions);
   const schema = useMemo(() => vaultItemSchema(tValidation, isCreate), [tValidation, isCreate]);
 
   const form = useForm<VaultItemFormValues>({
@@ -48,7 +52,7 @@ export function useVaultItemForm(item?: VaultItem) {
     defaultValues: {
       categoryRefId: "",
       title: "",
-      category: "SERVER",
+      category: "ACCOUNT",
       username: "",
       secret: "",
       url: "",
@@ -57,6 +61,14 @@ export function useVaultItemForm(item?: VaultItem) {
     },
     values: item ? toFormValues(item) : undefined,
   });
+
+  useEffect(() => {
+    if (item || form.getValues("categoryRefId") || form.getFieldState("category").isDirty) return;
+    const entry = options.data?.find(
+      (option) => option.isActive && option.semanticCode === form.getValues("category"),
+    );
+    if (entry) form.setValue("categoryRefId", entry.id);
+  }, [item, options.data, form]);
 
   const categoryReference = useWatch({ control: form.control, name: "categoryRefId" });
   const lookupRefIds = { category: categoryReference };
@@ -68,6 +80,7 @@ export function useVaultItemForm(item?: VaultItem) {
     form.setValue("categoryRefId", entry?.id ?? "", { shouldDirty: true });
     form.setValue("category", legacyValue as VaultItemFormValues["category"], {
       shouldDirty: true,
+      shouldValidate: true,
     });
   };
 
@@ -97,16 +110,18 @@ export function useVaultItemForm(item?: VaultItem) {
             },
       );
       if (isCreate) {
-        toast.success(tCommon("created"));
         router.push(WORKSPACE_ROUTES.vaultDetail(saved.id));
       } else {
-        toast.success(tCommon("updated"));
         form.setValue("secret", "");
       }
     } catch (error) {
-      const fields = isApiError(error) ? error.fieldErrors() : {};
+      const fields = isApiError(error)
+        ? keysToCamel<Record<string, string>>(error.fieldErrors())
+        : {};
       const matched = VAULT_ITEM_FORM_FIELDS.filter((name) => fields[name]);
-      for (const name of matched) form.setError(name, { message: fields[name] });
+      for (const name of matched) {
+        form.setError(name === "categoryRefId" ? "category" : name, { message: fields[name] });
+      }
       if (!matched.length) form.setError("root", { message: errorMessage(error) });
     }
   });

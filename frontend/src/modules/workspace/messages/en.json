@@ -37,7 +37,7 @@
   },
   "validation": {
     "required": "This field is required.",
-    "nonNegative": "Please enter a non-negative number.",
+    "nonNegative": "Enter an amount of 0 or more, up to 16 digits and 2 decimal places.",
     "positive": "Value must be greater than 0.",
     "url": "URL must start with http:// or https://.",
     "months": "Warranty months must be between 0 and 240.",
@@ -45,10 +45,14 @@
     "anchorDay": "Anchor day must be between 1 and 31.",
     "notifyMinutes": "Lead minutes cannot exceed 10080.",
     "reminderDays": "Reminder lead days must be between 1 and 365.",
+    "reminderDaysLimit": "Choose up to 12 advance-day alerts.",
     "timeSlot": "Time slot must be HH:MM format (e.g., 08:00).",
     "alertDay": "Lead days must be a whole number from 0 to 365.",
     "positiveInt": "Minimum value is 100.",
-    "daysList": "Comma-separated days must be between 0 and 365."
+    "daysList": "Comma-separated days must be between 0 and 365.",
+    "lunarDate": "Use lunar day 1?30, month 1?12, and year 1900?2100.",
+    "subscriptionReminderDays": "Advance days must be between 0 and 365.",
+    "maxLength": "Enter up to {count} characters."
   },
   "calendar": {
     "title": "Personal Calendar",
@@ -87,12 +91,12 @@
     "subtitle": "Track personal devices, purchase details, private invoices, and warranty dates.",
     "searchPlaceholder": "Search by name, brand, serial, IMEI...",
     "create": "Add Asset",
-    "createTitle": "New Asset",
+    "createTitle": "Add device",
     "editTitle": "Asset Detail",
     "newClaim": "Create Warranty Claim",
     "tabClaims": "Warranty & Repairs ({count})",
     "claimsSummary": "{claims} warranty · {repairs} repair · {open} open · Total cost {cost}",
-    "invoicesSection": "Private Invoices / Receipts",
+    "invoicesSection": "Invoices & documents",
     "sections": {
       "identity": "Device Identity",
       "purchase": "Purchase & Cost",
@@ -164,7 +168,8 @@
       "STORE": "Store",
       "EXTENDED": "Extended",
       "NONE": "None"
-    }
+    },
+    "invoicesHint": "Attach purchase invoices or warranty documents. Files remain private."
   },
   "warrantyClaims": {
     "title": "Warranty & Repair Claims",
@@ -243,19 +248,20 @@
       "category": "Category",
       "billingCycle": "Billing Cycle",
       "customCycleDays": "Custom Cycle Days",
-      "anchorDay": "Anchor Day",
+      "anchorDay": "Fixed renewal day of month",
       "amount": "Amount (Original)",
       "currencyId": "Currency",
       "exchangeRate": "Exchange Rate",
       "amountVnd": "Amount in VND",
       "renewDate": "Next Renewal Date",
-      "autoRenew": "Auto Renew",
+      "autoRenew": "Provider renews automatically",
       "paymentMethod": "Payment Method",
       "manageUrl": "Manage URL",
-      "isActive": "Tracking Active",
+      "isActive": "Track service and renewal reminders",
       "notes": "Notes",
       "providerRef": "Provider",
-      "categoryRef": "Category"
+      "categoryRef": "Category",
+      "reminderDaysBefore": "Remind before renewal (days)"
     },
     "renewFields": {
       "paidOn": "Paid Date",
@@ -281,7 +287,16 @@
       "SEMI_ANNUAL": "Semi-Annual",
       "YEARLY": "Yearly",
       "CUSTOM_DAYS": "Custom Days"
-    }
+    },
+    "openManageUrl": "Open",
+    "hints": {
+      "manageUrl": "From the selected provider. Add or edit this URL in the Provider directory.",
+      "anchorDay": "Leave empty to use the next renewal date. Day 31 uses the last day in shorter months and returns to 31 afterwards.",
+      "autoRenew": "Records the setting at your provider. This app does not charge you or confirm payments automatically.",
+      "isActive": "Turn off to stop renewal reminders and tracking. Service data and payment history are kept.",
+      "reminderDaysBefore": "Press Enter or comma to add; 0 means on the due date. Remove all to disable reminders."
+    },
+    "anchorFromRenewDate": "Use next renewal date"
   },
   "subscriptionPayments": {
     "title": "Renewal Payments",
@@ -303,7 +318,11 @@
     "subtitle": "Store passwords, SSH keys, API tokens, and ENV snippets encrypted with AES-256.",
     "searchPlaceholder": "Search by title, username, tags...",
     "create": "Add Secret",
-    "createTitle": "New Vault Item",
+    "createTitle": "Add secret",
+    "informationSection": "Secret details",
+    "organizationSection": "Category & notes",
+    "secretCreateHint": "Secrets are encrypted when saved. Revealing them requires separate permission.",
+    "notesHint": "Use notes for context. Keep passwords and private keys in the secret field.",
     "editTitle": "Vault Item Detail",
     "reveal": "Reveal Secret",
     "revealTitle": "Decrypted Secret",
@@ -391,10 +410,10 @@
       "deleteTooltip": "Delete topic",
       "closeButton": "Close"
     },
-    "reminderDaysDesc": "Pick preset milestones or type any number of days (e.g., 3, 6, 8) and press Enter.",
-    "addReminderDayPlaceholder": "e.g., 3, 6, 8",
+    "reminderDaysDesc": "Pick a preset or type a number of days and press Enter or comma (,).",
+    "addReminderDayPlaceholder": "3, 6, 8",
     "addReminderDay": "Add",
-    "reminderDaysTooltip": "Enter a whole number (1–365) and press Enter or click Add.",
+    "reminderDaysTooltip": "Enter a whole number (1–365) and press Enter or comma (,). Use × to remove a milestone.",
     "emptyReminderDays": "No advance-day alerts selected (due date only).",
     "reminderDayUnit": "{days}d",
     "priorities": {
@@ -417,11 +436,10 @@
       "day": "Lunar day",
       "month": "Lunar month",
       "year": "Lunar year",
-      "leapMonth": "Leap month",
       "converting": "Converting to solar date…",
       "solarEquivalent": "Corresponding solar date: {date}",
       "enterDate": "Enter a complete lunar date to see its solar equivalent.",
-      "invalidDate": "This lunar date or leap month does not exist. Check the day, month and year.",
+      "invalidDate": "Invalid lunar date. Check the visible date fields.",
       "missingDayPolicy": "When the month has only 29 days",
       "lastDay": "Use the last day of the month",
       "skip": "Skip that occurrence",
@@ -429,7 +447,10 @@
       "leapOnly": "Only years with the same leap month",
       "regularFallback": "Use the regular month if no leap month exists",
       "time": "Reminder time",
-      "recurrenceHint": "Recurrences include both regular and leap occurrences of the same lunar month. Day 30 falls on the last day of a 29-day month. Solar dates from 1900 to 2100 are supported."
+      "recurrenceHint": "Recurrences include both regular and leap occurrences of the same lunar month. Day 30 falls on the last day of a 29-day month. Solar dates from 1900 to 2100 are supported.",
+      "monthlyHint": "Repeat on this lunar day every month, including leap months. Day 15 is the full moon day.",
+      "yearlyHint": "Repeat on this lunar day and month each year, including both regular and leap months.",
+      "nextOccurrence": "First occurrence: {date} (Gregorian)"
     },
     "calendarTypes": {
       "SOLAR": "Solar",
@@ -580,8 +601,8 @@
     },
     "groupPolicies": {
       "DISABLED": "Disable personal tools in groups",
-      "OWNER_ONLY": "Owner only (verified Telegram user ID)",
-      "ALL_MEMBERS": "All members in allowed groups"
+      "OWNER_ONLY": "Linked account (own data only)",
+      "ALL_MEMBERS": "Linked members (each account’s permissions)"
     }
   },
   "settings": {
@@ -603,11 +624,11 @@
     },
     "addSlotPlaceholder": "e.g., 08:00",
     "addSlot": "Add slot",
-    "addSlotTooltip": "Enter a time in HH:MM format (e.g., 08:00), then press Enter or click Add slot.",
+    "addSlotTooltip": "Enter a time in HH:MM format (e.g., 08:00), then press Enter or comma (,).",
     "addAlertDayPlaceholder": "e.g., 7",
     "addAlertDay": "Add day",
     "alertDaysUnit": "{days}d",
-    "alertDaysTooltip": "Enter lead days (0–365), then press Enter or click Add day.",
+    "alertDaysTooltip": "Enter lead days (0–365), then press Enter or comma (,).",
     "emptySlots": "No digest time slots configured.",
     "emptyAlertDays": "No alert lead days configured.",
     "telegramBotLinked": "System bot: @{username}",

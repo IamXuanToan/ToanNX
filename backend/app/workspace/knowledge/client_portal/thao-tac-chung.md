@@ -51,3 +51,7 @@ người dùng đồng ý ở lượt sau mới xóa. Người dùng muốn "đ�
 | Hồ sơ | không | `get_my_profile` | `update_my_profile` | không |
 | Đường dẫn giữa | qua `update_page`/`create_page` khi có quyền | `list_my_records` | không | không |
 Việc "trên giao diện" thì trợ lý hướng dẫn mở đúng trang Portal, không giả vờ đã làm.
+
+## Sửa danh mục trong shortcut
+
+Nút `+` cạnh ô chọn mở danh sách quản lý. Bấm bút ở dòng nào thì nhập ngay tại dòng đó, nền/viền nhận diện dòng đang sửa; bút/thùng rác đổi thành ✓ Lưu và × Hủy. Enter gửi form, Escape hủy nháp tại dòng; lỗi giữ nháp và báo ngay trong dòng. Lưu hoặc hủy vẫn giữ popup mở, trả focus về nút Sửa. Chỉ một dòng sửa mỗi lần; thêm mới dùng form phía trên danh sách. Quyền CRUD danh mục và phạm vi dữ liệu nghiệp vụ không thay đổi.

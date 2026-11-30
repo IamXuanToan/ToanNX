@@ -19,7 +19,7 @@ class WorkspaceOptionRepository(CoreRepository[WorkspaceOption]):
         result: list[tuple[str, str, Any]] = []
         for resource, model, fields in (
             ("asset", Asset, ("brand", "category", "status", "purchase_channel", "warranty_type")),
-            ("subscription", Subscription, ("category",)),
+            ("subscription", Subscription, ("category", "payment_method")),
             ("vault_item", VaultItem, ("category",)),
         ):
             for field in fields:
@@ -39,7 +39,7 @@ class WorkspaceOptionRepository(CoreRepository[WorkspaceOption]):
             model.objects.filter(deleted_at__isnull=True, **{f"{field}_ref_id": pk}).count()
             for model, fields in (
                 (Asset, ("brand", "category", "status", "purchase_channel", "warranty_type")),
-                (Subscription, ("category",)),
+                (Subscription, ("category", "payment_method")),
                 (VaultItem, ("category",)),
             )
             for field in fields

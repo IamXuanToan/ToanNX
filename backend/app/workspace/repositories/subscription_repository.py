@@ -18,7 +18,11 @@ class SubscriptionRepository(CoreRepository[Subscription]):
 
     def get_queryset(self) -> QuerySet[Subscription]:
         """Nạp trước owner và tiền tệ."""
-        return super().get_queryset().select_related("owner", "currency", "provider_ref", "category_ref")
+        return (
+            super()
+            .get_queryset()
+            .select_related("owner", "currency", "provider_ref", "category_ref", "payment_method_ref")
+        )
 
     def list_upcoming_for_owner(
         self, owner_id: Any, start_date: date, end_date: date, *, limit: int | None = None

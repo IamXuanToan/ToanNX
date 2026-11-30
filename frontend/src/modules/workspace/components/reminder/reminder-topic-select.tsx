@@ -58,6 +58,7 @@ export function ReminderTopicSelect({
       <InlineLookupManager
         label={t("fields.topic")}
         open={mgr.dialogOpen}
+        editingId={mgr.editing?.id}
         onOpenChange={(open) => (open ? mgr.openDialog() : mgr.closeDialog())}
         can={{
           read: mgr.canRead,
@@ -103,7 +104,7 @@ export function ReminderTopicSelect({
               maxLength={80}
               required
               autoFocus
-              disabled={mgr.isSaving || (!mgr.editing && !mgr.canCreate)}
+              readOnly={mgr.isSaving || (mgr.editing ? !mgr.canUpdate : !mgr.canCreate)}
               onChange={(event) => mgr.setName(event.target.value)}
             />
           </div>

@@ -35,6 +35,7 @@ class SubscriptionResponseSerializer(serializers.ModelSerializer[Subscription]):
 
     provider_ref = SubscriptionProviderResponseSerializer(read_only=True, allow_null=True)
     category_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
+    payment_method_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
 
     class Meta:
         model = Subscription
@@ -66,6 +67,7 @@ class SubscriptionResponseSerializer(serializers.ModelSerializer[Subscription]):
             "notes",
             "provider_ref",
             "category_ref",
+            "payment_method_ref",
             "created_at",
             "updated_at",
         )

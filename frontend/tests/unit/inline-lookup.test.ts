@@ -28,6 +28,42 @@ function props(): InlineLookupSelectProps {
 }
 
 describe("CRUD danh mục trong form cha", () => {
+  it("đổi tên không tự bật lại danh mục đã tắt", async () => {
+    const input = props();
+    const entry = { id: "inactive", name: "Đã tắt", isActive: false };
+    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as FormEvent;
+    const { result } = renderHook(() => useInlineLookupSelect(input));
+    act(() => result.current.open("edit", entry));
+    act(() => result.current.setName("Tên mới"));
+    await act(() => result.current.submit(event));
+    expect(input.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ isActive: false, name: "Tên mới" }),
+      "inactive",
+    );
+  });
+  it("lỗi URL từ API nằm tại ô URL và giữ nguyên bản nháp", async () => {
+    const input = props();
+    input.onSave = vi.fn().mockRejectedValue(
+      new ApiError({
+        status: 400,
+        code: "VALIDATION_ERROR",
+        message: "Dữ liệu không hợp lệ",
+        details: { default_manage_url: ["URL không hợp lệ"] },
+      }),
+    );
+    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as FormEvent;
+    const { result } = renderHook(() => useInlineLookupSelect(input));
+    act(() => result.current.open("create"));
+    act(() => {
+      result.current.setName("Nhà cung cấp");
+      result.current.setDefaultManageUrl("https://sai");
+    });
+    await act(() => result.current.submit(event));
+    expect(result.current.fieldErrors.defaultManageUrl).toBe("URL không hợp lệ");
+    expect(result.current.error).toBe("");
+    expect(result.current.name).toBe("Nhà cung cấp");
+    expect(result.current.mode).toBe("create");
+  });
   it("xóa một dòng khác dùng ID dòng đó, không dùng ID đang chọn", async () => {
     const input = props();
     input.selected = { id: "selected", name: "Đang chọn", isActive: true };

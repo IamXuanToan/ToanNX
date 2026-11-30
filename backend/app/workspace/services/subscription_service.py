@@ -94,6 +94,8 @@ class SubscriptionService(CoreCrudService[Subscription, SubscriptionRepository])
         cycle = payload.get("billing_cycle", subscription.billing_cycle)
         custom_days = payload.get("custom_cycle_days", subscription.custom_cycle_days)
         self._validate_cycle(cycle, custom_days)
+        if "anchor_day" in payload and payload["anchor_day"] is None:
+            payload["anchor_day"] = payload.get("renew_date", subscription.renew_date).day
         if cycle != Subscription.BillingCycle.CUSTOM_DAYS and "billing_cycle" in payload:
             payload.setdefault("custom_cycle_days", None)
 

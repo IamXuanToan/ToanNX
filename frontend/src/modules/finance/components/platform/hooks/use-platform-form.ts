@@ -9,6 +9,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
+import { keysToCamel } from "@/shares/lib/api/case-conversion";
 
 import { useClassificationRules } from "../../../hooks/use-classification-rules";
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
@@ -109,7 +110,9 @@ export function usePlatformForm(
       });
       if (!platform) setCreatedPlatform(saved);
     } catch (error) {
-      const fields = isApiError(error) ? error.fieldErrors() : {};
+      const fields = isApiError(error)
+        ? keysToCamel<Record<string, string>>(error.fieldErrors())
+        : {};
       const matched = PLATFORM_FORM_FIELDS.filter((name) => fields[name]);
       for (const name of matched) form.setError(name, { message: fields[name] });
       if (!matched.length) form.setError("root", { message: errorMessage(error) });

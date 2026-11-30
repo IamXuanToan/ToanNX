@@ -315,3 +315,7 @@ export const MASKED_SECRET_TEXT = "••••••";
 
 /** Loại thẻ kết quả link rút gọn (có thêm nút sao chép/mở link ngắn) — khớp `CARD_TYPE_SHORT_LINK` BE. */
 export const SHORT_LINK_CARD_TYPE = "short_link";
+/** Các mốc ngày nhắc trước để chọn nhanh trên form Nhắc việc. */
+export const REMINDER_DAY_PRESETS = ["1", "3", "7", "14", "30"] as const;
+/** Chờ đủ ngân sách backend và phần truyền mạng cho model AI miễn phí. */
+export const ASSISTANT_REQUEST_TIMEOUT_MS = 185_000;

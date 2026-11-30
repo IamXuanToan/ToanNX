@@ -55,7 +55,6 @@ export function PlatformRulesDialog({
     platformId,
     draftRules,
     onDraftRulesChange,
-    onSaved: () => onOpenChange(false),
   });
   const { form } = state;
   const rootError = form.formState.errors.root?.message;
@@ -68,7 +67,7 @@ export function PlatformRulesDialog({
           if (!next) state.closeEditor();
           onOpenChange(next);
         }}
-        editing={Boolean(state.editingId)}
+        editingId={state.editingId ?? undefined}
         triggerTestId="platform-rules-shortcut-btn"
         dialogTestId="platform-rules-dialog"
         disabled={disabled}
@@ -103,7 +102,7 @@ export function PlatformRulesDialog({
                   <Input
                     {...field}
                     maxLength={150}
-                    disabled={state.isSaving}
+                    readOnly={state.isSaving}
                     className="h-10"
                     autoFocus
                   />
@@ -116,7 +115,7 @@ export function PlatformRulesDialog({
                   value={field.value}
                   onChange={(value) => field.onChange(String(value))}
                   integer
-                  disabled={state.isSaving}
+                  readOnly={state.isSaving}
                   className="h-10"
                 />
               )}
@@ -135,7 +134,7 @@ export function PlatformRulesDialog({
                 {...field}
                 className="h-10 font-mono"
                 maxLength={500}
-                disabled={state.isSaving}
+                readOnly={state.isSaving}
               />
             )}
           </FormField>

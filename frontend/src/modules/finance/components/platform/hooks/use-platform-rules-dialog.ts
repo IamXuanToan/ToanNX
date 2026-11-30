@@ -174,7 +174,6 @@ export function usePlatformRulesDialog({
         isActive: values.isActive,
       };
       await save.mutateAsync(payload);
-      toast.success(tRules("savedNotice"));
       closeEditor();
       onSaved?.();
     } catch (error) {
@@ -198,15 +197,24 @@ export function usePlatformRulesDialog({
 
   async function confirmDelete() {
     if (!deleteTarget) return;
+    if (!isSavedPlatform) {
+      try {
+        onDraftRulesChange?.(draftRules.filter((item) => item.localId !== deleteTarget.id));
+        if (editingId === deleteTarget.id) closeEditor();
+        setDeleteTarget(null);
+        toast.success(tRules("deletedNotice"));
+      } catch (error) {
+        toast.error(errorMessage(error));
+      }
+      return;
+    }
     setIsDeleting(true);
     try {
-      if (isSavedPlatform) await remove.mutateAsync(deleteTarget.id);
-      else onDraftRulesChange?.(draftRules.filter((item) => item.localId !== deleteTarget.id));
+      await remove.mutateAsync(deleteTarget.id);
       if (editingId === deleteTarget.id) closeEditor();
       setDeleteTarget(null);
-      if (!isSavedPlatform) toast.success(tRules("deletedNotice"));
-    } catch (error) {
-      if (!isSavedPlatform) toast.error(errorMessage(error));
+    } catch {
+      // Mutation đã báo lỗi; giữ mục đang xóa để người dùng thử lại.
     } finally {
       setIsDeleting(false);
     }

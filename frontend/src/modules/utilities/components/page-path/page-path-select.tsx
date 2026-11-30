@@ -57,6 +57,7 @@ export function PagePathSelect({
       <InlineLookupManager
         label={tp("title")}
         open={state.dialog !== null}
+        editingId={state.dialog === "edit" ? state.editing?.id : undefined}
         onOpenChange={(open) => {
           if (!open && !state.pending) state.closeDialog();
         }}

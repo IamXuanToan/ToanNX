@@ -3,20 +3,21 @@
 import { useTranslations } from "next-intl";
 
 import { InlineLookupActions } from "./inline-lookup-actions";
+import { FormActionsHiddenContext } from "./form-actions-hidden-context";
 import { InlineLookupListItem } from "./inline-lookup-list-item";
 import { FormDialog } from "./form-dialog";
 import { useInlineLookupManager } from "./hooks/use-inline-lookup-manager";
 import type { InlineLookupManagerProps } from "./inline-lookup-manager.types";
 
 /**
- * Common một nút cộng → tab Thêm/Danh sách, dùng cho mọi shortcut CRUD cạnh ô chọn.
+ * Common một nút cộng → danh sách, sửa trực tiếp trong dòng với ✓ lưu và × hủy.
  *
  * @param props - Quyền, danh mục, callback thao tác và form đầy đủ được ghép vào popup.
  * @returns Nút cộng và popup Thêm/Danh sách có khôi phục focus.
  */
 export function InlineLookupManager(props: InlineLookupManagerProps) {
   const t = useTranslations("common.inlineLookup");
-  const { triggerRef, open, edit, restoreFocus } = useInlineLookupManager(props);
+  const { triggerRef, bodyRef, open, edit, save, restoreFocus } = useInlineLookupManager(props);
   return (
     <>
       <div ref={triggerRef} className="shrink-0">
@@ -37,8 +38,8 @@ export function InlineLookupManager(props: InlineLookupManagerProps) {
         }}
         onCloseAutoFocus={restoreFocus}
       >
-        <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto">
-          {props.can.create || props.can.update ? (
+        <div ref={bodyRef} className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-1">
+          {!props.editingId && props.can.create ? (
             <div className="shrink-0 border-b pb-4">{props.children}</div>
           ) : null}
           <div className="min-h-0 flex-1">
@@ -57,6 +58,15 @@ export function InlineLookupManager(props: InlineLookupManagerProps) {
                   canUpdate={props.can.update}
                   canDelete={props.can.delete}
                   pending={props.pending}
+                  editor={
+                    entry.id === props.editingId ? (
+                      <FormActionsHiddenContext.Provider value={true}>
+                        {props.children}
+                      </FormActionsHiddenContext.Provider>
+                    ) : undefined
+                  }
+                  onSave={save}
+                  onCancel={props.onCreate}
                   onEdit={() => edit(entry)}
                   onDelete={() => props.onDelete(entry)}
                   onSelect={

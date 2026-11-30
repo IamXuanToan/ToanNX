@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
 
 import { usePermission } from "@/modules/system/hooks/use-permission";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
@@ -39,7 +38,6 @@ export function useReminderTopicManager(
   selectedId?: string,
 ) {
   const t = useTranslations("workspace.reminders.topicManager");
-  const tCommon = useTranslations("workspace.common");
   const errorMessage = useApiErrorMessage();
 
   const canRead = usePermission(REMINDER_TOPIC_PERMISSIONS.read);
@@ -84,6 +82,7 @@ export function useReminderTopicManager(
   };
 
   const submitTopic = async () => {
+    if (saveMutation.isPending || (editing ? !canUpdate : !canCreate)) return;
     const trimmed = name.trim();
     if (!trimmed) {
       setFormError(t("nameRequired"));
@@ -95,11 +94,11 @@ export function useReminderTopicManager(
         name: trimmed,
         color: /^#[0-9a-fA-F]{6}$/.test(color) ? color : DEFAULT_TOPIC_COLOR,
       });
-      toast.success(tCommon(editing ? "updated" : "created"));
+
       if (!editing && onSelectTopic) {
         onSelectTopic(saved.id);
       }
-      closeDialog();
+      resetEditor();
     } catch (error) {
       const fieldMsg = isApiError(error) ? error.fieldErrors().name : undefined;
       setFormError(fieldMsg || errorMessage(error));

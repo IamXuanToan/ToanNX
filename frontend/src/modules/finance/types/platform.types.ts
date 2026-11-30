@@ -26,15 +26,3 @@ export type PlatformInput = {
   isActive?: boolean;
   note?: string;
 };
-
-/** Ô chọn nền tảng kèm CRUD bằng form nền tảng đang có. */
-export type PlatformSelectProps = {
-  id?: string;
-  value: string;
-  onValueChange: (id: string) => void;
-  label: string;
-  emptyLabel: string;
-  ownerId?: string;
-  disabled?: boolean;
-  invalid?: boolean;
-};

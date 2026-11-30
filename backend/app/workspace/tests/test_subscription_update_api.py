@@ -34,3 +34,10 @@ class TestSubscriptionUpdateApi(BaseApiTestCase):
         data = self.assert_success(res)
         assert data["amount_vnd"] == "320000"
         assert data["is_active"] is False
+
+        reset_anchor = login(user).patch(
+            f"/api/v1/workspace/subscriptions/{sub.pk}",
+            {"anchor_day": None, "renew_date": "2026-12-31"},
+            format="json",
+        )
+        assert self.assert_success(reset_anchor)["anchor_day"] == 31

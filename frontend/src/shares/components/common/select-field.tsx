@@ -23,7 +23,7 @@ import {
 } from "@/shares/components/ui/select";
 
 import { FORM_CONTROL_TRIGGER_CLASS } from "./form-control.styles";
-import { SEARCHABLE_THRESHOLD, useSelectField } from "./hooks/use-select-field";
+import { useSelectField } from "./hooks/use-select-field";
 
 /** Một lựa chọn của `SelectField`. */
 export type SelectOption = {
@@ -44,7 +44,7 @@ type SelectFieldProps = {
   placeholder?: string;
   disabled?: boolean;
   invalid?: boolean;
-  /** Ép dạng có/không ô tìm; mặc định tự bật khi có từ `SEARCHABLE_THRESHOLD` lựa chọn. */
+  /** Mặc định có ô tìm; chỉ tắt khi luồng chuyên dụng thực sự không cần tìm kiếm. */
   searchable?: boolean;
   className?: string;
   "aria-label"?: string;
@@ -52,8 +52,8 @@ type SelectFieldProps = {
 
 /**
  * Select chuẩn của hệ thống: mọi ô chọn trong app dùng component này, không dùng `<select>`
- * hay `Select` của `ui/` trực tiếp. Ít lựa chọn → Select thường; nhiều lựa chọn
- * (≥ `SEARCHABLE_THRESHOLD`) → popover có ô tìm (không phân biệt dấu), điều khiển được bằng bàn phím.
+ * hay `Select` của `ui/` trực tiếp. Mặc định có ô tìm không phân biệt dấu,
+ * dropdown vừa nội dung, tối đa 320px với danh sách cuộn bên trong, hỗ trợ bàn phím.
  *
  * @param props - Lựa chọn, giá trị, callback và trạng thái.
  * @returns Ô chọn.
@@ -73,7 +73,7 @@ export function SelectField({
   const t = useTranslations("common.select");
   const state = useSelectField(options, onValueChange);
   const selected = options.find((option) => option.value === value);
-  const isSearchable = searchable ?? options.length >= SEARCHABLE_THRESHOLD;
+  const isSearchable = searchable ?? true;
 
   if (!isSearchable) {
     return (
@@ -142,14 +142,18 @@ export function SelectField({
           <ChevronDown className="text-muted-foreground size-4 shrink-0" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-60 p-0">
-        <Command shouldFilter={false} className="rounded-xl">
+      <PopoverContent
+        align="start"
+        onCloseAutoFocus={state.onCloseAutoFocus}
+        className="flex max-h-[min(20rem,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) min-w-60 flex-col overflow-hidden p-0"
+      >
+        <Command shouldFilter={false} className="h-auto min-h-0 rounded-xl">
           <CommandInput
             value={state.keyword}
             onValueChange={state.onKeywordChange}
             placeholder={t("search")}
           />
-          <CommandList id={state.listId} className="max-h-64 p-1">
+          <CommandList id={state.listId} className="max-h-none min-h-0 flex-1 overflow-y-auto p-1">
             {state.filtered.length === 0 ? (
               <CommandEmpty>{t("empty")}</CommandEmpty>
             ) : (
@@ -162,7 +166,7 @@ export function SelectField({
                       value={option.label}
                       disabled={option.disabled}
                       onSelect={() => !option.disabled && state.select(option.value)}
-                      className="cursor-pointer gap-2"
+                      className="h-10 cursor-pointer gap-2"
                     >
                       <span className="flex min-w-0 flex-1 items-center gap-2">
                         {option.color ? (

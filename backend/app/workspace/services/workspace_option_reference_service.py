@@ -38,7 +38,7 @@ class WorkspaceOptionReferenceService:
                 raise ValidationError(details={source: ["Danh mục đã tắt sử dụng."]})
             legacy = (
                 reference.semantic_code
-                if isinstance(reference, WorkspaceOption) and field != "brand"
+                if isinstance(reference, WorkspaceOption) and reference.semantic_code
                 else reference.name
             )
             if field in payload and payload[field] != legacy:

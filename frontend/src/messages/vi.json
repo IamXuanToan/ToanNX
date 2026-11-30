@@ -282,7 +282,7 @@
     "chipListInput": {
       "placeholder": "Nhập giá trị...",
       "add": "Thêm",
-      "tooltip": "Nhập giá trị rồi nhấn Enter hoặc bấm Thêm.",
+      "tooltip": "Nhập giá trị rồi nhấn Enter hoặc dấu phẩy (,) để thêm. Có thể dán nhiều giá trị.",
       "tooltipLabel": "Hướng dẫn thêm mục",
       "remove": "Xoá {item}"
     },
@@ -307,6 +307,13 @@
     "monthSelect": {
       "placeholder": "Chọn tháng",
       "month": "Tháng {month}"
+    },
+    "yearSelect": {
+      "currentYear": "Năm hiện tại",
+      "placeholder": "Chọn năm"
+    },
+    "daySelect": {
+      "placeholder": "Chọn ngày"
     },
     "loadingState": {
       "label": "Đang tải"

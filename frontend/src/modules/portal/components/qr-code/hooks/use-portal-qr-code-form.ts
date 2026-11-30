@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
 import { useCreateQrCode } from "@/modules/utilities/hooks/use-create-qr-code";
@@ -53,7 +52,6 @@ export function usePortalQrCodeForm({
   disabled?: boolean;
 }) {
   const t = useTranslations("utilities.qrCodes.validation");
-  const tQr = useTranslations("utilities.qrCodes");
   const router = useRouter();
   const create = useCreateQrCode();
   const update = useUpdateQrCode(code?.id ?? "");
@@ -88,10 +86,8 @@ export function usePortalQrCodeForm({
     try {
       if (code) {
         await update.mutateAsync(toQrInput(values));
-        toast.success(tQr("messages.updateSuccess"));
       } else {
         await create.mutateAsync(toQrInput(values));
-        toast.success(tQr("messages.createSuccess"));
       }
       router.push(PORTAL_ROUTES.qrCodes);
     } catch (error) {

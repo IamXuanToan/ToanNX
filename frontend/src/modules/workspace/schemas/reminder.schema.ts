@@ -2,7 +2,9 @@ import { z } from "zod";
 
 import { REMINDER_PRIORITIES, REMINDER_RECURRENCES } from "../constants/defaults";
 
-type Translate = (key: "required" | "notifyMinutes") => string;
+type Translate = (
+  key: "required" | "notifyMinutes" | "lunarDate" | "reminderDays" | "reminderDaysLimit",
+) => string;
 
 /** Tên trường form Nhắc việc cá nhân. */
 export const REMINDER_FORM_FIELDS = [
@@ -13,7 +15,6 @@ export const REMINDER_FORM_FIELDS = [
   "lunarDay",
   "lunarMonth",
   "lunarYear",
-  "lunarIsLeapMonth",
   "dueTime",
   "notifyMinutesBefore",
   "reminderDaysBefore",
@@ -38,15 +39,42 @@ export function reminderSchema(t: Translate) {
       lunarDay: z.string(),
       lunarMonth: z.string(),
       lunarYear: z.string(),
-      lunarIsLeapMonth: z.boolean(),
       dueTime: z.string(),
       notifyMinutesBefore: z.string().trim(),
-      reminderDaysBefore: z.array(z.string()),
+      reminderDaysBefore: z
+        .array(
+          z
+            .string()
+            .refine(
+              (day) => /^\d+$/.test(day) && Number(day) >= 1 && Number(day) <= 365,
+              t("reminderDays"),
+            ),
+        )
+        .max(12, t("reminderDaysLimit")),
       priority: z.enum(REMINDER_PRIORITIES),
       recurrence: z.enum(REMINDER_RECURRENCES),
       topicId: z.string(),
     })
     .superRefine((value, ctx) => {
+      if (value.calendarType === "LUNAR") {
+        const fields: ["lunarDay" | "lunarMonth" | "lunarYear", number, number][] = [
+          ["lunarDay", 1, 30],
+        ];
+        if (value.recurrence !== "MONTHLY") fields.push(["lunarMonth", 1, 12]);
+        if (value.recurrence !== "MONTHLY" && value.recurrence !== "YEARLY") {
+          fields.push(["lunarYear", 1900, 2100]);
+        }
+        for (const [field, min, max] of fields) {
+          const raw = value[field];
+          if (!/^\d+$/.test(raw) || Number(raw) < min || Number(raw) > max) {
+            ctx.addIssue({
+              code: "custom",
+              path: [field],
+              message: t(raw ? "lunarDate" : "required"),
+            });
+          }
+        }
+      }
       if (
         value.notifyMinutesBefore &&
         (!/^\d+$/.test(value.notifyMinutesBefore) || Number(value.notifyMinutesBefore) > 10080)

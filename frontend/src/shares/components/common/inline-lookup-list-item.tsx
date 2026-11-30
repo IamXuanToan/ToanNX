@@ -1,6 +1,7 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { Check, Pencil, Trash2, X } from "lucide-react";
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/shares/components/ui/button";
 import { AppTooltip } from "./app-tooltip";
@@ -21,6 +22,9 @@ export function InlineLookupListItem({
   onSelect,
   onEdit,
   onDelete,
+  editor,
+  onSave,
+  onCancel,
 }: {
   entry: InlineLookupEntry;
   selected: boolean;
@@ -30,8 +34,12 @@ export function InlineLookupListItem({
   onSelect?: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  editor?: ReactNode;
+  onSave?: () => void;
+  onCancel?: () => void;
 }) {
   const t = useTranslations("common.inlineLookup");
+  const ta = useTranslations("common.actions");
   const content = (
     <>
       {entry.color ? (
@@ -49,8 +57,30 @@ export function InlineLookupListItem({
     </>
   );
   return (
-    <div className="flex items-center gap-2 border-b py-2 last:border-0">
-      {onSelect ? (
+    <div
+      data-lookup-id={entry.id}
+      data-lookup-editing={editor ? "true" : undefined}
+      aria-busy={editor && pending ? true : undefined}
+      className={
+        editor
+          ? "bg-primary-light border-primary/30 flex flex-wrap items-start gap-2 rounded-xl border p-3"
+          : "flex items-center gap-2 border-b py-2 last:border-0"
+      }
+      onKeyDown={(event) => {
+        if (
+          editor &&
+          event.key === "Escape" &&
+          event.currentTarget.contains(event.target as Node)
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (!pending) onCancel?.();
+        }
+      }}
+    >
+      {editor ? (
+        <div className="min-w-0 flex-1 basis-full sm:basis-0">{editor}</div>
+      ) : onSelect ? (
         <Button
           type="button"
           variant={selected ? "secondary" : "ghost"}
@@ -64,38 +94,69 @@ export function InlineLookupListItem({
       ) : (
         <div className="flex min-h-10 min-w-0 flex-1 items-center gap-2 px-3">{content}</div>
       )}
-      {(
-        [
-          {
-            key: "edit",
-            Icon: Pencil,
-            allowed: canUpdate && entry.canUpdate !== false,
-            action: onEdit,
-          },
-          {
-            key: "delete",
-            Icon: Trash2,
-            allowed: canDelete && entry.canDelete !== false,
-            action: onDelete,
-          },
-        ] as const
-      ).map(({ key, Icon, allowed, action }) => (
-        <AppTooltip key={key} content={allowed ? t(key) : t("unavailable")}>
-          <span className="inline-flex" tabIndex={allowed ? undefined : 0}>
+      {editor ? (
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:pt-5">
+          <AppTooltip content={ta("save")}>
             <Button
               type="button"
               size="icon"
-              variant="ghost"
-              className="size-10 shrink-0"
-              aria-label={`${t(key)} · ${entry.name}`}
-              disabled={pending || !allowed}
-              onClick={action}
+              className="size-10"
+              aria-label={`${ta("save")} · ${entry.name}`}
+              disabled={pending || !canUpdate || entry.canUpdate === false}
+              onClick={onSave}
             >
-              <Icon className="size-4" aria-hidden />
+              <Check className="size-4" aria-hidden />
             </Button>
-          </span>
-        </AppTooltip>
-      ))}
+          </AppTooltip>
+          <AppTooltip content={ta("cancel")}>
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              className="size-10"
+              aria-label={`${ta("cancel")} · ${entry.name}`}
+              disabled={pending}
+              onClick={onCancel}
+            >
+              <X className="size-4" aria-hidden />
+            </Button>
+          </AppTooltip>
+        </div>
+      ) : (
+        (
+          [
+            {
+              key: "edit",
+              Icon: Pencil,
+              allowed: canUpdate && entry.canUpdate !== false,
+              action: onEdit,
+            },
+            {
+              key: "delete",
+              Icon: Trash2,
+              allowed: canDelete && entry.canDelete !== false,
+              action: onDelete,
+            },
+          ] as const
+        ).map(({ key, Icon, allowed, action }) => (
+          <AppTooltip key={key} content={allowed ? t(key) : t("unavailable")}>
+            <span className="inline-flex" tabIndex={allowed ? undefined : 0}>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-10 shrink-0"
+                aria-label={`${t(key)} · ${entry.name}`}
+                disabled={pending || !allowed}
+                onClick={action}
+                data-lookup-edit={key === "edit" ? "" : undefined}
+              >
+                <Icon className="size-4" aria-hidden />
+              </Button>
+            </span>
+          </AppTooltip>
+        ))
+      )}
     </div>
   );
 }

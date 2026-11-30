@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
@@ -57,7 +56,6 @@ function toFormValues(claim: AssetWarrantyClaim): AssetWarrantyClaimFormValues {
 /** @param claim - Phiếu đang sửa. @returns State form phiếu bảo hành (tự nhận `?assetId=`). */
 export function useWarrantyClaimForm(claim?: AssetWarrantyClaim) {
   const tValidation = useTranslations("workspace.validation");
-  const tCommon = useTranslations("workspace.common");
   const searchParams = useSearchParams();
   const initialAssetId = searchParams?.get("assetId") ?? "";
   const router = useRouter();
@@ -141,10 +139,7 @@ export function useWarrantyClaimForm(claim?: AssetWarrantyClaim) {
     try {
       const saved = await save.mutateAsync(input);
       if (!claim) {
-        toast.success(tCommon("created"));
         router.push(WORKSPACE_ROUTES.warrantyClaimDetail(saved.id));
-      } else {
-        toast.success(tCommon("updated"));
       }
     } catch (error) {
       const fields = isApiError(error) ? error.fieldErrors() : {};

@@ -23,6 +23,7 @@ export type InlineLookupInput = {
 export type InlineLookupSelectProps = {
   id?: string;
   label: string;
+  placeholder?: string;
   value: string;
   options: SelectOption[];
   selected?: InlineLookupEntry | null;

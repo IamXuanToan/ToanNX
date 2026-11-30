@@ -70,6 +70,17 @@ class Subscription(JournalTracker, CoreModel):
         db_comment="Tham chiếu danh mục phân loại",
     )
 
+    payment_method_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục phương thức thanh toán",
+        help_text="Phương thức thanh toán dùng chung, giữ tên cũ để tương thích.",
+        db_comment="Tham chiếu phương thức thanh toán",
+    )
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -161,8 +172,8 @@ class Subscription(JournalTracker, CoreModel):
     )
     auto_renew = models.BooleanField(
         default=False,
-        verbose_name="Tự động trừ tiền",
-        help_text="Đánh dấu dịch vụ tự động gia hạn qua thẻ/ví.",
+        verbose_name="Nhà cung cấp tự động gia hạn",
+        help_text="Chỉ ghi nhận cài đặt gia hạn tại nhà cung cấp; ứng dụng không tự thanh toán.",
         db_comment="Tự động gia hạn",
     )
     payment_method = models.CharField(

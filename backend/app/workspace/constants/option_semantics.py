@@ -21,5 +21,9 @@ ASSET_OPTION_BINDINGS = {
     "purchase_channel": WorkspaceOption.Kind.ASSET_PURCHASE_CHANNEL,
     "warranty_type": WorkspaceOption.Kind.ASSET_WARRANTY_TYPE,
 }
-SUBSCRIPTION_OPTION_BINDINGS = {"category": WorkspaceOption.Kind.SUBSCRIPTION_CATEGORY, "provider": None}
+SUBSCRIPTION_OPTION_BINDINGS = {
+    "category": WorkspaceOption.Kind.SUBSCRIPTION_CATEGORY,
+    "provider": None,
+    "payment_method": WorkspaceOption.Kind.PAYMENT_METHOD,
+}
 VAULT_OPTION_BINDINGS = {"category": WorkspaceOption.Kind.VAULT_CATEGORY}
