@@ -10,6 +10,14 @@ Tiện ích: link rút gọn `/s/{slug}`, mã QR (VietQR, liên kết, văn bả
 
 `ShortLink` (lưu trữ `clicks_count` - tổng lượt truy cập, `visitors_count` - số người vào duy nhất, `last_accessed_at` - truy cập gần nhất), `QrCode`, `Page`, `PagePath` (đường dẫn giữa dùng chung cho nhiều trang), `DonationTransaction` (giao dịch quyên góp SePay gắn với trang Donate).
 
+Nhãn gợi ý cho sản phẩm trên trang dùng `WorkspaceOption` nhóm `PAGE_BADGE` (API Workspace có sẵn),
+seed 7 mẫu qua migration `workspace.0022_page_badge_catalog`; quản lý bằng common shortcut với quyền
+`workspace.workspace_option.{read,create,update,delete}`. Đây là mẫu chữ tối đa 40 ký tự; sản phẩm lưu
+snapshot trong `content_config.items[].badge`, không thêm quan hệ hoặc đổi API Page. Trang công khai
+không gọi API danh mục. Cấu hình bề mặt/bo góc/độ rộng/khoảng cách/hover dùng chung giữa các bố cục sản phẩm;
+carousel hiển thị dải cuộn ngang, bộ lọc công khai lưu vào URL. Xem mô tả đầy đủ trong
+[hành vi Portal](../../features/portal-public-pages-and-reports.md).
+
 `Page` hỗ trợ hệ thống **Template-Based Website System** thông qua các trường:
 - `page_type`: loại trang (`AFFILIATE`, `BIO`, `DONATION`, `PRODUCT_CATALOG`, `PORTFOLIO`, `LANDING`, `LEGACY_PAGE`).
 - `template_key`: mã template giao diện (ví dụ `product_grid`, `product_list`, `minimal_links`, `vietqr_donate`).
@@ -106,3 +114,9 @@ Avatar tách lớp crop ảnh và huy hiệu trang trí nổi ngoài ảnh. Foot
 `PagePathSelect` dùng một icon `+` → common `InlineLookupManager` có form thêm và danh sách trên cùng một màn, Sửa/Xóa từng dòng theo quyền. Tái sử dụng `PagePathForm` đầy đủ; đường dẫn còn trang được backend từ chối xóa. Sửa/xóa dòng khác không làm đổi lựa chọn hiện tại; đang lưu thì khóa gửi/hủy và đóng popup, submit không lan lên form cha.
 
 Shortcut danh mục sửa trực tiếp trong dòng qua `InlineLookupManager.editingId`: form thay nội dung dòng, ✓ Lưu / × Hủy thay icon bút/thùng rác. Form đầy đủ vẫn được tái sử dụng; không lặp thanh nút footer khi sửa, giữ popup sau lưu/hủy và trả focus về nút Sửa. Xem [luồng Portal](../../features/portal-public-pages-and-reports.md).
+
+### Chuẩn hóa trang sản phẩm/website/shop (30/11/2026)
+
+`AffiliateItem` hỗ trợ Sản phẩm (`displayMode=product`), Website và Shop (`displayMode=link`, `linkType=website|shop`). Link cũ không có `linkType` hiển thị như website. Thẻ liên kết dùng `AffiliateLinkCard`, không hiện giá, dùng CTA phù hợp và cùng token hiệu ứng/bề mặt/bo góc với sản phẩm. Nhập/xuất JSON bảo toàn loại, giá 0, tiền tệ và cấu hình nút.
+
+Nền tảng vẫn là JSON riêng của Page, không phải danh mục WorkspaceOption hay Platform tài chính. Form thêm/sửa có nháp toàn bộ trường, nâng cao mã/regex, kiểm URL/màu/trùng mã; bỏ trống regex dùng website chính. Đổi mã đồng bộ mục tham chiếu; xóa có xác nhận và chuyển tham chiếu về `custom`, không xóa nội dung. Xóa danh mục chuyển mục về Không phân loại. Tab xuống hàng, nút thao tác 40px; số cột điện thoại được chỉnh ở Thẻ & Hiệu ứng.

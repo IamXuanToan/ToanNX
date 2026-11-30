@@ -35,3 +35,31 @@ trang" → `status="UNPUBLISHED"` (không xóa). Xem danh sách: `list_pages`; t
 `get_stale_projects`. Xóa: `delete_personal_record(resource_type="page")`, xác nhận 2 bước.
 
 Ô chọn Đường dẫn giữa chỉ có một icon `+` mở Thêm/Danh sách bằng common. Dùng form đường dẫn đầy đủ; danh sách có Sửa/Xóa theo quyền. Đường dẫn còn trang không được xóa. Tạo xong tự chọn đường dẫn mới và giữ dữ liệu trang đang nhập.
+
+## Chỉnh giao diện Hồ sơ năng lực trên Portal
+Mở trang → Sửa → Giao diện. **Nền trang** gộp chọn bộ màu có sẵn, sáng/tối/theo hệ thống, màu nhấn,
+màu chữ, màu nền và nền trơn/chuyển sắc/ảnh/họa tiết. Các tab còn lại là **Đầu trang**, **Thẻ & Hiệu ứng**,
+**Chữ & Khung**. Tab đang mở được giữ khi tải lại trang. Hiệu ứng thẻ và bo góc áp dụng đồng bộ cho liên kết,
+kinh nghiệm, kỹ năng và dự án; người bật giảm chuyển động sẽ không thấy animation hoặc dịch chuyển khi hover.
+
+Trong Hồ sơ & Kinh nghiệm, **Kỹ năng chuyên môn** cho thêm tên/trình độ, kéo thả thứ tự, sửa ngay tại dòng và xóa.
+Enter cập nhật nháp của dòng, Escape/Hủy bỏ nháp dòng; tên kỹ năng không được trống. Cuối cùng bấm **Lưu**
+của trang để lưu tất cả thay đổi. Trợ lý hướng dẫn tới giao diện này, không tự sửa JSON giao diện qua tool đổi tiêu đề/slug.
+
+## Nhãn sản phẩm trên trang Affiliate/Danh mục sản phẩm
+Mở trang → Sửa → Sản phẩm & Liên kết → Sửa nội dung. Trong Nhãn nổi bật, có thể nhập chữ riêng (tối đa 40 ký tự)
+hoặc chọn **Nhãn có sẵn**. Bấm `+` cạnh ô chọn để quản lý danh mục dùng chung: thêm ở đầu danh sách,
+sửa ngay tại dòng, Enter lưu dòng, Escape/Hủy bỏ nháp dòng mà vẫn mở popup. Có quyền CRUD tương ứng thì
+sửa/xóa được cả mẫu có sẵn. Các mẫu ban đầu: Khuyên dùng, Nổi bật, Bán chạy, Sale, Hot Deal, Mới nhất, Giảm 50%.
+Màu nền/chữ chỉnh riêng cho sản phẩm; Không dùng nhãn bỏ nhãn hiện tại. Bấm Lưu thay đổi trong popup sản phẩm,
+rồi Lưu ở trang để lưu nội dung trang. Danh mục nhãn được lưu DB ngay khi thao tác trong popup danh mục.
+Sửa/xóa một mẫu không đổi chữ/màu của sản phẩm đã lưu trước đó. Công cụ chat đổi trang chỉ hỗ trợ thông tin
+chung đã công bố; hướng dẫn người dùng mở giao diện để biên tập sản phẩm và nhãn.
+
+## Trang giới thiệu sản phẩm, website và shop
+
+Một trang có thể chứa đồng thời sản phẩm, website và shop. Vào Trang của tôi → Sửa → Sản phẩm & Liên kết → Thêm nội dung/Sửa nội dung, chọn Loại nội dung. Sản phẩm có cấu hình giá và tiền tệ; Website/Shop ẩn giá, mặc định dùng nút Truy cập website/Ghé cửa hàng. Có thể đặt chữ nút, cách mở liên kết, ảnh, mô tả và nhãn riêng.
+
+Tab Nền tảng & Website dành cho nơi bán hoặc website riêng của trang. Nhập tên và website chính để tự nhận diện liên kết; có màu và ảnh biểu tượng riêng. Nhận diện liên kết nâng cao chứa mã và regex; để trống regex để dùng website chính. Hủy/Escape bỏ toàn bộ nháp tại dòng. Đổi mã không làm mất liên kết sản phẩm; xóa nền tảng giữ nội dung và URL, chuyển về Khác / Trực tiếp. Xóa danh mục chuyển nội dung về Không phân loại. Sau khi chỉnh các tab phải bấm Lưu trang để ghi dữ liệu.
+
+Giao diện có Nền trang, Đầu trang, Thẻ & Hiệu ứng, Chữ & Khung. Trong Thẻ & Hiệu ứng chọn bố cục Grid/List/Links/Carousel và 1–2 cột trên điện thoại. Website/shop dùng cùng hiệu ứng với sản phẩm. Nhập/xuất JSON giữ loại nội dung, CTA, cách mở tab, tiền tệ và giá 0.
