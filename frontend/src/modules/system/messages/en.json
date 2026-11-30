@@ -1064,6 +1064,10 @@
     "title": "Email templates",
     "description": "Manage system and personal email templates with Tiptap rich editor and merge fields.",
     "createTitle": "Create email template",
+    "sections": {
+      "general": "General information",
+      "email": "Email content"
+    },
     "createDescription": "Design a new email template with dynamic merge variables.",
     "detailTitle": "Email template detail",
     "searchPlaceholder": "Search by code, name or subject...",
@@ -1110,7 +1114,7 @@
     "placeholders": {
       "name": "e.g. Broken link thank-you email",
       "description": "Short note about this template...",
-      "subject": "e.g. Thank you '{{sender_name}}' for your feedback on '{{page_title}}'"
+      "subject": "Thanks, '{{sender_name}}'"
     },
     "hints": {
       "code": "Lowercase letters, numbers, and underscores (_) only."

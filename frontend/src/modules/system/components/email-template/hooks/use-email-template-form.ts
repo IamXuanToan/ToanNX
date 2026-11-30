@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
+import { useTabState } from "@/shares/hooks/use-tab-state";
 import { createEditorBaseExtensions } from "@/shares/components/common/tiptap-editor-extensions";
 import type { TiptapDocument } from "@/shares/components/common/tiptap-editor.types";
 
@@ -95,7 +96,11 @@ export function useEmailTemplateForm({
   const router = useRouter();
   const { languages } = useSupportedLanguages();
   const langCodes = useMemo(() => languages.map((l) => l.code), [languages]);
-  const [activeLang, setActiveLang] = useState<string>("vi");
+  const [activeLang, setActiveLang] = useTabState({
+    validTabs: langCodes,
+    defaultTab: "vi",
+    paramName: "language",
+  });
   const [draftOverrides, setDraftOverrides] = useState<Record<string, TranslationDraft>>({});
 
   const translations = useMemo(() => {

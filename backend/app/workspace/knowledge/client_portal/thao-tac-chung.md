@@ -1,5 +1,12 @@
 # Cách thao tác chung với Trợ lý (tạo, sửa, xem lại, xóa)
 
+## Biểu mẫu email cá nhân
+Trang Mẫu email trong Không gian cá nhân gồm hai khối Thông tin chung và Nội dung email. Nút Tạo/Lưu nằm trên
+thanh tiêu đề dính cùng nút Quay lại; khi xem mẫu đã lưu có nút Xem trước trộn biến. Chọn tab ngôn ngữ để nhập
+tên, tiêu đề và nội dung riêng; ngôn ngữ đang chọn được giữ trong `?language=...` sau F5, còn nháp chưa lưu
+chỉ được giữ khi đổi tab trong cùng lần mở form. Các nút trường trộn chèn biến vào nội dung, nút S bên cạnh
+thêm biến vào tiêu đề email. Portal chỉ dùng mẫu cá nhân và nhóm Cảm ơn góp ý hoặc Tùy chỉnh.
+
 ## Sửa bản ghi vừa tạo, "đổi tên cái đó", "sửa lại cái vừa rồi"
 Mỗi lần tạo/sửa, hệ thống ghi nhớ bản ghi đó trong hội thoại (khối "BẢN GHI VỪA THAO TÁC" có loại, tên, ID và tool sửa).
 Khi người dùng nói "cái đó", "cái vừa tạo", "đổi tên thành…", "dời giờ", "sửa giá", "đổi slug" thì dùng đúng ID đó với tool

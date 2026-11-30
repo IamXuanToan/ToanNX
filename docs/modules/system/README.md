@@ -104,6 +104,7 @@ file riêng tư `/tep/{id}`. Chuông thông báo chuẩn hóa link cũ `/admin/f
 - Endpoint: `/api/v1/system/email-templates` (CRUD + `POST /{id}/duplicate` nhân bản mẫu hệ thống/cá nhân thành bản `PERSONAL` + `POST /{id}/preview` trộn biến mẫu + `bulk-delete`).
 - `EmailTemplateSeedService` tự động nạp 4 mẫu mặc định (`feedback_thank_you`, `email_verification`, `password_reset`, `invitation`) qua `post_migrate`. `EmailService.send_template` ưu tiên đọc bản `SYSTEM` đang `ACTIVE` trong DB, dự phòng về file tĩnh `templates/system/email/`.
 - Giao diện quản trị `/quan-tri/he-thong/mau-email` và Client Portal `/ca-nhan/mau-email` tích hợp `TiptapEditor` kèm trường trộn `{{...}}`.
+- Form tạo/sửa dùng `FormLayout` và hai `FormSection` (Thông tin chung, Nội dung email); `FormActions` đưa nút Tạo/Lưu và Xem trước lên header dính của `FormPage`. Tab ngôn ngữ đồng bộ `?language=...`, độc lập với `?tab=history` của trang chi tiết; đổi tab giữ nháp từng ngôn ngữ, F5 giữ ngôn ngữ được chọn.
 
 ## Chức năng liên quan
 

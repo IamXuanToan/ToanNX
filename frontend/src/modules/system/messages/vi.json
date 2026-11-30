@@ -1064,6 +1064,10 @@
     "title": "Mẫu email",
     "description": "Quản lý mẫu email hệ thống và mẫu email cá nhân với trình soạn thảo Tiptap và trường trộn.",
     "createTitle": "Tạo mẫu email",
+    "sections": {
+      "general": "Thông tin chung",
+      "email": "Nội dung email"
+    },
     "createDescription": "Thiết kế mẫu email mới hỗ trợ biến trộn động.",
     "detailTitle": "Chi tiết mẫu email",
     "searchPlaceholder": "Tìm theo mã, tên hoặc tiêu đề...",
@@ -1110,7 +1114,7 @@
     "placeholders": {
       "name": "Ví dụ: Thư cảm ơn báo lỗi link",
       "description": "Ghi chú mục đích sử dụng của mẫu...",
-      "subject": "Ví dụ: Cảm ơn '{{sender_name}}' đã góp ý cho '{{page_title}}'"
+      "subject": "Cảm ơn '{{sender_name}}'"
     },
     "hints": {
       "code": "Chỉ gồm chữ thường, số và dấu gạch dưới (_)."
