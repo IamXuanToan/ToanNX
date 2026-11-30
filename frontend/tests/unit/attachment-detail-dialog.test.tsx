@@ -140,7 +140,7 @@ describe("AttachmentDetailDialog", () => {
     expect(screen.getByText("Xóa tệp")).toBeDefined();
     expect(
       screen
-        .getAllByRole("button", { name: "Đóng", exact: true })
+        .getAllByRole("button", { name: "Đóng" })
         .find((button) => button.closest('[data-slot="dialog-footer"]')),
     ).toBeDefined();
   });
