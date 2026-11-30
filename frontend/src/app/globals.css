@@ -513,5 +513,11 @@
   .page-hover-shine::after,
   .page-hover-hard_push {
     transition: none !important;
+    translate: none !important;
+    scale: none !important;
+  }
+  .page-hover-shine::after,
+  .page-highlight-shimmer::before {
+    display: none;
   }
 }

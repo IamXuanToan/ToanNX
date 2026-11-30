@@ -15,6 +15,7 @@ const HEX_COLOR_PATTERN = /^#[0-9A-F]{6}$/i;
  * @returns Ô chọn màu.
  */
 export function ColorInput({
+  id,
   value,
   defaultColor = "#64748B",
   pickerLabel,
@@ -24,6 +25,7 @@ export function ColorInput({
   inputClassName,
   onChange,
 }: {
+  id?: string;
   value?: string;
   defaultColor?: string;
   pickerLabel: string;
@@ -40,7 +42,7 @@ export function ColorInput({
   return (
     <div className="flex min-w-0 items-center gap-2">
       <Label
-        className="border-input focus-within:ring-ring/50 relative size-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border shadow-2xs focus-within:ring-2"
+        className="border-input focus-within:ring-ring/50 relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-xl border focus-within:ring-2"
         style={{ backgroundColor: pickerValue }}
       >
         <Input
@@ -53,15 +55,14 @@ export function ColorInput({
         />
       </Label>
       <Input
+        id={id}
+        aria-label={pickerLabel}
         value={normalized}
         disabled={disabled}
         maxLength={7}
         placeholder={placeholder}
         aria-invalid={invalid || undefined}
-        className={cn(
-          "h-9 min-w-0 px-2 font-mono text-xs tracking-tight uppercase",
-          inputClassName,
-        )}
+        className={cn("h-10 min-w-0 px-2 font-mono text-sm uppercase", inputClassName)}
         onChange={(event) => onChange(event.target.value.toUpperCase())}
       />
     </div>

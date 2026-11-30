@@ -19,7 +19,7 @@ export function PublicPageFooter({
         href="/"
         className={cn(
           "text-muted-foreground hover:text-foreground inline-flex min-h-10 items-center px-4 text-xs transition-colors",
-          variant === "pill" && "rounded-md",
+          variant === "pill" && "bg-card/75 border-border rounded-full border",
         )}
       >
         {t("poweredBy")} · {new Date().getFullYear()}

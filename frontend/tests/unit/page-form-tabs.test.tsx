@@ -173,7 +173,7 @@ describe("PageForm tabs theo loại trang", () => {
     mockPageType.current = PAGE_TYPE.AFFILIATE;
     render(<PageFormHarness />);
 
-    expect(screen.getByRole("tab", { name: "Sản phẩm & Link" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Sản phẩm & Liên kết" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Giao diện" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Cài đặt" })).toBeTruthy();
   });

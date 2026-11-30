@@ -24,7 +24,7 @@ import {
   extractCleanDomain,
   getLinkPlatformIcon,
 } from "@/modules/utilities/components/page/bio-link-icon";
-import { parsePresetAmount } from "@/modules/utilities/components/page/donation-page-renderer";
+import { parsePresetAmount } from "@/modules/utilities/lib/parse-preset-amount";
 import { useDonationPageRenderer } from "@/modules/utilities/components/page/hooks/use-donation-page-renderer";
 import { fromPage, pageSchema, toPageInput } from "@/modules/utilities/schemas/page.schema";
 import type { PageDetail } from "@/modules/utilities/types/page.types";

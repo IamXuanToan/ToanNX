@@ -8,10 +8,12 @@ import { BioPageRenderer } from "@/modules/utilities/components/page/bio-page-re
 import { DonationPageRenderer } from "@/modules/utilities/components/page/donation-page-renderer";
 import { LegacyTiptapPageRenderer } from "@/modules/utilities/components/page/legacy-tiptap-page-renderer";
 import { useResolvedPageTheme } from "@/modules/utilities/hooks/use-resolved-page-theme";
-import { resolvePageTheme } from "@/modules/utilities/lib/page-theme";
+import { getDefaultPageGradientColors, resolvePageTheme } from "@/modules/utilities/lib/page-theme";
 import type { PublicPage } from "@/modules/utilities/types/page.types";
 
 let mockSystemTheme: "light" | "dark" = "dark";
+
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 
 vi.mock("next-themes", () => ({
   useTheme: () => ({ resolvedTheme: mockSystemTheme }),
@@ -64,6 +66,44 @@ function makePage(
 }
 
 describe("Phân giải theme Light/Dark cho trang công khai", () => {
+  it("giữ chính xác màu trung tính đã chọn trong chế độ cố định", () => {
+    const resolved = resolvePageTheme(
+      makePage({
+        mode: "light",
+        primaryColor: "#3D812E",
+        backgroundColor: "#FFFFFF",
+        textColor: "#0F172A",
+      }),
+      "dark",
+    );
+    expect(resolved.customStyle).toMatchObject({
+      "--background": "#FFFFFF",
+      "--foreground": "#0F172A",
+      "--primary": "#3D812E",
+    });
+  });
+
+  it("chọn chữ có tương phản tốt hơn trên màu nhấn sáng/tối", () => {
+    expect(resolvePageTheme(makePage({ primaryColor: "#06B6D4" })).primaryForeground).toBe(
+      "#000000",
+    );
+    expect(resolvePageTheme(makePage({ primaryColor: "#7C3AED" })).primaryForeground).toBe(
+      "#ffffff",
+    );
+  });
+
+  it("nền chuyển sắc mặc định và bo góc đúng với giá trị trong trình biên tập", () => {
+    for (const mode of ["light", "dark"] as const) {
+      const page = makePage({ mode });
+      page.styleConfig = { backgroundType: "gradient", cardRadius: "20px" };
+      const resolved = resolvePageTheme(page);
+      expect(resolved.appearance.gradientColors).toEqual(
+        getDefaultPageGradientColors(mode === "dark"),
+      );
+      expect(resolved.cardRadiusClass).toBe("rounded-[20px]");
+    }
+  });
+
   it("chế độ system kế thừa thẳng token hệ thống trong globals.css và bỏ qua nền trung tính mặc định", () => {
     const pageDefaultPrimary = resolvePageTheme(makePage({ primaryColor: "#3D812E" }), "dark");
     expect(pageDefaultPrimary.isDark).toBe(true);

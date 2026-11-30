@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { type Control, type UseFormSetValue, useWatch } from "react-hook-form";
 
@@ -44,7 +45,16 @@ export function PageBlockStyleEditor({
   disabled?: boolean;
 }) {
   const t = useTranslations("utilities.customPages.pages.appearance.blocks");
+  const id = useId();
   const styleConfig = (useWatch({ control, name: "styleConfig" }) ?? {}) as Record<string, unknown>;
+
+  const responsiveConfig = (useWatch({ control, name: "responsiveConfig" }) ?? {}) as Record<
+    string,
+    unknown
+  >;
+  const mobileColumns = Number(
+    responsiveConfig.mobileColumns ?? responsiveConfig.mobile_columns ?? 2,
+  );
 
   const surfaceStyle = (styleConfig.surfaceStyle as string) ?? "solid";
   const rawCardRadius = (styleConfig.cardRadius as string) ?? "12px";
@@ -75,10 +85,11 @@ export function PageBlockStyleEditor({
   return (
     <FormSection title={t("title")}>
       <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @lg:grid-cols-2">
           <div className="space-y-2">
-            <Label>{t("surfaceStyle")}</Label>
+            <Label htmlFor={`${id}-surfaceStyle`}>{t("surfaceStyle")}</Label>
             <SelectField
+              id={`${id}-surfaceStyle`}
               value={surfaceStyle}
               onValueChange={(val) => patchStyle({ surfaceStyle: val })}
               disabled={disabled}
@@ -89,8 +100,9 @@ export function PageBlockStyleEditor({
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("cardRadius")}</Label>
+            <Label htmlFor={`${id}-cardRadius`}>{t("cardRadius")}</Label>
             <SelectField
+              id={`${id}-cardRadius`}
               value={cardRadius}
               onValueChange={(val) => patchStyle({ cardRadius: val })}
               disabled={disabled}
@@ -102,10 +114,11 @@ export function PageBlockStyleEditor({
           </div>
         </div>
 
-        <div className="grid items-end gap-4 sm:grid-cols-3">
+        <div className="grid items-end gap-4 @2xl:grid-cols-3">
           <div className="space-y-2">
-            <Label>{t("hoverEffect")}</Label>
+            <Label htmlFor={`${id}-hoverEffect`}>{t("hoverEffect")}</Label>
             <SelectField
+              id={`${id}-hoverEffect`}
               value={hoverEffect}
               onValueChange={(val) => patchStyle({ hoverEffect: val })}
               disabled={disabled}
@@ -116,8 +129,9 @@ export function PageBlockStyleEditor({
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("entranceAnimation")}</Label>
+            <Label htmlFor={`${id}-entranceAnimation`}>{t("entranceAnimation")}</Label>
             <SelectField
+              id={`${id}-entranceAnimation`}
               value={entranceAnimation}
               onValueChange={(val) => patchStyle({ entranceAnimation: val })}
               disabled={disabled}
@@ -128,8 +142,9 @@ export function PageBlockStyleEditor({
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("highlightEffect")}</Label>
+            <Label htmlFor={`${id}-highlightEffect`}>{t("highlightEffect")}</Label>
             <SelectField
+              id={`${id}-highlightEffect`}
               value={highlightEffect}
               onValueChange={(val) => patchStyle({ highlightEffect: val })}
               disabled={disabled}
@@ -143,8 +158,9 @@ export function PageBlockStyleEditor({
 
         {isBio ? (
           <div className="space-y-2">
-            <Label>{t("linkLayout")}</Label>
+            <Label htmlFor={`${id}-linkLayout`}>{t("linkLayout")}</Label>
             <SelectField
+              id={`${id}-linkLayout`}
               value={linkLayout}
               onValueChange={(val) => patchStyle({ linkLayout: val })}
               disabled={disabled}
@@ -159,14 +175,37 @@ export function PageBlockStyleEditor({
         {isAffiliate ? (
           <div className="space-y-3">
             <div className="space-y-2">
-              <Label>{t("affiliateLayout")}</Label>
+              <Label htmlFor={`${id}-affiliateLayout`}>{t("affiliateLayout")}</Label>
               <SelectField
+                id={`${id}-affiliateLayout`}
                 value={affiliateLayout}
                 onValueChange={(val) => patchStyle({ layout: val })}
                 disabled={disabled}
                 options={AFFILIATE_LAYOUTS.map((item) => ({
                   value: item,
                   label: t(`affiliateLayouts.${item}`),
+                }))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={id + "-mobileColumns"}>{t("mobileColumns")}</Label>
+              <SelectField
+                id={id + "-mobileColumns"}
+                value={String(mobileColumns)}
+                disabled={disabled}
+                onValueChange={(value) =>
+                  setValue(
+                    "responsiveConfig",
+                    { ...responsiveConfig, mobileColumns: Number(value) },
+                    { shouldDirty: true },
+                  )
+                }
+                options={(["1", "2"] as const).map((value) => ({
+                  value,
+                  label: t(
+                    ("mobileColumnOptions." + value) as
+                      "mobileColumnOptions.1" | "mobileColumnOptions.2",
+                  ),
                 }))}
               />
             </div>

@@ -157,15 +157,6 @@ export function isLightHexColor(hex?: string | null): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 150;
 }
 
-/**
- * Tính toán bộ màu và chế độ sáng/tối hiệu lực cho trang công khai, bảo đảm chế độ `system`
- * kế thừa trực tiếp token Light/Dark từ `globals.css` (từ `next-themes`) và đồng bộ biến `--ring`,
- * `--primary-hover`, `--primary-light` khi dùng màu nhấn riêng.
- *
- * @param page - Dữ liệu trang công khai.
- * @param systemResolvedTheme - Theme đang hiệu lực của hệ thống (`light` hoặc `dark`).
- * @returns Thông số giao diện đã phân giải.
- */
 const FONT_STACKS: Record<ResolvedAppearance["fontFamily"], string> = {
   inter: "var(--font-sans), ui-sans-serif, system-ui, sans-serif",
   plus_jakarta: "var(--font-plus-jakarta), var(--font-sans), sans-serif",
@@ -173,6 +164,16 @@ const FONT_STACKS: Record<ResolvedAppearance["fontFamily"], string> = {
   playfair: "var(--font-playfair), Georgia, serif",
   jetbrains_mono: "var(--font-jetbrains-mono), ui-monospace, monospace",
 };
+
+/**
+ * Bộ màu chuyển sắc mặc định dùng chung cho editor và renderer.
+ *
+ * @param isDark - Trang đang dùng nền tối.
+ * @returns Màu chuyển sắc mặc định đúng chế độ hiển thị.
+ */
+export function getDefaultPageGradientColors(isDark: boolean): string[] {
+  return isDark ? ["#0F172A", "#1E1B4B", "#312E81"] : ["#F0FDF4", "#DCFCE7", "#BBF7D0"];
+}
 
 function resolveAppearance(raw: Record<string, unknown>, isDark: boolean): ResolvedAppearance {
   const s = raw as PageStyleConfig;
@@ -183,9 +184,7 @@ function resolveAppearance(raw: Record<string, unknown>, isDark: boolean): Resol
   const gradientColors =
     rawColors.length >= 2 && rawColors.every((c) => typeof c === "string")
       ? (rawColors as string[]).slice(0, 3)
-      : isDark
-        ? ["#0F172A", "#1E1B4B", "#312E81"]
-        : ["#F0FDF4", "#DCFCE7", "#BBF7D0"];
+      : getDefaultPageGradientColors(isDark);
 
   return {
     backgroundType: pick(s.backgroundType, ["solid", "gradient", "image", "pattern"], "solid"),
@@ -276,6 +275,15 @@ function resolveAppearance(raw: Record<string, unknown>, isDark: boolean): Resol
   };
 }
 
+/**
+ * Tính toán bộ màu và chế độ sáng/tối hiệu lực cho trang công khai, bảo đảm chế độ `system`
+ * kế thừa trực tiếp token Light/Dark từ `globals.css` (từ `next-themes`) và đồng bộ biến `--ring`,
+ * `--primary-hover`, `--primary-light` khi dùng màu nhấn riêng.
+ *
+ * @param page - Dữ liệu trang công khai.
+ * @param systemResolvedTheme - Theme đang hiệu lực của hệ thống (`light` hoặc `dark`).
+ * @returns Thông số giao diện đã phân giải.
+ */
 export function resolvePageTheme(
   page: PublicPage,
   systemResolvedTheme?: string,
@@ -291,8 +299,6 @@ export function resolvePageTheme(
     ""
   ).trim();
   const primaryColor = rawPrimary || DEFAULT_PRIMARY_COLOR;
-  const hasCustomPrimary =
-    Boolean(rawPrimary) && rawPrimary.toUpperCase() !== DEFAULT_PRIMARY_COLOR;
 
   const rawButtonStyle =
     (rawTheme.buttonStyle as string) ?? (rawTheme.button_style as string) ?? "rounded";
@@ -302,6 +308,9 @@ export function resolvePageTheme(
   const rawMode = rawTheme.mode as string | undefined;
   const themeMode: "system" | "light" | "dark" =
     rawMode === "light" || rawMode === "dark" ? rawMode : "system";
+  const hasCustomPrimary =
+    Boolean(rawPrimary) &&
+    (themeMode !== "system" || rawPrimary.toUpperCase() !== DEFAULT_PRIMARY_COLOR);
   const bgRaw = (
     (rawTheme.backgroundColor as string) ??
     (rawTheme.background_color as string) ??
@@ -341,11 +350,20 @@ export function resolvePageTheme(
     Boolean(textRaw) && (isDark ? isLightHexColor(textRaw) : !isLightHexColor(textRaw));
 
   // Bỏ qua màu nền/chữ trung tính mặc định để kế thừa trực tiếp token chuẩn từ globals.css
-  const useCustomBg = bgMatchesPolarity && !NEUTRAL_DEFAULT_BACKGROUNDS.has(normalizedBg);
+  const useCustomBg =
+    bgMatchesPolarity && (themeMode !== "system" || !NEUTRAL_DEFAULT_BACKGROUNDS.has(normalizedBg));
   const useCustomText =
-    textMatchesPolarity && (useCustomBg || !NEUTRAL_DEFAULT_TEXTS.has(normalizedText));
+    textMatchesPolarity &&
+    (themeMode !== "system" || useCustomBg || !NEUTRAL_DEFAULT_TEXTS.has(normalizedText));
 
-  const primaryForeground = isLightHexColor(primaryColor) ? "#0f172a" : "#ffffff";
+  const normalizedPrimary = normalizeHexColor(primaryColor) ?? DEFAULT_PRIMARY_COLOR;
+  const channels = [1, 3, 5].map((offset) => {
+    const channel = parseInt(normalizedPrimary.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  const primaryForeground =
+    (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? "#000000" : "#ffffff";
   const customStyle: Record<string, string> = {};
 
   if (pageThemeScope) {
@@ -450,10 +468,10 @@ export function resolvePageTheme(
 
   const radiusMap: Record<ResolvedAppearance["cardRadius"], string> = {
     "0px": "rounded-none",
-    "4px": "rounded",
-    "8px": "rounded-lg",
-    "12px": "rounded-xl",
-    "20px": "rounded-2xl",
+    "4px": "rounded-[4px]",
+    "8px": "rounded-[8px]",
+    "12px": "rounded-[12px]",
+    "20px": "rounded-[20px]",
   };
 
   return {

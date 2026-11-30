@@ -59,7 +59,7 @@ export function PortalPageEdit({
   }
 
   return (
-    <FormPage title={page.title}>
+    <FormPage title={page.title} backHref={PORTAL_ROUTES.pages}>
       <PageForm
         page={page}
         disabled={!canUpdate}

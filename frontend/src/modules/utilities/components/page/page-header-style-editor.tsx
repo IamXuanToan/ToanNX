@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { type Control, type UseFormSetValue, useWatch } from "react-hook-form";
 
@@ -33,6 +34,7 @@ export function PageHeaderStyleEditor({
   disabled?: boolean;
 }) {
   const t = useTranslations("utilities.customPages.pages.appearance.header");
+  const id = useId();
   const styleConfig = (useWatch({ control, name: "styleConfig" }) ?? {}) as Record<string, unknown>;
 
   const headerLayout = (styleConfig.headerLayout as string) ?? "centered";
@@ -60,10 +62,11 @@ export function PageHeaderStyleEditor({
   return (
     <FormSection title={t("title")}>
       <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @lg:grid-cols-2">
           <div className="space-y-2">
-            <Label>{t("layout")}</Label>
+            <Label htmlFor={`${id}-layout`}>{t("layout")}</Label>
             <SelectField
+              id={`${id}-layout`}
               value={headerLayout}
               onValueChange={(val) => patchStyle({ headerLayout: val })}
               disabled={disabled}
@@ -75,8 +78,9 @@ export function PageHeaderStyleEditor({
           </div>
 
           <div className="space-y-2">
-            <Label>{t("statusPill")}</Label>
+            <Label htmlFor={`${id}-statusPill`}>{t("statusPill")}</Label>
             <Input
+              id={`${id}-statusPill`}
               value={statusPill}
               maxLength={60}
               placeholder={t("statusPillPlaceholder")}
@@ -86,10 +90,11 @@ export function PageHeaderStyleEditor({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 @2xl:grid-cols-3">
           <div className="space-y-2">
-            <Label>{t("avatarShape")}</Label>
+            <Label htmlFor={`${id}-avatarShape`}>{t("avatarShape")}</Label>
             <SelectField
+              id={`${id}-avatarShape`}
               value={avatarShape}
               onValueChange={(val) => patchStyle({ avatarShape: val })}
               disabled={disabled}
@@ -100,8 +105,9 @@ export function PageHeaderStyleEditor({
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("avatarSize")}</Label>
+            <Label htmlFor={`${id}-avatarSize`}>{t("avatarSize")}</Label>
             <SelectField
+              id={`${id}-avatarSize`}
               value={avatarSize}
               onValueChange={(val) => patchStyle({ avatarSize: val })}
               disabled={disabled}
@@ -112,8 +118,9 @@ export function PageHeaderStyleEditor({
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("avatarRing")}</Label>
+            <Label htmlFor={`${id}-avatarRing`}>{t("avatarRing")}</Label>
             <SelectField
+              id={`${id}-avatarRing`}
               value={avatarRing}
               onValueChange={(val) => patchStyle({ avatarRing: val })}
               disabled={disabled}
@@ -125,10 +132,11 @@ export function PageHeaderStyleEditor({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @lg:grid-cols-2">
           <div className="space-y-2">
-            <Label>{t("coverHeight")}</Label>
+            <Label htmlFor={`${id}-coverHeight`}>{t("coverHeight")}</Label>
             <SelectField
+              id={`${id}-coverHeight`}
               value={coverHeight}
               onValueChange={(val) => patchStyle({ coverHeight: val })}
               disabled={disabled}
@@ -139,8 +147,9 @@ export function PageHeaderStyleEditor({
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("socialPosition")}</Label>
+            <Label htmlFor={`${id}-socialPosition`}>{t("socialPosition")}</Label>
             <SelectField
+              id={`${id}-socialPosition`}
               value={socialPosition}
               onValueChange={(val) => patchStyle({ socialPosition: val })}
               disabled={disabled}

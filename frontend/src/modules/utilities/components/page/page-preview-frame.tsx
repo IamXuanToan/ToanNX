@@ -40,15 +40,15 @@ export function PagePreviewFrame({
     <>
       <div className="border-border bg-muted/30 flex flex-col rounded-2xl border p-3.5 shadow-2xs">
         {/* Thanh điều khiển Canvas */}
-        <div className="border-border/60 mb-3 flex items-center justify-between gap-2 border-b pb-3">
+        <div className="border-border/60 mb-3 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
           <div className="flex items-center gap-2">
             <span className="text-foreground text-xs font-semibold">{t("tabs.preview")}</span>
             <span className="bg-muted text-muted-foreground rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium">
               {device === "mobile"
-                ? "Mobile (390px)"
+                ? `${t("previewDevices.mobile")} (390px)`
                 : device === "tablet"
-                  ? "Tablet (640px)"
-                  : "Desktop (100%)"}
+                  ? `${t("previewDevices.tablet")} (640px)`
+                  : `${t("previewDevices.desktop")} (100%)`}
             </span>
           </div>
 
@@ -59,7 +59,7 @@ export function PagePreviewFrame({
                 type="button"
                 size="sm"
                 variant={device === "mobile" ? "secondary" : "ghost"}
-                className="h-7 gap-1 px-2 text-xs"
+                className="h-10 gap-1 px-2 text-xs"
                 onClick={() => onDeviceChange("mobile")}
                 aria-label={t("previewDevices.mobile")}
               >
@@ -70,7 +70,7 @@ export function PagePreviewFrame({
                 type="button"
                 size="sm"
                 variant={device === "tablet" ? "secondary" : "ghost"}
-                className="h-7 gap-1 px-2 text-xs"
+                className="h-10 gap-1 px-2 text-xs"
                 onClick={() => onDeviceChange("tablet")}
                 aria-label={t("previewDevices.tablet")}
               >
@@ -81,7 +81,7 @@ export function PagePreviewFrame({
                 type="button"
                 size="sm"
                 variant={device === "desktop" ? "secondary" : "ghost"}
-                className="h-7 gap-1 px-2 text-xs"
+                className="h-10 gap-1 px-2 text-xs"
                 onClick={() => onDeviceChange("desktop")}
                 aria-label={t("previewDevices.desktop")}
               >
@@ -96,10 +96,11 @@ export function PagePreviewFrame({
                 type="button"
                 size="icon-xs"
                 variant="outline"
+                aria-label={t("maximizePreview")}
                 onClick={() => setFullModalOpen(true)}
-                className="size-7 rounded-lg"
+                className="size-10 rounded-lg"
               >
-                <Maximize2 className="size-3.5" />
+                <Maximize2 className="size-4" aria-hidden="true" />
               </Button>
             </AppTooltip>
 
@@ -111,9 +112,14 @@ export function PagePreviewFrame({
                   size="icon-xs"
                   variant="outline"
                   asChild
-                  className="size-7 rounded-lg"
+                  className="size-10 rounded-lg"
                 >
-                  <Link href={page.canonicalUrl as never} target="_blank" rel="noreferrer">
+                  <Link
+                    href={page.canonicalUrl as never}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={t("view")}
+                  >
                     <ExternalLink className="size-3.5" />
                   </Link>
                 </Button>
@@ -201,10 +207,10 @@ export function PagePreviewFrame({
               </DialogTitle>
               <span className="bg-muted text-muted-foreground hidden rounded-md px-2 py-0.5 font-mono text-[11px] font-medium sm:inline">
                 {device === "mobile"
-                  ? "Mobile (375px)"
+                  ? `${t("previewDevices.mobile")} (375px)`
                   : device === "tablet"
-                    ? "Tablet (768px)"
-                    : "Desktop (100%)"}
+                    ? `${t("previewDevices.tablet")} (768px)`
+                    : `${t("previewDevices.desktop")} (100%)`}
               </span>
             </div>
 
@@ -215,7 +221,7 @@ export function PagePreviewFrame({
                   type="button"
                   size="sm"
                   variant={device === "mobile" ? "secondary" : "ghost"}
-                  className="h-7 gap-1 px-2.5 text-xs font-medium"
+                  className="h-10 gap-1 px-2.5 text-xs font-medium"
                   onClick={() => onDeviceChange("mobile")}
                   aria-label={t("previewDevices.mobile")}
                 >
@@ -226,7 +232,7 @@ export function PagePreviewFrame({
                   type="button"
                   size="sm"
                   variant={device === "tablet" ? "secondary" : "ghost"}
-                  className="h-7 gap-1 px-2.5 text-xs font-medium"
+                  className="h-10 gap-1 px-2.5 text-xs font-medium"
                   onClick={() => onDeviceChange("tablet")}
                   aria-label={t("previewDevices.tablet")}
                 >
@@ -237,7 +243,7 @@ export function PagePreviewFrame({
                   type="button"
                   size="sm"
                   variant={device === "desktop" ? "secondary" : "ghost"}
-                  className="h-7 gap-1 px-2.5 text-xs font-medium"
+                  className="h-10 gap-1 px-2.5 text-xs font-medium"
                   onClick={() => onDeviceChange("desktop")}
                   aria-label={t("previewDevices.desktop")}
                 >
@@ -255,9 +261,14 @@ export function PagePreviewFrame({
                     size="icon-xs"
                     variant="outline"
                     asChild
-                    className="size-7 rounded-lg"
+                    className="size-10 rounded-lg"
                   >
-                    <Link href={page.canonicalUrl as never} target="_blank" rel="noreferrer">
+                    <Link
+                      href={page.canonicalUrl as never}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={t("view")}
+                    >
                       <ExternalLink className="size-3.5" />
                     </Link>
                   </Button>
@@ -271,7 +282,7 @@ export function PagePreviewFrame({
                   size="icon-xs"
                   variant="ghost"
                   onClick={() => setFullModalOpen(false)}
-                  className="text-muted-foreground hover:text-foreground size-7 rounded-lg"
+                  className="text-muted-foreground hover:text-foreground size-10 rounded-lg"
                 >
                   <X className="size-4" />
                   <span className="sr-only">{tCommon("close")}</span>

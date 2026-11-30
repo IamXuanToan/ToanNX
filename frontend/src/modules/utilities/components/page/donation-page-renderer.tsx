@@ -14,51 +14,17 @@ import { Button } from "@/shares/components/ui/button";
 import { Input } from "@/shares/components/ui/input";
 import { CURRENCY_SYMBOLS } from "@/shares/constants/currency";
 import { normalizeMediaUrl } from "@/shares/lib/asset-paths";
-import {
-  APP_NUMBER_LOCALE,
-  formatDisplayNumber,
-  formatVndText,
-  getNumberLocale,
-} from "@/shares/lib/number-format";
+import { formatDisplayNumber, formatVndText, getNumberLocale } from "@/shares/lib/number-format";
 import { toSafeImageSrc } from "@/shares/lib/safe-url";
 
 import { useResolvedPageTheme } from "../../hooks/use-resolved-page-theme";
+import { parsePresetAmount } from "../../lib/parse-preset-amount";
 import type { DonationQrItem, PublicPage } from "../../types/page.types";
 import { useDonationPageRenderer } from "./hooks/use-donation-page-renderer";
 import { DonationPublicFeed } from "./donation-public-feed";
 import { PageBackgroundLayer } from "./page-background-layer";
 import { PageShareButton } from "./page-share-button";
 import { PresetAmountIcon } from "./preset-amount-icon";
-
-/**
- * Phân tích và tách biệt nhãn mô tả và số tiền hiển thị cho các mốc ủng hộ gợi ý.
- * Chống tràn viền, loại bỏ lặp số tiền và tối ưu giao diện 2 dòng cân đối.
- */
-export function parsePresetAmount(
-  opt: { amount: number; label: string },
-  numberLocale = APP_NUMBER_LOCALE,
-) {
-  const formattedAmount = formatVndText(opt.amount, numberLocale);
-  if (!opt.label || opt.label.trim() === "" || opt.label.trim() === formattedAmount) {
-    return { title: null, amount: formattedAmount };
-  }
-
-  // Tách phần tên mô tả nếu nhãn có chứa tiền ở cuối dạng "(xxx đ)" hoặc "- xxx đ"
-  const rawTitle = opt.label
-    .replace(/\s*\(\s*\d+[\d.,]*\s*([₫đ]|VND|vnđ)?\s*\)\s*$/i, "")
-    .replace(/\s*[-–—:]\s*\d+[\d.,]*\s*([₫đ]|VND|vnđ)?\s*$/i, "")
-    .trim();
-
-  if (
-    rawTitle &&
-    rawTitle !== formattedAmount &&
-    !/^\d+[\d.,]*\s*([₫đ]|VND|vnđ)?$/i.test(rawTitle)
-  ) {
-    return { title: rawTitle, amount: formattedAmount };
-  }
-
-  return { title: null, amount: opt.label.trim() || formattedAmount };
-}
 
 /**
  * Hiển thị trang Quyên góp / Ủng hộ (Donation Page) với mã QR thật (VietQR, Tùy chỉnh tải ảnh),
@@ -302,10 +268,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
     <main
       style={customStyle}
       data-page-theme={pageThemeScope}
-      className={cn(
-        "bg-background text-foreground relative flex min-h-full flex-col items-center overflow-x-hidden transition-colors duration-200",
-        coverUrl ? "pb-16 sm:pb-20" : "px-4 py-8 sm:py-14",
-      )}
+      className="bg-background text-foreground relative flex min-h-full flex-col items-center overflow-x-hidden transition-colors duration-200"
     >
       <PageBackgroundLayer
         appearance={appearance}
@@ -346,7 +309,13 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
         </div>
       ) : null}
 
-      <div className={cn("relative z-20 w-full", containerWidthClass, coverUrl && "px-4 pt-4")}>
+      <div
+        className={cn(
+          "relative z-20 w-full px-4",
+          containerWidthClass,
+          coverUrl ? "pt-4" : "pt-8 sm:pt-14",
+        )}
+      >
         {/* 2. Header Lời nhắn & Avatar / Logo */}
         <header
           className={cn(

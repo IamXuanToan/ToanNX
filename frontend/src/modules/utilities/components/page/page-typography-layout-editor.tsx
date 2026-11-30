@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { type Control, type UseFormSetValue, useWatch } from "react-hook-form";
 
@@ -36,6 +37,7 @@ export function PageTypographyLayoutEditor({
   disabled?: boolean;
 }) {
   const t = useTranslations("utilities.customPages.pages.appearance.typography");
+  const id = useId();
   const styleConfig = (useWatch({ control, name: "styleConfig" }) ?? {}) as Record<string, unknown>;
 
   const fontFamily = (styleConfig.fontFamily as string) ?? "inter";
@@ -56,10 +58,11 @@ export function PageTypographyLayoutEditor({
 
   return (
     <FormSection title={t("title")}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @lg:grid-cols-2">
         <div className="space-y-2">
-          <Label>{t("fontFamily")}</Label>
+          <Label htmlFor={`${id}-fontFamily`}>{t("fontFamily")}</Label>
           <SelectField
+            id={`${id}-fontFamily`}
             value={fontFamily}
             onValueChange={(val) => patchStyle({ fontFamily: val })}
             disabled={disabled}
@@ -70,8 +73,9 @@ export function PageTypographyLayoutEditor({
           />
         </div>
         <div className="space-y-2">
-          <Label>{t("containerWidth")}</Label>
+          <Label htmlFor={`${id}-containerWidth`}>{t("containerWidth")}</Label>
           <SelectField
+            id={`${id}-containerWidth`}
             value={containerWidth}
             onValueChange={(val) => patchStyle({ containerWidth: val })}
             disabled={disabled}
@@ -82,8 +86,9 @@ export function PageTypographyLayoutEditor({
           />
         </div>
         <div className="space-y-2">
-          <Label>{t("blockSpacing")}</Label>
+          <Label htmlFor={`${id}-blockSpacing`}>{t("blockSpacing")}</Label>
           <SelectField
+            id={`${id}-blockSpacing`}
             value={blockSpacing}
             onValueChange={(val) => patchStyle({ blockSpacing: val })}
             disabled={disabled}
@@ -94,8 +99,9 @@ export function PageTypographyLayoutEditor({
           />
         </div>
         <div className="space-y-2">
-          <Label>{t("footerStyle")}</Label>
+          <Label htmlFor={`${id}-footerStyle`}>{t("footerStyle")}</Label>
           <SelectField
+            id={`${id}-footerStyle`}
             value={footerStyle}
             onValueChange={(val) => patchStyle({ footerStyle: val })}
             disabled={disabled}
