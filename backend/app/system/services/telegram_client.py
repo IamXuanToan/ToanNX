@@ -1,5 +1,4 @@
-"""Client Telegram Bot API dùng token bot của từng người (getMe, getWebhookInfo, getUpdates, getChatMember,
-sendMessage). Token chỉ đi qua tham số, không log."""
+"""Client Telegram Bot API cho bot ENV chung; token chỉ đi qua tham số, không log."""
 
 import logging
 from typing import Any
@@ -19,7 +18,7 @@ TELEGRAM_ALLOWED_UPDATES = ("message", "my_chat_member", "callback_query")
 
 
 class TelegramClient:
-    """Không dùng webhook Telegram; đọc cập nhật bằng getUpdates khi người dùng bấm Kiểm tra."""
+    """Quản lý webhook, xác minh chat và gửi/sửa tin qua bot chung với timeout hữu hạn."""
 
     def __init__(self, session: requests.Session | None = None) -> None:
         """Khởi tạo client."""
@@ -63,6 +62,10 @@ class TelegramClient:
     def get_chat_member(self, token: str, chat_id: str, user_id: int) -> dict[str, Any]:
         """Vai trò của bot trong chat."""
         return self._call(token, "getChatMember", {"chat_id": chat_id, "user_id": user_id})
+
+    def get_chat(self, token: str, chat_id: str) -> dict[str, Any]:
+        """Đọc quyền mặc định của nhóm để kiểm khả năng gửi của bot là thành viên thường."""
+        return self._call(token, "getChat", {"chat_id": chat_id})
 
     def send_message(
         self,
@@ -115,6 +118,27 @@ class TelegramClient:
             payload["text"] = text[:200]
         return self._call_quietly(token, "answerCallbackQuery", payload)
 
+    def edit_message(
+        self,
+        token: str,
+        chat_id: str,
+        message_id: int,
+        html: str,
+        *,
+        reply_markup: dict[str, Any] | None = None,
+    ) -> bool:
+        """Đổi tin trạng thái thành câu trả lời; Telegram chỉ cho gắn bàn phím inline khi sửa."""
+        payload: dict[str, Any] = {
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "text": html,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+        if reply_markup and "inline_keyboard" in reply_markup:
+            payload["reply_markup"] = reply_markup
+        return self._call_quietly(token, "editMessageText", payload)
+
     def clear_inline_keyboard(self, token: str, chat_id: str, message_id: int) -> bool:
         """Gỡ bàn phím inline khỏi tin đã chọn xong để không bấm lại lựa chọn cũ."""
         payload = {"chat_id": chat_id, "message_id": int(message_id), "reply_markup": {"inline_keyboard": []}}
@@ -149,6 +173,11 @@ class TelegramClient:
             ) from exc
         if body.get("ok"):
             return body.get("result")
+        if (
+            method == "editMessageText"
+            and "message is not modified" in str(body.get("description", "")).lower()
+        ):
+            return True
         if response.status_code in (HTTP_UNAUTHORIZED, HTTP_NOT_FOUND):
             raise BusinessRuleError(
                 "Token bot không hợp lệ.", code=NotificationErrorCode.TELEGRAM_BOT_TOKEN_INVALID

@@ -3224,8 +3224,7 @@ export interface paths {
     get: operations["system_settings_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
-    delete: operations["system_settings_destroy"];
+    delete?: never;
     options?: never;
     head?: never;
     /** @description Cập nhật một phần (PATCH). */
@@ -3243,23 +3242,6 @@ export interface paths {
     get: operations["system_settings_history_list"];
     put?: never;
     post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/system/settings/bulk-delete": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
-    post: operations["system_settings_bulk_delete_create"];
     delete?: never;
     options?: never;
     head?: never;
@@ -12250,7 +12232,7 @@ export interface components {
       /** @description Số ngày chu kỳ tùy chỉnh. */
       custom_cycle_days?: number | null;
       /** @description Ngày chốt định kỳ (1–31). */
-      anchor_day?: number;
+      anchor_day?: number | null;
       /**
        * Format: decimal
        * @description Mức phí nguyên tệ.
@@ -12271,7 +12253,7 @@ export interface components {
        * @description Ngày gia hạn tiếp theo.
        */
       renew_date?: string;
-      /** @description Tự động trừ tiền. */
+      /** @description Ghi nhận tự động gia hạn tại nhà cung cấp; ứng dụng không tự thanh toán. */
       auto_renew?: boolean;
       /** @description Phương thức thanh toán. */
       payment_method?: string;
@@ -12293,6 +12275,11 @@ export interface components {
        * @description ID danh mục category của chủ sở hữu.
        */
       category_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục phương thức thanh toán dùng chung.
+       */
+      payment_method_ref_id?: string | null;
     };
     /** @description Input cập nhật thẻ. */
     PatchedTagUpdateValidateRequest: {
@@ -14206,15 +14193,12 @@ export interface components {
        */
       renew_date: string;
       /**
-       * @description Tự động trừ tiền qua thẻ/ví.
+       * @description Ghi nhận tự động gia hạn tại nhà cung cấp; ứng dụng không tự thanh toán.
        * @default false
        */
       auto_renew: boolean;
-      /**
-       * @description Phương thức thanh toán.
-       * @default
-       */
-      payment_method: string;
+      /** @description Phương thức thanh toán. */
+      payment_method?: string;
       /** @description Link trang quản trị/billing. */
       manage_url?: string;
       /** @description Số ngày nhắc trước hạn (mặc định [7, 3, 1]). */
@@ -14239,6 +14223,11 @@ export interface components {
        * @description ID danh mục category của chủ sở hữu.
        */
       category_ref_id?: string | null;
+      /**
+       * Format: uuid
+       * @description ID danh mục phương thức thanh toán dùng chung.
+       */
+      payment_method_ref_id?: string | null;
     };
     /** @description Chi tiết một kỳ thanh toán gia hạn (bao gồm tỷ giá lịch sử và biên lai riêng tư). */
     SubscriptionPaymentResponse: {
@@ -14567,8 +14556,8 @@ export interface components {
        */
       readonly renew_date: string;
       /**
-       * Tự động trừ tiền
-       * @description Đánh dấu dịch vụ tự động gia hạn qua thẻ/ví.
+       * Nhà cung cấp tự động gia hạn
+       * @description Chỉ ghi nhận cài đặt gia hạn tại nhà cung cấp; ứng dụng không tự thanh toán.
        */
       readonly auto_renew: boolean;
       /**
@@ -14599,6 +14588,7 @@ export interface components {
       readonly notes: string;
       readonly provider_ref: components["schemas"]["SubscriptionProviderResponse"] | null;
       readonly category_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
+      readonly payment_method_ref: components["schemas"]["WorkspaceOptionResponse"] | null;
       /**
        * Thời điểm tạo
        * Format: date-time
@@ -14879,6 +14869,16 @@ export interface components {
        */
       readonly last_error_code: string;
       /**
+       * Bot có thể gửi tin
+       * @description Quyền gửi được xác minh từ Telegram; trống nếu chưa kiểm tra.
+       */
+      readonly bot_can_send_messages: boolean | null;
+      /**
+       * Bot đọc mọi tin nhóm
+       * @description Bot là quản trị viên hoặc đã tắt Privacy Mode; trống nếu chưa kiểm tra.
+       */
+      readonly bot_can_read_all_messages: boolean | null;
+      /**
        * Thời điểm tạo
        * Format: date-time
        * @description Thời điểm bản ghi được tạo (tự động).
@@ -14998,6 +14998,16 @@ export interface components {
        * @description Mã lỗi gần nhất.
        */
       readonly last_error_code: string;
+      /**
+       * Bot có thể gửi tin
+       * @description Quyền gửi được xác minh từ Telegram; trống nếu chưa kiểm tra.
+       */
+      readonly bot_can_send_messages: boolean | null;
+      /**
+       * Bot đọc mọi tin nhóm
+       * @description Bot là quản trị viên hoặc đã tắt Privacy Mode; trống nếu chưa kiểm tra.
+       */
+      readonly bot_can_read_all_messages: boolean | null;
       /**
        * Thời điểm tạo
        * Format: date-time
@@ -15763,6 +15773,7 @@ export interface components {
     };
     /**
      * @description * `SUBSCRIPTION_CATEGORY` - Nhóm dịch vụ
+     *     * `PAYMENT_METHOD` - Phương thức thanh toán
      *     * `ASSET_BRAND` - Hãng sản xuất
      *     * `ASSET_CATEGORY` - Phân loại thiết bị
      *     * `ASSET_STATUS` - Trạng thái thiết bị
@@ -15773,6 +15784,7 @@ export interface components {
      */
     WorkspaceOptionKindEnum:
       | "SUBSCRIPTION_CATEGORY"
+      | "PAYMENT_METHOD"
       | "ASSET_BRAND"
       | "ASSET_CATEGORY"
       | "ASSET_STATUS"
@@ -15813,6 +15825,7 @@ export interface components {
        * @description Nhóm danh mục, không đổi sau tạo.
        *
        *     * `SUBSCRIPTION_CATEGORY` - Nhóm dịch vụ
+       *     * `PAYMENT_METHOD` - Phương thức thanh toán
        *     * `ASSET_BRAND` - Hãng sản xuất
        *     * `ASSET_CATEGORY` - Phân loại thiết bị
        *     * `ASSET_STATUS` - Trạng thái thiết bị
@@ -24132,26 +24145,6 @@ export interface operations {
       };
     };
   };
-  system_settings_destroy: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No response body */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
   system_settings_partial_update: {
     parameters: {
       query?: never;
@@ -24229,42 +24222,6 @@ export interface operations {
       };
     };
   };
-  system_settings_bulk_delete_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CoreBulkIdsValidateRequest"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @description Luôn true với response thành công. */
-            success: boolean;
-            data: components["schemas"]["CoreBulkResultResponse"];
-            meta: {
-              /** @description Id request (khớp header X-Request-ID). */
-              request_id: string;
-              /**
-               * Format: date-time
-               * @description Thời điểm phản hồi.
-               */
-              timestamp: string;
-            };
-          };
-        };
-      };
-    };
-  };
   system_settings_public_retrieve: {
     parameters: {
       query?: never;
@@ -24300,6 +24257,8 @@ export interface operations {
   system_telegram_chats_list: {
     parameters: {
       query?: {
+        /** @description Chỉ liên kết của chính mình. */
+        mine?: boolean;
         /** @description Which field to use when ordering the results. */
         ordering?: string;
         /** @description A page number within the paginated result set. */
@@ -30117,6 +30076,7 @@ export interface operations {
          * @description Multiple values may be separated by commas.
          *
          *     * `SUBSCRIPTION_CATEGORY` - Nhóm dịch vụ
+         *     * `PAYMENT_METHOD` - Phương thức thanh toán
          *     * `ASSET_BRAND` - Hãng sản xuất
          *     * `ASSET_CATEGORY` - Phân loại thiết bị
          *     * `ASSET_STATUS` - Trạng thái thiết bị
@@ -30130,6 +30090,7 @@ export interface operations {
           | "ASSET_PURCHASE_CHANNEL"
           | "ASSET_STATUS"
           | "ASSET_WARRANTY_TYPE"
+          | "PAYMENT_METHOD"
           | "SUBSCRIPTION_CATEGORY"
           | "VAULT_CATEGORY"
         )[];
@@ -30302,6 +30263,7 @@ export interface operations {
          * @description Multiple values may be separated by commas.
          *
          *     * `SUBSCRIPTION_CATEGORY` - Nhóm dịch vụ
+         *     * `PAYMENT_METHOD` - Phương thức thanh toán
          *     * `ASSET_BRAND` - Hãng sản xuất
          *     * `ASSET_CATEGORY` - Phân loại thiết bị
          *     * `ASSET_STATUS` - Trạng thái thiết bị
@@ -30315,6 +30277,7 @@ export interface operations {
           | "ASSET_PURCHASE_CHANNEL"
           | "ASSET_STATUS"
           | "ASSET_WARRANTY_TYPE"
+          | "PAYMENT_METHOD"
           | "SUBSCRIPTION_CATEGORY"
           | "VAULT_CATEGORY"
         )[];

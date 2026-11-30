@@ -1,7 +1,7 @@
 """Telegram: câu hỏi lựa chọn hiện nút inline, ô gõ tự do mở force_reply, mật khẩu được bảo vệ."""
 
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -61,11 +61,21 @@ def _text_update(
 def _callback_update(
     sent_markup: dict[str, Any], data: str, *, sender: int = 111001, chat_id: str = DM_ID
 ) -> dict:
+    index = data.rsplit(":", 1)[-1]
+    callback_data = next(
+        (
+            button["callback_data"]
+            for row in sent_markup["inline_keyboard"]
+            for button in row
+            if button["callback_data"].rsplit(":", 1)[-1] == index
+        ),
+        data,
+    )
     return {
         "update_id": 2,
         "callback_query": {
             "id": "cb-1",
-            "data": data,
+            "data": callback_data,
             "from": {"id": sender, "username": "owner"},
             "message": {
                 "message_id": 99,
@@ -93,6 +103,14 @@ class FakeTelegram:
         self.answered.append((callback_id, text))
         return True
 
+    def edit(self, token: str, chat_id: str, message_id: int, text: str, **kwargs: Any) -> bool:
+        """Ghi nhận sửa tin đang xử lý; ForceReply cần gửi tin mới theo Bot API."""
+        markup = kwargs.get("reply_markup")
+        if markup and markup.get("force_reply"):
+            return False
+        self.sent.append({"chat_id": chat_id, "text": text, **kwargs})
+        return True
+
     def clear(self, token: str, chat_id: str, message_id: int) -> bool:
         self.cleared.append(message_id)
         return True
@@ -104,7 +122,7 @@ class FakeTelegram:
 
 @pytest.fixture
 def owner(user: Any, settings: Any) -> Any:
-    settings.TELEGRAM_BOT_TOKEN = "123:TG"  # noqa: S105 - giá trị test
+    settings.TELEGRAM_BOT_TOKEN = "123:TG"
     settings.TELEGRAM_BOT_USERNAME = "helper_bot"
     settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
     settings.XKIRO_API_KEY = "k"
@@ -131,6 +149,7 @@ def _run(
     router = TelegramAssistantRouterService()
     with (
         patch(f"{CLIENT}.send_message", side_effect=fake.send),
+        patch(f"{CLIENT}.edit_message", side_effect=fake.edit),
         patch(f"{CLIENT}.answer_callback_query", side_effect=fake.answer),
         patch(f"{CLIENT}.clear_inline_keyboard", side_effect=fake.clear),
         patch(f"{CLIENT}.delete_message", side_effect=fake.delete),
@@ -140,6 +159,20 @@ def _run(
 
 
 class TestReplyMarkup:
+    def test_force_reply_sends_new_message_and_removes_processing_status(self) -> None:
+        bot, client = Mock(), Mock()
+        bot.is_configured.return_value = True
+        bot.token.return_value = "test-token"
+        client.send_message.return_value = TelegramSendResult(ok=True, message_id="100")
+        service = TelegramAssistantReplyService(bot_service=bot, client=client)
+        result = service.send_reply(
+            DM_ID, "Nhập mật khẩu", processing_message_id=99, quick_input={"kind": "secret"}
+        )
+        assert result.ok is True
+        client.edit_message.assert_not_called()
+        assert client.send_message.call_args.kwargs["reply_markup"]["force_reply"] is True
+        client.delete_message.assert_called_once_with("test-token", DM_ID, 99)
+
     def test_options_become_inline_keyboard_two_per_row(self) -> None:
         markup = TelegramAssistantReplyService().build_reply_markup(
             [{"caption": "A", "text": "A"}, {"caption": "B", "text": "B"}, {"caption": "C", "text": "C"}],
@@ -230,10 +263,13 @@ class TestTelegramGroupChoices:
             is_active=True,
         )
         fake = FakeTelegram()
-        markup = {"inline_keyboard": [[{"text": "Chờ bấm nút", "callback_data": "aqr:1"}]]}
+        markup = TelegramAssistantReplyService().build_reply_markup(
+            [{"caption": "Chờ bấm nút", "text": "Chờ bấm nút"}], None, owner_telegram_id=111001
+        )
+        assert markup is not None
         result = _run(fake, [_callback_update(markup, "aqr:1", sender=222002, chat_id=GROUP_ID)], [])
-        assert result[0]["reason"] == "choice_not_owner"
-        assert fake.answered == [("cb-1", "Chỉ chủ sở hữu mới chọn được mục này.")]
+        assert result[0] == {"handled": False, "reason": "invalid_callback"}
+        assert fake.answered == [("cb-1", "Lựa chọn này thuộc người gửi yêu cầu.")]
         assert fake.sent == []
 
     def test_group_never_collects_password(self, group: Any) -> None:

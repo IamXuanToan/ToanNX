@@ -22,6 +22,7 @@ import { useTranslations } from "next-intl";
 
 import { AttachmentPicker } from "@/modules/system/components/attachment/attachment-picker";
 import { NotificationSettingsTab } from "@/modules/system/components/notification-preference/notification-settings-tab";
+import { TelegramAccountCard } from "@/modules/system/components/telegram-chat/telegram-account-card";
 import {
   NOTIFICATION_PREFERENCES_FORM_ID,
   PROFILE_INFO_FORM_ID,
@@ -42,12 +43,9 @@ import { Input } from "@/shares/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shares/components/ui/tabs";
 import { ICON_PATHS } from "@/shares/lib/asset-paths";
 
-import { usePortalProfile } from "./hooks/use-portal-profile";
+import { SOCIAL_PROVIDERS } from "../../constants/social-providers";
 
-const SOCIAL_PROVIDERS = [
-  { id: "google", label: "Google", description: "Accounts Google (OAuth 2.0)" },
-  { id: "github", label: "GitHub", description: "GitHub OAuth App" },
-] as const;
+import { usePortalProfile } from "./hooks/use-portal-profile";
 
 /**
  * Component quản lý hồ sơ người dùng trong Client Portal theo bố cục 2 cột cân đối:
@@ -567,7 +565,7 @@ export function PortalProfile() {
                                   : !isEnabled
                                     ? t("disabledByAdminDesc")
                                     : isConfigured
-                                      ? provider.description
+                                      ? t("socialProviderHint", { provider: provider.label })
                                       : t("notConfigured")}
                               </p>
                             </div>
@@ -604,6 +602,7 @@ export function PortalProfile() {
                         </div>
                       );
                     })}
+                    <TelegramAccountCard />
                   </div>
                 </TabsContent>
 

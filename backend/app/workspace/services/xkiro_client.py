@@ -9,6 +9,8 @@ import requests
 from django.conf import settings
 
 from app.core.cache.cache_service import CacheService
+from app.system.constants.setting_key import SettingKey
+from app.system.services.setting_service import SettingService
 from app.workspace.constants.workspace_defaults import (
     AI_MAX_MODEL_ATTEMPTS,
     AI_MAX_TOKENS,
@@ -29,10 +31,12 @@ class XkiroClient:
         self,
         session: requests.Session | None = None,
         cache_service: CacheService | None = None,
+        setting_service: SettingService | None = None,
     ) -> None:
         """Khởi tạo HTTP session và Redis CacheService cho cooldown."""
         self.session = session or requests.Session()
         self.cache_service = cache_service or CacheService()
+        self.setting_service = setting_service or SettingService()
 
     def is_configured(self) -> bool:
         """Đã cấu hình endpoint, key và ít nhất một model từ ENV hay chưa."""
@@ -81,7 +85,18 @@ class XkiroClient:
             return {"ok": False, "error_type": "not_configured", "fallback_attempts": 0}
 
         deadline = deadline_monotonic or (time.monotonic() + AI_REQUEST_DEADLINE_SECONDS)
-        effective_timeout = float(timeout_seconds or settings.XKIRO_TIMEOUT_SECONDS)
+        configured_timeout = (
+            self.setting_service.get_setting_value(
+                SettingKey.WORKSPACE_AI_TIMEOUT_SECONDS,
+                default=settings.XKIRO_TIMEOUT_SECONDS,
+            )
+            if timeout_seconds is None
+            else timeout_seconds
+        )
+        try:
+            effective_timeout = min(60.0, max(1.0, float(configured_timeout)))
+        except (TypeError, ValueError):
+            effective_timeout = float(settings.XKIRO_TIMEOUT_SECONDS)
         candidates = self.candidate_models(preferred_model=preferred_model)[:AI_MAX_MODEL_ATTEMPTS]
         if not candidates:
             return {"ok": False, "error_type": "no_models", "fallback_attempts": 0}

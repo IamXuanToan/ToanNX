@@ -82,7 +82,11 @@ class AssistantSlashService:
 
         if not allow_personal_tools:
             return {
-                "reply": "Chế độ nhóm hiện tại không cho phép truy vấn dữ liệu cá nhân của chủ phòng.",
+                "reply": (
+                    "Nhóm này đang tắt công cụ dữ liệu cá nhân. Bạn có thể chat riêng với bot "
+                    "hoặc nhờ quản trị viên bật công cụ nhóm; quyền truy cập vẫn theo tài khoản "
+                    "đã liên kết của người gửi."
+                ),
                 "contains_private_data": False,
                 "is_new_chat": False,
             }

@@ -36,6 +36,8 @@ class TelegramAssistantReplyService:
         model_used: str = "",
         quick_replies: list[dict[str, Any]] | None = None,
         quick_input: dict[str, Any] | None = None,
+        processing_message_id: int | None = None,
+        owner_telegram_id: int | None = None,
     ) -> TelegramSendResult:
         """Escape HTML an toàn, gắn nhãn model nhỏ nếu cần và gửi qua Telegram Bot API.
 
@@ -51,9 +53,23 @@ class TelegramAssistantReplyService:
             body = f"{body}\n\n<i>🤖 {html.escape(model_used)}</i>"
 
         chunks = self._split_chunks(body)
-        markup = self.build_reply_markup(quick_replies, quick_input)
+        markup = self.build_reply_markup(quick_replies, quick_input, owner_telegram_id=owner_telegram_id)
         last_result = TelegramSendResult(ok=True)
         for idx, chunk in enumerate(chunks):
+            if (
+                idx == 0
+                and processing_message_id is not None
+                and not (markup and markup.get("force_reply"))
+                and self.client.edit_message(
+                    token,
+                    str(chat_id),
+                    processing_message_id,
+                    chunk,
+                    reply_markup=markup if len(chunks) == 1 else None,
+                )
+            ):
+                last_result = TelegramSendResult(ok=True, message_id=str(processing_message_id))
+                continue
             reply_id = reply_to_message_id if idx == 0 else None
             extra = {"reply_markup": markup} if markup and idx == len(chunks) - 1 else {}
             last_result = self.client.send_message(
@@ -65,16 +81,24 @@ class TelegramAssistantReplyService:
             )
             if not last_result.ok:
                 return last_result
+            if idx == 0 and processing_message_id is not None and markup and markup.get("force_reply"):
+                # ForceReply chỉ gắn được khi gửi tin mới; dọn tin đang xử lý sau khi gửi thành công.
+                self.client.delete_message(token, str(chat_id), processing_message_id)
         return last_result
 
     def build_reply_markup(
-        self, quick_replies: list[dict[str, Any]] | None, quick_input: dict[str, Any] | None
+        self,
+        quick_replies: list[dict[str, Any]] | None,
+        quick_input: dict[str, Any] | None,
+        *,
+        owner_telegram_id: int | None = None,
     ) -> dict[str, Any] | None:
         """Bàn phím inline 2 nút/hàng (`callback_data` = `aqr:<số thứ tự>`) hoặc `force_reply` có gợi ý."""
+        owner_prefix = f"{owner_telegram_id}:" if owner_telegram_id else ""
         buttons = [
             {
                 "text": str(item.get("caption") or "")[:64],
-                "callback_data": f"{QUICK_REPLY_CALLBACK_PREFIX}{idx}",
+                "callback_data": f"{QUICK_REPLY_CALLBACK_PREFIX}{owner_prefix}{idx}",
             }
             for idx, item in enumerate(quick_replies or [], start=1)
             if item.get("caption")
@@ -123,6 +147,7 @@ class TelegramAssistantReplyService:
         group_reply_to_message_id: int | None,
         private_text: str,
         model_used: str = "",
+        processing_message_id: int | None = None,
     ) -> TelegramSendResult:
         """Gửi chi tiết riêng tư qua DM; nếu `403` do chưa `/start` DM → hướng dẫn ngắn tại Group."""
         dm_result = self.send_reply(dm_chat_id, private_text, model_used=model_used)
@@ -131,6 +156,7 @@ class TelegramAssistantReplyService:
                 group_chat_id,
                 "🔒 Đã gửi thông tin riêng tư vào tin nhắn riêng (DM) của bạn.",
                 reply_to_message_id=group_reply_to_message_id,
+                processing_message_id=processing_message_id,
             )
 
         info = self.bot_service.bot_info()
@@ -144,6 +170,7 @@ class TelegramAssistantReplyService:
             group_chat_id,
             f"⚠️ Chưa gửi được DM riêng tư. {hint}",
             reply_to_message_id=group_reply_to_message_id,
+            processing_message_id=processing_message_id,
         )
 
     def _markdown_to_telegram_html(self, text: str) -> str:

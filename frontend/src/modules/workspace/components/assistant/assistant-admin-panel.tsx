@@ -364,8 +364,9 @@ export function AssistantAdminPanel({
               name="digestTimeSlots"
               label={tSettings("fields.digestTimeSlots")}
             >
-              {() => (
+              {(field) => (
                 <ChipListInput
+                  id={field.id}
                   values={state.digestTimeSlots}
                   onChange={(next) =>
                     form.setValue("digestTimeSlots", next, {
@@ -376,7 +377,6 @@ export function AssistantAdminPanel({
                   parseItem={state.parseTimeSlot}
                   sortItems={state.sortTimeAsc}
                   placeholder={tSettings("addSlotPlaceholder")}
-                  addLabel={tSettings("addSlot")}
                   tooltip={tSettings("addSlotTooltip")}
                   emptyText={tSettings("emptySlots")}
                   disabled={locked}
@@ -418,8 +418,9 @@ export function AssistantAdminPanel({
                 name="warrantyAlertDays"
                 label={tSettings("fields.warrantyAlertDays")}
               >
-                {() => (
+                {(field) => (
                   <ChipListInput
+                    id={field.id}
                     values={state.warrantyAlertDays}
                     onChange={(next) =>
                       form.setValue("warrantyAlertDays", next, {
@@ -431,7 +432,6 @@ export function AssistantAdminPanel({
                     sortItems={state.sortDaysDesc}
                     formatItem={(days) => tSettings("alertDaysUnit", { days })}
                     placeholder={tSettings("addAlertDayPlaceholder")}
-                    addLabel={tSettings("addAlertDay")}
                     tooltip={tSettings("alertDaysTooltip")}
                     emptyText={tSettings("emptyAlertDays")}
                     disabled={locked}
@@ -445,8 +445,9 @@ export function AssistantAdminPanel({
                 name="subscriptionDefaultAlertDays"
                 label={tSettings("fields.subscriptionDefaultAlertDays")}
               >
-                {() => (
+                {(field) => (
                   <ChipListInput
+                    id={field.id}
                     values={state.subscriptionDefaultAlertDays}
                     onChange={(next) =>
                       form.setValue("subscriptionDefaultAlertDays", next, {
@@ -458,7 +459,6 @@ export function AssistantAdminPanel({
                     sortItems={state.sortDaysDesc}
                     formatItem={(days) => tSettings("alertDaysUnit", { days })}
                     placeholder={tSettings("addAlertDayPlaceholder")}
-                    addLabel={tSettings("addAlertDay")}
                     tooltip={tSettings("alertDaysTooltip")}
                     emptyText={tSettings("emptyAlertDays")}
                     disabled={locked}

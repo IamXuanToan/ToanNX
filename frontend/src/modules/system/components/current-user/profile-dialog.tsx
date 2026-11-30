@@ -55,6 +55,7 @@ import type { AuthRole, AuthUser } from "../../types/auth.types";
 import type { ProfileTab } from "../../types/profile-tab.types";
 import { AttachmentPicker } from "../attachment/attachment-picker";
 import { NotificationSettingsTab } from "../notification-preference/notification-settings-tab";
+import { TelegramAccountCard } from "../telegram-chat/telegram-account-card";
 import { useProfileDialog } from "./hooks/use-profile-dialog";
 
 type ProfileDialogProps = {
@@ -515,9 +516,9 @@ export function ProfileDialog({
                       const isConnecting = connectingProvider === "google";
 
                       return (
-                        <div className="border-border/60 bg-background flex items-center justify-between gap-3 rounded-xl border p-3.5">
+                        <div className="border-border/60 bg-background flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5">
                           <div className="flex min-w-0 items-center gap-3">
-                            <div className="bg-muted/40 border-border/50 flex size-9 shrink-0 items-center justify-center rounded-lg border">
+                            <div className="bg-muted/40 border-border/50 flex size-10 shrink-0 items-center justify-center rounded-lg border">
                               <Image src={ICON_PATHS.google} alt="Google" width={20} height={20} />
                             </div>
                             <div className="min-w-0">
@@ -561,7 +562,7 @@ export function ProfileDialog({
                                   : !isEnabled
                                     ? t("disabledByAdminDesc")
                                     : isConfigured
-                                      ? "Accounts Google (OAuth 2.0)"
+                                      ? t("socialProviderHint", { provider: "Google" })
                                       : t("notConfigured")}
                               </p>
                             </div>
@@ -572,8 +573,8 @@ export function ProfileDialog({
                               <Button
                                 type="button"
                                 variant="outline"
-                                size="xs"
-                                className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 h-8 text-xs"
+                                size="sm"
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 h-10 text-xs"
                                 onClick={() => handleRequestUnlink("google")}
                                 disabled={isUnlinking}
                               >
@@ -583,8 +584,8 @@ export function ProfileDialog({
                               <Button
                                 type="button"
                                 variant="outline"
-                                size="xs"
-                                className="h-8 text-xs font-medium"
+                                size="sm"
+                                className="h-10 text-xs font-medium"
                                 onClick={() => void handleLink("google")}
                                 disabled={!isConfigured || isConnecting || !isEnabled}
                               >
@@ -608,9 +609,9 @@ export function ProfileDialog({
                       const isConnecting = connectingProvider === "github";
 
                       return (
-                        <div className="border-border/60 bg-background flex items-center justify-between gap-3 rounded-xl border p-3.5">
+                        <div className="border-border/60 bg-background flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5">
                           <div className="flex min-w-0 items-center gap-3">
-                            <div className="bg-muted/40 border-border/50 flex size-9 shrink-0 items-center justify-center rounded-lg border">
+                            <div className="bg-muted/40 border-border/50 flex size-10 shrink-0 items-center justify-center rounded-lg border">
                               <Image
                                 src={ICON_PATHS.github}
                                 alt="GitHub"
@@ -660,7 +661,7 @@ export function ProfileDialog({
                                   : !isEnabled
                                     ? t("disabledByAdminDesc")
                                     : isConfigured
-                                      ? "GitHub OAuth App"
+                                      ? t("socialProviderHint", { provider: "GitHub" })
                                       : t("notConfigured")}
                               </p>
                             </div>
@@ -671,8 +672,8 @@ export function ProfileDialog({
                               <Button
                                 type="button"
                                 variant="outline"
-                                size="xs"
-                                className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 h-8 text-xs"
+                                size="sm"
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 h-10 text-xs"
                                 onClick={() => handleRequestUnlink("github")}
                                 disabled={isUnlinking}
                               >
@@ -682,8 +683,8 @@ export function ProfileDialog({
                               <Button
                                 type="button"
                                 variant="outline"
-                                size="xs"
-                                className="h-8 text-xs font-medium"
+                                size="sm"
+                                className="h-10 text-xs font-medium"
                                 onClick={() => void handleLink("github")}
                                 disabled={!isConfigured || isConnecting || !isEnabled}
                               >
@@ -697,6 +698,7 @@ export function ProfileDialog({
                         </div>
                       );
                     })()}
+                    <TelegramAccountCard />
                   </div>
                 </div>
               </TabsContent>

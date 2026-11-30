@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { TimestampText } from "@/shares/components/common/timestamp-text";
 import { Button } from "@/shares/components/ui/button";
+import { StatusBadge } from "@/shares/components/common/status-badge";
 
 import { usePushDevices } from "../../hooks/use-push-devices";
 import { usePushRegistration } from "./hooks/use-push-registration";
@@ -16,36 +17,51 @@ export function PushDeviceCard({ canCreate }: { canCreate: boolean }) {
   const devices = usePushDevices();
   return (
     <section className="space-y-3 rounded-xl border p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 font-medium">
-          <MonitorSmartphone className="size-4" aria-hidden />
-          {t("title")}
-        </p>
-        {push.supported && push.permission !== "granted" ? (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => void push.enable()}
-            disabled={push.busy || push.permission === "denied"}
-          >
-            <BellRing />
-            {t("enable")}
-          </Button>
-        ) : null}
+      <div className="flex items-start gap-3">
+        <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-xl">
+          <MonitorSmartphone className="size-5" aria-hidden />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold">{t("title")}</h3>
+            <StatusBadge
+              tone={push.permission === "granted" ? "success" : "neutral"}
+              className={push.permission === "granted" ? undefined : "text-foreground"}
+            >
+              {t(
+                push.permission === "granted"
+                  ? "enabledBadge"
+                  : push.permission === "denied"
+                    ? "blockedBadge"
+                    : "disabledBadge",
+              )}
+            </StatusBadge>
+          </div>
+          <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{t("hint")}</p>
+        </div>
       </div>
-      <p className="text-muted-foreground text-sm">
-        {!push.supported
-          ? t("unsupported")
-          : push.permission === "denied"
-            ? t("denied")
-            : push.permission === "granted"
-              ? t("granted")
-              : t("hint")}
-      </p>
+      {!push.supported || push.permission === "denied" ? (
+        <p className="text-muted-foreground text-xs leading-relaxed">
+          {!push.supported ? t("unsupported") : t("denied")}
+        </p>
+      ) : null}
+      {push.supported && push.permission === "default" ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-10"
+          onClick={() => void push.enable()}
+          disabled={push.busy}
+        >
+          <BellRing />
+          {t("enable")}
+        </Button>
+      ) : null}
       {devices.data?.length ? (
-        <ul className="text-sm">
+        <ul className="space-y-2 border-t pt-3 text-xs">
           {devices.data.map((device) => (
-            <li key={device.id} className="flex justify-between gap-2">
+            <li key={device.id} className="flex flex-wrap justify-between gap-2">
               <span>{device.label || "—"}</span>
               <span className="text-muted-foreground">
                 {device.lastSeenAt ? <TimestampText value={device.lastSeenAt} /> : ""}

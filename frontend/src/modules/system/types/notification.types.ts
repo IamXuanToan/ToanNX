@@ -82,6 +82,8 @@ export type TelegramBotCheck = {
 export type TelegramGroupReplyMode = "mention_only" | "all_messages";
 
 export type TelegramChat = {
+  botCanSendMessages?: boolean | null;
+  botCanReadAllMessages?: boolean | null;
   id: string;
   chatId: string | null;
   title: string;

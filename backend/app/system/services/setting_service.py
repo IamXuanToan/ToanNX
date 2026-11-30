@@ -40,7 +40,7 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
     def create(self, actor: Any, data: dict[str, Any]) -> Setting:
         """Xác thực cấu hình có ảnh trước khi tạo."""
         fields = dict(data)
-        self._validate_feedback_config(actor, fields.get("key"), fields)
+        self._validate_setting(actor, fields.get("key"), fields)
         return super().create(actor, fields)
 
     @transaction.atomic
@@ -48,11 +48,19 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
         """Ảnh FAB chỉ được gán từ file ảnh công khai người sửa có quyền đọc."""
         current = self.repository.get_for_update(pk)
         fields = dict(data)
-        self._validate_feedback_config(actor, current.key, fields)
+        self._validate_setting(actor, current.key, fields)
         return super().update(actor, pk, fields)
 
-    def _validate_feedback_config(self, actor: Any, key: str | None, fields: dict[str, Any]) -> None:
+    def _validate_setting(self, actor: Any, key: str | None, fields: dict[str, Any]) -> None:
         """Không xuất ID hoặc dữ liệu cấu hình thô ra API công khai."""
+        if key == SettingKey.WORKSPACE_AI_TIMEOUT_SECONDS:
+            value = fields.get("value")
+            if "value" in fields and (
+                isinstance(value, bool) or not isinstance(value, (int, float)) or not 1 <= value <= 60
+            ):
+                raise ValidationError(details={"value": ["Thời gian chờ AI phải từ 1 đến 60 giây."]})
+            fields["is_public"] = False
+            return
         if key != SettingKey.PUBLIC_FEEDBACK_CONFIG:
             return
         fields["is_public"] = False

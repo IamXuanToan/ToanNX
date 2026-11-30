@@ -23,6 +23,8 @@ class TelegramChatResponseSerializer(serializers.ModelSerializer[TelegramChat]):
             "registration_kind",
             "last_verified_at",
             "last_error_code",
+            "bot_can_send_messages",
+            "bot_can_read_all_messages",
             "created_at",
             "updated_at",
         )

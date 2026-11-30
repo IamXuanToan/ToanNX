@@ -107,7 +107,10 @@ class TestAssistantChatApi(BaseApiTestCase):
             }
             return resp
 
-        with patch("requests.Session.post", side_effect=fake_post):
+        with (
+            patch("requests.Session.post", side_effect=fake_post),
+            patch("app.workspace.services.xkiro_client.SettingService.get_setting_value", return_value=5),
+        ):
             res = self.assert_success(api.post(URL, {"message": "Xin chào!"}, format="json"))
         assert called_models == ["model-a", "model-b", "model-c"]
         assert res["model_used"] == "model-c"

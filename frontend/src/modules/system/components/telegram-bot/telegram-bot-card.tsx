@@ -70,7 +70,7 @@ export function TelegramBotCard({ canCheck }: { canCheck: boolean }) {
 
       <div className="flex flex-wrap gap-2">
         {safeBotUrl ? (
-          <Button asChild variant="outline" size="sm" className="h-9">
+          <Button asChild variant="outline" size="sm" className="h-10">
             <Link href={safeBotUrl as never} target="_blank" rel="noopener noreferrer">
               <ExternalLink />
               {t("openBot")}
@@ -82,7 +82,7 @@ export function TelegramBotCard({ canCheck }: { canCheck: boolean }) {
             type="button"
             variant="outline"
             size="sm"
-            className="h-9"
+            className="h-10"
             disabled={state.isChecking}
             onClick={() => void state.check()}
           >

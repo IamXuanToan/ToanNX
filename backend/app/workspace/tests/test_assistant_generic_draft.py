@@ -242,7 +242,7 @@ class TestOtherCreateTools:
         )
         assert llm_calls == 1
         assert _captions(results[0]) == [label for _, label in Subscription.BillingCycle.choices]
-        assert "Tự động trừ tiền" in results[2]["reply"]
+        assert "Nhà cung cấp tự động gia hạn" in results[2]["reply"]
         sub = Subscription.objects.get(owner=actor, name="Netflix")
         assert sub.billing_cycle == Subscription.BillingCycle.MONTHLY
         assert sub.reminder_days_before == [1]
@@ -341,7 +341,7 @@ class TestTextDetection:
             chosen = draft.detect_from_text(spec, text, args)
             assert not any(key.startswith("lunar_") for key in chosen)
         chosen = draft.detect_from_text(spec, text, {"calendar_type": "LUNAR"})
-        assert chosen["lunar_is_leap_month"] is False
+        assert "lunar_is_leap_month" not in chosen
 
     def test_hour_of_appointment_is_not_mistaken_for_notify_before(self) -> None:
         draft = AssistantDraftService()

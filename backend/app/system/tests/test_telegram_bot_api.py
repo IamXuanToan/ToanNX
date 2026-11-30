@@ -92,6 +92,7 @@ def test_register_verify_admin_manage_all_and_delivery_uses_env_bot(
             "message": {
                 "text": f"/start {registration['code']}",
                 "chat": {"id": 99, "type": "private", "first_name": "Member"},
+                "from": {"id": 99, "is_bot": False},
             }
         }
     ]

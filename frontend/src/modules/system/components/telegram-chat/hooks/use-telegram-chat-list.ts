@@ -9,11 +9,12 @@ import { useTelegramTestStatus } from "../../../hooks/use-telegram-test-status";
 import { useUpdateTelegramChat } from "../../../hooks/use-update-telegram-chat";
 import type {
   TelegramGroupReplyMode,
+  TelegramChat,
   TelegramRegistration,
 } from "../../../types/notification.types";
 
 /** Khôi phục đăng ký từ API, theo dõi kết quả gửi thử và khóa thao tác trùng. */
-export function useTelegramChatList(enabled: boolean) {
+export function useTelegramChatList(enabled: boolean, kind: "all" | "group" | "private" = "all") {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 5000);
@@ -28,8 +29,14 @@ export function useTelegramChatList(enabled: boolean) {
   const [registration, setRegistration] = useState<TelegramRegistration | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [target, setTarget] = useState<{ chatId: string; deliveryId: string } | null>(null);
+  const [removingChat, setRemovingChat] = useState<TelegramChat | null>(null);
   const testStatus = useTelegramTestStatus(target);
-  const saved = chats.data?.find((chat) => chat.status === "pending" && chat.id !== dismissed);
+  const saved = chats.data?.find(
+    (chat) =>
+      chat.status === "pending" &&
+      chat.id !== dismissed &&
+      (kind === "all" || chat.registrationKind === kind),
+  );
   const pending =
     registration ??
     (saved?.registrationCode && bot.data?.username
@@ -51,9 +58,15 @@ export function useTelegramChatList(enabled: boolean) {
       : pending;
   return {
     chats,
+    bot,
     telegramUrl: bot.data?.botUrl,
     pending: activePending,
     target,
+    removingChat,
+    setRemovingChat,
+    confirmRemove: () => {
+      if (removingChat) remove.mutate(removingChat.id, { onSuccess: () => setRemovingChat(null) });
+    },
     testStatus,
     busy: register.isPending || action.isPending || update.isPending || remove.isPending,
     expired:
@@ -75,6 +88,7 @@ export function useTelegramChatList(enabled: boolean) {
         /* Giữ liên kết khi xác minh chưa thành công. */
       }
     },
+    checkPermissions: (id: string) => action.mutate({ id, action: "verify" }),
     test: async (id: string) => {
       try {
         const chat = await action.mutateAsync({
@@ -89,7 +103,7 @@ export function useTelegramChatList(enabled: boolean) {
     },
     setGroupReplyMode: (id: string, groupReplyMode: TelegramGroupReplyMode) =>
       update.mutate({ id, groupReplyMode }),
-    remove: (id: string) => remove.mutate(id),
+    remove: (id: string, onSuccess?: () => void) => remove.mutate(id, { onSuccess }),
     cancel: () => {
       setDismissed(activePending?.chat.id ?? null);
       setRegistration(null);

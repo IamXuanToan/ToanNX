@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 
 import type { ChipItemParseResult } from "@/shares/components/common/hooks/use-chip-list-input";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
@@ -67,7 +66,6 @@ function toFormValues(config: AssistantConfig): AssistantConfigFormValues {
  */
 export function useAssistantAdminPanel(canReadConfig: boolean) {
   const tValidation = useTranslations("workspace.validation");
-  const tAdmin = useTranslations("workspace.assistantAdmin");
   const configQuery = useAssistantConfig(canReadConfig);
   const save = useSaveAssistantConfig();
   const errorMessage = useApiErrorMessage();
@@ -142,7 +140,6 @@ export function useAssistantAdminPanel(canReadConfig: boolean) {
           .map((d) => Number(d))
           .filter((d) => Number.isInteger(d) && d >= 0 && d <= 365),
       });
-      toast.success(tAdmin("saved"));
     } catch (error) {
       const fields = isApiError(error) ? error.fieldErrors() : {};
       const matched = ASSISTANT_CONFIG_FORM_FIELDS.filter((name) => fields[name]);

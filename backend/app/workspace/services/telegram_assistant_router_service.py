@@ -13,6 +13,7 @@ from app.system.services.telegram_chat_service import TelegramChatService
 from app.workspace.constants.group_tool_policy import GroupToolPolicy
 from app.workspace.constants.workspace_defaults import QUICK_REPLY_CALLBACK_PREFIX, SLASH_COMMAND_ALIASES
 from app.workspace.models.assistant_conversation import AssistantConversation
+from app.workspace.permissions.assistant_permission import AssistantPermission
 from app.workspace.services.assistant_config_service import AssistantConfigService
 from app.workspace.services.assistant_result_card_builder import AssistantResultCardBuilder
 from app.workspace.services.assistant_service import AssistantService
@@ -89,13 +90,28 @@ class TelegramAssistantRouterService:
         ).strip()
         msg_id = message.get("message_id")
         reply_to_id = int(msg_id) if msg_id is not None else None
+        # Chỉ worker đã xác thực được dùng ID nội bộ; webhook ngoài không được chỉ định tin cần sửa.
+        raw_pending_id = update.get("_assistant_processing_message_id") if not allow_qstash_offload else None
+        pending_id = int(str(raw_pending_id)) if str(raw_pending_id or "").isdigit() else None
 
         active_chats = self.telegram_chat_service.active_by_chat_id(chat_id)
         if not active_chats:
+            if pending_id is not None:
+                self.reply_service.send_reply(
+                    chat_id,
+                    "Liên kết Telegram đã bị gỡ hoặc tạm ngừng. Yêu cầu chưa được xử lý.",
+                    processing_message_id=pending_id,
+                )
             return {"handled": False, "reason": "unregistered_chat"}
 
         admin_cfg = self.config_service.get_config()
         if not admin_cfg.get("telegram_ai_enabled", True):
+            if pending_id is not None:
+                self.reply_service.send_reply(
+                    chat_id,
+                    "Trợ lý Telegram hiện đã tắt. Yêu cầu chưa được xử lý.",
+                    processing_message_id=pending_id,
+                )
             return {"handled": False, "reason": "telegram_ai_globally_disabled"}
 
         # Khi nhắn /start <code>, /xac_minh hoặc /verify_owner từ Private DM: tự gắn telegram_owner_user_id.
@@ -111,11 +127,41 @@ class TelegramAssistantRouterService:
             return {"handled": True, "reason": "owner_verified"}
 
         is_group = chat_type in GROUP_CHAT_TYPES
+        room_chat = active_chats[0]
         telegram_chat, is_owner, owner_dm_chat_id = self._resolve_chat_owner(
             active_chats, is_group=is_group, sender_tg_id=sender_tg_id
         )
         if telegram_chat is None:
-            return {"handled": False, "reason": "assistant_disabled_or_chat_not_allowed"}
+            if pending_id is not None or not is_group or self._is_bot_mentioned(message, text):
+                self.reply_service.send_reply(
+                    chat_id,
+                    "Bạn chưa liên kết tài khoản Telegram hoặc liên kết cần xác minh lại. "
+                    "Mở Hồ sơ → Tài khoản liên kết → Telegram, rồi bấm Start với bot trong chat riêng.",
+                    reply_to_message_id=reply_to_id,
+                    processing_message_id=pending_id,
+                )
+            return {"handled": True, "reason": "telegram_account_not_linked"}
+        require_mention = (
+            bool(admin_cfg.get("telegram_group_require_mention", True))
+            and room_chat.group_reply_mode != TelegramChat.GroupReplyMode.ALL_MESSAGES
+        )
+        if is_group and require_mention and choice is None and not self._is_bot_mentioned(message, text):
+            if pending_id is not None:
+                self.reply_service.send_reply(
+                    chat_id,
+                    "Cấu hình nhóm đã thay đổi. Hãy nhắc tên bot để gửi lại yêu cầu.",
+                    processing_message_id=pending_id,
+                )
+            return {"handled": False, "reason": "mention_required"}
+
+        if not telegram_chat.owner.has_perm(AssistantPermission.CHAT.code):
+            self.reply_service.send_reply(
+                chat_id,
+                "Tài khoản đã liên kết chưa có quyền sử dụng Trợ lý AI. Liên hệ quản trị viên để cấp quyền.",
+                reply_to_message_id=reply_to_id,
+                processing_message_id=pending_id,
+            )
+            return {"handled": True, "reason": "assistant_permission_denied"}
 
         if choice is not None:
             if not is_owner:
@@ -123,13 +169,6 @@ class TelegramAssistantRouterService:
                 self.reply_service.reject_choice(choice["id"], "Chỉ chủ sở hữu mới chọn được mục này.")
                 return {"handled": True, "reason": "choice_not_owner"}
             self.reply_service.acknowledge_choice(choice["id"], chat_id, choice["message_id"], text)
-
-        require_mention = (
-            bool(admin_cfg.get("telegram_group_require_mention", True))
-            and telegram_chat.group_reply_mode != TelegramChat.GroupReplyMode.ALL_MESSAGES
-        )
-        if is_group and require_mention and choice is None and not self._is_bot_mentioned(message, text):
-            return {"handled": False, "reason": "mention_required"}
 
         allow_personal_tools = True
         exclude_private_history = False
@@ -145,6 +184,16 @@ class TelegramAssistantRouterService:
         cleaned_text = self._strip_bot_mention(text)
         cmd, _ = self.slash_service.parse_command(cleaned_text)
         is_slash = bool(cmd)
+        if not is_slash and choice is None and pending_id is None:
+            pending = self.reply_service.send_reply(
+                chat_id,
+                "⏳ Đang xử lý yêu cầu của bạn…",
+                reply_to_message_id=reply_to_id,
+            )
+            if not pending.ok:
+                return {"handled": True, "reason": "telegram_reply_unavailable"}
+            if pending.ok and str(pending.message_id).isdigit():
+                pending_id = int(pending.message_id)
         # Bấm nút lựa chọn: xử lý ngay (0 token, không cần đẩy QStash).
         if not is_slash and choice is None and allow_qstash_offload and self.qstash_client.is_configured():
             update_id = update.get("update_id") or f"{chat_id}-{reply_to_id}"
@@ -152,7 +201,9 @@ class TelegramAssistantRouterService:
             if self.qstash_client.publish(
                 dest,
                 deduplication_id=f"ws-tg-{update_id}",
-                body=json.dumps({"update": update}, ensure_ascii=False).encode("utf-8"),
+                body=json.dumps(
+                    {"update": {**update, "_assistant_processing_message_id": pending_id}}, ensure_ascii=False
+                ).encode("utf-8"),
             ):
                 return {"handled": True, "queued": True}
 
@@ -161,18 +212,30 @@ class TelegramAssistantRouterService:
             if is_group
             else AssistantConversation.Channel.TELEGRAM_DM
         )
-        res = self.assistant_service.chat(
-            telegram_chat.owner,
-            cleaned_text,
-            channel=channel,
-            external_chat_id=chat_id,
-            sender_telegram_id=sender_tg_id,
-            sender_name=sender_name,
-            is_owner=is_owner,
-            allow_personal_tools=allow_personal_tools,
-            exclude_private_history=exclude_private_history,
-            hide_amounts=hide_amounts,
-        )
+        try:
+            res = self.assistant_service.chat(
+                telegram_chat.owner,
+                cleaned_text,
+                channel=channel,
+                external_chat_id=chat_id,
+                sender_telegram_id=sender_tg_id,
+                sender_name=sender_name,
+                is_owner=is_owner,
+                allow_personal_tools=allow_personal_tools,
+                exclude_private_history=exclude_private_history,
+                hide_amounts=hide_amounts,
+            )
+        except Exception:
+            logger.exception(
+                "telegram.assistant_failed chat_id=%s update_id=%s", chat_id, update.get("update_id")
+            )
+            self.reply_service.send_reply(
+                chat_id,
+                "Chưa xử lý được yêu cầu. Bạn vui lòng thử lại sau.",
+                reply_to_message_id=reply_to_id,
+                processing_message_id=pending_id,
+            )
+            return {"handled": True, "reason": "processing_failed"}
 
         saved_message = res.get("message")
         raw_metadata = getattr(saved_message, "metadata", None)
@@ -200,6 +263,7 @@ class TelegramAssistantRouterService:
                 "🔒 Vì an toàn, mục có mật khẩu hãy tạo trong tin nhắn riêng với Bot hoặc trên Web. "
                 "Mình đã hủy thao tác đang làm dở.",
                 reply_to_message_id=reply_to_id,
+                processing_message_id=pending_id,
             )
             return {"handled": True, "queued": False, "replied_in_dm": False}
 
@@ -219,6 +283,7 @@ class TelegramAssistantRouterService:
                 group_reply_to_message_id=reply_to_id,
                 private_text=reply_text,
                 model_used=str(res.get("model_used") or ""),
+                processing_message_id=pending_id,
             )
             return {"handled": True, "queued": False, "replied_in_dm": True}
 
@@ -229,6 +294,8 @@ class TelegramAssistantRouterService:
             model_used=str(res.get("model_used") or ""),
             quick_replies=quick_replies,
             quick_input=quick_input,
+            processing_message_id=pending_id,
+            owner_telegram_id=sender_tg_id,
         )
         return {"handled": True, "queued": False, "replied_in_dm": False}
 
@@ -240,6 +307,14 @@ class TelegramAssistantRouterService:
         origin = callback.get("message") or {}
         if not data.startswith(QUICK_REPLY_CALLBACK_PREFIX) or not isinstance(origin, dict):
             return None, None
+        parts = data[len(QUICK_REPLY_CALLBACK_PREFIX) :].split(":")
+        if (origin.get("chat") or {}).get("type") in GROUP_CHAT_TYPES:
+            sender = str((callback.get("from") or {}).get("id") or "")
+            if len(parts) != 2 or parts[0] != sender:
+                self.reply_service.reject_choice(
+                    str(callback.get("id") or ""), "Lựa chọn này thuộc người gửi yêu cầu."
+                )
+                return None, None
         keyboard = ((origin.get("reply_markup") or {}).get("inline_keyboard")) or []
         label = next(
             (
@@ -273,17 +348,21 @@ class TelegramAssistantRouterService:
         """Định tuyến chủ sở hữu theo `system.TelegramChat` đang bật ở Hồ sơ → Thông báo."""
         if not active_chats:
             return None, False, None
-        if not is_group:
-            return active_chats[0], True, sender_tg_id
-
-        if sender_tg_id is not None:
-            sender_dms = self.telegram_chat_service.active_by_chat_id(str(sender_tg_id))
-            sender_owner_ids = {chat.owner_id for chat in sender_dms}
-            for group_chat in active_chats:
-                if group_chat.owner_id in sender_owner_ids:
-                    return group_chat, True, sender_tg_id
-
-        return active_chats[0], False, None
+        if sender_tg_id is None:
+            return None, False, None
+        candidates = (
+            self.telegram_chat_service.active_by_chat_id(str(sender_tg_id)) if is_group else active_chats
+        )
+        linked = [
+            chat
+            for chat in candidates
+            if chat.chat_type == "private"
+            and str(chat.chat_id) == str(sender_tg_id)
+            and getattr(chat.owner, "is_active", True)
+        ]
+        if len({chat.owner_id for chat in linked}) != 1:
+            return None, False, None
+        return linked[0], True, sender_tg_id
 
     def _is_bot_mentioned(self, message: dict[str, Any], text: str) -> bool:
         info = self.telegram_bot_service.bot_info()

@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 
 import type { UploadedFile } from "@/shares/components/common/image-upload.types";
 
@@ -48,7 +47,7 @@ export function useSettingEditForm(setting: SystemSetting, onSuccess: () => void
     }
     try {
       await updateSetting.mutateAsync({ value });
-      toast.success(t("saveValue"));
+
       onSuccess();
     } catch (error) {
       setErrorText(error instanceof Error ? error.message : String(error));

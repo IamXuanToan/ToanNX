@@ -1,10 +1,13 @@
 "use client";
 
-import { ExternalLink, MessageCircle, Send, Trash2, Users } from "lucide-react";
+import { ExternalLink, MessageCircle, Send, ShieldCheck, Trash2, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { ICON_PATHS } from "@/shares/lib/asset-paths";
 
 import { Link } from "@/i18n/navigation";
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
+import { ConfirmDialog } from "@/shares/components/common/confirm-dialog";
 import { ErrorState } from "@/shares/components/errors/error-state";
 import { SelectField } from "@/shares/components/common/select-field";
 import { StatusBadge } from "@/shares/components/common/status-badge";
@@ -25,18 +28,51 @@ export function TelegramChatList({
   canCreate,
   canUpdate = false,
   canDelete,
+  kind = "all",
 }: {
   canCreate: boolean;
   canUpdate?: boolean;
   canDelete: boolean;
+  kind?: "all" | "group" | "private";
 }) {
   const t = useTranslations("system.notifications.telegramChats");
   const tCommon = useTranslations("common.actions");
-  const state = useTelegramChatList(true);
-  const chats = (state.chats.data ?? []).filter((chat) => chat.status !== "pending");
+  const state = useTelegramChatList(true, kind);
+  const chats = (state.chats.data ?? []).filter(
+    (chat) =>
+      chat.status !== "pending" &&
+      (kind === "all" ||
+        (kind === "private" ? chat.chatType === "private" : chat.chatType !== "private")),
+  );
   return (
     <section className="space-y-3 rounded-xl border p-4">
-      <p className="font-medium">{t("title")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 basis-full items-start gap-3 sm:flex-1 sm:basis-auto">
+          <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-xl">
+            <Image src={ICON_PATHS.telegram} alt="" width={24} height={24} />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-sm font-semibold">
+              {t(kind === "private" ? "accountTitle" : "title")}
+            </h3>
+            <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+              {t(kind === "private" ? "accountHint" : "groupHint")}
+            </p>
+          </div>
+        </div>
+        {!state.pending && canCreate && kind !== "private" ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10"
+            disabled={state.busy || state.chats.isPending || state.chats.isError}
+            onClick={() => void state.start("group")}
+          >
+            <Users className="size-4" aria-hidden />
+            {t("addGroup")}
+          </Button>
+        ) : null}
+      </div>
       {state.chats.isPending ? (
         <p role="status">{t("loading")}</p>
       ) : state.chats.isError ? (
@@ -61,7 +97,9 @@ export function TelegramChatList({
             const isGroup = chat.chatType === "group" || chat.chatType === "supergroup";
             return (
               <li key={chat.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
-                <span className="min-w-0 flex-1 truncate">{chat.title || chat.chatId}</span>
+                <span className="min-w-0 basis-full font-medium break-words sm:flex-1 sm:basis-auto">
+                  {chat.title || chat.chatId}
+                </span>
                 {isGroup && canUpdate ? (
                   <div className="w-56">
                     <SelectField
@@ -72,9 +110,39 @@ export function TelegramChatList({
                       }
                       options={[
                         { value: "mention_only", label: t("groupReplyModes.mention_only") },
-                        { value: "all_messages", label: t("groupReplyModes.all_messages") },
+                        {
+                          value: "all_messages",
+                          label: t("groupReplyModes.all_messages"),
+                          disabled:
+                            chat.botCanReadAllMessages !== true || chat.botCanSendMessages !== true,
+                        },
                       ]}
                     />
+                  </div>
+                ) : null}
+                {isGroup ? (
+                  <div className="text-muted-foreground basis-full text-xs">
+                    {t(
+                      chat.botCanSendMessages === true
+                        ? "canSend"
+                        : chat.botCanSendMessages === false
+                          ? "cannotSend"
+                          : "permissionsUnknown",
+                    )}
+                    {chat.botCanReadAllMessages !== true
+                      ? ` · ${t("privacyHint")}`
+                      : ` · ${t("canReadAll")}`}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="ml-2 h-10"
+                      disabled={!canUpdate || state.busy}
+                      onClick={() => state.checkPermissions(chat.id)}
+                    >
+                      <ShieldCheck className="size-4" aria-hidden />
+                      {t("checkPermissions")}
+                    </Button>
                   </div>
                 ) : null}
                 <StatusBadge tone={chat.status === "active" ? "success" : "warning"}>
@@ -118,7 +186,7 @@ export function TelegramChatList({
                     size="icon"
                     aria-label={t("remove")}
                     disabled={!canDelete || state.busy}
-                    onClick={() => state.remove(chat.id)}
+                    onClick={() => state.setRemovingChat(chat)}
                   >
                     <Trash2 />
                   </Button>
@@ -127,9 +195,11 @@ export function TelegramChatList({
             );
           })}
         </ul>
-      ) : (
-        <p className="text-muted-foreground text-sm">{t("empty")}</p>
-      )}
+      ) : !state.chats.isPending && !state.chats.isError ? (
+        <p className="text-muted-foreground bg-muted/40 rounded-lg px-3 py-2 text-xs">
+          {t("emptyGroupHint")}
+        </p>
+      ) : null}
       {state.pending ? (
         <div className="space-y-2 rounded-lg border border-dashed p-3 text-sm">
           <p>{state.expired ? t("expired") : t("pendingHint", { code: state.pending.code })}</p>
@@ -156,30 +226,33 @@ export function TelegramChatList({
             </Button>
           </div>
         </div>
-      ) : canCreate ? (
+      ) : canCreate && kind !== "group" ? (
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-10"
-            disabled={state.busy}
-            onClick={() => void state.start("group")}
-          >
-            <Users />
-            {t("addGroup")}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-10"
-            disabled={state.busy}
-            onClick={() => void state.start("private")}
-          >
-            <MessageCircle />
-            {t("addPrivate")}
-          </Button>
+          {!chats.some((chat) => chat.status === "active") ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-10"
+              disabled={state.busy || state.chats.isPending || state.chats.isError}
+              onClick={() => void state.start("private")}
+            >
+              <MessageCircle />
+              {t("addPrivate")}
+            </Button>
+          ) : null}
         </div>
       ) : null}
+      <ConfirmDialog
+        open={Boolean(state.removingChat)}
+        onOpenChange={(open) => !open && state.setRemovingChat(null)}
+        title={t("removeGroupTitle")}
+        description={t("removeGroupDescription", {
+          name: state.removingChat?.title || state.removingChat?.chatId || "Telegram",
+        })}
+        confirmLabel={t("remove")}
+        onConfirm={state.confirmRemove}
+        isPending={state.busy}
+      />
     </section>
   );
 }

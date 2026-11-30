@@ -1,13 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useBulkActions } from "@/shares/hooks/use-bulk-actions";
 import { useTableState } from "@/shares/hooks/use-table-state";
 
-import { settingKeys } from "../../../constants/query-keys";
-import { useDeleteSetting } from "../../../hooks/use-delete-setting";
 import { useSettings } from "../../../hooks/use-settings";
-import { settingService } from "../../../services/setting.service";
 import type { SystemSetting } from "../../../types/setting.types";
 
 /**
@@ -33,11 +29,7 @@ export function useSettingTable() {
   const [selectedSetting, setSelectedSetting] = useState<SystemSetting | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isReadOnly, setIsReadOnly] = useState(true);
-  const remove = useDeleteSetting();
-  const bulk = useBulkActions<SystemSetting>({
-    service: settingService,
-    invalidate: [settingKeys.all, settingKeys.public()],
-  });
+  const allSettings = useSettings({});
 
   /** Mở dialog giá trị: `readOnly` = Xem (không lưu được), ngược lại = Sửa. */
   const openDialog = (setting: SystemSetting, readOnly: boolean) => {
@@ -54,13 +46,12 @@ export function useSettingTable() {
   return {
     query,
     table,
+    categories: [...new Set((allSettings.data?.items ?? []).map((item) => item.category))].sort(),
     selectedSetting,
     isEditDialogOpen,
     isReadOnly,
     view: (setting: SystemSetting) => openDialog(setting, true),
     edit: (setting: SystemSetting) => openDialog(setting, false),
-    remove: (setting: SystemSetting) => remove.mutateAsync(setting.id),
-    bulkDelete: bulk.bulkDelete,
     closeEditDialog,
   };
 }

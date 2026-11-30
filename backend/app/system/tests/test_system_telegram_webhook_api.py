@@ -33,7 +33,9 @@ def test_webhook_deduplicates_update_id_and_activates_chat(
 ) -> None:
     settings.TELEGRAM_BOT_TOKEN = "123:SECRET"
     secret = TelegramBotService().webhook_secret()
-    pending = TelegramChat.objects.create(owner=user, registration_code="abc123def456")
+    pending = TelegramChat.objects.create(
+        owner=user, registration_code="abc123def456", registration_kind="private"
+    )
 
     seen: list[int] = []
 
@@ -47,6 +49,7 @@ def test_webhook_deduplicates_update_id_and_activates_chat(
             "message": {
                 "text": "/start abc123def456",
                 "chat": {"id": 100200, "type": "private", "first_name": "Toan"},
+                "from": {"id": 100200, "is_bot": False},
             },
         }
         with patch(f"{CLIENT}.send_message", return_value=TelegramSendResult(ok=True)) as send:

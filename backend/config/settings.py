@@ -408,7 +408,7 @@ XKIRO_MODEL = env.str("XKIRO_MODEL", default="").strip()
 XKIRO_FALLBACK_MODELS: list[str] = [
     item.strip() for item in env.list("XKIRO_FALLBACK_MODELS", default=[]) if str(item).strip()
 ]
-XKIRO_TIMEOUT_SECONDS = env.float("XKIRO_TIMEOUT_SECONDS", default=10.0)
+XKIRO_TIMEOUT_SECONDS = env.float("XKIRO_TIMEOUT_SECONDS", default=60.0)
 if not (1.0 <= XKIRO_TIMEOUT_SECONDS <= 60.0):
     raise ValueError("XKIRO_TIMEOUT_SECONDS phải nằm trong khoảng [1, 60] giây.")
 XKIRO_COMPOSE_TIMEOUT_SECONDS = env.float("XKIRO_COMPOSE_TIMEOUT_SECONDS", default=35.0)

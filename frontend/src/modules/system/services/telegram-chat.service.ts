@@ -11,8 +11,12 @@ import type {
 /** Service nơi nhận Telegram của chính mình (BE `telegram_chat_service.py`). */
 export const telegramChatService = {
   async list(signal?: AbortSignal): Promise<TelegramChat[]> {
-    return (await apiClient.get<TelegramChat[]>(SYSTEM_API_ENDPOINTS.telegramChats, { signal }))
-      .data;
+    return (
+      await apiClient.get<TelegramChat[]>(SYSTEM_API_ENDPOINTS.telegramChats, {
+        signal,
+        query: { mine: true },
+      })
+    ).data;
   },
 
   async register(kind: "group" | "private"): Promise<TelegramRegistration> {

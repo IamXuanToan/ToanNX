@@ -8,7 +8,7 @@ import { useTelegramChats } from "../../../hooks/use-telegram-chats";
 import type { NotificationPreferenceInput } from "../../../types/notification.types";
 
 /**
- * State bảng tùy chọn: dữ liệu BE (đã gộp mặc định) + các ô người dùng vừa sửa (chưa lưu); lưu một lần.
+ * Cụm sự kiện từ API và nháp lựa chọn chung, không mất khi đóng/mở cụm; lưu một lần.
  *
  * @param canTelegram - Có quyền xem chat Telegram.
  * @returns Kênh dùng được, nháp, chat, handler.
@@ -17,6 +17,12 @@ export function useNotificationPreferenceMatrix(canTelegram: boolean) {
   const preferences = useNotificationPreferences();
   const chats = useTelegramChats(canTelegram);
   const save = useSaveNotificationPreferences();
+  const items = preferences.data?.items ?? [];
+  const modules = [...new Set(items.map((item) => item.event.module))];
+  const groups = modules.map((module) => ({
+    module,
+    items: items.filter((item) => item.event.module === module),
+  }));
   const [edits, setEdits] = useState<Record<string, Partial<NotificationPreferenceInput>>>({});
   const draft: NotificationPreferenceInput[] = (preferences.data?.items ?? []).map((item) => ({
     eventCode: item.event.code,
@@ -34,7 +40,8 @@ export function useNotificationPreferenceMatrix(canTelegram: boolean) {
   return {
     preferences,
     channels: preferences.data?.channels ?? [],
-    items: preferences.data?.items ?? [],
+    groups,
+    items,
     draft,
     /**
      * Trạng thái ô Telegram của một sự kiện: bật khi gửi tới mọi nơi nhận đang hoạt động, "một phần" khi mới chọn

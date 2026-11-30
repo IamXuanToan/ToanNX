@@ -66,7 +66,6 @@ ASSISTANT_ASK_FIELDS: dict[str, tuple[AssistantAskField, ...]] = {
             presets=(date.today().year, date.today().year + 1),
             only_if=("calendar_type", "LUNAR"),
         ),
-        AssistantAskField("lunar_is_leap_month", only_if=("calendar_type", "LUNAR")),
         AssistantAskField(
             "due_date",
             only_if=("calendar_type", "SOLAR"),

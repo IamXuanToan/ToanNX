@@ -5,6 +5,7 @@
 export const ICON_PATHS = {
   google: "/icons/google.svg",
   github: "/icons/github.svg",
+  telegram: "/icons/telegram.svg",
 } as const;
 
 /** Đường dẫn các tài nguyên thương hiệu ToanNX trong `public/brand/`. */

@@ -6,9 +6,11 @@ from typing import Any
 from uuid import uuid4
 
 from django.db import transaction
+from django.db.models import QuerySet
 from django.utils import timezone
 
 from app.core.exceptions.business_rule_error import BusinessRuleError
+from app.core.exceptions.conflict_error import ConflictError
 from app.core.exceptions.not_found_error import NotFoundError
 from app.core.services.core_crud_service import CoreCrudService
 from app.system.constants.notification_defaults import TELEGRAM_REGISTRATION_MINUTES
@@ -54,6 +56,10 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         self.client = client or TelegramClient()
         self.telegram_bot_service = telegram_bot_service or TelegramBotService(client=self.client)
 
+    def personal_queryset(self, actor: Any) -> QuerySet[TelegramChat]:
+        """Hồ sơ chỉ liệt kê liên kết của chính người dùng, kể cả khi người dùng là Admin."""
+        return self.repository.filter(owner_id=actor.pk)
+
     @transaction.atomic
     def start_registration(self, actor: Any, kind: str) -> dict[str, Any]:
         """Tạo bản chờ với mã; trả link thêm bot chung vào nhóm (`group`) hoặc chat riêng (`private`)."""
@@ -86,7 +92,7 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         """Tìm `/start <mã>` qua `getUpdates` khi dùng nút Kiểm tra thủ công (dev local), gửi tin xác nhận."""
         chat = self.get_for_write(actor, pk)
         if chat.status != Status.PENDING or not chat.registration_code:
-            return chat
+            return self.check_group_permissions(chat, actor=actor) if chat.chat_type != "private" else chat
         if chat.registration_expires_at and chat.registration_expires_at < timezone.now():
             raise BusinessRuleError(
                 "Mã đăng ký đã hết hạn, hãy tạo mã mới.",
@@ -98,13 +104,11 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
             raise BusinessRuleError(
                 "Chưa thấy bot nhận mã này.", code=NotificationErrorCode.TELEGRAM_REGISTRATION_NOT_FOUND
             )
-        if found.get("type") != "private":
-            bot_id = self._resolve_bot_id(token)
-            member = self.client.get_chat_member(token, str(found["id"]), int(bot_id))
-            if member.get("status") not in SENDER_ROLES:
-                raise BusinessRuleError(
-                    "Bot không có quyền gửi trong nhóm.", code=NotificationErrorCode.TELEGRAM_CHAT_INACTIVE
-                )
+        if (found.get("type") == "private") != (chat.registration_kind == "private"):
+            raise BusinessRuleError(
+                "Mã liên kết không đúng loại chat.",
+                code=NotificationErrorCode.TELEGRAM_REGISTRATION_NOT_FOUND,
+            )
         updated = self._activate_chat(chat, found, actor=actor)
         self._enqueue_confirmation(updated)
         return updated
@@ -129,6 +133,12 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
             return None
         if pending.registration_expires_at and pending.registration_expires_at < timezone.now():
             return None
+        if (chat_obj.get("type") == "private") != (pending.registration_kind == "private"):
+            return None
+        if chat_obj.get("type") == "private":
+            sender = message.get("from") or {}
+            if sender.get("is_bot") or str(sender.get("id")) != str(chat_obj["id"]):
+                return None
 
         updated = self._activate_chat(pending, chat_obj, actor=pending.owner)
         self._enqueue_confirmation(updated)
@@ -196,7 +206,11 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
 
     def active_by_chat_id(self, chat_id: str) -> list[TelegramChat]:
         """Danh sách bản ghi TelegramChat đang hoạt động ứng với một `chat_id` Telegram."""
-        return list(self.repository.filter(chat_id=chat_id, status=Status.ACTIVE, is_active=True))
+        return list(
+            self.repository.filter(
+                chat_id=chat_id, status=Status.ACTIVE, is_active=True, owner__is_active=True
+            )
+        )
 
     def apply_send_result(self, chat: TelegramChat, result: TelegramSendResult) -> TelegramChat:
         """Ủy quyền ghi kết quả cho dịch vụ dùng chung."""
@@ -204,6 +218,10 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
 
     def _activate_chat(self, pending: TelegramChat, chat_obj: dict[str, Any], *, actor: Any) -> TelegramChat:
         external_chat_id = str(chat_obj["id"])
+        if chat_obj.get("type") == "private" and self.repository.has_identity_conflict(
+            pending.owner_id, external_chat_id
+        ):
+            raise ConflictError("Tài khoản đã có liên kết Telegram. Hãy hủy liên kết cũ trong Hồ sơ trước.")
         existing = self.repository.find_one(owner_id=pending.owner_id, chat_id=external_chat_id)
         target = existing or pending
         updated = self.repository.update(
@@ -222,7 +240,47 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         if existing is not None and existing.pk != pending.pk:
             # Bản chờ đã gộp vào chat xác minh, không còn tài nguyên nghiệp vụ cần giữ.
             self.repository.hard_delete(pending)
-        return updated
+        return (
+            self.check_group_permissions(updated, actor=actor) if updated.chat_type != "private" else updated
+        )
+
+    def check_group_permissions(self, chat: TelegramChat, *, actor: Any) -> TelegramChat:
+        """Kiểm quyền thực tế; không bắt bot làm admin chỉ để gửi hoặc sửa tin do chính bot gửi."""
+        token = self.telegram_bot_service.token()
+        me = self.client.get_me(token)
+        member = self.client.get_chat_member(token, str(chat.chat_id), int(me["id"]))
+        status = member.get("status")
+        administrator = status in ("administrator", "creator")
+        can_send = administrator
+        if status == "restricted":
+            can_send = bool(member.get("is_member") and member.get("can_send_messages"))
+        elif status == "member":
+            info = self.client.get_chat(token, str(chat.chat_id))
+            can_send = bool((info.get("permissions") or {}).get("can_send_messages", True))
+        can_read = status in ("administrator", "creator", "member", "restricted") and (
+            administrator or bool(me.get("can_read_all_group_messages"))
+        )
+        return self.repository.update(
+            chat,
+            actor=actor,
+            bot_can_send_messages=can_send,
+            bot_can_read_all_messages=can_read,
+            status=Status.ACTIVE if can_send else Status.UNREACHABLE,
+            last_verified_at=timezone.now(),
+            last_error_code="" if can_send else str(NotificationErrorCode.TELEGRAM_CHAT_INACTIVE),
+        )
+
+    @transaction.atomic
+    def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> TelegramChat:
+        """Chỉ bật nhận mọi tin khi bot thực sự có thể nhận/gửi trong nhóm."""
+        if data.get("group_reply_mode") == TelegramChat.GroupReplyMode.ALL_MESSAGES:
+            chat = self.check_group_permissions(self.get_for_write(actor, pk), actor=actor)
+            if not chat.bot_can_read_all_messages or not chat.bot_can_send_messages:
+                raise BusinessRuleError(
+                    "Bot cần quyền gửi tin và tắt Privacy Mode (hoặc quyền quản trị) để nhận mọi tin nhóm.",
+                    code=NotificationErrorCode.TELEGRAM_CHAT_INACTIVE,
+                )
+        return super().update(actor, pk, data)
 
     def _handle_membership_change(self, event: dict[str, Any]) -> None:
         chat_obj = event.get("chat") or {}
@@ -232,11 +290,34 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         new_status = str((event.get("new_chat_member") or {}).get("status") or "")
         if new_status in LEFT_STATUSES:
             self.repository.update_where(
-                {"status": Status.REMOVED, "last_error_code": "TELEGRAM_403"}, chat_id=external_chat_id
+                {
+                    "status": Status.REMOVED,
+                    "last_error_code": "TELEGRAM_403",
+                    "bot_can_send_messages": False,
+                    "bot_can_read_all_messages": False,
+                },
+                chat_id=external_chat_id,
             )
         elif new_status in SENDER_ROLES:
             self.repository.update_where(
-                {"status": Status.ACTIVE, "last_error_code": ""}, chat_id=external_chat_id
+                {
+                    "status": Status.ACTIVE,
+                    "last_error_code": "",
+                    "bot_can_send_messages": None,
+                    "bot_can_read_all_messages": None,
+                },
+                chat_id=external_chat_id,
+            )
+        elif new_status == "restricted":
+            member = event.get("new_chat_member") or {}
+            can_send = bool(member.get("is_member") and member.get("can_send_messages"))
+            self.repository.update_where(
+                {
+                    "status": Status.ACTIVE if can_send else Status.UNREACHABLE,
+                    "bot_can_send_messages": can_send,
+                    "bot_can_read_all_messages": None,
+                },
+                chat_id=external_chat_id,
             )
 
     def _resolve_bot_id(self, token: str) -> str:
@@ -252,7 +333,13 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
             message = update.get("message") or {}
             extracted = self._extract_start_code(str(message.get("text") or ""))
             if extracted and extracted == code:
-                return message.get("chat") or None
+                chat = message.get("chat") or {}
+                sender = message.get("from") or {}
+                if chat.get("type") == "private" and (
+                    sender.get("is_bot") or str(sender.get("id")) != str(chat.get("id"))
+                ):
+                    continue
+                return chat or None
         return None
 
     @staticmethod

@@ -1,4 +1,4 @@
-"""Nhóm/chat Telegram nhận thông báo của một người (đăng ký bằng bot riêng, xác minh qua getUpdates)."""
+"""Liên kết Telegram cá nhân và nhóm nhận thông báo qua bot ENV chung, xác minh bằng mã ngắn hạn."""
 
 from django.conf import settings
 from django.db import models
@@ -115,6 +115,20 @@ class TelegramChat(JournalTracker, CoreModel):
         help_text="Mã lỗi gần nhất.",
         db_comment="Mã lỗi gần nhất",
     )
+    bot_can_send_messages = models.BooleanField(
+        null=True,
+        default=None,
+        verbose_name="Bot có thể gửi tin",
+        help_text="Quyền gửi được xác minh từ Telegram; trống nếu chưa kiểm tra.",
+        db_comment="Bot có quyền gửi tin",
+    )
+    bot_can_read_all_messages = models.BooleanField(
+        null=True,
+        default=None,
+        verbose_name="Bot đọc mọi tin nhóm",
+        help_text="Bot là quản trị viên hoặc đã tắt Privacy Mode; trống nếu chưa kiểm tra.",
+        db_comment="Bot có thể nhận mọi tin nhóm",
+    )
 
     class Meta:
         db_table = "system_telegram_chat"
@@ -126,6 +140,16 @@ class TelegramChat(JournalTracker, CoreModel):
             ),
         )
         constraints = (
+            models.UniqueConstraint(
+                fields=("chat_id",),
+                condition=models.Q(chat_type="private", status="active", deleted_at__isnull=True),
+                name="uq_telegram_private_identity",
+            ),
+            models.UniqueConstraint(
+                fields=("owner",),
+                condition=models.Q(chat_type="private", status="active", deleted_at__isnull=True),
+                name="uq_telegram_private_owner",
+            ),
             models.UniqueConstraint(
                 fields=("registration_code",),
                 condition=models.Q(registration_code__isnull=False, deleted_at__isnull=True),
