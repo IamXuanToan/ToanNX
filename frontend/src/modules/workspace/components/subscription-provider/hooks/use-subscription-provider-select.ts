@@ -16,7 +16,11 @@ import type {
   SubscriptionProviderSelectProps,
 } from "../../../types/subscription-provider.types";
 
-/** Ghép danh mục cá nhân với enum/chuỗi legacy, không tự tạo danh mục từ dữ liệu cũ. */
+/**
+ * Chỉ đưa nhà cung cấp đã lưu DB vào danh sách, giữ snapshot cũ ở nhãn giữ chỗ.
+ * @param props - Tham chiếu hiện tại, snapshot cũ, quyền hiển thị và callback chọn nhà cung cấp.
+ * @returns Contract danh mục dùng chung, thao tác CRUD và nhãn giữ chỗ cho dữ liệu cũ.
+ */
 export function useSubscriptionProviderSelect(
   props: SubscriptionProviderSelectProps,
 ): InlineLookupSelectProps {
@@ -37,25 +41,16 @@ export function useSubscriptionProviderSelect(
       : props.legacyValue !== "" && entry.name === props.legacyValue,
   );
   const legacyOptions = props.legacyOptions ?? [];
-  const fallbackOptions = legacyOptions.map((option) => ({
-    ...option,
-    value: `legacy:${option.value}`,
+  const options = entries.map((entry) => ({
+    value: `ref:${entry.id}`,
+    label: entry.name,
+    description: entry.defaultManageUrl,
+    disabled: !entry.isActive && entry.id !== props.referenceId,
   }));
-  if (
-    props.legacyValue &&
-    !selected &&
-    !legacyOptions.some((option) => option.value === props.legacyValue)
-  )
-    fallbackOptions.push({ value: `legacy:${props.legacyValue}`, label: props.legacyValue || "—" });
-  const options = [
-    ...fallbackOptions,
-    ...entries.map((entry) => ({
-      value: `ref:${entry.id}`,
-      label: entry.name,
-      description: entry.defaultManageUrl,
-      disabled: !entry.isActive && entry.id !== props.referenceId,
-    })),
-  ];
+  /**
+   * Chọn bản ghi DB còn hoạt động hoặc bản ghi đang được tham chiếu.
+   * @param entry - Nhà cung cấp đã được API trả về.
+   */
   const choose = (entry: InlineLookupEntry) => {
     if (entry.isActive || entry.id === props.referenceId)
       props.onSelectionChange(entry, entry.semanticCode ?? entry.name);
@@ -64,7 +59,11 @@ export function useSubscriptionProviderSelect(
     id: props.id,
     nameMaxLength: 150,
     label: props.label,
-    value: selected ? `ref:${selected.id}` : props.legacyValue ? `legacy:${props.legacyValue}` : "",
+    value: selected ? `ref:${selected.id}` : "",
+    placeholder: props.legacyValue
+      ? (legacyOptions.find((option) => option.value === props.legacyValue)?.label ??
+        props.legacyValue)
+      : undefined,
     options,
     selected,
     entries,
@@ -83,12 +82,22 @@ export function useSubscriptionProviderSelect(
       ? "OTHER"
       : props.legacyValue,
     showManageUrl: true,
+    /**
+     * Chỉ chấp nhận lựa chọn mang UUID của bản ghi đã tải từ DB.
+     * @param value - Giá trị ref:UUID từ ô chọn; bỏ qua snapshot/enum cũ.
+     */
     onValueChange: (value) => {
       if (value.startsWith("ref:")) {
         const entry = entries.find((entry) => entry.id === value.slice(4));
         if (entry) choose(entry);
-      } else props.onSelectionChange(null, value.slice(7));
+      }
     },
+    /**
+     * Lưu tên/URL nhà cung cấp qua mutation trước khi chọn ID trong form cha.
+     * @param input - Nháp tên, trạng thái và URL quản lý đã nhập.
+     * @param id - UUID khi sửa; bỏ trống để tạo nhà cung cấp mới.
+     * @returns Nhà cung cấp đã được API xác nhận lưu thành công.
+     */
     onSave: async (input: InlineLookupInput, id?: string) => {
       const payload = id
         ? { name: input.name, isActive: input.isActive, defaultManageUrl: input.defaultManageUrl }
@@ -102,18 +111,41 @@ export function useSubscriptionProviderSelect(
     replacementOptions: entries
       .filter((entry) => entry.isActive)
       .map((entry) => ({ value: entry.id, label: entry.name })),
+    /**
+     * Thay thế tham chiếu rồi xóa nhà cung cấp nguồn trong transaction phía API.
+     * @param sourceId - UUID nhà cung cấp đang được sử dụng cần thay thế.
+     * @param replacementId - UUID nhà cung cấp đích còn hoạt động.
+     */
     onReplace: async (sourceId, replacementId) => {
       await replace.mutateAsync({ id: sourceId, replacementId });
     },
+    /**
+     * Cập nhật form cha nếu mục vừa được thay thế là mục đang chọn.
+     * @param sourceId - UUID nhà cung cấp đã được thay thế.
+     * @param id - UUID nhà cung cấp đích đã lưu.
+     */
     onReplaced: (sourceId, id) => {
       if (sourceId !== props.referenceId) return;
       const entry = entries.find((entry) => entry.id === id);
       if (entry) choose(entry);
     },
+    /**
+     * Gửi yêu cầu xóa đúng dòng danh mục đang thao tác.
+     * @param id - UUID nhà cung cấp cần xóa.
+     */
     onDelete: (id) => remove.mutateAsync(id),
+    /**
+     * Chọn mục mới hoặc cập nhật mục đang chọn, giữ lựa chọn khi sửa dòng khác.
+     * @param entry - Nhà cung cấp đã lưu thành công.
+     * @param editedId - UUID dòng vừa sửa; bỏ trống khi tạo mới.
+     */
     onSaved: (entry, editedId) => {
       if (!editedId || editedId === props.referenceId) choose(entry);
     },
+    /**
+     * Gỡ FK vừa xóa, giữ snapshot cũ để hiển thị nhãn giữ chỗ.
+     * @param id - UUID nhà cung cấp đã được API xác nhận xóa.
+     */
     onDeleted: (id) => {
       if (id === props.referenceId) props.onSelectionChange(null, props.legacyValue);
     },

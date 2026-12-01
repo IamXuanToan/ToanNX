@@ -13,7 +13,11 @@ import { useDeleteInvoiceType } from "../../../hooks/use-delete-invoice-type";
 import { INVOICE_TYPE_PERMISSIONS } from "../../../permissions/invoice-type-permission";
 import type { InvoiceTypeInput, InvoiceTypeSelectProps } from "../../../types/invoice-type.types";
 
-/** Ghép danh mục cá nhân với enum/chuỗi legacy, không tự tạo danh mục từ dữ liệu cũ. */
+/**
+ * Chỉ đưa loại hóa đơn đã lưu DB vào danh sách, giữ snapshot cũ ở nhãn giữ chỗ.
+ * @param props - Tham chiếu hiện tại, snapshot cũ và callback chọn loại hóa đơn.
+ * @returns Contract danh mục dùng chung và CRUD theo quyền, không tạo lựa chọn từ enum.
+ */
 export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLookupSelectProps {
   const canRead = usePermission(INVOICE_TYPE_PERMISSIONS.read);
   const canCreate = usePermission(INVOICE_TYPE_PERMISSIONS.create);
@@ -28,20 +32,15 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     entries.push(props.currentReference);
   const selected = entries.find((entry) => entry.id === props.referenceId);
   const legacyOptions = props.legacyOptions ?? [];
-  const fallbackOptions = legacyOptions.map((option) => ({
-    ...option,
-    value: `legacy:${option.value}`,
+  const options = entries.map((entry) => ({
+    value: `ref:${entry.id}`,
+    label: entry.name,
+    disabled: !entry.isActive && entry.id !== props.referenceId,
   }));
-  if (!legacyOptions.some((option) => option.value === props.legacyValue))
-    fallbackOptions.push({ value: `legacy:${props.legacyValue}`, label: props.legacyValue || "—" });
-  const options = [
-    ...fallbackOptions,
-    ...entries.map((entry) => ({
-      value: `ref:${entry.id}`,
-      label: entry.name,
-      disabled: !entry.isActive && entry.id !== props.referenceId,
-    })),
-  ];
+  /**
+   * Chọn bản ghi DB còn hoạt động hoặc loại hóa đơn đang được tham chiếu.
+   * @param entry - Loại hóa đơn đã được API trả về.
+   */
   const choose = (entry: InlineLookupEntry) => {
     if (entry.isActive || entry.id === props.referenceId)
       props.onSelectionChange(entry, entry.semanticCode ?? entry.name);
@@ -50,7 +49,11 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     id: props.id,
     nameMaxLength: 150,
     label: props.label,
-    value: props.referenceId ? `ref:${props.referenceId}` : `legacy:${props.legacyValue}`,
+    value: selected ? `ref:${selected.id}` : "",
+    placeholder: props.legacyValue
+      ? (legacyOptions.find((option) => option.value === props.legacyValue)?.label ??
+        props.legacyValue)
+      : undefined,
     options,
     selected,
     entries,
@@ -69,12 +72,22 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
       ? "OTHER"
       : props.legacyValue,
     showManageUrl: false,
+    /**
+     * Chỉ chấp nhận UUID có trong danh mục DB đã tải.
+     * @param value - Giá trị ref:UUID từ ô chọn; bỏ qua snapshot/enum cũ.
+     */
     onValueChange: (value) => {
       if (value.startsWith("ref:")) {
         const entry = entries.find((entry) => entry.id === value.slice(4));
         if (entry) choose(entry);
-      } else props.onSelectionChange(null, value.slice(7));
+      }
     },
+    /**
+     * Lưu loại hóa đơn qua API; khi sửa giữ nguyên semanticCode.
+     * @param input - Nháp tên, trạng thái và mã ngữ nghĩa cho mục mới.
+     * @param id - UUID khi sửa; bỏ trống để tạo loại hóa đơn mới.
+     * @returns Bản ghi loại hóa đơn đã được API xác nhận lưu.
+     */
     onSave: async (input: InlineLookupInput, id?: string) => {
       const payload = id
         ? { name: input.name, isActive: input.isActive }
@@ -88,18 +101,41 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     replacementOptions: entries
       .filter((entry) => entry.isActive)
       .map((entry) => ({ value: entry.id, label: entry.name })),
+    /**
+     * Thay thế loại hóa đơn nguồn và xóa trong transaction phía API.
+     * @param sourceId - UUID loại hóa đơn cần thay thế.
+     * @param replacementId - UUID loại hóa đơn đích còn hoạt động.
+     */
     onReplace: async (sourceId, replacementId) => {
       await replace.mutateAsync({ id: sourceId, replacementId });
     },
+    /**
+     * Đồng bộ lựa chọn khi form đang tham chiếu loại hóa đơn vừa thay thế.
+     * @param sourceId - UUID loại hóa đơn đã được thay thế.
+     * @param id - UUID loại hóa đơn đích đã lưu.
+     */
     onReplaced: (sourceId, id) => {
       if (sourceId !== props.referenceId) return;
       const entry = entries.find((entry) => entry.id === id);
       if (entry) choose(entry);
     },
+    /**
+     * Xóa đúng dòng danh mục đã chọn trong xác nhận.
+     * @param id - UUID loại hóa đơn cần xóa.
+     */
     onDelete: (id) => remove.mutateAsync(id),
+    /**
+     * Chọn mục mới hoặc cập nhật mục đang chọn, giữ lựa chọn khi sửa dòng khác.
+     * @param entry - Loại hóa đơn đã lưu thành công.
+     * @param editedId - UUID dòng vừa sửa; bỏ trống khi tạo mới.
+     */
     onSaved: (entry, editedId) => {
       if (!editedId || editedId === props.referenceId) choose(entry);
     },
+    /**
+     * Gỡ FK đã xóa khỏi form nhưng giữ snapshot cũ ở nhãn giữ chỗ.
+     * @param id - UUID loại hóa đơn đã được API xác nhận xóa.
+     */
     onDeleted: (id) => {
       if (id === props.referenceId) props.onSelectionChange(null, props.legacyValue);
     },

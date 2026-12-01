@@ -78,7 +78,16 @@ test("nhãn lưu DB: thêm, sửa tại dòng, hủy, chọn, F5 và xóa; giữ
     );
     const deleteRow = reopened.locator("[data-lookup-id]").filter({ hasText: renamed });
     await deleteRow.getByRole("button", { name: `Xóa · ${renamed}`, exact: true }).click();
+    // Khi alertdialog mở, role dialog của manager bị ẩn khỏi cây accessibility trước khi DELETE xong.
+    const deleted = page.waitForResponse(
+      (response) =>
+        response.request().method() === "DELETE" &&
+        response.url().includes("/workspace/workspace-options/"),
+    );
     await page.getByRole("alertdialog").getByRole("button", { name: "Xóa", exact: true }).click();
+    expect((await deleted).status()).toBe(204);
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(reopened).toBeVisible();
     await expect(reopened.getByText(renamed, { exact: true })).toHaveCount(0);
     const response = await page.request.get(
       `${api}/api/v1/workspace/workspace-options?kind=PAGE_BADGE`,
@@ -213,7 +222,11 @@ test("từng tab trang sản phẩm và các lựa chọn thẻ/khung giữ tab 
       ]) {
         await mode.click();
         await page.getByRole("option", { name: label, exact: true }).click();
-        await expect(page.locator(`main[data-page-theme="${scope}"]`)).toBeVisible();
+        await expect(
+          page
+            .frameLocator("[data-page-preview-iframe]")
+            .locator(`main[data-page-theme="${scope}"]`),
+        ).toBeVisible();
       }
     }
     if (name === "Thẻ & Hiệu ứng" || name === "Chữ & Khung") {

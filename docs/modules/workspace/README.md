@@ -96,12 +96,12 @@ Danh mục shortcode dùng chung không phân scope; owner chỉ ghi nhận ngư
 
 Shortcut danh mục sửa trực tiếp trong dòng qua `InlineLookupManager.editingId`: form thay nội dung dòng, ✓ Lưu / × Hủy thay icon bút/thùng rác. Form đầy đủ vẫn được tái sử dụng; không lặp thanh nút footer khi sửa, giữ popup sau lưu/hủy và trả focus về nút Sửa. Xem [luồng Portal](../../features/portal-public-pages-and-reports.md).
 
-Kiểm thử Nhắc việc: xem [báo cáo CRUD và thông báo](../../reports/reminder-crud-notifications-test.md). Form kiểm tối đa 12 mốc ngày nhắc trước (1–365), cùng giới hạn API; ô Chủ đề/Ưu tiên chia hai cột từ desktop để tablet không cắt nhãn.
+Kiểm thử Nhắc việc: xem [báo cáo CRUD và thông báo](../../audit/reminder-crud-notifications-test.md). Form kiểm tối đa 12 mốc ngày nhắc trước (1–365), cùng giới hạn API; ô Chủ đề/Ưu tiên chia hai cột từ desktop để tablet không cắt nhãn.
 
 ### Form dịch vụ định kỳ
 
 - `WorkspaceOption.Kind.PAYMENT_METHOD` là danh mục thanh toán dùng chung; `Subscription.payment_method_ref` bảo vệ tham chiếu, `payment_method` giữ snapshot và tương thích client cũ. Xóa/thay thế dùng cùng cơ chế với nhóm dịch vụ.
-- Migration `0018` bổ sung nhóm dịch vụ còn thiếu và Tiền mặt/Chuyển khoản khi DB đã có tài khoản; không ghi đè tên hoặc trạng thái đã chỉnh sửa. Enum được ghép với danh mục thật, không hiện lựa chọn trùng.
+- Migration `0018` bổ sung nhóm dịch vụ còn thiếu và Tiền mặt/Chuyển khoản khi DB đã có tài khoản; không ghi đè tên hoặc trạng thái đã chỉnh sửa. Danh sách chọn chỉ lấy bản ghi DB; enum/snapshot cũ chỉ làm nhãn giữ chỗ, không thành lựa chọn ảo.
 - Nhà cung cấp không còn lựa chọn rỗng “—”; URL quản lý trên form bị khóa nhập, lấy theo nhà cung cấp đang chọn và có nút Mở nhanh ở tab mới; sửa URL tại danh mục Nhà cung cấp.
 - Ngày cố định trong tháng chỉ hiện cho chu kỳ theo tháng/quý/năm; để trống lấy ngày gia hạn tới. Tháng ngắn dùng ngày cuối tháng và vẫn giữ ngày gốc cho kỳ sau. PATCH `anchor_day: null` được chuẩn hóa trước khi ghi DB.
 - `auto_renew` ghi nhận cài đặt tại nhà cung cấp, không tự thu tiền hoặc sinh thanh toán. `is_active` điều khiển nhắc hạn và chi phí dự kiến; tắt không xóa lịch sử.

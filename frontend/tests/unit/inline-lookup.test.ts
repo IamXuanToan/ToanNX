@@ -28,6 +28,32 @@ function props(): InlineLookupSelectProps {
 }
 
 describe("CRUD danh mục trong form cha", () => {
+  it("hai lần submit trong cùng lượt sự kiện chỉ ghi một lần", async () => {
+    const input = props();
+    let finish!: (entry: InlineLookupSelectProps["entries"][number]) => void;
+    input.onSave = vi.fn(
+      () =>
+        new Promise<InlineLookupSelectProps["entries"][number]>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as FormEvent;
+    const { result } = renderHook(() => useInlineLookupSelect(input));
+    act(() => result.current.open("create"));
+    act(() => result.current.setName("Tên mới"));
+    let first!: Promise<void>;
+    let second!: Promise<void>;
+    act(() => {
+      first = result.current.submit(event);
+      second = result.current.submit(event);
+    });
+    expect(input.onSave).toHaveBeenCalledOnce();
+    await act(async () => {
+      finish({ id: "new", name: "Tên mới", isActive: true });
+      await Promise.all([first, second]);
+    });
+  });
+
   it("đổi tên không tự bật lại danh mục đã tắt", async () => {
     const input = props();
     const entry = { id: "inactive", name: "Đã tắt", isActive: false };

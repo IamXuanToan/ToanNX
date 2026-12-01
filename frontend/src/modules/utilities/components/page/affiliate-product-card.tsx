@@ -101,7 +101,8 @@ export function AffiliateProductCard({
         <div
           data-page-product-media
           className={cn(
-            "bg-muted/20 relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl p-0.5",
+            "bg-muted/20 relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl",
+            layout === "links" ? "p-0" : "p-0.5",
             row
               ? layout === "links"
                 ? "size-20"

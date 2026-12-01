@@ -9,12 +9,18 @@ import { keysToCamel } from "@/shares/lib/api/case-conversion";
 
 import type { InlineLookupEntry, InlineLookupSelectProps } from "../inline-lookup-select.types";
 
-/** State tạo/xem/sửa/xóa danh mục; callback dữ liệu do hook của module cung cấp. */
+/**
+ * Quản lý nháp và lỗi CRUD danh mục, dùng callback dữ liệu do module cung cấp.
+ * @param props - Danh mục, quyền CRUD, lựa chọn hiện tại và callback lưu/xóa/chọn.
+ * @returns Trạng thái popup, nháp, lỗi và handler có khóa chống gửi trùng.
+ */
 export function useInlineLookupSelect(props: InlineLookupSelectProps) {
+  const operationPending = useRef(false);
   const nameElement = useRef<HTMLInputElement | null>(null);
   const nameInputRef = useCallback((node: HTMLInputElement | null) => {
     nameElement.current = node;
   }, []);
+  /** Đợi form cập nhật DOM rồi trả focus về ô tên đang hiển thị. */
   const focusName = () => {
     queueMicrotask(() => nameElement.current?.focus());
   };
@@ -33,6 +39,11 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
   const [isActive, setIsActive] = useState(true);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  /**
+   * Khởi tạo nháp theo chế độ, xóa lỗi cũ và giữ riêng lựa chọn của form cha.
+   * @param next - Chế độ tạo, xem hoặc sửa của popup.
+   * @param target - Dòng cần xem/sửa; bỏ trống dùng lựa chọn hiện tại ở form cha.
+   */
   const open = (next: NonNullable<typeof mode>, target?: InlineLookupEntry) => {
     const entry = next === "create" ? null : (target ?? props.selected);
     setEditingEntry(entry ?? null);
@@ -47,12 +58,16 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
     setMode(next);
     if (!editingEntry) focusName();
   };
+  /**
+   * Lưu danh mục hợp lệ; lỗi giữ nguyên nháp và được ánh xạ về trường tương ứng.
+   * @param event - Sự kiện gửi form con, luôn chặn lan sang form cha.
+   */
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     event.stopPropagation();
     if (
       mode === "view" ||
-      pending ||
+      operationPending.current ||
       (mode === "edit" ? !props.can.update || editingEntry?.canUpdate === false : !props.can.create)
     )
       return;
@@ -60,6 +75,8 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
       setFieldErrors({ name: t("nameRequired") });
       return;
     }
+    // State React chỉ đổi ở render sau; ref khóa ngay hai submit trong cùng lượt sự kiện.
+    operationPending.current = true;
     setPending(true);
     setError("");
     setFieldErrors({});
@@ -77,11 +94,20 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
       setFieldErrors(fields);
       if (!fields.name && !fields.defaultManageUrl) setError(errorMessage(failure));
     } finally {
+      operationPending.current = false;
       setPending(false);
     }
   };
+  /** Xóa hoặc thay thế dòng đang xác nhận; lỗi giữ dialog và mở lựa chọn thay thế khi 409. */
   const remove = async () => {
-    if (!deleteEntry || pending || !props.can.delete || deleteEntry.canDelete === false) return;
+    if (
+      !deleteEntry ||
+      operationPending.current ||
+      !props.can.delete ||
+      deleteEntry.canDelete === false
+    )
+      return;
+    operationPending.current = true;
     setPending(true);
     setError("");
     try {
@@ -97,6 +123,7 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
       setReplacementAvailable(isApiError(failure) && failure.status === 409);
       setError(errorMessage(failure));
     } finally {
+      operationPending.current = false;
       setPending(false);
     }
   };
@@ -107,6 +134,10 @@ export function useInlineLookupSelect(props: InlineLookupSelectProps) {
     setReplacementId,
     replacementAvailable,
     deleteEntry,
+    /**
+     * Mở xác nhận xóa và xóa lỗi/thay thế còn lại từ lần trước.
+     * @param entry - Dòng cần xóa; bỏ trống dùng lựa chọn hiện tại ở form cha.
+     */
     openDelete: (entry?: InlineLookupEntry) => {
       setDeleteEntry(entry ?? props.selected ?? null);
       setDeleting(true);

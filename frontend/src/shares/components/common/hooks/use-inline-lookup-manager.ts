@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { InlineLookupManagerProps } from "../inline-lookup-manager.types";
 import type { InlineLookupEntry } from "../inline-lookup-select.types";
 
@@ -40,8 +40,10 @@ export function useInlineLookupManager(props: InlineLookupManagerProps) {
       bodyRef.current?.querySelector<HTMLInputElement>('input:not([type="hidden"])')?.focus();
     }
   }, [props.editingId, props.open, props.pending]);
+  /** Gửi form đang sửa qua nút ✓, chỉ khi quyền của cả danh mục và dòng đều cho phép. */
   const save = () => {
-    if (!props.pending && props.can.update) {
+    const entry = props.entries.find((entry) => entry.id === props.editingId);
+    if (!props.pending && props.can.update && entry?.canUpdate !== false) {
       const form = bodyRef.current?.querySelector<HTMLFormElement>(
         '[data-lookup-editing="true"] form',
       );
@@ -49,16 +51,49 @@ export function useInlineLookupManager(props: InlineLookupManagerProps) {
       form?.requestSubmit();
     }
   };
+  /**
+   * Gửi form sửa bằng Enter khi trình duyệt không có nút submit trong form nhiều ô nhập.
+   * @param event - Sự kiện bàn phím từ vùng popup; bỏ qua IME, textarea và form con khác.
+   */
+  const onEditorKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      !props.editingId ||
+      event.key !== "Enter" ||
+      event.defaultPrevented ||
+      event.nativeEvent.isComposing ||
+      event.repeat ||
+      !(event.target instanceof HTMLInputElement) ||
+      !["text", "url", "email", "search", "tel", "password", "number"].includes(event.target.type)
+    )
+      return;
+    const form = bodyRef.current?.querySelector<HTMLFormElement>(
+      '[data-lookup-editing="true"] form',
+    );
+    if (!form || event.target.form !== form) return;
+    // Hai trường text/url làm HTML implicit submit không hoạt động khi nút ✓ ở ngoài form.
+    event.preventDefault();
+    event.stopPropagation();
+    save();
+  };
+  /** Khởi tạo nháp thêm rồi mở popup danh mục. */
   const open = () => {
     props.onCreate();
     props.onOpenChange(true);
   };
+  /**
+   * Chuyển đúng dòng danh mục sang chế độ sửa.
+   * @param entry - Dòng danh mục được người dùng chọn sửa.
+   */
   const edit = (entry: InlineLookupEntry) => {
     props.onEdit(entry);
   };
+  /**
+   * Ngăn focus mặc định của dialog và trả về nút mở danh mục.
+   * @param event - Sự kiện đóng dialog từ primitive Radix.
+   */
   const restoreFocus = (event: Event) => {
     event.preventDefault();
     triggerRef.current?.querySelector("button")?.focus();
   };
-  return { triggerRef, bodyRef, open, edit, save, restoreFocus };
+  return { triggerRef, bodyRef, open, edit, save, restoreFocus, onEditorKeyDown };
 }

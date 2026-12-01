@@ -435,6 +435,10 @@ Hiệu ứng trang công khai trong `globals.css` tôn trọng `prefers-reduced-
 
 `FormDialog` nhận `onEscapeKeyDown` để khối nhúng chặn đóng popup khi hủy nháp dòng. `InlineLookupManager` áp dụng khi có dòng đang sửa; pending giữ nguyên nháp. `WorkspaceOptionSelect` hỗ trợ `nameMaxLength` (nhãn sản phẩm: 40), danh sách chỉ từ API DB.
 
+`useInlineLookupSelect` khóa mutation ngay bằng ref để hai lần submit trong cùng lượt sự kiện không gửi trùng. `InlineLookupManager` xử lý Enter trong input của đúng form đang sửa (kể cả form nhiều ô, nút ✓ ở ngoài form), bỏ qua IME/textarea/form con và giữ kiểm quyền của dòng. `SubscriptionProviderSelect` và `InvoiceTypeSelect` chỉ có lựa chọn `ref:<UUID>` từ DB; enum/snapshot cũ chỉ dùng nhãn giữ chỗ.
+
+Ngoại lệ đã chốt trong rule frontend: `PagePath` và `ClassificationRule` theo nền tảng giữ popup với form đầy đủ dù quá 2–3 trường, gồm regex tester/quy tắc nháp khi có. `PlatformRulesDialog.triggerTestId` nhận diện nút mở theo caller; trên bảng mỗi nút gắn đúng nền tảng của dòng, không tạo trigger rời không có `platformId`.
+
 ## Card trang sản phẩm dùng chung — module `utilities`
 
 | Export | Đường dẫn trong `frontend/src/modules/utilities/` | Dùng khi nào |

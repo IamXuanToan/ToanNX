@@ -45,6 +45,32 @@ function props(): InlineLookupSelectProps {
 }
 
 describe("Popup danh mục chung", () => {
+  it("Enter trong form sửa hai ô nhập gửi form, bỏ qua IME và khóa khi đang lưu", async () => {
+    const input = props();
+    let finish!: (entry: InlineLookupSelectProps["entries"][number]) => void;
+    input.onSave = vi.fn(
+      () =>
+        new Promise<InlineLookupSelectProps["entries"][number]>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(<InlineLookupSelect {...input} showManageUrl />);
+    fireEvent.click(screen.getByRole("button", { name: "manage · Nhà cung cấp" }));
+    fireEvent.click(screen.getByRole("button", { name: "edit · Dòng khác" }));
+    const name = screen.getByLabelText("name");
+    fireEvent.change(name, { target: { value: "Đã sửa bằng Enter" } });
+    fireEvent.keyDown(name, { key: "Enter", isComposing: true });
+    expect(input.onSave).not.toHaveBeenCalled();
+    fireEvent.keyDown(name, { key: "Enter" });
+    await waitFor(() => expect(input.onSave).toHaveBeenCalledOnce());
+    fireEvent.keyDown(name, { key: "Enter" });
+    expect(input.onSave).toHaveBeenCalledOnce();
+    finish({ id: "b", name: "Đã sửa bằng Enter", isActive: true });
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "save · Dòng khác" })).toBeNull(),
+    );
+  });
+
   it("dialog lồng trong editor vẫn có thanh nút riêng", () => {
     const input = props();
     render(

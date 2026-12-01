@@ -17,7 +17,8 @@ import type { InlineLookupManagerProps } from "./inline-lookup-manager.types";
  */
 export function InlineLookupManager(props: InlineLookupManagerProps) {
   const t = useTranslations("common.inlineLookup");
-  const { triggerRef, bodyRef, open, edit, save, restoreFocus } = useInlineLookupManager(props);
+  const { triggerRef, bodyRef, open, edit, save, restoreFocus, onEditorKeyDown } =
+    useInlineLookupManager(props);
   return (
     <>
       <div ref={triggerRef} className="shrink-0">
@@ -44,7 +45,11 @@ export function InlineLookupManager(props: InlineLookupManagerProps) {
           }
         }}
       >
-        <div ref={bodyRef} className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-1">
+        <div
+          ref={bodyRef}
+          onKeyDown={onEditorKeyDown}
+          className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-1"
+        >
           {!props.editingId && props.can.create ? (
             <div className="shrink-0 border-b pb-4">{props.children}</div>
           ) : null}

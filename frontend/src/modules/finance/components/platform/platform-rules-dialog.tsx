@@ -20,7 +20,7 @@ import { usePlatformRulesDialog } from "./hooks/use-platform-rules-dialog";
 /**
  * Shortcut quy tắc dùng chung một nút cộng và popup Thêm/Danh sách, giữ regex tester và quy tắc nháp.
  *
- * @param props - Nền tảng, quy tắc nháp, quyền và trạng thái mở popup.
+ * @param props - Nền tảng, quy tắc nháp, quyền, trạng thái mở và triggerTestId tùy chọn cho nút mở tại caller.
  * @returns Common Thêm/Danh sách với editor regex đầy đủ.
  */
 export function PlatformRulesDialog({
@@ -34,6 +34,7 @@ export function PlatformRulesDialog({
   canUpdate = false,
   canDelete = false,
   disabled = false,
+  triggerTestId = "platform-rules-shortcut-btn",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -45,6 +46,7 @@ export function PlatformRulesDialog({
   canUpdate?: boolean;
   canDelete?: boolean;
   disabled?: boolean;
+  triggerTestId?: string;
 }) {
   const t = useTranslations("finance.rules");
   const tp = useTranslations("finance.platforms");
@@ -68,7 +70,7 @@ export function PlatformRulesDialog({
           onOpenChange(next);
         }}
         editingId={state.editingId ?? undefined}
-        triggerTestId="platform-rules-shortcut-btn"
+        triggerTestId={triggerTestId}
         dialogTestId="platform-rules-dialog"
         disabled={disabled}
         pending={state.isSaving || state.isDeleting}
