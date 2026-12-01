@@ -2,9 +2,11 @@
 
 # Quy trình làm việc
 
-Có thể gọi trực tiếp `/start-task`, `/fix`, `/review-code` trong Claude Code hoặc `$start-task`, `$fix`, `$review-code`
+Skill do repo tự tạo dùng tiền tố `tnx-` ở cả tên thư mục, frontmatter và lệnh gọi. Skill chuyên môn bên ngoài giữ tên gốc; quy tắc tạo/đổi skill ở `docs/rules/common.md` §4.
+
+Có thể gọi trực tiếp `/tnx-start-task`, `/tnx-fix`, `/tnx-review-code-git-diff` trong Claude Code hoặc `$tnx-start-task`, `$tnx-fix`, `$tnx-review-code-git-diff`
 trong Codex mà không dán `prompt.md`; skill lấy ngữ cảnh task hiện hành và tự đọc rule, docs, source. Chat thường vẫn
-chọn workflow theo bảng bên dưới. Nếu gọi `start-task`/`fix` trong phiên mới mà không có mục tiêu/triệu chứng, hỏi
+chọn workflow theo bảng bên dưới. Nếu gọi `tnx-start-task`/`tnx-fix` trong phiên mới mà không có mục tiêu/triệu chứng, hỏi
 thông tin tối thiểu cần thiết và tiếp tục khảo sát phần độc lập.
 
 ## Các bước
@@ -16,29 +18,30 @@ thông tin tối thiểu cần thiết và tiếp tục khảo sát phần độ
 3. Triển khai đúng lớp và convention hiện có, không tạo pattern mới khi đã có quy chuẩn.
 4. Tự kiểm từng file đã mở theo `.agents/rules/90-done-checklist.md`, sửa vi phạm thấy được.
 5. Chạy kiểm tra **chỉ cho phần đã sửa** (bên dưới).
-6. Cập nhật tài liệu theo bảng "đổi gì thì cập nhật gì" và sổ theo dõi `docs/reports/code-audit-tracker.md`: skill sửa/thêm code hoặc doc chạy `uv run --no-project python scripts/audit_tracker.py mark-changed --files ...`, còn 4 skill audit (`review-code`, `review-security`, `i18n-audit`, `permission-audit`) gọi `list-pending --axis <trục>` ở bước đầu để mặc định chỉ kiểm phần mới đổi rồi đóng dấu `mark-checked` sau khi đạt (nếu trong hội thoại người dùng nêu rule/quy chuẩn mới chưa có trong `docs/rules/`, tự động cập nhật luôn rule/test quy ước/bản sync trong cùng lượt).
+- Review lấy phạm vi từ tên global/git-diff; tracker NEEDS_CHECK/PASS chỉ là lịch sử. Không có diff thì bản git-diff lưu báo cáo sạch và dừng.
 7. Báo cáo: đã đổi gì (BE/FE/tài liệu), common dùng lại/thêm, vi phạm đã sửa, lệnh kiểm tra + kết quả, phần chưa
    kiểm và lý do, việc còn tồn. **Không tự thao tác Git và không tự gợi ý nội dung commit** khi chưa được yêu cầu;
-   chỉ soạn khối `text` commit khi người dùng yêu cầu (`commit-demo`) hoặc thực hiện commit và push khi người dùng gọi
-   (`commit-push`), và tuyệt đối không thêm `Co-Authored-By:` hay nguồn AI bên ngoài.
+   chỉ soạn khối `text` commit khi người dùng yêu cầu (`tnx-commit-demo`) hoặc thực hiện commit và push khi người dùng gọi
+   (`tnx-commit-push`), và tuyệt đối không thêm `Co-Authored-By:` hay nguồn AI bên ngoài.
 
 ## Chọn skill đúng việc
 
 | Việc | Skill |
 | --- | --- |
-| Lên kế hoạch, viết đặc tả kỹ thuật và lưu vào `docs/plans/<YYYY>/<MM>/<DD>/` | `create-plan`; đọc rule, `docs/` và source trước khi thiết kế |
-| Review, thẩm định kỹ thuật file plan trong `docs/plans/<YYYY>/<MM>/<DD>/` | `review-plan`; đọc đầy đủ rule, `docs/` và đối chiếu code thật |
-| Bắt đầu và triển khai task/tính năng mới | `start-task`; đọc source, rule và `docs/` liên quan trước khi viết |
-| Sửa bug, regression, test fail hoặc hành vi sai | `fix`; tái hiện, tìm nguyên nhân gốc, sửa và kiểm hồi quy |
-| Review code cuối task hoặc toàn hệ thống khi yêu cầu rõ | `review-code`; mặc định theo tracker/task, toàn hệ thống thì inventory cả PASS/ngoài diff; tự sửa và kiểm lại, không tự chạy full suite |
-| Tự tạo test FE/BE, chạy Playwright chụp ảnh sửa lỗi UI và monkey test | `test`; soi ảnh chụp, bóc bug bằng thao tác hỗn loạn, sửa và khóa regression test |
-| Tái cấu trúc code BE/FE sạch mà giữ nguyên contract | `refactor`; tách lớp, một đơn vị/file, tái sử dụng `docs/common-catalog.md` |
-| Audit bảo mật chủ động, giả lập tấn công và lưu file tái xác nhận | `review-security`; chạy exploit giả lập local, vá kèm test âm, ghi `docs/reports/security-verification.md` |
-| Rà soát và sửa thiếu i18n `vi`/`en` toàn FE | `i18n-audit`; quét chuỗi cứng, đối chiếu JSON, BE error code và kiểm `/vi`/`/en` |
-| Kiểm toán và lập ma trận phân quyền BE–FE ba tầng | `permission-audit`; đối chiếu `MEMBER`, owner, Admin/Portal và `seed_test_accounts` |
-| Thiết kế model và Django migration an toàn cho PostgreSQL/Neon | `db-migration`; kiểm `UniqueConstraint` xóa mềm, index, `sqlmigrate` và migrate local |
-| Soạn gợi ý nội dung commit chuẩn để dán vào VS Code | `commit-demo`; chỉ chạy khi được yêu cầu, không stage/commit/push và không thêm `Co-Authored-By:` |
-| Kiểm tra, tái lập đủ cổng GitHub CI (BE/FE/api-types/rule-skill), stage, commit chuẩn và push lên remote | `commit-push`; chỉ chạy khi người dùng gọi rõ ràng (hoặc yêu cầu đảm bảo CI pass rồi push), tôn trọng git hook, không thêm `Co-Authored-By:` |
+| Review UI từng màn/tab | `tnx-review-ui-global` / `tnx-review-ui-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Lên kế hoạch, viết đặc tả kỹ thuật và lưu vào `docs/plans/<YYYY>/<MM>/<DD>/` | `tnx-create-plan`; đọc rule, `docs/` và source trước khi thiết kế |
+| Review Plan | `tnx-review-plan-global` / `tnx-review-plan-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Bắt đầu và triển khai task/tính năng mới | `tnx-start-task`; đọc source, rule và `docs/` liên quan trước khi viết |
+| Sửa bug, regression, test fail hoặc hành vi sai | `tnx-fix`; tái hiện, tìm nguyên nhân gốc, sửa và kiểm hồi quy |
+| Review Code | `tnx-review-code-global` / `tnx-review-code-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Tự tạo test FE/BE, chạy Playwright chụp ảnh sửa lỗi UI và monkey test | `tnx-test`; soi ảnh chụp, bóc bug bằng thao tác hỗn loạn, sửa và khóa regression test |
+| Tái cấu trúc code BE/FE sạch mà giữ nguyên contract | `tnx-refactor`; tách lớp, một đơn vị/file, tái sử dụng `docs/common-catalog.md` |
+| Review Bảo mật | `tnx-review-security-global` / `tnx-review-security-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review i18n | `tnx-i18n-audit-global` / `tnx-i18n-audit-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review Phân quyền | `tnx-permission-audit-global` / `tnx-permission-audit-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Thiết kế model và Django migration an toàn cho PostgreSQL/Neon | `tnx-db-migration`; kiểm `UniqueConstraint` xóa mềm, index, `sqlmigrate` và migrate local |
+| Soạn gợi ý nội dung commit chuẩn để dán vào VS Code | `tnx-commit-demo`; chỉ chạy khi được yêu cầu, không stage/commit/push và không thêm `Co-Authored-By:` |
+| Kiểm tra, tái lập đủ cổng GitHub CI (BE/FE/api-types/rule-skill), stage, commit chuẩn và push lên remote | `tnx-commit-push`; chỉ chạy khi người dùng gọi rõ ràng (hoặc yêu cầu đảm bảo CI pass rồi push), tôn trọng git hook, không thêm `Co-Authored-By:` |
 | Hỏi về cấu trúc, quan hệ file/symbol hoặc nội dung codebase | `graphify`; query graph hiện có trước khi đọc rộng, chỉ update theo điều kiện của `AGENTS.md` |
 | Tích hợp/tra dữ liệu SePay, chuyển khoản, VietQR, webhook thanh toán, hóa đơn | `sepay`; đọc trước khi gọi công cụ SePay |
 | Người dùng yêu cầu audit bảo mật / code an toàn | `security-best-practices`; xem rule `security-review` |
@@ -50,8 +53,8 @@ thông tin tối thiểu cần thiết và tiếp tục khảo sát phần độ
 | Mở UI thật, chụp và kiểm tương tác | `playwright-cli` |
 | Thiết kế UI / rà UX | `ui-ux` / `web-design-guidelines` theo giai đoạn |
 
-`start-task`, `fix`, `review-code` là workflow; skill chuyên môn chỉ nạp thêm khi phần việc cần. Chỉ chọn một
-workflow chính theo mục đích câu chat; `review-code` chạy khi người dùng yêu cầu rà cuối, không mặc định sau mỗi
+`tnx-start-task`, `tnx-fix`, `tnx-review-code-git-diff`, `tnx-review-ui-git-diff` là workflow; skill chuyên môn chỉ nạp thêm khi phần việc cần. Chỉ chọn một
+workflow chính theo mục đích câu chat; `tnx-review-code-git-diff` chạy khi người dùng yêu cầu rà cuối, không mặc định sau mỗi
 task. Nếu skill phù hợp chưa có trong project, cài vào `.agents/skills/` và `.claude/skills/` trước khi dùng,
 kiểm tên, frontmatter và trigger; không tự thêm dependency của ứng dụng. `docs/rules/` quyết định kiến trúc,
 phạm vi test và quyền thao tác.
@@ -87,4 +90,10 @@ Không chạy toàn bộ E2E khi chưa được yêu cầu; nếu môi trường
 | Quy trình/bảng kiểm | `prompt.md` |
 | Thay đổi lớn (thêm/gộp module, dời ≥ 10 file, đổi cấu trúc thư mục) | `graphify update .` |
 
-- **Reviewcode bắt buộc rà toàn bộ shortcode/danh mục dùng chung**: mỗi lượt `reviewcode` / `review-code` lập inventory mọi nơi dùng shortcut (kể cả file ngoài diff hoặc đã PASS), đối chiếu checklist tại `docs/rules/frontend.md` mục Rà soát shortcode và danh mục khi reviewcode. Kiểm nguồn DB/seed/FK, CRUD inline, quyền, validate, focus/giữ nháp, cache/race, một toast, select/nhãn và UI thật; báo từng nơi Đạt/Đã sửa/Chưa kiểm kèm bằng chứng, không ghi đạt chỉ từ đọc code. Đây là ngoại lệ có chủ đích của phạm vi tracker, không cho phép tự chạy toàn bộ suite.
+- **Review shortcode theo phạm vi**: global kiểm toàn bộ, git-diff kiểm mục bị đổi và caller/common bị tác động; không lấy tracker PASS để bỏ qua phần trong inventory, không tự lan sang phần độc lập.
+
+## Chuẩn phạm vi review và kho audit
+
+Mọi review nội bộ tách tên `*-global` và `*-git-diff` (code, UI, security, i18n, permission, plan). Global kiểm toàn bộ inventory của trục, kể cả PASS/ngoài diff; git-diff lấy staged/unstaged/untracked/rename/delete và caller/common/API ảnh hưởng. Git-diff sạch phải lưu Không có thay đổi và dừng, không tự chuyển global. Chat không nêu mode dùng git-diff; yêu cầu toàn hệ thống dùng global; giới hạn người dùng luôn được ghi rõ.
+
+Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.

@@ -1,8 +1,13 @@
 """Kiểm hồi quy bộ kiểm docstring mà không đọc hoặc thực thi code ứng dụng."""
 
 import importlib.util
+import io
+import sys
+import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
     "check_code_docs", Path(__file__).resolve().parents[1] / "check-code-docs.py"
@@ -15,6 +20,37 @@ SPEC.loader.exec_module(MODULE)
 
 class TestCodeDocs(unittest.TestCase):
     """Bao phủ private helper, section hợp đồng và scope của hàm lồng."""
+
+    def test_quoted_none_does_not_require_returns(self):
+        """Annotation None viết dạng chuỗi vẫn là hàm không trả dữ liệu."""
+        self.assertEqual(
+            MODULE.check_python_source(
+                'def run() -> "None":\n    """Thực hiện thao tác."""\n    pass\n', "worker.py"
+            ),
+            [],
+        )
+
+    def test_report_write_error_has_tool_failure_exit_code(self):
+        """Không ghi được báo cáo phải trả mã lỗi công cụ 2 thay vì lỗi phát hiện 1."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.py"
+            source.write_text('"""Module trống hợp lệ."""\n', encoding="utf-8")
+            blocker = root / "not-a-directory"
+            blocker.write_text("occupied", encoding="utf-8")
+            stderr = io.StringIO()
+            with (
+                patch.object(
+                    sys,
+                    "argv",
+                    ["check-code-docs.py", "--files", str(source), "--report", str(blocker / "report.json")],
+                ),
+                redirect_stderr(stderr),
+            ):
+                result = MODULE.main()
+            self.assertEqual(result, 2)
+            self.assertIn("Không ghi được báo cáo", stderr.getvalue())
+            self.assertNotIn("Traceback", stderr.getvalue())
 
     def test_private_helper_needs_complete_contract(self):
         """Một dòng mô tả không thay thế được Args/Returns/Raises của validator."""

@@ -7,9 +7,9 @@ description: Dùng khi người dùng yêu cầu rà soát rule hoặc kiểm tr
 
 Chỉ chạy khi được yêu cầu. Không sửa code trong bước rà soát; sửa là việc riêng sau khi người dùng duyệt.
 
-Rule này dành cho yêu cầu **chỉ kiểm toán rule/báo cáo tuân thủ**. Yêu cầu review code có tự sửa (kể cả toàn hệ thống) dùng `review-code`; yêu cầu sửa/cập nhật rule hoặc skill đã là quyền sửa trong phạm vi đó, không hỏi lại chỉ vì có chữ “rule”. Không tự bắt đầu quét toàn repo khi người dùng chỉ chuẩn bị skill cho đợt review sau.
+Rule này dành cho yêu cầu **chỉ kiểm toán rule/báo cáo tuân thủ**. Yêu cầu review code có tự sửa (kể cả toàn hệ thống) dùng `tnx-review-code-git-diff`; yêu cầu sửa/cập nhật rule hoặc skill đã là quyền sửa trong phạm vi đó, không hỏi lại chỉ vì có chữ “rule”. Không tự bắt đầu quét toàn repo khi người dùng chỉ chuẩn bị skill cho đợt review sau.
 
-Khi kiểm tài liệu code, dùng cổng docstring/comment/DRY của `review-code/references/documentation-dry-checklist.md`: gồm helper private, signature và ý nghĩa comment; không chỉ đếm docstring hoặc dựa vào lint. Bảng báo cáo nêu file:symbol, thiếu/sai gì, Đạt/Đã sửa/Chưa kiểm. Chế độ toàn hệ thống không bỏ qua file đã PASS.
+Khi kiểm tài liệu code, dùng cổng docstring/comment/DRY của `tnx-review-code-global/references/documentation-dry-checklist.md`: gồm helper private, signature và ý nghĩa comment; không chỉ đếm docstring hoặc dựa vào lint. Bảng báo cáo nêu file:symbol, thiếu/sai gì, Đạt/Đã sửa/Chưa kiểm. Chế độ toàn hệ thống không bỏ qua file đã PASS.
 
 ## Các bước
 
@@ -24,7 +24,7 @@ Khi kiểm tài liệu code, dùng cổng docstring/comment/DRY của `review-co
    - Đồng bộ: `python scripts/sync-ai-rules.py --check`; `git diff --exit-code` sau `pnpm api:types`.
 3. Rà tay theo bảng kiểm `.agents/rules/90-done-checklist.md` các vùng hay sai: điểm vào gọi ORM, service tạo trong method, View có logic,
    bảng ẩn nút thay vì khóa, màu thiếu token, chuỗi không qua i18n, env thiếu trong `.env.example`, tài liệu lệch code.
-4. Ghi báo cáo `docs/reports/<yyyy-mm-dd>-rule-audit.md`:
+4. Ghi báo cáo `docs/audit/<yyyy-mm-dd>-rule-audit.md`:
 
 | Mức | File:dòng | Vi phạm | Rule | Cách sửa | Ảnh hưởng (số file, có đổi API/migration?) |
 | --- | --- | --- | --- | --- | --- |

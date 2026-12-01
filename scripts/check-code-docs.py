@@ -64,7 +64,15 @@ def check_python_source(source: str, filename: str) -> list[dict[str, object]]:
                 and not (isinstance(child.value, ast.Constant) and child.value.value is None)
                 for child in own_nodes
             )
-            if node.returns and ast.unparse(node.returns) not in {"None", "NoReturn", "Never"}:
+            annotation = (
+                node.returns.value
+                if isinstance(node.returns, ast.Constant) and isinstance(node.returns.value, str)
+                else ast.unparse(node.returns)
+                if node.returns
+                else None
+            )
+            # Annotation chuỗi là cú pháp forward reference hợp lệ, không phải kiểu trả dữ liệu riêng.
+            if annotation and annotation not in {"None", "NoReturn", "Never"}:
                 returns = True
             section = "Yields" if yields else "Returns" if returns else None
             if section and not re.search(rf"(?m)^\s*{section}:\s*\n\s+\S", doc):
@@ -147,8 +155,12 @@ def main() -> int:
         ),
     }
     if args.report:
-        args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        try:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except OSError as error:
+            sys.stderr.write(f"Không ghi được báo cáo: {error}\n")
+            return 2
     else:
         for item in findings:
             sys.stdout.write(

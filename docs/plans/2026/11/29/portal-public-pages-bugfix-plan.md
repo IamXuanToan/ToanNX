@@ -248,8 +248,8 @@ Tên mới trong bảng là **đề xuất**, phải khai trong source khi tri�
 | `/utilities/pages`, `/utilities/pages/public/{segment}/{slug}`  | Có                            | Mở rộng config validated, icon/avatar/footer; dữ liệu public không chứa bí mật.                                                                                                 |
 | `/utilities/short-links/resolve/{slug}`                         | Có                            | Mở rộng SEO an toàn; tránh dùng resolve có tác dụng ghi click khi crawler chỉ cần metadata.                                                                                     |
 | `GET /utilities/public-sitemap`                                 | Mới                           | AllowAny, danh sách chỉ URL/lastmod/canonical/shard; giới hạn query theo shard, cache public. Có thể trả XML tại endpoint phân mảnh riêng, chốt một contract khi code.          |
-| `GET /finance/reports/export?export_format=xlsx\|docx`          | Mới                           | Query chung tại §7.3, scope mặc định PERSONAL; include_details cần Income.READ. Binary thành công, lỗi envelope JSON; không dùng query format hoặc thêm renderer toàn hệ thống. |
-| `GET /finance/reports/summary`, `GET /finance/reports/monthly`  | Có, mở rộng query tương thích | Thêm bộ lọc tùy chọn dùng chung với bảng/export ở §7.3; giữ tên/ý nghĩa field response, query cũ giữ nghĩa cũ. Caller Portal mới truyền scope=PERSONAL.                         |
+| `GET /finance/audit/export?export_format=xlsx\|docx`          | Mới                           | Query chung tại §7.3, scope mặc định PERSONAL; include_details cần Income.READ. Binary thành công, lỗi envelope JSON; không dùng query format hoặc thêm renderer toàn hệ thống. |
+| `GET /finance/audit/summary`, `GET /finance/audit/monthly`  | Có, mở rộng query tương thích | Thêm bộ lọc tùy chọn dùng chung với bảng/export ở §7.3; giữ tên/ý nghĩa field response, query cũ giữ nghĩa cũ. Caller Portal mới truyền scope=PERSONAL.                         |
 
 Export bổ sung tham số enum `scope=PERSONAL|ADMIN`, mặc định PERSONAL. PERSONAL luôn dùng actor.pk và từ chối owner khác, kể cả actor có manage_all. ADMIN chỉ mở khi có quyền phạm vi rộng tương ứng; FE Portal chỉ dùng PERSONAL, FE Admin truyền ADMIN tường minh. Không suy scope từ Referer, `is_staff` hay việc FE có/không hiện bộ lọc. Nếu chọn tách route Portal thay cho scope enum thì phải cập nhật bảng endpoint và tách file test theo endpoint, không triển khai hai cơ chế song song. Các API thống kê dùng cho màn thiết kế lại cũng cần đối chiếu ranh giới này trước khi ghép UI.
 
@@ -455,7 +455,7 @@ Tài liệu phải cập nhật cùng lúc triển khai:
 - `docs/modules/finance/README.md`: InvoiceType, quick CRUD, report/export; tài liệu dùng báo cáo/mẫu xuất nếu tạo mới.
 - `docs/common-catalog.md`: common thêm/mở rộng; `.env.example`/deployment chỉ nếu thực sự thêm cấu hình môi trường (kế hoạch hiện không cần env bí mật mới).
 - `frontend/src/shares/types/api-schema.gen.ts`: sinh lại khi BE đổi contract; không sửa tay.
-- `docs/reports/code-audit-tracker.md`: mark-changed sau từng đợt; review tương ứng mark-checked khi đã kiểm thật.
+- `docs/audit/code-audit-tracker.md`: mark-changed sau từng đợt; review tương ứng mark-checked khi đã kiểm thật.
 
 Definition of Done của từng mục: có bằng chứng tái hiện/thiếu chức năng → thay đổi đúng lớp → test liên quan đạt → UI/Network/console được kiểm nếu ảnh hưởng giao diện → docs/API types cập nhật. Không đóng lỗi hiệu ứng/FAB bằng việc chỉ xem class có trong source.
 
@@ -497,7 +497,7 @@ Bằng chứng hiện có: API test owner/quyền/Telegram không gửi trong re
 
 ### Kết quả bàn giao local
 
-Đã hoàn tất phần code của các mục thuộc phạm vi và kiểm tra local, không commit/push/deploy. Các mục phân tích/review trước đó là biên bản tại thời điểm lập plan. Trạng thái và bằng chứng cuối xem [báo cáo triển khai](../../../../reports/portal-public-pages-implementation-2026-11-29.md). Chưa gửi Telegram production hoặc render tệp bằng Microsoft Word/Excel desktop; không coi các phần đó là đã xác minh.
+Đã hoàn tất phần code của các mục thuộc phạm vi và kiểm tra local, không commit/push/deploy. Các mục phân tích/review trước đó là biên bản tại thời điểm lập plan. Trạng thái và bằng chứng cuối xem [báo cáo triển khai](../../../../audit/portal-public-pages-implementation-2026-11-29.md). Chưa gửi Telegram production hoặc render tệp bằng Microsoft Word/Excel desktop; không coi các phần đó là đã xác minh.
 
 ## Điều chỉnh sau triển khai theo xác nhận ngày 29/11/2026
 

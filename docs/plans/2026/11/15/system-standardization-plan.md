@@ -68,7 +68,7 @@ request, rate limit bằng bucket PostgreSQL, OpenAPI sạch; FE `apiClient` (CS
 | Method repository không ai dùng | `CoreRepository.get_one`, `get_by_ids` | xóa |
 | Hai file util cùng chủ đề | `core/utils/url.py`, `core/utils/absolute_url.py` | gộp vào `url.py` |
 | Block của Custom Pages | model `PageBlock`, repository, service, 3 view, 3 serializer, `CUSTOM_PAGE_BLOCK_CREATE_RATE_LIMIT`, `validators/page_content.py` | nội dung Tiptap JSON (mục 10) |
-| Docs mô tả hành vi đã bỏ | `MODULE_DISABLED` trong `docs/reports/frontend-module-contract.md`; "tự gắn kiểm tra module" ở `docs/rules/backend.md` §3; nhắc `AdminApiView` trong docstring `require_permission.py` | sửa ở bước docs |
+| Docs mô tả hành vi đã bỏ | `MODULE_DISABLED` trong `docs/audit/frontend-module-contract.md`; "tự gắn kiểm tra module" ở `docs/rules/backend.md` §3; nhắc `AdminApiView` trong docstring `require_permission.py` | sửa ở bước docs |
 
 ### 2.2 Frontend
 

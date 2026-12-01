@@ -7,30 +7,40 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NAMES = ("start-task", "fix", "review-code")
+PROJECT_SKILL_PREFIX = "tnx-"
+REVIEW_BASES = {
+    "tnx-review-code": "code",
+    "tnx-review-ui": "ui",
+    "tnx-review-security": "security",
+    "tnx-i18n-audit": "i18n",
+    "tnx-permission-audit": "permission",
+    "tnx-review-plan": "plan",
+}
+REVIEW_SCOPES = ("global", "git-diff")
+NAMES = (
+    "tnx-start-task",
+    "tnx-fix",
+    *(f"{base}-{scope}" for base in REVIEW_BASES for scope in REVIEW_SCOPES),
+)
 PROJECT_SKILLS = (
-    "create-plan",
-    "review-plan",
-    "test",
-    "refactor",
-    "review-security",
-    "i18n-audit",
-    "permission-audit",
-    "db-migration",
-    "commit-demo",
-    "commit-push",
+    "tnx-create-plan",
+    "tnx-test",
+    "tnx-refactor",
+    "tnx-db-migration",
+    "tnx-commit-demo",
+    "tnx-commit-push",
 )
 REFERENCES: dict[str, tuple[str, ...]] = {
-    "create-plan": ("references/plan-template.md", "references/planning-checklist.md"),
-    "review-plan": ("references/review-plan-matrix.md",),
-    "start-task": ("references/acceptance-matrix.md",),
-    "fix": ("references/regression-matrix.md",),
-    "review-code": ("references/review-matrix.md", "references/documentation-dry-checklist.md"),
-    "test": ("references/test-patterns.md", "references/monkey-testing.md"),
-    "refactor": ("references/refactor-checklist.md",),
-    "review-security": ("references/attack-playbook.md", "references/report-template.md"),
-    "commit-push": ("references/ci-matrix.md",),
+    "tnx-create-plan": ("references/plan-template.md", "references/planning-checklist.md"),
+    "tnx-start-task": ("references/acceptance-matrix.md",),
+    "tnx-fix": ("references/regression-matrix.md",),
+    "tnx-test": ("references/test-patterns.md", "references/monkey-testing.md"),
+    "tnx-refactor": ("references/refactor-checklist.md",),
+    "tnx-commit-push": ("references/ci-matrix.md",),
 }
+for _review_base in REVIEW_BASES:
+    REFERENCES[f"{_review_base}-global"] = ("references/review-workflow.md",)
+    REFERENCES[f"{_review_base}-git-diff"] = (f"../{_review_base}-global/references/review-workflow.md",)
 SPECIALISTS = (
     "ui-ux",
     "web-design-guidelines",
@@ -44,6 +54,26 @@ SPECIALISTS = (
     "sepay",
 )
 FRONTMATTER = re.compile(r"\A---\n(?P<header>.*?)\n---\n(?P<body>.*)\Z", re.DOTALL)
+
+
+def check_skill_namespaces() -> list[str]:
+    """Kiểm skill tự tạo có namespace và registry, skill bên ngoài giữ tên gốc.
+
+    Returns:
+        Các thư mục skill nội bộ chưa đặt tiền tố hoặc chưa đăng ký workflow.
+    """
+    errors: list[str] = []
+    registered = set((*NAMES, *PROJECT_SKILLS))
+    upstream = set((*SPECIALISTS, "graphify"))
+    for source in sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md")):
+        name = source.parent.name
+        if name in upstream:
+            continue
+        if not name.startswith(PROJECT_SKILL_PREFIX):
+            errors.append(f"{name}: skill nội bộ phải dùng tiền tố {PROJECT_SKILL_PREFIX}")
+        elif name not in registered:
+            errors.append(f"{name}: skill nội bộ chưa có trong registry workflow")
+    return errors
 
 
 def _check_skill_tree(name: str, source_dir: Path, mirror_dir: Path) -> list[str]:
@@ -102,6 +132,13 @@ def check_skill(name: str) -> list[str]:
     if not match:
         return [*errors, f"{name}: thiếu frontmatter YAML"]
     header = match.group("header")
+    for base, axis in REVIEW_BASES.items():
+        for scope in REVIEW_SCOPES:
+            if name == f"{base}-{scope}":
+                if not re.search(rf"(?m)^  review-scope: {re.escape(scope)}$", header):
+                    errors.append(f"{name}: review-scope không khớp biến thể")
+                if not re.search(rf"(?m)^  review-axis: {re.escape(axis)}$", header):
+                    errors.append(f"{name}: review-axis không khớp registry")
     metadata = dict(re.findall(r"(?m)^(name|description):\s*(.+)$", header))
     if metadata.get("name") != name:
         errors.append(f"{name}: trường name không khớp tên thư mục")
@@ -146,12 +183,13 @@ def main() -> int:
         configure = getattr(stream, "reconfigure", None)
         if configure is not None:
             configure(encoding="utf-8")
-    errors = [error for name in (*NAMES, *PROJECT_SKILLS) for error in check_skill(name)]
+    errors = check_skill_namespaces()
+    errors.extend(error for name in (*NAMES, *PROJECT_SKILLS) for error in check_skill(name))
     router = (ROOT / ".agents" / "rules" / "01-workflow.md").read_text(encoding="utf-8")
     for name in (*NAMES, *PROJECT_SKILLS):
         if not re.search(rf"(?m)^\|[^\n]*`{re.escape(name)}`[^\n]*\|$", router):
             errors.append(f"{name}: thiếu trong bảng chọn workflow")
-    for name in PROJECT_SKILLS:
+    for name in (*NAMES, *PROJECT_SKILLS):
         source_dir = ROOT / ".agents" / "skills" / name
         mirror_dir = ROOT / ".claude" / "skills" / name
         if source_dir.is_dir() and mirror_dir.is_dir():
@@ -179,16 +217,16 @@ def main() -> int:
             "Inventory",
             "DB là nguồn dữ liệu",
             "Shortcut chỉ cho danh mục đơn giản 2–3 trường cơ bản",
+            "Ngoại lệ đã chốt: `PagePath` và `ClassificationRule`",
         ),
-        ".agents/skills/review-code/SKILL.md": (
+        ".agents/skills/tnx-review-code-global/references/review-workflow.md": (
             "### 2.1. Cổng bắt buộc",
-            "ngoài diff hoặc đã PASS",
             "docs/rules/frontend.md",
         ),
-        ".agents/skills/review-code/references/review-matrix.md": (
+        ".agents/skills/tnx-review-code-global/references/review-matrix.md": (
             "## Shortcode — luôn áp dụng khi reviewcode",
         ),
-        ".agents/rules/90-done-checklist.md": ("Khi reviewcode: inventory toàn bộ shortcode",),
+        ".agents/rules/90-done-checklist.md": ("Khi reviewcode:",),
     }
     for relative, required in shortcode_requirements.items():
         content = (ROOT / relative).read_text(encoding="utf-8")

@@ -45,9 +45,9 @@ Rule AI là bản tóm tắt để làm đúng ngay từ đầu. Chi tiết và 
 ## Không bao giờ
 
 - **Không tự thao tác Git và không tự gợi ý commit** (branch, commit, push, merge, xóa nhánh, và không tự chèn nội
-  dung commit cuối các task `create-plan`, `review-plan`, `review-code`, `review-security`, `start-task`, `fix`...)
-  khi chưa được yêu cầu rõ. Chỉ soạn gợi ý commit trong khối `text` dán VS Code khi được yêu cầu (`commit-demo`), và
-  chỉ stage/commit/push khi người dùng gọi (`commit-push`).
+  dung commit cuối các task `tnx-create-plan`, `tnx-review-plan-git-diff`, `tnx-review-code-git-diff`, `tnx-review-security-git-diff`, `tnx-start-task`, `tnx-fix`...)
+  khi chưa được yêu cầu rõ. Chỉ soạn gợi ý commit trong khối `text` dán VS Code khi được yêu cầu (`tnx-commit-demo`), và
+  chỉ stage/commit/push khi người dùng gọi (`tnx-commit-push`).
 - Không bao giờ thêm nguồn hoặc chữ ký AI bên ngoài vào commit (như `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
   hay `Generated with ...`).
 - Không thêm dependency, module, tính năng ngoài phạm vi khi chưa được duyệt.
