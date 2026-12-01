@@ -42,6 +42,8 @@ Skill này hướng dẫn tái cấu trúc (refactor) gọn, an toàn và tuân 
 
 ## 4. Kiểm chứng sau refactor
 
+Đối chiếu lại Google-style/JSDoc với signature mới của cả helper private và caller, cập nhật comment cho quyết định khó, kiểm route/key/config cùng vai trò có nguồn gốc duy nhất. Chạy `python scripts/check-code-docs.py --files <source...>` rồi đọc source để xác nhận ý nghĩa; không giữ mô tả cũ khi đổi options/props hoặc kết quả trả về. Xem `docs/rules/common.md` §4.
+
 Chạy **đúng kiểm tra của vùng bị ảnh hưởng** (không chạy full suite trừ khi được yêu cầu):
 - **Backend**: `uv run ruff format --check <files>`, `uv run ruff check <files>`, `uv run mypy <files>`, `uv run pytest --reuse-db app/core/tests/test_one_class_per_file.py app/core/tests/test_module_conventions.py app/core/tests/test_openapi_schema.py <related_tests>`.
 - **Frontend**: `pnpm --dir frontend exec eslint <files>`, `pnpm --dir frontend exec prettier --check <files>`, `pnpm --dir frontend typecheck`, `pnpm --dir frontend test tests/unit/one-unit-per-file.test.ts tests/unit/module-structure.test.ts tests/unit/table-conventions.test.ts <related_tests>`.

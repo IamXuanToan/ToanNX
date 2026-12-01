@@ -5,6 +5,8 @@ description: Bảng kiểm tự động trước khi báo hoàn thành mọi vi�
 
 # Bảng kiểm trước khi báo xong
 
+- [ ] Docstring Python Google-style/JSDoc khớp signature của cả hàm public và helper private: tham số, kết quả, lỗi/side effect có ý nghĩa; comment tại logic khó, không mô tả lỗi thời; route/segment/key cùng vai trò không khai lặp. Review không đánh PASS chỉ vì có `/**` hoặc lint xanh.
+
 Tự chạy trước **mọi báo cáo hoàn thành**, không đợi người dùng gọi lệnh. Áp dụng cho **từng file đã mở hoặc sửa**
 trong lần làm việc; mục không liên quan thì bỏ qua. Vi phạm thì sửa luôn; không sửa được thì ghi vào báo cáo
 kèm lý do. Bản đầy đủ: `prompt.md` mục 5.

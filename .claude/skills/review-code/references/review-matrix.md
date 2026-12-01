@@ -4,6 +4,8 @@
 
 | Vùng | Câu hỏi kiểm | Bằng chứng cần tìm |
 | --- | --- | --- |
+| Docstring Python/JSDoc | Tài liệu khớp signature của cả public/private/named helper? Đủ Args/@param, Returns/@returns/Yields, lỗi và side effect có ý nghĩa? | AST checker đúng phạm vi và đọc thân hàm/caller; `documentation-dry-checklist.md`, không chỉ grep có comment. |
+| Comment & DRY | Logic khó được giải thích vì sao? Comment còn đúng? Route root/segment/key/config cùng vai trò có nguồn duy nhất? | Luồng trust boundary/retry/cleanup, constants và caller, bảng locale, test giữ nguyên URL/hành vi. |
 | Contract & dữ liệu | Input/output, status, envelope, lỗi, phân trang, lọc/sắp xếp còn khớp BE–FE? OpenAPI và kiểu sinh đã cập nhật? | Route, serializer, schema, service FE, test contract; kiểm `pnpm api:types` khi có đổi. |
 | Kiến trúc BE | Mọi điểm vào chỉ gọi service? Service dùng repository; ORM/query nằm đúng repository; phụ thuộc có trong `__init__`? | Đường gọi trong source, `docs/rules/backend.md`; xem cả task/command/signal/middleware/auth/permission. |
 | Kiến trúc FE | `page → view → component/hook → service` đúng? View chỉ dùng hook cho phép; API tải ở Client qua React Query và `apiClient`, có `signal`? | Page, view, hook, service, request trên Network; `docs/rules/frontend.md`. |

@@ -20,6 +20,8 @@ Khi khảo sát, lần từ entrypoint đến caller, base/common, service/repos
 
 ## 2. Triển khai
 
+Viết docstring Google-style/JSDoc cùng lúc với class/hàm/hook/helper private, đủ contract theo signature; comment tại logic khó và dẫn xuất route/key/config từ gốc cùng vai trò. Trước bàn giao chạy `python scripts/check-code-docs.py --files <source...>` rồi tự đối chiếu ý nghĩa; không đợi lượt review mới bổ sung tài liệu code. Nguồn chuẩn: `docs/rules/common.md` §4, backend mục Docstring Python và frontend §2.
+
 ### Mốc dùng skill chuyên môn
 
 Đọc `SKILL.md` của skill đã cài trong project **trước mốc liên quan**, theo bảng dưới. Skill chuyên môn bổ sung phương pháp; `docs/rules/` và yêu cầu hiện tại quyết định contract, phạm vi test và quyền thao tác. Nếu cần skill chưa cài, cài vào `.agents/skills/` và `.claude/skills/`, kiểm tên/trigger trước khi dùng; không thêm dependency ứng dụng chỉ để cài skill.

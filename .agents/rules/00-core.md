@@ -5,6 +5,8 @@ description: Quy tắc cốt lõi của toannx.com, áp dụng cho mọi việc 
 
 # Quy tắc cốt lõi — toannx.com
 
+- **Docstring/comment/DRY**: Python Google-style và JSDoc phải khớp signature, gồm cả helper private; đủ Args/@param, Returns/@returns/Yields và lỗi có ý nghĩa. Comment giải thích logic khó; route/segment/key cùng vai trò khai gốc một lần. Xem `docs/rules/common.md` §4, `backend.md` mục Docstring Python, `frontend.md` §2. Review kiểm chất lượng, không chỉ sự có mặt của comment.
+
 Rule AI là bản tóm tắt để làm đúng ngay từ đầu. Chi tiết và ngoại lệ nằm ở `docs/rules/` (`common.md`,
 `backend.md`, `frontend.md`, `git.md`); khi lệch nhau thì **`docs/rules/` thắng**.
 

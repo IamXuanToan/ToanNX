@@ -6,6 +6,8 @@ description: Kiến trúc và quy ước frontend Next.js 16 (tóm tắt docs/ru
 
 # Frontend (Next.js 16)
 
+- JSDoc tiếng Việt khớp signature, cả helper private/method/named handler: đủ @param, @returns cho dữ liệu và @throws khi caller cần xử lý; options/props mô tả field/callback/mặc định. Logic khó trong effect/message/retry/cleanup cần comment vì sao. Route/segment cùng vai trò khai gốc một lần, giữ literal type và URL. Chi tiết: `docs/rules/frontend.md` §2.
+
 Chi tiết: `docs/rules/frontend.md`, `docs/common-catalog.md` mục 4–5. Đọc `frontend/node_modules/next/dist/docs/`
 trước khi dùng API Next. Khi viết/review React hoặc Next.js, tham khảo skill `vercel-react-best-practices`
 về hiệu năng; kiến trúc Client-only và rule repo luôn được ưu tiên.

@@ -33,6 +33,9 @@ trước khi viết code Next.
 
 ## 2. RULE CỐT LÕI
 
+- Docstring Google-style/JSDoc tiếng Việt phải khớp signature, cả helper private/named handler: đủ tham số, kết quả, lỗi/side effect có ý nghĩa. Comment logic khó; route/segment/key/config cùng vai trò khai gốc một lần. Kiểm cấu trúc bằng `python scripts/check-code-docs.py --files <source...>` rồi đọc source để đánh giá ý nghĩa, không coi lint/AST xanh là PASS chất lượng.
+- `review-code` mặc định theo tracker/phạm vi task; khi yêu cầu rõ toàn hệ thống thì inventory toàn source kể cả PASS/ngoài diff, chia module và ghi đã kiểm/chưa kiểm. Chuẩn bị/cập nhật skill cho review tương lai không tự mở cuộc review ngay; review toàn source không tự cho phép full test suite.
+
 ### 2.1 Cách làm việc
 
 - Làm đúng phạm vi yêu cầu. Không tự ý thêm tính năng, dependency, module, hay sửa phần ngoài phạm vi.

@@ -65,6 +65,10 @@ src/modules/<m>/
   - Mọi file, exported component, custom hook, service object, service method, schema, helper và kiểu (types/interfaces)
     phải có JSDoc docstring rõ ràng bằng tiếng Việt.
   - Phải có `@param` mô tả chi tiết cho từng tham số, `@returns` mô tả dữ liệu trả về, giải thích rõ ràng vai trò nghiệp vụ.
+  - Áp dụng cả helper private, hàm có tên bên trong hook/component và method của object; không chỉ hàm export. Với object options/props: mô tả object ở `@param`, giải thích field/callback/mặc định qua tag con hoặc JSDoc của kiểu options/props. Hàm quá bốn tham số vị trí chuyển sang object options theo rule chung §3.2.
+  - `@returns` giải thích hình dạng/ý nghĩa kết quả (hook gồm state, ref, handler và điều kiện sẵn sàng), không chỉ ghi “kết quả” hoặc lặp tên hàm. Hàm `void` có thể bỏ `@returns`; hằng/type/interface chỉ cần mô tả vai trò, không chèn tag hàm giả. Dùng `@throws` cho lỗi chủ động đưa ra cho caller xử lý; ghi side effect như URL/storage/message/request khi ảnh hưởng cách sử dụng.
+  - Callback ẩn danh ngắn trong JSX/`map`/effect không cần khối JSDoc riêng; logic khó trong effect/handler vẫn cần comment **vì sao** tại ranh giới tin cậy, bắt tay, retry và cleanup. JSDoc đầy đủ không thay thế comment cho các quyết định này.
+  - Route dẫn xuất trong `constants/routes.ts` dùng hằng segment/gốc và giữ literal type bằng `as const`; bảng `<M>_PATHNAMES` dùng computed key/hằng có sẵn thay vì gõ lại cùng URL. Không đồng nhất URL dịch khác nhau hoặc đổi pathname nội bộ chỉ vì nhìn giống nhau.
 - **Service tách theo model của BE**, mỗi model một file và một object, tên trùng service BE:
   `system/services/role.service.ts` ↔ `system/services/role_service.py`, `user-role.service.ts` ↔
   `user_role_service.py`. Không gộp cả module vào một `<m>.service.ts`. Method theo hành động

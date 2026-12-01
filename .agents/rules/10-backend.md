@@ -6,6 +6,8 @@ description: Kiến trúc và quy ước backend Django + DRF (tóm tắt docs/r
 
 # Backend (Django 6 + DRF)
 
+- Docstring Google-style tiếng Việt cho class/hàm/method có tên, cả `_helper`: Args đúng tham số (trừ self/cls), Returns/Yields cho dữ liệu, Raises cho lỗi chủ động có ý nghĩa; comment quyết định khó. Không nhồi section giả cho None/không tham số. Chi tiết: `docs/rules/backend.md` mục Docstring Python.
+
 Chi tiết: `docs/rules/backend.md`, `docs/architecture/`, `docs/common-catalog.md` mục 1–3.
 
 ## Lớp và phụ thuộc

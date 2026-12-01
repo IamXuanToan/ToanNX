@@ -121,8 +121,11 @@ Correctness > Security > Maintainability > Performance > Developer Experience > 
 
 ## 4. Tài liệu trong code
 
-- Mọi class/hàm public có docstring (Python, Google-style) / JSDoc (TypeScript) **tiếng Việt có dấu**.
+- Mọi class, hàm/method có tên, helper private (kể cả tiền tố `_`), custom hook và API dùng chung phải có docstring (Python, Google-style) / JSDoc (TypeScript) **tiếng Việt có dấu**. Không coi một dòng mô tả là đủ khi hàm có tham số, kết quả hoặc lỗi cần giải thích. Chuẩn cụ thể: backend mục **Docstring Python** và frontend mục **JSDoc**.
+- Docstring phải khớp signature và hành vi: đủ tên tham số, ý nghĩa, mặc định/điều kiện tùy chọn, kết quả, lỗi chủ động phát sinh và side effect quan trọng. Không thêm `Args`/`@param` giả cho hàm không tham số hoặc `Returns` giả cho hằng số/kiểu; callback ngắn ẩn danh không cần mẫu docstring riêng. File sinh tự động không sửa tay.
 - Comment giải thích **vì sao**, không lặp lại code làm gì.
+- Bắt buộc comment tại logic không hiển nhiên: ranh giới tin cậy/quyền, retry/fallback, thứ tự hoặc đồng bộ bất đồng bộ, cleanup, chuẩn hóa dữ liệu và ngoại lệ có chủ ý. Nêu ràng buộc/lý do, không phủ comment từng dòng hoặc dùng comment thay cho tách hàm. Review phải đối chiếu comment với source, không chấp nhận mô tả đã lỗi thời.
+- **DRY theo ý nghĩa**: route gốc, segment, key, giới hạn và cấu hình có cùng vai trò chỉ khai một chỗ; phần dẫn xuất ghép từ hằng gốc, bảng locale dùng lại hằng route khi URL giống nhau. Ví dụ gốc `demo` dùng cho route demo, editor, iframe và segment dành riêng. Không gom các chuỗi chỉ tình cờ giống nhau nhưng thuộc contract khác; không đổi URL/API chỉ để giảm lặp.
 - Hằng số quyền phải có `name` + `description` để đọc là hiểu quyền dùng làm gì.
 - **`AGENTS.md` và `CLAUDE.md` luôn đồng bộ**: sửa một file thì sửa luôn phần tương ứng ở file kia trong cùng
   lần đó (`AGENTS.md` tiếng Việt cho mọi agent, `CLAUDE.md` tiếng Anh cho Claude Code; nội dung rule phải khớp).
@@ -169,6 +172,13 @@ Correctness > Security > Maintainability > Performance > Developer Experience > 
   Tài liệu lệch với code coi như việc chưa xong.
 
 - **Kiểm kê API ngoài**: thêm/đổi/xóa điểm gọi dịch vụ ngoài (kể cả SDK, ảnh remote, script/iframe) phải cập nhật [external-api-inventory.md](../architecture/external-api-inventory.md) cùng lần; ghi đích, điều kiện bật, dữ liệu gửi, timeout/fallback và source, không ghi bí mật. Phân biệt API nội bộ với API ngoài và dịch vụ Redis/DB/SMTP.
+
+### 4.1 Kiểm tài liệu code khi triển khai và review
+
+- Cấu trúc theo signature: `python scripts/check-code-docs.py --files <source.py> <source.ts> <source.tsx>`. Công cụ không chạy/import code ứng dụng; Python dùng AST, TypeScript dùng AST/type checker từ dependency hiện có.
+- Khi được yêu cầu review toàn hệ thống: `python scripts/check-code-docs.py --all --report docs/reports/<ngày>-code-docs.json`. Inventory bao gồm toàn source ứng dụng, bỏ test/migration/file sinh có chuẩn riêng. Báo cáo giữ danh sách file và phát hiện; không sửa tự động hoặc suy ra quyền chạy full test suite.
+- Mã thoát 0: không thiếu cấu trúc đã kiểm; 1: có phát hiện; 2: lỗi đọc/phân tích hoặc công cụ không chạy. Không coi lỗi công cụ là “không có vi phạm”. Phải đọc source để kiểm tiếng Việt, ý nghĩa, comment cho logic khó và DRY theo ngữ nghĩa.
+- Skill `start-task`/`fix`/`refactor` kiểm phần vừa sửa; `review-code` đọc `references/documentation-dry-checklist.md`. Yêu cầu rõ “toàn hệ thống” thì rà cả file PASS/ngoài diff, chia module, ghi đã kiểm/chưa kiểm; yêu cầu chuẩn bị skill không tự bắt đầu cuộc rà đó.
 
 ## 5. Bảo mật
 

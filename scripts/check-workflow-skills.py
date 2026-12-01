@@ -25,7 +25,7 @@ REFERENCES: dict[str, tuple[str, ...]] = {
     "review-plan": ("references/review-plan-matrix.md",),
     "start-task": ("references/acceptance-matrix.md",),
     "fix": ("references/regression-matrix.md",),
-    "review-code": ("references/review-matrix.md",),
+    "review-code": ("references/review-matrix.md", "references/documentation-dry-checklist.md"),
     "test": ("references/test-patterns.md", "references/monkey-testing.md"),
     "refactor": ("references/refactor-checklist.md",),
     "review-security": ("references/attack-playbook.md", "references/report-template.md"),
@@ -47,7 +47,16 @@ FRONTMATTER = re.compile(r"\A---\n(?P<header>.*?)\n---\n(?P<body>.*)\Z", re.DOTA
 
 
 def _check_skill_tree(name: str, source_dir: Path, mirror_dir: Path) -> list[str]:
-    """Kiểm mọi file con (references, scripts) của skill khớp byte giữa .agents và .claude."""
+    """Kiểm mọi file con của skill khớp byte giữa .agents và .claude.
+
+    Args:
+        name: Tên skill dùng trong thông báo sai lệch.
+        source_dir: Thư mục nguồn skill trong .agents.
+        mirror_dir: Thư mục bản tương ứng trong .claude.
+
+    Returns:
+        Danh sách lỗi thiếu file hoặc lệch nội dung sau chuẩn hóa xuống dòng.
+    """
     errors: list[str] = []
     source_files = sorted(
         p.relative_to(source_dir).as_posix()
@@ -73,7 +82,14 @@ def _check_skill_tree(name: str, source_dir: Path, mirror_dir: Path) -> list[str
 
 
 def check_skill(name: str) -> list[str]:
-    """Trả các lỗi cấu trúc của một skill, không thay đổi file."""
+    """Trả các lỗi cấu trúc của một skill, không thay đổi file.
+
+    Args:
+        name: Tên thư mục skill cần kiểm metadata, trigger và tài liệu liên kết.
+
+    Returns:
+        Danh sách lỗi cấu trúc hoặc sai lệch giữa hai bản Codex/Claude.
+    """
     errors: list[str] = []
     source = ROOT / ".agents" / "skills" / name / "SKILL.md"
     mirror = ROOT / ".claude" / "skills" / name / "SKILL.md"
@@ -121,7 +137,11 @@ def check_skill(name: str) -> list[str]:
 
 
 def main() -> int:
-    """Kiểm các skill project và bảng định tuyến trong rule AI."""
+    """Kiểm các skill project và bảng định tuyến trong rule AI.
+
+    Returns:
+        Mã thoát 0 khi các skill khớp, 1 khi có lỗi đã ghi ra stderr.
+    """
     for stream in (sys.stdout, sys.stderr):
         configure = getattr(stream, "reconfigure", None)
         if configure is not None:

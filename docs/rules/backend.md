@@ -2,6 +2,31 @@
 
 Đọc trước: [common.md](common.md).
 
+## Docstring Python (Google-style)
+
+- Mọi class, hàm và method có tên, kể cả `_helper`, phải có mô tả tiếng Việt có dấu. Docstring không được chỉ nhắc lại tên hàm.
+- Hàm có tham số: `Args:` liệt kê đúng tên và ý nghĩa từng tham số, gồm keyword-only/`*args`/`**kwargs`, trừ `self`/`cls`; nêu mặc định hoặc điều kiện nhận dữ liệu nếu ảnh hưởng caller.
+- Hàm trả dữ liệu: `Returns:` nêu kiểu/định dạng/ý nghĩa; generator dùng `Yields:`. Hàm chỉ trả `None` không cần `Returns:` giả. `Raises:` mô tả lỗi chủ động phát sinh có ý nghĩa với caller, nhất là validator và service; không liệt kê mọi lỗi có thể xảy ra trong dependency.
+- Mô tả side effect (ghi DB/cache/file, transaction, gọi ngoài) và bất biến/ràng buộc quan trọng. Class nêu trách nhiệm; constructor có tham số cần `Args:` tại constructor hoặc docstring class, không chép lặp hai nơi.
+- Callback ngắn ẩn danh, test đã có tên ca kiểm thử rõ và file sinh tự động không cần nhồi mẫu docstring; named helper trong code ứng dụng vẫn bắt buộc. Comment quyết định nghiệp vụ khó theo rule chung §4, không comment lại từng phép gán.
+- Đổi docstring view/method HTTP vẫn sinh lại API types theo §6; bổ sung docstring helper validator thuần không làm đổi schema OpenAPI.
+
+```python
+def _validate_color(key: str, raw: object) -> str:
+    """Kiểm tra mã màu và chuẩn hóa trước khi lưu cấu hình.
+
+    Args:
+        key: Tên token để gắn lỗi đúng trường cấu hình.
+        raw: Giá trị JSON chưa được kiểm tra kiểu hoặc định dạng.
+
+    Returns:
+        Mã màu #rrggbb đã bỏ khoảng trắng hai đầu.
+
+    Raises:
+        ValidationError: Giá trị không phải chuỗi HEX sáu chữ số hợp lệ.
+    """
+```
+
 ## 1. Luồng xử lý (bắt buộc)
 
 ```

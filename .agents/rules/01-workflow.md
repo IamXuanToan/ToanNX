@@ -33,7 +33,7 @@ thông tin tối thiểu cần thiết và tiếp tục khảo sát phần độ
 | Review, thẩm định kỹ thuật file plan trong `docs/plans/<YYYY>/<MM>/<DD>/` | `review-plan`; đọc đầy đủ rule, `docs/` và đối chiếu code thật |
 | Bắt đầu và triển khai task/tính năng mới | `start-task`; đọc source, rule và `docs/` liên quan trước khi viết |
 | Sửa bug, regression, test fail hoặc hành vi sai | `fix`; tái hiện, tìm nguyên nhân gốc, sửa và kiểm hồi quy |
-| Người dùng yêu cầu review code cuối task | `review-code`; rà toàn diện phần việc, tự sửa lỗi xác nhận được và kiểm lại |
+| Review code cuối task hoặc toàn hệ thống khi yêu cầu rõ | `review-code`; mặc định theo tracker/task, toàn hệ thống thì inventory cả PASS/ngoài diff; tự sửa và kiểm lại, không tự chạy full suite |
 | Tự tạo test FE/BE, chạy Playwright chụp ảnh sửa lỗi UI và monkey test | `test`; soi ảnh chụp, bóc bug bằng thao tác hỗn loạn, sửa và khóa regression test |
 | Tái cấu trúc code BE/FE sạch mà giữ nguyên contract | `refactor`; tách lớp, một đơn vị/file, tái sử dụng `docs/common-catalog.md` |
 | Audit bảo mật chủ động, giả lập tấn công và lưu file tái xác nhận | `review-security`; chạy exploit giả lập local, vá kèm test âm, ghi `docs/reports/security-verification.md` |

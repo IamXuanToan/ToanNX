@@ -27,6 +27,8 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
 
 ## Quy tắc cốt lõi
 
+- **Docstring/comment/DRY bắt buộc**: Python Google-style và JSDoc tiếng Việt phải khớp signature, cả helper private/named handler; đủ tham số, kết quả và lỗi/side effect có ý nghĩa. Comment giải thích logic khó; route/segment/key/config cùng vai trò khai gốc một lần. Chạy `python scripts/check-code-docs.py --files <source...>` rồi đọc source để kiểm chất lượng. Khi người dùng yêu cầu review toàn hệ thống, `review-code` lập inventory toàn source, kể cả PASS/ngoài diff, ghi đã kiểm/chưa kiểm; không tự chạy full test suite. Chuẩn đầy đủ: `docs/rules/common.md` §4, `backend.md` mục Docstring Python, `frontend.md` §2.
+
 - **Đồng bộ `AGENTS.md` ↔ `CLAUDE.md`**: sửa file này thì sửa luôn phần tương ứng trong `CLAUDE.md` (và ngược
   lại) trong cùng lần đó; nội dung rule hai file phải khớp. Đổi rule trong `docs/rules/` có tóm tắt ở đây thì
   cập nhật cả hai.

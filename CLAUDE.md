@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**Required documentation/comment/DRY gate:** Vietnamese Google-style Python docstrings and TypeScript JSDoc must match signatures, including private helpers/named handlers, parameters, results, meaningful errors and side effects. Explain non-obvious logic in comments; define shared semantic route/segment/key/config roots once. Run `python scripts/check-code-docs.py --files <source...>` and read the source for quality. Explicit whole-system code reviews inventory all source, including PASS/out-of-diff files, and record checked/unchecked scope; this does not authorize the full test suite. Full rules: `docs/rules/common.md` §4, `backend.md` Docstring Python, `frontend.md` §2.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Personal site **toannx.com** — monorepo: `backend/` (Django 6 + DRF, PostgreSQL, uv) and `frontend/`

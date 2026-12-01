@@ -21,6 +21,8 @@ paths:
 
 # Tài liệu và rule
 
+- Docstring/comment/DRY là cổng review bắt buộc theo `docs/rules/common.md` §4. Dùng `scripts/check-code-docs.py --files ...` cho cấu trúc; kiểm tay ý nghĩa, callback, lỗi và comment. Đổi chuẩn này phải cập nhật skill workflow và `review-code/references/documentation-dry-checklist.md`, đồng bộ mirror và chạy hai script kiểm rule/skill.
+
 ## Cấu trúc `docs/`
 
 | Thư mục | Nội dung |

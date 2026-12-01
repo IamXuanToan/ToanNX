@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: "Review code cuối task trong repo ToanNX và tự sửa lỗi xác nhận được trước khi bàn giao. Dùng khi người dùng nói reviewcode, review code cuối, soát code trước commit hoặc yêu cầu kiểm tổng phần vừa làm. Kiểm rule, i18n, shadcn/ui, Tailwind, bảo mật, hiệu năng, test, docs trong phạm vi thay đổi và toàn bộ shortcode/danh mục dùng chung. Không tự kích hoạt cho mỗi chỉnh sửa nhỏ."
+description: "Review code và tự sửa lỗi xác nhận được trong repo ToanNX: reviewcode, review code cuối, soát trước commit hoặc review toàn hệ thống khi được yêu cầu rõ. Kiểm kiến trúc, docstring Python/JSDoc, comment, DRY, route, i18n, UI, bảo mật, hiệu năng, test, docs và shortcode/danh mục dùng chung. Mặc định theo tracker/phạm vi task; không tự quét cả repo sau mỗi sửa nhỏ."
 ---
 
 # Review code cuối và tự sửa
@@ -19,6 +19,18 @@ Skill này tự đủ cho lượt rà cuối: `/review-code` trong Claude Code h
 Trước khi phán đoán, đọc file nguồn hoàn chỉnh ở điểm đổi, caller/callee và base/common bị ảnh hưởng, test hiện có và doc mô tả hành vi. Phân biệt ba loại: vi phạm rule/bug chứng minh được, rủi ro cần thử/đo thêm, và sở thích thiết kế. Chỉ tự sửa vi phạm/bug đã xác nhận; nếu đo/thử xác nhận rủi ro là lỗi, sửa và kiểm lại. Rủi ro chưa xác minh phải được báo đúng mức.
 
 ## 2. Review có bằng chứng
+
+### Cổng docstring/comment/DRY
+
+Đọc và thực hiện [checklist tài liệu code và DRY](references/documentation-dry-checklist.md) trước khi đánh dấu file đã review. Bắt buộc đối chiếu signature với Google-style/JSDoc, cả helper private/named handler, comment cho logic khó và các gốc route/key/config bị lặp. Chạy AST checker đúng phạm vi; lint xanh hoặc có `/**`/triple quote không chứng minh tài liệu đúng. Ghi phát hiện theo symbol/file:dòng và kiểm lại sau sửa.
+
+### Chế độ review toàn hệ thống (chỉ khi yêu cầu rõ)
+
+- Các câu “review code toàn hệ thống/toàn repo” mở rộng inventory tới toàn bộ source và caller/contract liên quan, kể cả file đã PASS hoặc ngoài diff. Tracker là sổ kết quả, không được dùng danh sách pending để thu hẹp yêu cầu toàn hệ thống.
+- Lập inventory BE/FE theo module và common, ghi tổng file, phần đã kiểm/chưa kiểm, báo cáo phát hiện và thứ tự xử lý. Có thể dùng `python scripts/check-code-docs.py --all --report docs/reports/<ngày>-code-docs.json` cho phần cấu trúc tài liệu; vẫn phải đọc source và rà các trục của review-matrix.
+- Xử lý từng nhóm/module, ưu tiên ranh giới tin cậy và dữ liệu rồi docstring/comment/DRY, UI/i18n/hiệu năng; lưu tiến độ vào tracker/báo cáo, không đánh PASS cả module khi chỉ kiểm vài mẫu. Phần chưa đọc hoặc chưa kiểm động ghi rõ **Chưa kiểm**.
+- Yêu cầu review toàn bộ source không mặc nhiên cho phép chạy full test suite, đổi contract hay thao tác production/Git. Test từng nhóm vừa sửa, tiếp tục tự sửa vi phạm đã được yêu cầu; chỉ chạy full suite nếu người dùng yêu cầu riêng.
+- Yêu cầu chuẩn bị/cập nhật rule hoặc skill cho review tương lai không phải lệnh bắt đầu review toàn repo ngay lúc đó.
 
 - Kiểm correctness, contract API/OpenAPI, kiến trúc, quyền/owner, ranh giới tin cậy, đầu vào, lỗi và dữ liệu bí mật. Với Django kiểm ORM chỉ trong repository, N+1/query-count, index/cache/chi phí free tier khi đường nóng bị chạm.
 - Với Next/React kiểm dữ liệu Client qua React Query và `signal`, i18n vi/en, `Image`/`Link`, primitive shadcn, Tailwind token, responsive, bàn phím, aria, trạng thái loading/empty/error/forbidden, số request, render/bundle khi có dấu hiệu.

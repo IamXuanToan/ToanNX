@@ -3,6 +3,8 @@
 Mục lục mọi tài liệu của dự án. Rule (`rules/`) là chuẩn bắt buộc; các thư mục còn lại mô tả hệ thống đang chạy
 ra sao và cách vận hành nó.
 
+Kiểm tài liệu trong code: [chuẩn docstring/comment/DRY](rules/common.md#4-tài-liệu-trong-code), [checklist review](../.agents/skills/review-code/references/documentation-dry-checklist.md). Chạy `python scripts/check-code-docs.py --files <source...>` theo phạm vi; chỉ dùng `--all --report <file.json>` khi được yêu cầu rà toàn hệ thống. Công cụ kiểm cấu trúc, phần ý nghĩa/comment vẫn phải đọc source.
+
 | Thư mục | Chứa gì | Đọc khi |
 | --- | --- | --- |
 | [rules/](rules/) | Rule bắt buộc: `common`, `backend`, `frontend`, `git` | Trước khi viết bất kỳ dòng code nào |
