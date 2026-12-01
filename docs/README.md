@@ -1,6 +1,6 @@
 # Tài liệu toannx.com
 
-Bộ skill review có hai biến thể `-global` và `-git-diff`; bảng lệnh, chuẩn báo cáo và lịch sử tại [docs/audit](audit/README.md).
+Review mặc định dùng tên gốc (theo Git diff), toàn hệ thống thêm `-global`; review plan chỉ có `tnx-review-plan` kiểm đủ case của plan được giao; bảng lệnh, chuẩn báo cáo và lịch sử tại [docs/audit](audit/README.md).
 
 Mục lục mọi tài liệu của dự án. Rule (`rules/`) là chuẩn bắt buộc; các thư mục còn lại mô tả hệ thống đang chạy
 ra sao và cách vận hành nó.
@@ -11,7 +11,6 @@ Kiểm tài liệu trong code: [chuẩn docstring/comment/DRY](rules/common.md#4
 | --- | --- | --- |
 | [rules/](rules/) | Rule bắt buộc: `common`, `backend`, `frontend`, `git` | Trước khi viết bất kỳ dòng code nào |
 | [../.agents/rules/](../.agents/rules/) | Rule cho AI: bản tóm tắt của `rules/` có `trigger` (`always_on`/`model_decision`/`glob`/`manual`); `.claude/` sinh tự động bằng `scripts/sync-ai-rules.py` | Sửa rule trong `rules/` (sửa luôn bản AI) |
-| [../.agents/skills/](../.agents/skills/) | Skill project (`tnx-create-plan`, `tnx-review-plan-git-diff`, `tnx-start-task`, `tnx-fix`, `tnx-review-code-git-diff`, `tnx-review-ui-git-diff`, `tnx-test`, `tnx-refactor`, `tnx-review-security-git-diff`, `tnx-i18n-audit-git-diff`, `tnx-permission-audit-git-diff`, `tnx-db-migration`, `tnx-commit-demo`, `tnx-commit-push`) và skill chuyên môn; Claude dùng bản liên kết trong `.claude/skills/` | Khi lên/review plan trong `docs/plans/<YYYY>/<MM>/<DD>/`, bắt đầu việc mới, sửa lỗi, kiểm thử, tái cấu trúc, rà bảo mật/i18n/quyền hoặc kiểm GitHub CI / soạn / đẩy commit |
 | [common-catalog.md](common-catalog.md) | Danh mục common BE + FE đang có | Trước khi viết code (tránh viết lại thứ đã có) |
 | [architecture/](architecture/) | Kiến trúc tổng, xác thực, phân quyền, i18n, kiểm thử, đối chiếu tham chiếu, [hạ tầng và hạn mức gói free](architecture/infrastructure.md) | Sửa phần nền, cần hiểu luồng chung; thêm việc tốn DB/Redis/R2/function |
 | [guides/](guides/) | Hướng dẫn cài đặt, vận hành: triển khai, Cloudflare R2, OAuth, thông báo, [Telegram Webhook](guides/telegram-webhook.md), tài chính | Cài môi trường, cấu hình dịch vụ ngoài |

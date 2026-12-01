@@ -762,7 +762,7 @@ Mọi trang lỗi toàn cục phải tuân thủ layout tiêu chuẩn, giao di�
 
 ## Rà soát shortcode và danh mục khi reviewcode
 
-Mỗi lượt `reviewcode` / `tnx-review-code-git-diff` bắt buộc rà **toàn bộ shortcode/danh mục dùng chung** trong hệ thống, kể cả caller ngoài diff hoặc đã PASS trong tracker. Đây là ngoại lệ riêng cho shortcode của phạm vi review mặc định; các phần khác vẫn theo `NEEDS_CHECK`. Người dùng giới hạn phạm vi rõ trong lượt đó thì ưu tiên giới hạn của họ và báo những nơi chưa rà.
+Mỗi lượt `reviewcode` / `tnx-review-code` bắt buộc rà **toàn bộ shortcode/danh mục dùng chung** trong hệ thống, kể cả caller ngoài diff hoặc đã PASS trong tracker. Đây là ngoại lệ riêng cho shortcode của phạm vi review mặc định; các phần khác vẫn theo `NEEDS_CHECK`. Người dùng giới hạn phạm vi rõ trong lượt đó thì ưu tiên giới hạn của họ và báo những nơi chưa rà.
 
 1. **Inventory trước khi kết luận**: tìm mọi caller của `InlineLookupSelect`, `InlineLookupManager`, `WorkspaceOptionSelect`, các component/hook `*-select`, `*-manager`, `*-rules-dialog` và nút quản lý `+` tự viết. Đối chiếu `docs/common-catalog.md`, route/form/model/API thật; không chỉ grep một tên common rồi coi đã đủ. Ghi module, màn/field, common/caller, endpoint, test và kết quả cho từng nơi. Không coi short link hoặc cú pháp template là shortcut danh mục.
 2. **DB là nguồn dữ liệu**: options và danh sách quản lý chỉ dùng bản ghi đã lưu DB; tải đủ kết quả API, không tự append enum/chuỗi ngoài như mục thật, không tạo ngầm khi mở form. Mẫu mặc định seed DB idempotent, giữ tên/cờ tùy chỉnh và không phục hồi mục đã xóa. Snapshot cũ chưa có FK chỉ là placeholder; mặc định mới gắn UUID bản ghi còn hoạt động, không ghi đè lựa chọn/nháp khi query refetch. Lưu lại và reload phải giữ tham chiếu, không chỉ đổi UI.
@@ -779,7 +779,7 @@ Mỗi lượt `reviewcode` / `tnx-review-code-git-diff` bắt buộc rà **toàn
 
 ## Rà UI theo màn hình và tab
 
-Hai workflow `tnx-review-ui-global` và `tnx-review-ui-git-diff` dùng khi người dùng yêu cầu kiểm UI/UX thực tế hoặc mở từng màn hình/tab. Phạm vi tường minh của người dùng được ưu tiên; mặc định lấy code Git diff gồm staged, unstaged và code untracked (không bỏ qua caller/common/API ảnh hưởng). Nếu không có code thay đổi, kể cả chỉ đổi tài liệu/rule/skill, kiểm toàn hệ thống Admin, Portal và Public. Yêu cầu tạo/cập nhật skill không tự khởi chạy audit UI.
+Hai workflow `tnx-review-ui-global` và `tnx-review-ui` dùng khi người dùng yêu cầu kiểm UI/UX thực tế hoặc mở từng màn hình/tab. Phạm vi tường minh của người dùng được ưu tiên; mặc định lấy code Git diff gồm staged, unstaged và code untracked (không bỏ qua caller/common/API ảnh hưởng). Nếu không có code thay đổi, kể cả chỉ đổi tài liệu/rule/skill, kiểm toàn hệ thống Admin, Portal và Public. Yêu cầu tạo/cập nhật skill không tự khởi chạy audit UI.
 
 - Lập inventory từ route, navigation, quyền, dispatcher/template và source thực; không chỉ menu của tài khoản hiện tại. Mỗi màn, template, tab/tab lồng và biến thể quyền/locale/viewport/theme có hàng hoặc ghi rõ phần chưa kiểm. Khi kiểm toàn hệ thống không thu hẹp bằng tracker pending/PASS hoặc diff.
 - Mở từng màn bằng điều hướng và URL trực tiếp; bấm thực tế từng tab (kể cả tab điều kiện/lịch sử), kiểm nội dung, active state, query `?tab=...`, F5 và nút Quay lại/hành động cố định. Mở dialog, dropdown, shortcut và tab trong dialog; kiểm focus, bàn phím, cuộn/footer, loading/rỗng/lỗi, validate/nháp, lưu rồi reload. Kiểm bảng search/filter/sort/page/query và thao tác hàng loạt khi có.

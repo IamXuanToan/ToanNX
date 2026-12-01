@@ -1,6 +1,6 @@
 # Mẫu file `docs/audit/security-verification.md`
 
-> File này dùng để lưu baseline kiểm thử bảo mật và bộ lệnh tái xác nhận tự động cho những lần chạy `/tnx-review-security-git-diff` sau.
+> File này dùng để lưu baseline kiểm thử bảo mật và bộ lệnh tái xác nhận tự động cho những lần chạy `/tnx-review-security` sau.
 
 ```markdown
 # Xác nhận bảo mật hệ thống — ToanNX
@@ -23,7 +23,7 @@
 | --- | --- | --- | --- | --- | --- |
 | SEC-xxx | High | ... | ... | ... | FIXED & VERIFIED |
 
-## 3. Lệnh tái xác nhận tự động (dùng cho các lần `/tnx-review-security-git-diff` sau)
+## 3. Lệnh tái xác nhận tự động (dùng cho các lần `/tnx-review-security` sau)
 
 > Chạy trên PostgreSQL local (tuyệt đối không trỏ Neon) để xác minh không tái phát bất kỳ case bảo mật nào ở trên.
 

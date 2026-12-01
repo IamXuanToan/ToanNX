@@ -85,8 +85,8 @@ Ghi nhận các file test/code vừa tạo hoặc sửa lỗi vào `docs/audit/c
 
 ### Hồi quy shortcode/danh mục
 
-Khi phạm vi có shortcode/danh mục, áp đủ checklist tại `docs/rules/frontend.md` mục **Rà soát shortcode và danh mục khi reviewcode** cho các caller liên quan: DB/seed/FK, CRUD inline, quyền, validate, focus/nháp, race/cache, Sonner và control chung. Lưu/reload xác nhận DB thật; không coi enum được ghép ở FE là bản ghi. Không tự mở rộng fix/test thành audit toàn repo; riêng `tnx-review-code-git-diff` luôn inventory toàn bộ shortcode/danh mục dùng chung theo rule đó.
+Khi phạm vi có shortcode/danh mục, áp đủ checklist tại `docs/rules/frontend.md` mục **Rà soát shortcode và danh mục khi reviewcode** cho các caller liên quan: DB/seed/FK, CRUD inline, quyền, validate, focus/nháp, race/cache, Sonner và control chung. Lưu/reload xác nhận DB thật; không coi enum được ghép ở FE là bản ghi. Không tự mở rộng fix/test thành audit toàn repo; riêng `tnx-review-code` luôn inventory toàn bộ shortcode/danh mục dùng chung theo rule đó.
 
 Trước khi kiểm shortcut, đối chiếu giới hạn 2–3 trường cơ bản tại `docs/rules/frontend.md`: tài nguyên nhiều cấu hình phải dùng trang riêng, không ẩn bớt trường để ép vào popup. `Platform` trên form Thu nhập chỉ là search select, không có shortcut CRUD.
 
-Khi người dùng yêu cầu đi từng màn hình/tab kiểm UI, dùng workflow riêng [tnx-review-ui-git-diff](../tnx-review-ui-git-diff/SKILL.md): mặc định theo code Git diff và caller/common, không có code thay đổi thì kiểm toàn hệ thống. Nếu đang thực hiện task này và chỉ cần xác minh UI liên quan, áp checklist màn/tab tại `docs/rules/frontend.md` trong phạm vi task; không tự mở rộng thành audit toàn hệ thống.
+Khi người dùng yêu cầu đi từng màn hình/tab kiểm UI, dùng workflow riêng [tnx-review-ui](../tnx-review-ui/SKILL.md): mặc định theo code Git diff và caller/common, không có code thay đổi thì kiểm toàn hệ thống. Nếu đang thực hiện task này và chỉ cần xác minh UI liên quan, áp checklist màn/tab tại `docs/rules/frontend.md` trong phạm vi task; không tự mở rộng thành audit toàn hệ thống.

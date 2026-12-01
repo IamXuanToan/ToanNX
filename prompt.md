@@ -2,10 +2,10 @@
 
 Skill nội bộ tự tạo dùng tiền tố `tnx-` ở thư mục và frontmatter, đồng bộ Codex/Claude; skill bên ngoài giữ tên gốc. Khi tạo/đổi skill, cập nhật bảng workflow, registry và lệnh/link rồi chạy `python scripts/check-workflow-skills.py`.
 
-**Kiểm UI từng màn/tab:** gọi `$tnx-review-ui-git-diff` (Claude: `/tnx-review-ui-git-diff`). Mặc định theo code Git diff gồm staged/unstaged/untracked cùng caller/common; không có code thay đổi thì rà toàn hệ thống. Mở từng màn, bấm từng tab/tab lồng, kiểm tương tác, desktop/mobile, theme/locale/quyền, xem ảnh chụp và console/network; báo inventory Đạt/Đã sửa/Chưa kiểm. Xem `docs/rules/frontend.md` mục Rà UI theo màn hình và tab. Tạo/cập nhật skill không phải lệnh chạy audit UI ngay.
+**Kiểm UI từng màn/tab:** gọi `$tnx-review-ui` (Claude: `/tnx-review-ui`). Mặc định theo code Git diff gồm staged/unstaged/untracked cùng caller/common; không có code thay đổi thì rà toàn hệ thống. Mở từng màn, bấm từng tab/tab lồng, kiểm tương tác, desktop/mobile, theme/locale/quyền, xem ảnh chụp và console/network; báo inventory Đạt/Đã sửa/Chưa kiểm. Xem `docs/rules/frontend.md` mục Rà UI theo màn hình và tab. Tạo/cập nhật skill không phải lệnh chạy audit UI ngay.
 
-> Cách dùng: chỉ cần giao việc bằng chat thường hoặc gọi `/tnx-start-task`, `/tnx-fix`, `/tnx-review-code-git-diff` trong Claude Code
-> (`$tnx-start-task`, `$tnx-fix`, `$tnx-review-code-git-diff` trong Codex). Ba skill đã có quy trình, mốc skill chuyên môn và bảng kiểm;
+> Cách dùng: chỉ cần giao việc bằng chat thường hoặc gọi `/tnx-start-task`, `/tnx-fix`, `/tnx-review-code` trong Claude Code
+> (`$tnx-start-task`, `$tnx-fix`, `$tnx-review-code` trong Codex). Ba skill đã có quy trình, mốc skill chuyên môn và bảng kiểm;
 > mẫu này dùng để tra cứu
 > hoặc khi muốn mô tả việc thật chi tiết, không cần chép toàn bộ vào mỗi cuộc trò chuyện.
 > Đây là bản tóm tắt; chi tiết và ngoại lệ nằm ở `docs/rules/`. Khi hai bên lệch nhau thì `docs/rules/` thắng.
@@ -38,7 +38,7 @@ trước khi viết code Next.
 ## 2. RULE CỐT LÕI
 
 - Docstring Google-style/JSDoc tiếng Việt phải khớp signature, cả helper private/named handler: đủ tham số, kết quả, lỗi/side effect có ý nghĩa. Comment logic khó; route/segment/key/config cùng vai trò khai gốc một lần. Kiểm cấu trúc bằng `python scripts/check-code-docs.py --files <source...>` rồi đọc source để đánh giá ý nghĩa, không coi lint/AST xanh là PASS chất lượng.
-- `tnx-review-code-git-diff` mặc định theo tracker/phạm vi task; khi yêu cầu rõ toàn hệ thống thì inventory toàn source kể cả PASS/ngoài diff, chia module và ghi đã kiểm/chưa kiểm. Chuẩn bị/cập nhật skill cho review tương lai không tự mở cuộc review ngay; review toàn source không tự cho phép full test suite.
+- `tnx-review-code` mặc định theo tracker/phạm vi task; khi yêu cầu rõ toàn hệ thống thì inventory toàn source kể cả PASS/ngoài diff, chia module và ghi đã kiểm/chưa kiểm. Chuẩn bị/cập nhật skill cho review tương lai không tự mở cuộc review ngay; review toàn source không tự cho phép full test suite.
 
 ### 2.1 Cách làm việc
 
@@ -46,7 +46,7 @@ trước khi viết code Next.
 - **Không tự thao tác Git và không tự gợi ý commit**: không tạo nhánh, commit, push, merge, xóa nhánh **và không tự
   gợi ý nội dung commit sau mỗi task** (kể cả lên/review plan, review code, rà bảo mật...) khi chưa được người dùng yêu
   cầu rõ. Làm thẳng trên nhánh hiện tại. Chỉ soạn nội dung commit theo `docs/rules/git.md` trong khối `text` để dán
-  thẳng vào VS Code khi được yêu cầu (`tnx-commit-demo`), và chỉ commit/push khi người dùng gọi (`tnx-commit-push`). Tuyệt đối
+  thẳng vào VS Code khi được yêu cầu, và chỉ commit/push khi người dùng gọi (`tnx-commit-push`). Tuyệt đối
   không thêm nguồn bên ngoài như `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` vào thông điệp commit.
 - Gặp xung đột giữa yêu cầu và rule: báo và đề xuất hướng xử lý trước khi làm.
 - Tool/skill/tài liệu không có hoặc không chạy được: báo rõ, không giả định là đã làm.
@@ -58,9 +58,9 @@ trước khi viết code Next.
 - **Tự động lưu rule mới từ câu chat**: khi người dùng đặt quy chuẩn/ràng buộc mới chưa có trong `docs/rules/`, AI tự
   động cập nhật đồng bộ ngay vào `docs/rules/`, `.agents/rules/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md` (kèm test quy
   ước nếu tự động kiểm được) và chạy `python scripts/sync-ai-rules.py` (`--check`) trong cùng lượt làm việc.
-- Skill của project: workflow chính (`tnx-start-task`, `tnx-fix`, `tnx-review-code-git-diff`) và các skill hỗ trợ (`tnx-create-plan`,
-  `tnx-review-plan-git-diff`, `tnx-test`, `tnx-refactor`, `tnx-review-security-git-diff`, `tnx-i18n-audit-git-diff`, `tnx-permission-audit-git-diff`, `tnx-db-migration`,
-  `tnx-commit-demo`, `tnx-commit-push`) ở `.agents/skills/`, liên kết sang
+- Skill của project: workflow chính (`tnx-start-task`, `tnx-fix`, `tnx-review-code`) và các skill hỗ trợ (`tnx-create-plan`,
+  `tnx-review-plan`, `tnx-test`, `tnx-refactor`, `tnx-review-security`, `tnx-i18n-audit`, `tnx-permission-audit`, `tnx-db-migration`,
+  `tnx-commit-push`) ở `.agents/skills/`, liên kết sang
   `.claude/skills/`; skill ngoài ghi nguồn/commit ở `skills-lock.json`. Chỉ `.claude/skills/rule-*/` do script rule
   sinh; `docs/rules/` thắng skill. Đổi skill project thì chạy `python scripts/check-workflow-skills.py` để kiểm
   metadata và bản Claude.
@@ -280,8 +280,8 @@ Chi tiết: `docs/features/attachment-visibility.md`, rule chung §5.2.
 - Kế hoạch triển khai lưu theo ngày lập tại `docs/plans/<YYYY>/<MM>/<DD>/<ten-kebab-case>-plan.md`;
   không đặt file thẳng ở gốc `docs/plans/`.
 - Ghi nhận file thêm/sửa vào sổ theo dõi `docs/audit/code-audit-tracker.md` qua `scripts/audit_tracker.py`
-  (`mark-changed` sau khi sửa, `list-pending` khi bắt đầu và `mark-checked` khi hoàn tất `/tnx-review-code-git-diff`,
-  `/tnx-review-security-git-diff`, `/tnx-i18n-audit-git-diff`, `/tnx-permission-audit-git-diff` để tránh quét thừa file chưa đổi).
+  (`mark-changed` sau khi sửa, `list-pending` khi bắt đầu và `mark-checked` khi hoàn tất `/tnx-review-code`,
+  `/tnx-review-security`, `/tnx-i18n-audit`, `/tnx-permission-audit` để tránh quét thừa file chưa đổi).
 - Đổi rule trong `docs/rules/`, quy trình hay bảng kiểm → sửa rule AI trong `.agents/rules/`, chạy
   `python scripts/sync-ai-rules.py`, cập nhật `CLAUDE.md`, `AGENTS.md`, `prompt.md` cùng lần.
 - Tài liệu lệch với code coi như việc chưa xong.
@@ -300,11 +300,11 @@ Chi tiết: `docs/features/attachment-visibility.md`, rule chung §5.2.
    hoặc sửa trong lần làm việc này, không chỉ file của tính năng. Ngoại lệ phải báo trước khi sửa: sửa kéo
    theo đổi contract API/migration, hoặc lan sang khoảng 10 file trở lên.
 7. Không tắt lint/typecheck, không bỏ test, không dùng giải pháp tạm để che lỗi.
-8. Chọn một workflow chính bằng câu chat: `tnx-create-plan` khi lên plan lưu `docs/plans/<YYYY>/<MM>/<DD>/`; `tnx-review-plan-git-diff` khi thẩm định
-   kỹ plan theo rule; `tnx-start-task` khi giao việc mới; `tnx-fix` khi báo lỗi; `tnx-review-code-git-diff` khi
+8. Chọn một workflow chính bằng câu chat: `tnx-create-plan` khi lên plan lưu `docs/plans/<YYYY>/<MM>/<DD>/`; `tnx-review-plan` khi thẩm định
+   kỹ plan theo rule; `tnx-start-task` khi giao việc mới; `tnx-fix` khi báo lỗi; `tnx-review-code` khi
    yêu cầu rà cuối, tự sửa lỗi xác nhận được và kiểm lại; dùng `tnx-test` (tạo test BE/FE + Playwright soi ảnh + monkey
-   test), `tnx-refactor`, `tnx-review-security-git-diff` (giả lập tấn công + lưu `docs/audit/security-verification.md`), `tnx-i18n-audit-git-diff`,
-   `tnx-permission-audit-git-diff`, `tnx-db-migration`, `tnx-commit-demo` (soạn gợi ý commit dán VS Code khi được yêu cầu),
+   test), `tnx-refactor`, `tnx-review-security` (giả lập tấn công + lưu `docs/audit/security-verification.md`), `tnx-i18n-audit`,
+   `tnx-permission-audit`, `tnx-db-migration` (soạn gợi ý commit dán VS Code khi được yêu cầu),
    `tnx-commit-push` (kiểm tra/tái lập GitHub CI pass, commit và push khi người dùng gọi) đúng mục tiêu. Cả nhóm đọc source, `docs/` và rule liên quan trước khi
    sửa. Nạp skill chuyên môn theo phần việc: `security-best-practices` khi yêu cầu audit bảo mật/code an toàn;
    `django-perf-review` khi rà hiệu năng Django; `web-perf` khi đo tốc độ trang/Core Web Vitals;
@@ -347,7 +347,7 @@ Chi tiết: `docs/features/attachment-visibility.md`, rule chung §5.2.
     hoặc đổi tên nhiều file (khoảng 10 file trở lên), refactor kiến trúc. Hoặc khi graph đã cũ: `graphify-out/graph.json`
     không cập nhật hơn 7 ngày, hay `graphify query` trả về file/symbol không còn tồn tại. Sửa nhỏ thì không chạy.
 11. Không tự thao tác Git và không tự gợi ý nội dung commit nếu chưa được yêu cầu (có thể đọc `git status`/`git diff` ở
-    chế độ chỉ đọc để đối chiếu phạm vi). Chỉ xuất khối commit `text` khi người dùng yêu cầu (`tnx-commit-demo`), hoặc
+    chế độ chỉ đọc để đối chiếu phạm vi). Chỉ xuất khối commit `text` khi người dùng yêu cầu, hoặc
     stage/commit/push khi người dùng gọi (`tnx-commit-push`), và tuyệt đối không thêm `Co-Authored-By:` hay nguồn bên
     ngoài vào thông điệp commit.
 12. Báo cáo theo mục 6.
@@ -435,7 +435,7 @@ Ngắn gọn, đủ các ý:
 3. Vi phạm rule đã sửa thêm ở file nào.
 4. Lệnh kiểm tra đã chạy và kết quả (số test pass/fail); phần nào **chưa** kiểm và lý do.
 5. Vi phạm thấy mà chưa sửa (kèm lý do), việc còn tồn.
-6. Chỉ soạn nội dung commit (dùng `tnx-commit-demo`) hoặc thực hiện commit và push (dùng `tnx-commit-push`) **khi người dùng
+6. Chỉ soạn nội dung commit (dùng soạn commit theo yêu cầu) hoặc thực hiện commit và push (dùng `tnx-commit-push`) **khi người dùng
    yêu cầu**; mặc định không tự gợi ý commit ở cuối báo cáo, và không bao giờ chèn `Co-Authored-By:` hay nguồn AI bên
    ngoài vào commit.
 
@@ -481,6 +481,6 @@ Ngắn gọn, đủ các ý:
 
 ## Chuẩn phạm vi review và kho audit
 
-Mọi review nội bộ tách tên `*-global` và `*-git-diff` (code, UI, security, i18n, permission, plan). Global kiểm toàn bộ inventory của trục, kể cả PASS/ngoài diff; git-diff lấy staged/unstaged/untracked/rename/delete và caller/common/API ảnh hưởng. Git-diff sạch phải lưu Không có thay đổi và dừng, không tự chuyển global. Chat không nêu mode dùng git-diff; yêu cầu toàn hệ thống dùng global; giới hạn người dùng luôn được ghi rõ.
+Review code/UI/security/i18n/permission dùng tên gốc `tnx-*` để kiểm Git diff và hậu tố `-global` để kiểm toàn hệ thống. Không có hậu tố `-git-diff`. Review plan chỉ có `tnx-review-plan`: kiểm đủ case của plan được giao, không phân loại Git/global và không tự mở rộng sang mọi plan. Git diff sạch ở review mặc định phải lưu Không có thay đổi và dừng; không tự chuyển global. Phạm vi người dùng chỉ định được ưu tiên.
 
-Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.
+Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` (plan dùng `docs/audit/plan/`, không chia mode) theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.

@@ -27,7 +27,6 @@
 | Đồng bộ thay đổi phụ | Đổi rule `docs/rules/` có cập nhật `.agents/rules/`, chạy script sync, sửa `AGENTS.md`/`CLAUDE.md`/`prompt.md` theo rule? Nếu người dùng đặt rule mới chưa có trong docs đã tự động ghi nhận đủ? Common/env/feature/route đổi đã có docs tương ứng? | Diff rule và file sinh, `scripts/sync-ai-rules.py --check`, catalog, `.env.example`, docs module/feature. |
 | Mẫu lỗi im lặng | Query bị nuốt lỗi, empty state giả, optimistic update không rollback, request hủy sai, cache stale, exception bị che? | Source nhánh lỗi, React Query mutation, transaction/outbox, test lỗi mạng và trạng thái người dùng. |
 | Kiểm trên giao diện thật | Luồng chính có hoạt động ở vi/en, desktop/mobile, keyboard; console/Network có lỗi hoặc API ngầm SSR? | Playwright/browser với URL local, ảnh chụp, console và Network; nếu không chạy được ghi rõ chưa kiểm. |
-| Bàn giao Git | Diff có lẫn secret/build output hoặc đụng nhầm thay đổi ngoài phạm vi? Không tự gợi ý/thao tác commit khi chưa được yêu cầu; nếu có yêu cầu commit (`tnx-commit-demo` / `tnx-commit-push`), message chuẩn `docs/rules/git.md` và không có `Co-Authored-By:`. | `git status`/diff chỉ đọc, `docs/rules/git.md`. |
 
 Sau khi sửa, quay lại chính các hàng từng có phát hiện để xác nhận lỗi đã hết. Nếu công cụ hoặc môi trường không cho kiểm giao diện/hiệu năng thật, báo giới hạn đó thay vì ghi “đã đạt”.
 

@@ -1,7 +1,7 @@
 # Sổ theo dõi rà soát code toàn hệ thống (Code / Security / i18n / Permission)
 
-- **Cập nhật lần cuối**: `2026-12-01 17:07`
-- **Tổng file theo dõi**: `3814` · **PASS**: `2781` · **FIXED**: `10` · **NEEDS_CHECK**: `1023`
+- **Cập nhật lần cuối**: `2026-12-01 17:24`
+- **Tổng file theo dõi**: `3813` · **PASS**: `2781` · **FIXED**: `10` · **NEEDS_CHECK**: `1022`
 - **Script đồng bộ & truy vấn**: [`scripts/audit_tracker.py`](../../scripts/audit_tracker.py)
 
 ## Quy trình vận hành với các skill
@@ -11,7 +11,7 @@
      ```bash
      uv run --no-project python scripts/audit_tracker.py mark-changed --files <path...> --note "<mô tả thay đổi>"
      ```
-2. **Khi chạy skill rà soát**: chọn biến thể `*-global` hoặc `*-git-diff` theo docs/audit/README.md; mọi lượt lưu báo cáo docs/audit:
+2. **Khi chạy skill rà soát**: dùng tên gốc cho Git diff hoặc thêm `-global` cho toàn hệ thống theo docs/audit/README.md; mọi lượt lưu báo cáo docs/audit:
    - Đọc hàng đợi để biết lịch sử. Global vẫn kiểm đủ inventory, git-diff lấy staged/unstaged/untracked và caller/common bị tác động; không lấy pending thay phạm vi:
      ```bash
      uv run --no-project python scripts/audit_tracker.py list-pending --axis code
@@ -51,79 +51,77 @@
 | Frontend · Tests (`frontend/tests`) | 142 | 74 | 0 | 68 | 79/142 | 74/142 | 2/2 | 5/7 |
 | Frontend · Config & Public (`frontend/*.ts`, `.env.example`, `public/`) | 19 | 14 | 1 | 4 | 15/19 | 1/3 | N/A | N/A |
 | Scripts & CI (`scripts/`, `.github/`) | 14 | 7 | 0 | 7 | 7/14 | 7/14 | N/A | N/A |
-| Rules, Skills & Prompts (`.agents/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md`) | 399 | 336 | 0 | 63 | 336/399 | 0/1 | N/A | N/A |
-| Tài liệu hệ thống (`docs/`) | 91 | 32 | 5 | 54 | 37/91 | N/A | N/A | N/A |
-| **TỔNG CỘNG** | **3814** | **2781** | **10** | **1023** | — | — | — | — |
+| Rules, Skills & Prompts (`.agents/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md`) | 397 | 336 | 0 | 61 | 336/397 | 0/1 | N/A | N/A |
+| Tài liệu hệ thống (`docs/`) | 92 | 32 | 5 | 55 | 37/92 | N/A | N/A | N/A |
+| **TỔNG CỘNG** | **3813** | **2781** | **10** | **1022** | — | — | — | — |
 <!-- AUDIT_SUMMARY:END -->
 
 ## 2. Hàng đợi file cần rà soát lại (`NEEDS_CHECK`)
 
 <!-- AUDIT_QUEUE:START -->
-Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gần nhất hoặc mới tạo):
+Hiện có **1022** file cần rà soát lại (đã sửa sau lần kiểm gần nhất hoặc mới tạo):
 
 | File | Nhóm | Thay đổi gần nhất | Nguồn | Trục chờ check | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| `.agents/rules/00-core.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/01-workflow.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/00-core.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/rules/01-workflow.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/rules/10-backend.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/11-tests.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/11-tests.md` | rules-skills | 2026-11-24 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.agents/rules/20-frontend.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/21-frontend-ui.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/30-env-secrets.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/40-docs-and-rules.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/50-notifications.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/51-permissions.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/52-free-tier-infra.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/53-attachments.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/54-security-review.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/55-performance-review.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/90-done-checklist.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/91-rule-audit.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-commit-demo/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/21-frontend-ui.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/rules/30-env-secrets.md` | rules-skills | 2026-11-26 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/40-docs-and-rules.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/rules/50-notifications.md` | rules-skills | 2026-11-30 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/51-permissions.md` | rules-skills | 2026-11-29 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/52-free-tier-infra.md` | rules-skills | 2026-11-24 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/53-attachments.md` | rules-skills | 2026-11-24 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/54-security-review.md` | rules-skills | 2026-11-24 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/55-performance-review.md` | rules-skills | 2026-11-24 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/90-done-checklist.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/rules/91-rule-audit.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-commit-push/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.agents/skills/tnx-commit-push/references/ci-matrix.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-create-plan/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-create-plan/references/plan-template.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-create-plan/references/planning-checklist.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-create-plan/SKILL.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-create-plan/references/plan-template.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-create-plan/references/planning-checklist.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-db-migration/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-fix/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-fix/references/regression-matrix.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-i18n-audit-git-diff/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-fix/SKILL.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-fix/references/regression-matrix.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-i18n-audit-global/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-i18n-audit-global/references/review-workflow.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-i18n-audit-global/references/review-workflow.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-i18n-audit-global/scripts/scan_hardcoded_vi.py` | rules-skills | 2026-12-01 | task | code, security | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-permission-audit-git-diff/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-i18n-audit/SKILL.md` | rules-skills | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-permission-audit-global/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-permission-audit-global/references/review-workflow.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-refactor/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-refactor/references/refactor-checklist.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-code-git-diff/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-permission-audit-global/references/review-workflow.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-permission-audit/SKILL.md` | rules-skills | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-refactor/SKILL.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-refactor/references/refactor-checklist.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-review-code-global/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.agents/skills/tnx-review-code-global/references/documentation-dry-checklist.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-code-global/references/review-matrix.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-code-global/references/review-workflow.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-plan-git-diff/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-plan-global/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-plan-global/references/review-plan-matrix.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-plan-global/references/review-workflow.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-security-git-diff/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-review-code-global/references/review-matrix.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-code-global/references/review-workflow.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-code/SKILL.md` | rules-skills | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-plan/SKILL.md` | rules-skills | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-plan/references/review-plan-matrix.md` | rules-skills | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-plan/references/review-workflow.md` | rules-skills | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-review-security-global/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-security-global/references/attack-playbook.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-security-global/references/report-template.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-security-global/references/review-workflow.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-ui-git-diff/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-review-security-global/references/attack-playbook.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-security-global/references/report-template.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-security-global/references/review-workflow.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-security/SKILL.md` | rules-skills | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-review-ui-global/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-ui-global/references/review-workflow.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-review-ui-global/references/review-workflow.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-review-ui-global/references/ui-inventory.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-start-task/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-start-task/references/acceptance-matrix.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-test/SKILL.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-review-ui/SKILL.md` | rules-skills | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-start-task/SKILL.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-start-task/references/acceptance-matrix.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-test/SKILL.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-test/references/monkey-testing.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-test/references/test-patterns.md` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-test/references/test-patterns.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-test/scripts/monkey-explore.mjs` | rules-skills | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.github/workflows/ci.yml` | scripts-ci | 2026-11-29 | 137d2ce | code, security | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `AGENTS.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `CLAUDE.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `AGENTS.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `CLAUDE.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `README.md` | rules-skills | 2026-11-29 | a020a29 | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `SYSTEM_CONTEXT.md` | rules-skills | 2026-11-29 | a020a29 | code | Đã rà soát đủ 4 trục (2026-11-27) |
 | `backend/.env.example` | backend/config | 2026-11-30 | 9d5ffe6 | code, security | Cài đặt nội bộ, định danh/quyền Telegram, tin trạng thái và Hồ sơ/thông báo. |
@@ -551,7 +549,7 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `backend/config/settings.py` | backend/config | 2026-11-30 | 9d5ffe6 | code, security | Cài đặt nội bộ, định danh/quyền Telegram, tin trạng thái và Hồ sơ/thông báo. |
 | `backend/conftest.py` | backend/config | 2026-11-29 | 3b78ec9 | code, security | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
 | `backend/pyproject.toml` | backend/config | 2026-11-29 | 218cf49 | code | Chuẩn hóa lịch offline lunar-vn, shortcut common một icon cộng và kiểm kê API ngoài |
-| `docs/README.md` | docs | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/README.md` | docs | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `docs/architecture/external-api-inventory.md` | docs | 2026-12-01 | commit-push | code | Chuẩn bị commit/push; bổ sung docstring/JSDoc, kiểm cấu trúc 45 file đạt; 1663 test BE và 1092 test FE đạt, chưa audit toàn hệ thống. |
 | `docs/architecture/infrastructure.md` | docs | 2026-11-29 | 137d2ce | code | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `docs/architecture/testing.md` | docs | 2026-11-30 | b55378f | code | Giữ seed data migration qua test transaction=True, tự tạo lại DB reuse-db mất seed |
@@ -561,7 +559,7 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `docs/audit/2026-11-22-login-performance.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/2026-11-22-rule-audit.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/2026-12-01-affiliate-preview-code-review.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/audit/README.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/audit/README.md` | docs | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `docs/audit/affiliate-page-ui-verification.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/asset-shortcuts-ui-test.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/calendar-and-inline-lookups-fix-2026-11-29.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
@@ -576,10 +574,11 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `docs/audit/portfolio-ui-verification.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/profile-notification-groups-test.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/reminder-crud-notifications-test.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/audit/review-template.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/audit/review-template.md` | docs | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `docs/audit/security-verification.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/settings-telegram-profile-test.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/shared-lookups-permissions-and-focus.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/audit/skills/git-diff/2026-12-01-simplify-skill-names.md` | docs | 2026-12-01 | task | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `docs/audit/skills/global/2026-12-01-review-skills.md` | docs | 2026-12-01 | task | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/sonner-duplicate-toast-audit.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/subscription-crud-validation-test.md` | docs | 2026-12-01 | ?? | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
@@ -602,9 +601,9 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `docs/plans/2026/11/28/custom-page-beacons-appearance-plan.md` | docs | 2026-11-29 | 137d2ce | code | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `docs/plans/2026/11/29/portal-public-pages-bugfix-plan.md` | docs | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/rules/backend.md` | docs | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/rules/common.md` | docs | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/rules/frontend.md` | docs | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/rules/git.md` | docs | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/rules/common.md` | docs | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `docs/rules/frontend.md` | docs | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `docs/rules/git.md` | docs | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `frontend/.env.example` | frontend/config | 2026-11-29 | f5bd49e | code, security | Thêm Google Tag Manager vào AppAnalytics |
 | `frontend/next.config.ts` | frontend/config | 2026-12-01 | commit-push | code, security | Chuẩn bị commit/push; bổ sung docstring/JSDoc, kiểm cấu trúc 45 file đạt; 1663 test BE và 1092 test FE đạt, chưa audit toàn hệ thống. |
 | `frontend/public/icons/telegram.svg` | frontend/config | 2026-11-30 | 9d5ffe6 | code | Dùng favicon Telegram chính thức lưu local như Google/GitHub. |
@@ -1079,13 +1078,13 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `frontend/tests/unit/utilities-demo-routes.test.ts` | frontend/tests | 2026-12-01 | commit-push | code, security | Chuẩn bị commit/push; bổ sung docstring/JSDoc, kiểm cấu trúc 45 file đạt; 1663 test BE và 1092 test FE đạt, chưa audit toàn hệ thống. |
 | `frontend/tests/unit/vault-form-state.test.ts` | frontend/tests | 2026-11-30 | e3237f3 | code, security | Két sắt dùng phân loại DB, sửa lỗi FK, tối ưu form; 9 BE/574 FE đạt với postgres, Mypy bị import cũ chặn. |
 | `frontend/tests/unit/workspace-option-db.test.ts` | frontend/tests | 2026-11-30 | e3237f3 | code, security | Danh mục thiết bị chỉ dùng DB, giữ nháp và tối ưu form; FE/CRUD đã kiểm, pytest bị chặn xác thực PostgreSQL local. |
-| `prompt.md` | rules-skills | 2026-12-01 | M | code | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `scripts/audit_tracker.py` | scripts-ci | 2026-12-01 | M | code, security | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `prompt.md` | rules-skills | 2026-12-01 | M | code | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `scripts/audit_tracker.py` | scripts-ci | 2026-12-01 | M | code, security | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `scripts/check-code-docs.py` | scripts-ci | 2026-12-01 | M | code, security | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `scripts/check-workflow-skills.py` | scripts-ci | 2026-12-01 | M | code, security | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `scripts/tests/test_audit_tracker.py` | scripts-ci | 2026-12-01 | ?? | code, security | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `scripts/check-workflow-skills.py` | scripts-ci | 2026-12-01 | M | code, security | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `scripts/tests/test_audit_tracker.py` | scripts-ci | 2026-12-01 | M | code, security | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `scripts/tests/test_check_code_docs.py` | scripts-ci | 2026-12-01 | M | code, security | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `scripts/tests/test_check_workflow_skills.py` | scripts-ci | 2026-12-01 | ?? | code, security | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `scripts/tests/test_check_workflow_skills.py` | scripts-ci | 2026-12-01 | M | code, security | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 <!-- AUDIT_QUEUE:END -->
 
 ## 3. Nhật ký các đợt rà soát
@@ -4522,40 +4521,40 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | File | Loại | Thay đổi gần nhất | Thay đổi bởi / Commit | Code | Security | i18n | Permission | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `.github/workflows/ci.yml` | workflow | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | PENDING (cũ: 2026-11-28) | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
-| `scripts/audit_tracker.py` | script | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `scripts/audit_tracker.py` | script | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | PENDING (cũ: 2026-11-27) | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `scripts/build_brand_assets.py` | script | 2026-11-20 | 3bfdedf | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `scripts/check-all.ps1` | script | 2026-11-24 | eb32524 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `scripts/check-all.sh` | script | 2026-11-24 | eb32524 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `scripts/check-code-docs.py` | script | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | PENDING | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `scripts/check-workflow-skills.py` | script | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | PENDING (cũ: 2026-11-27) | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `scripts/check-workflow-skills.py` | script | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | PENDING (cũ: 2026-11-27) | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `scripts/dev.bat` | script | 2026-11-26 | 507f42d | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `scripts/dev_runner.py` | script | 2026-11-26 | 507f42d | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `scripts/free-port.ps1` | script | 2026-11-26 | 507f42d | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `scripts/sync-ai-rules.py` | script | 2026-11-24 | eb32524 | 2026-11-27 | 2026-11-27 | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `scripts/tests/test_audit_tracker.py` | test | 2026-12-01 | ?? | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `scripts/tests/test_audit_tracker.py` | test | 2026-12-01 | M | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `scripts/tests/test_check_code_docs.py` | test | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | PENDING | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `scripts/tests/test_check_workflow_skills.py` | test | 2026-12-01 | ?? | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `scripts/tests/test_check_workflow_skills.py` | test | 2026-12-01 | M | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 
-### Rules, Skills & Prompts (`.agents/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md`) (399 file)
+### Rules, Skills & Prompts (`.agents/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md`) (397 file)
 
 | File | Loại | Thay đổi gần nhất | Thay đổi bởi / Commit | Code | Security | i18n | Permission | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `.agents/rules/00-core.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/01-workflow.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/00-core.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/rules/01-workflow.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/rules/10-backend.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/11-tests.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/11-tests.md` | rule | 2026-11-24 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.agents/rules/20-frontend.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/21-frontend-ui.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/30-env-secrets.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/40-docs-and-rules.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/50-notifications.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/51-permissions.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/52-free-tier-infra.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/53-attachments.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/54-security-review.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/55-performance-review.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/90-done-checklist.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/rules/91-rule-audit.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/21-frontend-ui.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/rules/30-env-secrets.md` | rule | 2026-11-26 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/40-docs-and-rules.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/rules/50-notifications.md` | rule | 2026-11-30 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/51-permissions.md` | rule | 2026-11-29 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/52-free-tier-infra.md` | rule | 2026-11-24 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/53-attachments.md` | rule | 2026-11-24 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/54-security-review.md` | rule | 2026-11-24 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/55-performance-review.md` | rule | 2026-11-24 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/rules/90-done-checklist.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/rules/91-rule-audit.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/django-perf-review/LICENSE` | skill | 2026-11-24 | eb32524 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `.agents/skills/django-perf-review/SKILL.md` | skill | 2026-11-24 | eb32524 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `.agents/skills/graphify/.graphify_version` | skill | 2026-11-14 | 7513476 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -4677,47 +4676,45 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `.agents/skills/sepay/references/testing-go-live.md` | skill | 2026-11-21 | 4771ba5 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `.agents/skills/sepay/references/vietqr.md` | skill | 2026-11-21 | 4771ba5 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `.agents/skills/sepay/references/webhook.md` | skill | 2026-11-21 | 4771ba5 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `.agents/skills/tnx-commit-demo/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.agents/skills/tnx-commit-push/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.agents/skills/tnx-commit-push/references/ci-matrix.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-create-plan/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-create-plan/references/plan-template.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-create-plan/references/planning-checklist.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-create-plan/SKILL.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-create-plan/references/plan-template.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-create-plan/references/planning-checklist.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-db-migration/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-fix/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-fix/references/regression-matrix.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-i18n-audit-git-diff/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-fix/SKILL.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-fix/references/regression-matrix.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-i18n-audit-global/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-i18n-audit-global/references/review-workflow.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-i18n-audit-global/references/review-workflow.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-i18n-audit-global/scripts/scan_hardcoded_vi.py` | skill | 2026-12-01 | task | PENDING | PENDING | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-permission-audit-git-diff/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-i18n-audit/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-permission-audit-global/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-permission-audit-global/references/review-workflow.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-refactor/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-refactor/references/refactor-checklist.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-code-git-diff/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-permission-audit-global/references/review-workflow.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-permission-audit/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-refactor/SKILL.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-refactor/references/refactor-checklist.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-review-code-global/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.agents/skills/tnx-review-code-global/references/documentation-dry-checklist.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-code-global/references/review-matrix.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-code-global/references/review-workflow.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-plan-git-diff/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-plan-global/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-plan-global/references/review-plan-matrix.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-plan-global/references/review-workflow.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-security-git-diff/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-review-code-global/references/review-matrix.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-code-global/references/review-workflow.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-code/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-plan/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-plan/references/review-plan-matrix.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-plan/references/review-workflow.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-review-security-global/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-security-global/references/attack-playbook.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-security-global/references/report-template.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-security-global/references/review-workflow.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-ui-git-diff/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-review-security-global/references/attack-playbook.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-security-global/references/report-template.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-security-global/references/review-workflow.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-review-security/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-review-ui-global/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-review-ui-global/references/review-workflow.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-review-ui-global/references/review-workflow.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-review-ui-global/references/ui-inventory.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-start-task/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-start-task/references/acceptance-matrix.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-test/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-review-ui/SKILL.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-start-task/SKILL.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-start-task/references/acceptance-matrix.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `.agents/skills/tnx-test/SKILL.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-test/references/monkey-testing.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `.agents/skills/tnx-test/references/test-patterns.md` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `.agents/skills/tnx-test/references/test-patterns.md` | skill | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `.agents/skills/tnx-test/scripts/monkey-explore.mjs` | skill | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `.agents/skills/ui-ux/SKILL.md` | skill | 2026-11-24 | eb32524 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `.agents/skills/ui-ux/VERSION` | skill | 2026-11-14 | 7513476 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -4932,19 +4929,19 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `.vscode/extensions.json` | config | 2026-11-14 | fb23efa | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `.vscode/settings.json` | config | 2026-11-19 | 79be1f9 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `.vscode/sftp.json` | config | 2026-11-22 | 1b3e870 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
-| `AGENTS.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `CLAUDE.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `AGENTS.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `CLAUDE.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `DESIGN.md` | config | 2026-11-21 | 4771ba5 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `README.md` | config | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Rà soát cuối review-code, i18n-audit, permission-audit, review-security ngày 2026-11-28 |
 | `SYSTEM_CONTEXT.md` | rule | 2026-11-29 | a020a29 | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Đã rà soát đủ 4 trục (2026-11-27) |
-| `prompt.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `prompt.md` | rule | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `skills-lock.json` | config | 2026-11-24 | eb32524 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 
-### Tài liệu hệ thống (`docs/`) (91 file)
+### Tài liệu hệ thống (`docs/`) (92 file)
 
 | File | Loại | Thay đổi gần nhất | Thay đổi bởi / Commit | Code | Security | i18n | Permission | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `docs/README.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/README.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `docs/architecture/architecture.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/architecture/authentication.md` | doc | 2026-11-27 | fc06142 | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
 | `docs/architecture/authorization.md` | doc | 2026-11-22 | be17cfe | 2026-11-27 | N/A | N/A | N/A | PASS | Đã rà soát đủ 4 trục (2026-11-27) |
@@ -4958,7 +4955,7 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `docs/audit/2026-11-22-login-performance.md` | doc | 2026-12-01 | ?? | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/2026-11-22-rule-audit.md` | doc | 2026-12-01 | ?? | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/2026-12-01-affiliate-preview-code-review.md` | doc | 2026-12-01 | ?? | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/audit/README.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/audit/README.md` | doc | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `docs/audit/affiliate-page-ui-verification.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/asset-shortcuts-ui-test.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/calendar-and-inline-lookups-fix-2026-11-29.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
@@ -4975,10 +4972,11 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `docs/audit/portfolio-ui-verification.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/profile-notification-groups-test.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/reminder-crud-notifications-test.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/audit/review-template.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/audit/review-template.md` | doc | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `docs/audit/security-verification.md` | doc | 2026-12-01 | ?? | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/settings-telegram-profile-test.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/shared-lookups-permissions-and-focus.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/audit/skills/git-diff/2026-12-01-simplify-skill-names.md` | doc | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 | `docs/audit/skills/global/2026-12-01-review-skills.md` | doc | 2026-12-01 | task | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/sonner-duplicate-toast-audit.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/audit/subscription-crud-validation-test.md` | doc | 2026-12-01 | ?? | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
@@ -5032,8 +5030,8 @@ Hiện có **1023** file cần rà soát lại (đã sửa sau lần kiểm gầ
 | `docs/plans/2026/11/28/custom-page-beacons-appearance-plan.md` | doc | 2026-11-29 | 137d2ce | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Đạt chuẩn sau tổng kiểm 4 trục (2026-11-28) |
 | `docs/plans/2026/11/29/portal-public-pages-bugfix-plan.md` | doc | 2026-12-01 | M | PENDING | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
 | `docs/rules/backend.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-11-28) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/rules/common.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/rules/frontend.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
-| `docs/rules/git.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Chuẩn hóa review global/git-diff, lưu docs/audit, rà 20 skill và kiểm đầy đủ cổng CI trước commit/push. |
+| `docs/rules/common.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `docs/rules/frontend.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-12-01) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
+| `docs/rules/git.md` | doc | 2026-12-01 | M | PENDING (cũ: 2026-11-27) | N/A | N/A | N/A | NEEDS_CHECK | Bỏ commit-demo, review mặc định không hậu tố, gộp review plan đủ case; kiểm 18 skill và các cổng CI. |
 
 <!-- AUDIT_TABLES:END -->

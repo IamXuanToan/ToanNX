@@ -802,8 +802,8 @@ def default_log_block(today: str) -> str:
         f"### Đợt rà soát toàn repo — {today}\n\n"
         "- **Phạm vi**: Toàn bộ Backend (`backend/app`, `backend/config`), Frontend (`frontend/src`, "
         "`frontend/tests`), Scripts/CI (`scripts/`, `.github/`) và Tài liệu/Rules (`docs/`, `.agents/`).\n"
-        "- **Trục kiểm tra**: `/tnx-review-code-git-diff` · `/tnx-review-security-git-diff` · "
-        "`/tnx-i18n-audit-git-diff` · `/tnx-permission-audit-git-diff`.\n"
+        "- **Trục kiểm tra**: `/tnx-review-code` · `/tnx-review-security` · "
+        "`/tnx-i18n-audit` · `/tnx-permission-audit`.\n"
         "- **Ghi chú**: Khởi tạo sổ theo dõi tập trung; các chỉnh sửa kế tiếp cập nhật qua "
         "`uv run --no-project python scripts/audit_tracker.py`."
     )
@@ -948,7 +948,8 @@ def render_tracker(records: dict[str, AuditRecord], log_block: str | None = None
             ),
             "     ```",
             (
-                "2. **Khi chạy skill rà soát**: chọn biến thể `*-global` hoặc `*-git-diff` "
+                "2. **Khi chạy skill rà soát**: dùng tên gốc cho Git diff "
+                "hoặc thêm `-global` cho toàn hệ thống "
                 "theo docs/audit/README.md; mọi lượt lưu báo cáo docs/audit:"
             ),
             (

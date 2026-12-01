@@ -1,6 +1,6 @@
 ---
 name: tnx-fix
-description: "Điều tra và sửa lỗi đã có trong repo ToanNX: bug, regression, test fail, hành vi sai hoặc UI hỏng. Tự chọn khi câu chat yêu cầu sửa lỗi, fix bug, khắc phục regression hoặc làm test đang fail chạy đúng. Không dùng cho chỉnh UI theo gu, tính năng mới hay review tổng cuối; dùng tnx-start-task hoặc tnx-review-code-git-diff tương ứng."
+description: "Điều tra và sửa lỗi đã có trong repo ToanNX: bug, regression, test fail, hành vi sai hoặc UI hỏng. Tự chọn khi câu chat yêu cầu sửa lỗi, fix bug, khắc phục regression hoặc làm test đang fail chạy đúng. Không dùng cho chỉnh UI theo gu, tính năng mới hay review tổng cuối; dùng tnx-start-task hoặc tnx-review-code tương ứng."
 ---
 
 # Sửa lỗi đến khi kiểm được
@@ -51,12 +51,12 @@ Trước bàn giao, kiểm docstring Google-style/JSDoc theo signature của m�
 
 Chạy test tái hiện trước/sau khi có thể, rồi lint/typecheck/test đúng file liên quan. Backend dùng DB PostgreSQL local và `--reuse-db`; không chạy toàn bộ suite khi chưa được yêu cầu. UI thay đổi thì dùng trình duyệt thật kiểm tương tác, loading/error/empty, responsive, console và Network khi môi trường sẵn có. Cập nhật `docs/modules/`, `docs/features/`, API types, `.env.example`, `docs/common-catalog.md` nếu contract tương ứng đổi. **Nếu sửa tính năng, model, trường dữ liệu Client Portal hoặc hành vi AI tool, bắt buộc cập nhật luôn tài liệu RAG `backend/app/workspace/knowledge/client_portal/*.md`, schema/tool AI tương ứng và chạy `uv run manage.py sync_assistant_knowledge`.** Ghi nhận mọi file vừa sửa/thêm test vào `docs/audit/code-audit-tracker.md` bằng `uv run --no-project python scripts/audit_tracker.py mark-changed --files <files...> --source fix --note "<tóm tắt lỗi>"` để các lượt rà sau nắm chính xác phần thay đổi. Nếu trong hội thoại người dùng nêu rule hoặc quy chuẩn mới chưa có trong `docs/rules/`, tự động cập nhật đồng bộ ngay vào `docs/rules/`, `.agents/rules/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md` (kèm test quy ước nếu kiểm được) và chạy `python scripts/sync-ai-rules.py` (`--check`) trong cùng lượt làm việc.
 
-Trước khi kết thúc, tự chạy `.agents/rules/90-done-checklist.md`. Báo nguyên nhân gốc, cách sửa, bằng chứng kiểm lại, giới hạn chưa kiểm. Không tự stage/commit/push và không tự gợi ý nội dung commit trừ khi người dùng yêu cầu (`tnx-commit-demo` / `tnx-commit-push`).
+Trước khi kết thúc, tự chạy `.agents/rules/90-done-checklist.md`. Báo nguyên nhân gốc, cách sửa, bằng chứng kiểm lại, giới hạn chưa kiểm. Không tự stage/commit/push và không tự gợi ý nội dung commit trừ khi người dùng yêu cầu (soạn commit khi được yêu cầu / `tnx-commit-push`).
 
 ### Hồi quy shortcode/danh mục
 
-Khi phạm vi có shortcode/danh mục, áp đủ checklist tại `docs/rules/frontend.md` mục **Rà soát shortcode và danh mục khi reviewcode** cho các caller liên quan: DB/seed/FK, CRUD inline, quyền, validate, focus/nháp, race/cache, Sonner và control chung. Lưu/reload xác nhận DB thật; không coi enum được ghép ở FE là bản ghi. Không tự mở rộng fix/test thành audit toàn repo; riêng `tnx-review-code-git-diff` luôn inventory toàn bộ shortcode/danh mục dùng chung theo rule đó.
+Khi phạm vi có shortcode/danh mục, áp đủ checklist tại `docs/rules/frontend.md` mục **Rà soát shortcode và danh mục khi reviewcode** cho các caller liên quan: DB/seed/FK, CRUD inline, quyền, validate, focus/nháp, race/cache, Sonner và control chung. Lưu/reload xác nhận DB thật; không coi enum được ghép ở FE là bản ghi. Không tự mở rộng fix/test thành audit toàn repo; riêng `tnx-review-code` luôn inventory toàn bộ shortcode/danh mục dùng chung theo rule đó.
 
 Trước khi kiểm shortcut, đối chiếu giới hạn 2–3 trường cơ bản tại `docs/rules/frontend.md`: tài nguyên nhiều cấu hình phải dùng trang riêng, không ẩn bớt trường để ép vào popup. `Platform` trên form Thu nhập chỉ là search select, không có shortcut CRUD.
 
-Khi người dùng yêu cầu đi từng màn hình/tab kiểm UI, dùng workflow riêng [tnx-review-ui-git-diff](../tnx-review-ui-git-diff/SKILL.md): mặc định theo code Git diff và caller/common, không có code thay đổi thì kiểm toàn hệ thống. Nếu đang thực hiện task này và chỉ cần xác minh UI liên quan, áp checklist màn/tab tại `docs/rules/frontend.md` trong phạm vi task; không tự mở rộng thành audit toàn hệ thống.
+Khi người dùng yêu cầu đi từng màn hình/tab kiểm UI, dùng workflow riêng [tnx-review-ui](../tnx-review-ui/SKILL.md): mặc định theo code Git diff và caller/common, không có code thay đổi thì kiểm toàn hệ thống. Nếu đang thực hiện task này và chỉ cần xác minh UI liên quan, áp checklist màn/tab tại `docs/rules/frontend.md` trong phạm vi task; không tự mở rộng thành audit toàn hệ thống.

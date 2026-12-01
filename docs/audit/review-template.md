@@ -1,4 +1,6 @@
-# Review — tên trục / global hoặc git-diff
+# Review — tên trục / phạm vi
+
+Review plan ghi plan mục tiêu và ma trận case đầy đủ, không phân loại Git/global. Các trục khác ghi phạm vi git-diff hoặc global theo workflow được gọi.
 
 ## Phạm vi và chuẩn bị
 

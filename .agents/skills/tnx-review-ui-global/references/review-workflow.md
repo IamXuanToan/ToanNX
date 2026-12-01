@@ -4,7 +4,7 @@
 
 # Rà giao diện từng màn hình và từng tab
 
-Gọi `$tnx-review-ui-git-diff` trong Codex hoặc `/tnx-review-ui-git-diff` trong Claude Code. Đây là workflow kiểm UI thật có sửa lỗi xác nhận được. Khi chỉ được yêu cầu tạo/cập nhật skill này thì không bắt đầu audit ứng dụng.
+Gọi `$tnx-review-ui` trong Codex hoặc `/tnx-review-ui` trong Claude Code. Đây là workflow kiểm UI thật có sửa lỗi xác nhận được. Khi chỉ được yêu cầu tạo/cập nhật skill này thì không bắt đầu audit ứng dụng.
 
 ## 1. Nạp ngữ cảnh và inventory
 

@@ -57,14 +57,14 @@ class TestWorkflowSkills(unittest.TestCase):
         """Đổi thư mục mà sót name hoặc bản Claude đều phải được phát hiện."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for base, name in ((".agents", "commit-demo"), (".claude", "tnx-commit-demo")):
-                skill = root / base / "skills/tnx-commit-demo/SKILL.md"
+            for base, name in ((".agents", "commit-push"), (".claude", "tnx-commit-push")):
+                skill = root / base / "skills/tnx-commit-push/SKILL.md"
                 skill.parent.mkdir(parents=True)
                 skill.write_text(
                     f'---\nname: {name}\ndescription: "Mô tả."\n---\nNội dung.\n', encoding="utf-8"
                 )
             with patch.object(MODULE, "ROOT", root):
-                errors = MODULE.check_skill("tnx-commit-demo")
+                errors = MODULE.check_skill("tnx-commit-push")
             self.assertTrue(any("name" in error for error in errors))
             self.assertTrue(any("Claude" in error for error in errors))
 
@@ -86,6 +86,51 @@ class TestWorkflowSkills(unittest.TestCase):
                 errors = MODULE.check_skill("tnx-review-ui-global")
             self.assertEqual(len(errors), 1)
             self.assertIn("review-scope", errors[0])
+
+    def test_rejects_retired_skill_names(self) -> None:
+        """Skill đã bỏ hoặc hậu tố cũ không được tái xuất hiện như entrypoint hợp lệ."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            retired = (
+                "tnx-commit-demo",
+                "tnx-review-ui-git-diff",
+                "tnx-review-plan-global",
+                "tnx-review-plan-git-diff",
+            )
+            for name in retired:
+                skill = root / ".agents/skills" / name / "SKILL.md"
+                skill.parent.mkdir(parents=True)
+                skill.write_text("placeholder", encoding="utf-8")
+            with patch.object(MODULE, "ROOT", root):
+                errors = MODULE.check_skill_namespaces()
+            self.assertEqual(len(errors), len(retired))
+            for name in retired:
+                self.assertTrue(any(name in error for error in errors))
+
+    def test_plan_requires_full_plan_scope(self) -> None:
+        """Review plan dùng scope riêng, không chấp nhận global hoặc Git diff."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for scope in ("plan", "global", "git-diff"):
+                with self.subTest(scope=scope):
+                    for base in (".agents", ".claude"):
+                        path = root / base / "skills/tnx-review-plan"
+                        (path / "references").mkdir(parents=True, exist_ok=True)
+                        for resource in ("review-workflow.md", "review-plan-matrix.md"):
+                            (path / "references" / resource).write_text("Case kiểm.", encoding="utf-8")
+                        (path / "SKILL.md").write_text(
+                            '---\nname: tnx-review-plan\ndescription: "Review plan."\nmetadata:\n'
+                            f"  review-axis: plan\n  review-scope: {scope}\n---\n"
+                            "references/review-workflow.md references/review-plan-matrix.md\n",
+                            encoding="utf-8",
+                        )
+                    with patch.object(MODULE, "ROOT", root):
+                        errors = MODULE.check_skill("tnx-review-plan")
+                    if scope == "plan":
+                        self.assertEqual(errors, [])
+                    else:
+                        self.assertEqual(len(errors), 1)
+                        self.assertIn("review-scope", errors[0])
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ description: Quy trình làm một việc trong repo và bảng "đổi gì thì
 
 Skill do repo tự tạo dùng tiền tố `tnx-` ở cả tên thư mục, frontmatter và lệnh gọi. Skill chuyên môn bên ngoài giữ tên gốc; quy tắc tạo/đổi skill ở `docs/rules/common.md` §4.
 
-Có thể gọi trực tiếp `/tnx-start-task`, `/tnx-fix`, `/tnx-review-code-git-diff` trong Claude Code hoặc `$tnx-start-task`, `$tnx-fix`, `$tnx-review-code-git-diff`
+Có thể gọi trực tiếp `/tnx-start-task`, `/tnx-fix`, `/tnx-review-code` trong Claude Code hoặc `$tnx-start-task`, `$tnx-fix`, `$tnx-review-code`
 trong Codex mà không dán `prompt.md`; skill lấy ngữ cảnh task hiện hành và tự đọc rule, docs, source. Chat thường vẫn
 chọn workflow theo bảng bên dưới. Nếu gọi `tnx-start-task`/`tnx-fix` trong phiên mới mà không có mục tiêu/triệu chứng, hỏi
 thông tin tối thiểu cần thiết và tiếp tục khảo sát phần độc lập.
@@ -24,26 +24,25 @@ thông tin tối thiểu cần thiết và tiếp tục khảo sát phần độ
 - Review lấy phạm vi từ tên global/git-diff; tracker NEEDS_CHECK/PASS chỉ là lịch sử. Không có diff thì bản git-diff lưu báo cáo sạch và dừng.
 7. Báo cáo: đã đổi gì (BE/FE/tài liệu), common dùng lại/thêm, vi phạm đã sửa, lệnh kiểm tra + kết quả, phần chưa
    kiểm và lý do, việc còn tồn. **Không tự thao tác Git và không tự gợi ý nội dung commit** khi chưa được yêu cầu;
-   chỉ soạn khối `text` commit khi người dùng yêu cầu (`tnx-commit-demo`) hoặc thực hiện commit và push khi người dùng gọi
+   chỉ soạn khối `text` commit khi người dùng yêu cầu hoặc thực hiện commit và push khi người dùng gọi
    (`tnx-commit-push`), và tuyệt đối không thêm `Co-Authored-By:` hay nguồn AI bên ngoài.
 
 ## Chọn skill đúng việc
 
 | Việc | Skill |
 | --- | --- |
-| Review UI từng màn/tab | `tnx-review-ui-global` / `tnx-review-ui-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review UI từng màn/tab | `tnx-review-ui-global` / `tnx-review-ui`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
 | Lên kế hoạch, viết đặc tả kỹ thuật và lưu vào `docs/plans/<YYYY>/<MM>/<DD>/` | `tnx-create-plan`; đọc rule, `docs/` và source trước khi thiết kế |
-| Review Plan | `tnx-review-plan-global` / `tnx-review-plan-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review Plan | `tnx-review-plan`; đọc đầy đủ plan mục tiêu và kiểm hết case, không chia Git/global; lưu docs/audit/plan/ |
 | Bắt đầu và triển khai task/tính năng mới | `tnx-start-task`; đọc source, rule và `docs/` liên quan trước khi viết |
 | Sửa bug, regression, test fail hoặc hành vi sai | `tnx-fix`; tái hiện, tìm nguyên nhân gốc, sửa và kiểm hồi quy |
-| Review Code | `tnx-review-code-global` / `tnx-review-code-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review Code | `tnx-review-code-global` / `tnx-review-code`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
 | Tự tạo test FE/BE, chạy Playwright chụp ảnh sửa lỗi UI và monkey test | `tnx-test`; soi ảnh chụp, bóc bug bằng thao tác hỗn loạn, sửa và khóa regression test |
 | Tái cấu trúc code BE/FE sạch mà giữ nguyên contract | `tnx-refactor`; tách lớp, một đơn vị/file, tái sử dụng `docs/common-catalog.md` |
-| Review Bảo mật | `tnx-review-security-global` / `tnx-review-security-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
-| Review i18n | `tnx-i18n-audit-global` / `tnx-i18n-audit-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
-| Review Phân quyền | `tnx-permission-audit-global` / `tnx-permission-audit-git-diff`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review Bảo mật | `tnx-review-security-global` / `tnx-review-security`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review i18n | `tnx-i18n-audit-global` / `tnx-i18n-audit`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review Phân quyền | `tnx-permission-audit-global` / `tnx-permission-audit`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
 | Thiết kế model và Django migration an toàn cho PostgreSQL/Neon | `tnx-db-migration`; kiểm `UniqueConstraint` xóa mềm, index, `sqlmigrate` và migrate local |
-| Soạn gợi ý nội dung commit chuẩn để dán vào VS Code | `tnx-commit-demo`; chỉ chạy khi được yêu cầu, không stage/commit/push và không thêm `Co-Authored-By:` |
 | Kiểm tra, tái lập đủ cổng GitHub CI (BE/FE/api-types/rule-skill), stage, commit chuẩn và push lên remote | `tnx-commit-push`; chỉ chạy khi người dùng gọi rõ ràng (hoặc yêu cầu đảm bảo CI pass rồi push), tôn trọng git hook, không thêm `Co-Authored-By:` |
 | Hỏi về cấu trúc, quan hệ file/symbol hoặc nội dung codebase | `graphify`; query graph hiện có trước khi đọc rộng, chỉ update theo điều kiện của `AGENTS.md` |
 | Tích hợp/tra dữ liệu SePay, chuyển khoản, VietQR, webhook thanh toán, hóa đơn | `sepay`; đọc trước khi gọi công cụ SePay |
@@ -56,8 +55,8 @@ thông tin tối thiểu cần thiết và tiếp tục khảo sát phần độ
 | Mở UI thật, chụp và kiểm tương tác | `playwright-cli` |
 | Thiết kế UI / rà UX | `ui-ux` / `web-design-guidelines` theo giai đoạn |
 
-`tnx-start-task`, `tnx-fix`, `tnx-review-code-git-diff`, `tnx-review-ui-git-diff` là workflow; skill chuyên môn chỉ nạp thêm khi phần việc cần. Chỉ chọn một
-workflow chính theo mục đích câu chat; `tnx-review-code-git-diff` chạy khi người dùng yêu cầu rà cuối, không mặc định sau mỗi
+`tnx-start-task`, `tnx-fix`, `tnx-review-code`, `tnx-review-ui` là workflow; skill chuyên môn chỉ nạp thêm khi phần việc cần. Chỉ chọn một
+workflow chính theo mục đích câu chat; `tnx-review-code` chạy khi người dùng yêu cầu rà cuối, không mặc định sau mỗi
 task. Nếu skill phù hợp chưa có trong project, cài vào `.agents/skills/` và `.claude/skills/` trước khi dùng,
 kiểm tên, frontmatter và trigger; không tự thêm dependency của ứng dụng. `docs/rules/` quyết định kiến trúc,
 phạm vi test và quyền thao tác.
@@ -97,6 +96,6 @@ Không chạy toàn bộ E2E khi chưa được yêu cầu; nếu môi trường
 
 ## Chuẩn phạm vi review và kho audit
 
-Mọi review nội bộ tách tên `*-global` và `*-git-diff` (code, UI, security, i18n, permission, plan). Global kiểm toàn bộ inventory của trục, kể cả PASS/ngoài diff; git-diff lấy staged/unstaged/untracked/rename/delete và caller/common/API ảnh hưởng. Git-diff sạch phải lưu Không có thay đổi và dừng, không tự chuyển global. Chat không nêu mode dùng git-diff; yêu cầu toàn hệ thống dùng global; giới hạn người dùng luôn được ghi rõ.
+Review code/UI/security/i18n/permission dùng tên gốc `tnx-*` để kiểm Git diff và hậu tố `-global` để kiểm toàn hệ thống. Không có hậu tố `-git-diff`. Review plan chỉ có `tnx-review-plan`: kiểm đủ case của plan được giao, không phân loại Git/global và không tự mở rộng sang mọi plan. Git diff sạch ở review mặc định phải lưu Không có thay đổi và dừng; không tự chuyển global. Phạm vi người dùng chỉ định được ưu tiên.
 
 Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.

@@ -14,20 +14,20 @@ REVIEW_BASES = {
     "tnx-review-security": "security",
     "tnx-i18n-audit": "i18n",
     "tnx-permission-audit": "permission",
-    "tnx-review-plan": "plan",
 }
 REVIEW_SCOPES = ("global", "git-diff")
-NAMES = (
-    "tnx-start-task",
-    "tnx-fix",
-    *(f"{base}-{scope}" for base in REVIEW_BASES for scope in REVIEW_SCOPES),
-)
+REVIEW_CONTRACTS = {
+    (f"{base}-global" if scope == "global" else base): (axis, scope)
+    for base, axis in REVIEW_BASES.items()
+    for scope in REVIEW_SCOPES
+}
+REVIEW_CONTRACTS["tnx-review-plan"] = ("plan", "plan")
+NAMES = ("tnx-start-task", "tnx-fix", *REVIEW_CONTRACTS)
 PROJECT_SKILLS = (
     "tnx-create-plan",
     "tnx-test",
     "tnx-refactor",
     "tnx-db-migration",
-    "tnx-commit-demo",
     "tnx-commit-push",
 )
 REFERENCES: dict[str, tuple[str, ...]] = {
@@ -40,7 +40,8 @@ REFERENCES: dict[str, tuple[str, ...]] = {
 }
 for _review_base in REVIEW_BASES:
     REFERENCES[f"{_review_base}-global"] = ("references/review-workflow.md",)
-    REFERENCES[f"{_review_base}-git-diff"] = (f"../{_review_base}-global/references/review-workflow.md",)
+    REFERENCES[_review_base] = (f"../{_review_base}-global/references/review-workflow.md",)
+REFERENCES["tnx-review-plan"] = ("references/review-workflow.md", "references/review-plan-matrix.md")
 SPECIALISTS = (
     "ui-ux",
     "web-design-guidelines",
@@ -132,13 +133,12 @@ def check_skill(name: str) -> list[str]:
     if not match:
         return [*errors, f"{name}: thiếu frontmatter YAML"]
     header = match.group("header")
-    for base, axis in REVIEW_BASES.items():
-        for scope in REVIEW_SCOPES:
-            if name == f"{base}-{scope}":
-                if not re.search(rf"(?m)^  review-scope: {re.escape(scope)}$", header):
-                    errors.append(f"{name}: review-scope không khớp biến thể")
-                if not re.search(rf"(?m)^  review-axis: {re.escape(axis)}$", header):
-                    errors.append(f"{name}: review-axis không khớp registry")
+    if name in REVIEW_CONTRACTS:
+        axis, scope = REVIEW_CONTRACTS[name]
+        if not re.search(rf"(?m)^  review-scope: {re.escape(scope)}$", header):
+            errors.append(f"{name}: review-scope không khớp biến thể")
+        if not re.search(rf"(?m)^  review-axis: {re.escape(axis)}$", header):
+            errors.append(f"{name}: review-axis không khớp registry")
     metadata = dict(re.findall(r"(?m)^(name|description):\s*(.+)$", header))
     if metadata.get("name") != name:
         errors.append(f"{name}: trường name không khớp tên thư mục")

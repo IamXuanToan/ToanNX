@@ -1,6 +1,7 @@
 """Kiểm đường dẫn kho audit và loại file đã xóa khỏi inventory tracker."""
 
 import importlib.util
+import re
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,14 @@ SPEC.loader.exec_module(MODULE)
 
 class TestAuditTracker(unittest.TestCase):
     """Khóa hồi quy việc chuyển docs/reports sang docs/audit."""
+
+    def test_generated_log_uses_current_review_commands(self) -> None:
+        """Lệnh trong nhật ký mẫu phải dùng các tên review không hậu tố đã đăng ký."""
+        content = MODULE.default_log_block("2026-12-01")
+        commands = re.findall(r"`/(tnx-[a-z0-9-]+)`", content)
+        self.assertEqual(
+            commands, ["tnx-review-code", "tnx-review-security", "tnx-i18n-audit", "tnx-permission-audit"]
+        )
 
     def test_default_tracker_uses_audit_directory(self) -> None:
         """Đường dẫn mặc định và danh sách loại trừ cùng trỏ kho audit mới."""

@@ -1,6 +1,6 @@
 ---
 name: tnx-start-task
-description: "Bắt đầu và triển khai một task mới trong repo ToanNX: thêm tính năng, module, API, màn hình hoặc luồng nghiệp vụ. Tự chọn khi người dùng giao việc xây mới bằng chat thường. Không dùng cho yêu cầu chỉ sửa lỗi đã có hoặc review cuối; các việc đó dùng tnx-fix hoặc tnx-review-code-git-diff."
+description: "Bắt đầu và triển khai một task mới trong repo ToanNX: thêm tính năng, module, API, màn hình hoặc luồng nghiệp vụ. Tự chọn khi người dùng giao việc xây mới bằng chat thường. Không dùng cho yêu cầu chỉ sửa lỗi đã có hoặc review cuối; các việc đó dùng tnx-fix hoặc tnx-review-code."
 ---
 
 # Bắt đầu task mới
@@ -46,6 +46,6 @@ Chỉ nạp các skill có điều kiện đúng; không gọi tất cả theo t
 
 ## 3. Chốt task
 
-Ghi nhận toàn bộ file vừa thêm hoặc sửa vào `docs/audit/code-audit-tracker.md` qua `uv run --no-project python scripts/audit_tracker.py mark-changed --files <files...> --source tnx-start-task --note "<tóm tắt>"` để các lượt audit sau chỉ kiểm phần mới thay đổi. Kiểm từng file đã mở theo `.agents/rules/90-done-checklist.md`; sửa vi phạm thấy được. Chạy lint, typecheck và test **liên quan đến phần sửa**, backend chỉ dùng PostgreSQL local với `--reuse-db`; không chạy toàn bộ suite nếu chưa được yêu cầu. Với UI, kiểm giao diện thật và các trạng thái/viewport khi môi trường cho phép; nếu không kiểm được, ghi rõ. Báo đã làm gì, test/giới hạn và tài liệu đã cập nhật; không tự stage/commit/push và chỉ gợi ý nội dung commit (`tnx-commit-demo`) hoặc commit/push (`tnx-commit-push`) khi người dùng yêu cầu.
+Ghi nhận toàn bộ file vừa thêm hoặc sửa vào `docs/audit/code-audit-tracker.md` qua `uv run --no-project python scripts/audit_tracker.py mark-changed --files <files...> --source tnx-start-task --note "<tóm tắt>"` để các lượt audit sau chỉ kiểm phần mới thay đổi. Kiểm từng file đã mở theo `.agents/rules/90-done-checklist.md`; sửa vi phạm thấy được. Chạy lint, typecheck và test **liên quan đến phần sửa**, backend chỉ dùng PostgreSQL local với `--reuse-db`; không chạy toàn bộ suite nếu chưa được yêu cầu. Với UI, kiểm giao diện thật và các trạng thái/viewport khi môi trường cho phép; nếu không kiểm được, ghi rõ. Báo đã làm gì, test/giới hạn và tài liệu đã cập nhật; không tự stage/commit/push và chỉ gợi ý nội dung commit (khi được yêu cầu soạn commit) hoặc commit/push (`tnx-commit-push`) khi người dùng yêu cầu.
 
-Khi người dùng yêu cầu đi từng màn hình/tab kiểm UI, dùng workflow riêng [tnx-review-ui-git-diff](../tnx-review-ui-git-diff/SKILL.md): mặc định theo code Git diff và caller/common, không có code thay đổi thì kiểm toàn hệ thống. Nếu đang thực hiện task này và chỉ cần xác minh UI liên quan, áp checklist màn/tab tại `docs/rules/frontend.md` trong phạm vi task; không tự mở rộng thành audit toàn hệ thống.
+Khi người dùng yêu cầu đi từng màn hình/tab kiểm UI, dùng workflow riêng [tnx-review-ui](../tnx-review-ui/SKILL.md): mặc định theo code Git diff và caller/common, không có code thay đổi thì kiểm toàn hệ thống. Nếu đang thực hiện task này và chỉ cần xác minh UI liên quan, áp checklist màn/tab tại `docs/rules/frontend.md` trong phạm vi task; không tự mở rộng thành audit toàn hệ thống.

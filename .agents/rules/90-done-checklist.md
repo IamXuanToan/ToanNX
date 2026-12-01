@@ -58,17 +58,17 @@ kèm lý do. Bản đầy đủ: `prompt.md` mục 5.
       trạng thái, tương tác, console và network; nếu không thể chạy thì ghi rõ lý do.
 - [ ] Skill được chọn đúng việc: bảo mật khi được yêu cầu; `vitest` cho unit FE; `playwright-best-practices` cho
       spec E2E; `django-perf-review` cho rà Django; `web-perf` cho đo trang thật; không dùng skill để ghi đè rule repo.
-- [ ] Workflow chính đúng mục đích: `tnx-start-task` cho việc mới, `tnx-fix` cho lỗi, `tnx-review-code-git-diff` chỉ khi được yêu cầu
+- [ ] Workflow chính đúng mục đích: `tnx-start-task` cho việc mới, `tnx-fix` cho lỗi, `tnx-review-code` chỉ khi được yêu cầu
       rà cuối; mỗi skill đã đọc source và `docs/` liên quan, review cuối đã tự sửa lỗi xác nhận được và kiểm lại.
       Nếu sửa skill workflow, `python scripts/check-workflow-skills.py` đã đạt.
 - [ ] Trước việc đã đọc rule `always_on`, chọn rule `model_decision` theo nghĩa yêu cầu, nạp rule `glob` khi file khớp;
       skill cần dùng đã có ở cả `.agents/skills/` và `.claude/skills/` hoặc đã cài vào project.
 - [ ] Không tự thao tác Git và không tự gợi ý nội dung commit khi chưa được yêu cầu; nếu có soạn/tạo commit
-      (`tnx-commit-demo` / `tnx-commit-push`), nội dung đúng `docs/rules/git.md` và tuyệt đối không có `Co-Authored-By:` hay
+      (soạn commit khi được yêu cầu / `tnx-commit-push`), nội dung đúng `docs/rules/git.md` và tuyệt đối không có `Co-Authored-By:` hay
       nguồn AI bên ngoài.
 
 - [ ] Khi reviewcode: global inventory toàn bộ shortcode/danh mục, kể cả đã PASS; git-diff kiểm danh mục bị đổi và đủ caller/common bị tác động. Áp checklist docs/rules/frontend.md, ghi bằng chứng từng nơi; không lẫn phạm vi.
 
 - [ ] Shortcut chỉ áp dụng danh mục đơn giản 2–3 trường; tài nguyên nhiều cấu hình dùng trang riêng, không ẩn trường để ép thành popup. Ngoại lệ `PagePath` và `ClassificationRule` theo nền tảng giữ popup form đầy đủ, regex tester/quy tắc nháp khi có. Nền tảng Thu nhập không có nút `+` hoặc popup CRUD.
 
-- [ ] Khi dùng `tnx-review-ui-git-diff`: đúng phạm vi Git diff code (staged/unstaged/untracked) hoặc toàn hệ thống khi không có code thay đổi; inventory đủ màn/tab/tab lồng/biến thể, đã bấm và xem ảnh/console/network; báo từng hàng Đạt/Đã sửa/Chưa kiểm, không lấy tracker PASS hoặc kiểm tĩnh thay cho thao tác thật.
+- [ ] Khi dùng `tnx-review-ui`: đúng phạm vi Git diff code (staged/unstaged/untracked); không có thay đổi thì ghi báo cáo và dừng; toàn hệ thống chỉ dùng `tnx-review-ui-global`; inventory đủ màn/tab/tab lồng/biến thể, đã bấm và xem ảnh/console/network; báo từng hàng Đạt/Đã sửa/Chưa kiểm, không lấy tracker PASS hoặc kiểm tĩnh thay cho thao tác thật.

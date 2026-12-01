@@ -49,7 +49,7 @@ Tên file kebab-case tiếng Anh, nội dung tiếng Việt có dấu, câu ng�
 - **Tự động cập nhật khi có rule mới**: khi người dùng đặt quy chuẩn/ràng buộc mới chưa có trong `docs/rules/`, chủ động cập
   nhật ngay `docs/rules/`, `.agents/rules/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md` (và test quy ước nếu kiểm được), chạy
   `python scripts/sync-ai-rules.py --check` trong cùng lượt mà không cần nhắc lại.
-- Skill project ở `.agents/skills/<tên>/`; `tnx-start-task`, `tnx-fix`, `tnx-review-code-git-diff` là skill nội bộ liên kết sang
+- Skill project ở `.agents/skills/<tên>/`; `tnx-start-task`, `tnx-fix`, `tnx-review-code` là skill nội bộ liên kết sang
   `.claude/skills/<tên>/`. Skill ngoài cài bằng CLI có nguồn/commit trong `skills-lock.json`. Chỉ
   `.claude/skills/rule-*/` là đầu ra của script đồng bộ rule. Chạy `python scripts/check-workflow-skills.py`
   để kiểm metadata và bản Claude của ba skill workflow.
@@ -77,6 +77,6 @@ description: Một câu nói rule dùng khi nào (AI dựa vào đây để tự
 
 ## Chuẩn phạm vi review và kho audit
 
-Mọi review nội bộ tách tên `*-global` và `*-git-diff` (code, UI, security, i18n, permission, plan). Global kiểm toàn bộ inventory của trục, kể cả PASS/ngoài diff; git-diff lấy staged/unstaged/untracked/rename/delete và caller/common/API ảnh hưởng. Git-diff sạch phải lưu Không có thay đổi và dừng, không tự chuyển global. Chat không nêu mode dùng git-diff; yêu cầu toàn hệ thống dùng global; giới hạn người dùng luôn được ghi rõ.
+Review code/UI/security/i18n/permission dùng tên gốc `tnx-*` để kiểm Git diff và hậu tố `-global` để kiểm toàn hệ thống. Không có hậu tố `-git-diff`. Review plan chỉ có `tnx-review-plan`: kiểm đủ case của plan được giao, không phân loại Git/global và không tự mở rộng sang mọi plan. Git diff sạch ở review mặc định phải lưu Không có thay đổi và dừng; không tự chuyển global. Phạm vi người dùng chỉ định được ưu tiên.
 
-Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.
+Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` (plan dùng `docs/audit/plan/`, không chia mode) theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.
