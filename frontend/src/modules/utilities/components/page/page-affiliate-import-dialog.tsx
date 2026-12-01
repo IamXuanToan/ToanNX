@@ -22,6 +22,7 @@ import { Textarea } from "@/shares/components/ui/textarea";
 import { CURRENCY_CODES } from "@/shares/constants/currency";
 
 import type { AffiliateCategory, AffiliateItem } from "../../types/page.types";
+import { PRODUCT_BADGE_EFFECTS } from "../../constants/product-badge-effects";
 
 /**
  * Modal nhập danh sách sản phẩm Affiliate từ tệp tin JSON hoặc dán trực tiếp,
@@ -52,6 +53,9 @@ export function PageAffiliateImportDialog({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  /**
+   * Xóa JSON, kết quả phân tích và lỗi của phiên nhập sản phẩm hiện tại.
+   */
   const resetState = () => {
     setJsonText("");
     setParsedItems(null);
@@ -60,11 +64,18 @@ export function PageAffiliateImportDialog({
     setImportMode("append");
   };
 
+  /**
+   * Xóa nháp nhập JSON rồi thông báo đóng dialog cho thành phần cha.
+   */
   const handleClose = () => {
     resetState();
     onClose();
   };
 
+  /**
+   * Phân tích JSON và chuẩn hóa danh sách sản phẩm, danh mục để người dùng xem lại.
+   * @param rawString - Chuỗi JSON do người dùng dán hoặc đọc từ tệp, chưa được xác thực.
+   */
   const parseJsonData = (rawString: string) => {
     setErrorMsg(null);
     setParsedItems(null);
@@ -153,6 +164,11 @@ export function PageAffiliateImportDialog({
               badge: rawBadge.text
                 ? {
                     text: String(rawBadge.text),
+                    effect:
+                      typeof rawBadge.effect === "string" &&
+                      (PRODUCT_BADGE_EFFECTS as readonly string[]).includes(rawBadge.effect)
+                        ? (rawBadge.effect as NonNullable<AffiliateItem["badge"]>["effect"])
+                        : undefined,
                     tone: "hot",
                     bgColor: rawBadge.bgColor ? String(rawBadge.bgColor) : undefined,
                     textColor: rawBadge.textColor ? String(rawBadge.textColor) : undefined,
@@ -196,6 +212,10 @@ export function PageAffiliateImportDialog({
     }
   };
 
+  /**
+   * Đọc tệp JSON đã chọn và đưa nội dung vào bộ phân tích nhập sản phẩm.
+   * @param e - Sự kiện chọn tệp JSON từ ô tải lên.
+   */
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -212,6 +232,9 @@ export function PageAffiliateImportDialog({
     }
   };
 
+  /**
+   * Gửi kết quả nhập hợp lệ theo chế độ nối hoặc thay thế rồi đóng dialog.
+   */
   const handleConfirmImport = () => {
     if (!parsedItems || parsedItems.length === 0) {
       toast.error(t("errorEmptyToImport"));

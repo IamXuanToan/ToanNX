@@ -266,6 +266,7 @@
       },
       "viewLiveDemo": "Live Demo",
       "previewDevices": {
+        "label": "Preview device",
         "desktop": "Desktop",
         "tablet": "Tablet",
         "mobile": "Mobile"
@@ -291,6 +292,13 @@
       "presetsDarkSectionDesc": "Modern, sleek themes with deep contrast and tech aesthetic",
       "presetsEmpty": "No matching presets found",
       "maximizePreview": "Fullscreen preview",
+      "previewScale": "Zoom {percent}%",
+      "previewLoading": "Loading preview…",
+      "previewLoadError": "Could not load the preview. Please try again.",
+      "previewRetry": "Reload preview",
+      "previewSaveToShare": "Save the page before sharing its link.",
+      "viewSavedPage": "Open saved page",
+      "previewDraftHint": "Live preview of your draft; changes are saved only when you save the page.",
       "livePreviewTitle": "Live Preview: {title}",
       "sharePage": "Share page",
       "appearance": {
@@ -477,7 +485,14 @@
           "mobileColumnOptions": {
             "1": "1 column · Wide cards",
             "2": "2 columns · Compact cards"
-          }
+          },
+          "badgeEffect": "Badge effect",
+          "platformBadgeEffect": "Platform effect",
+          "displayOptions": "Additional display options",
+          "showOriginalPrice": "Show original price",
+          "showDiscountBadge": "Show discount when there is no custom label",
+          "showPlatformBadge": "Show platform below image",
+          "imageAspectRatio": "Image ratio"
         },
         "typography": {
           "title": "Typography & Container",
@@ -752,8 +767,9 @@
         "testUrlPlaceholder": "Paste a product URL here to test...",
         "color": "Brand color",
         "websiteUrl": "Main website",
-        "iconUrl": "Custom icon image",
-        "iconPlaceholder": "Leave empty to use the website icon",
+        "iconUrl": "Icon image link (URL)",
+        "iconPlaceholder": "https://example.com/logo.png",
+        "iconHint": "Paste a direct link to the icon image. Leave empty to use the website icon.",
         "advanced": "Advanced link recognition",
         "advancedHint": "The code is generated from the name. Leave the URL pattern empty to detect the main website; customize it for multiple domains or specific rules.",
         "edit": "Edit platform · {name}",
@@ -1046,6 +1062,8 @@
       "descriptionLabel": "Description",
       "customBadgePlaceholder": "Custom label (up to 40 characters)",
       "buttonLabel": "Button text",
+      "useSuggestedButtonLabel": "Use suggestion",
+      "buttonLabelSuggestion": "Suggested: {label}. You can enter your own text.",
       "openInNewTab": "Open link in a new tab",
       "isVisible": "Show content",
       "currencyLabel": "Currency",
@@ -1061,11 +1079,14 @@
       },
       "visitWebsite": "Visit website",
       "visitShop": "Visit shop",
-      "viewProduct": "View product"
+      "viewProduct": "View product",
+      "badgeEffect": "Badge effect",
+      "badgeAdvanced": "Customize badge colors"
     },
     "storefront": {
       "searchPlaceholder": "Search products, websites, shops…",
       "allCategories": "All ({count})",
+      "categoryCount": "({count})",
       "emptyFiltered": "No content matches this category or search.",
       "viewNow": "View now",
       "buyNow": "Buy on {platform}",
@@ -1324,7 +1345,16 @@
       "hideToolbarLabel": "Hide toolbar (pure Notion mode)"
     },
     "decorativeBadge": "Decorative badge",
-    "poweredBy": "Created with ToanNX"
+    "poweredBy": "Powered by ToanNX",
+    "badgeEffects": {
+      "inherit": "Use page setting",
+      "none": "None",
+      "pulse": "Pulse",
+      "wiggle": "Wiggle",
+      "color_cycle": "Color cycle",
+      "blink": "Blink",
+      "shine": "Shine"
+    }
   },
   "navSections": {
     "overview": "Overview",

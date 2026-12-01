@@ -4,6 +4,7 @@ import re
 from typing import Any
 
 from app.core.exceptions.validation_error import ValidationError
+from app.utilities.constants.page_badge_effect import PageBadgeEffect
 
 _HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 _PRESET_KEY = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
@@ -49,6 +50,8 @@ _ENUM_OPTIONS: dict[str, set[str]] = {
     "hover_effect": {"none", "lift", "scale", "glow", "shine", "hard_push"},
     "entrance_animation": {"none", "fade_up", "scale_in", "blur_in"},
     "highlight_effect": {"none", "pulse_ring", "wiggle", "shimmer"},
+    "badge_effect": set(PageBadgeEffect),
+    "platform_badge_effect": set(PageBadgeEffect),
     "link_layout": {
         "classic_bar",
         "thumbnail_card",
@@ -87,6 +90,7 @@ _BOOL_KEYS = {
     "show_price",
     "show_image",
     "show_discount_badge",
+    "show_original_price",
     "show_platform_badge",
     "sticky_filter_bar",
 }
@@ -108,22 +112,70 @@ _CARD_RADIUS_ALIASES: dict[str, str] = {
 
 
 def _to_snake_key(key: str) -> str:
+    """Đổi tên token camelCase sang snake_case để dùng chung một bộ kiểm tra.
+
+    Args:
+        key: Tên token nhận từ cấu hình giao diện.
+
+    Returns:
+        Tên token đã chuẩn hóa, không thay đổi giá trị của token.
+    """
     return _CAMEL_BOUNDARY.sub("_", key).lower()
 
 
 def _validate_enum(key: str, raw: Any, options: set[str]) -> str:
+    """Kiểm tra token thuộc tập lựa chọn giao diện được cho phép.
+
+    Args:
+        key: Tên token để gắn lỗi đúng trường cấu hình.
+        raw: Giá trị JSON chưa được kiểm tra kiểu.
+        options: Các giá trị enum hợp lệ của token.
+
+    Returns:
+        Giá trị chuỗi đã được xác nhận hợp lệ.
+
+    Raises:
+        ValidationError: Giá trị không phải chuỗi hoặc nằm ngoài tập lựa chọn.
+    """
     if not isinstance(raw, str) or raw not in options:
         raise ValidationError(details={"style_config": [f"{key} không hợp lệ."]})
     return raw
 
 
 def _validate_color(key: str, raw: Any) -> str:
+    """Kiểm tra màu HEX sáu chữ số và chuẩn hóa trước khi lưu cấu hình.
+
+    Args:
+        key: Tên token màu để gắn lỗi đúng trường cấu hình.
+        raw: Giá trị JSON chưa được kiểm tra kiểu hoặc định dạng.
+
+    Returns:
+        Mã màu dạng #rrggbb, đã bỏ khoảng trắng ở hai đầu.
+
+    Raises:
+        ValidationError: Giá trị không phải chuỗi hoặc sai định dạng #RRGGBB.
+    """
     if not isinstance(raw, str) or not _HEX_COLOR.fullmatch(raw.strip()):
         raise ValidationError(details={"style_config": [f"{key} phải là màu #RRGGBB."]})
     return raw.strip().lower()
 
 
 def _validate_int_range(key: str, raw: Any, min_val: int, max_val: int) -> int:
+    """Kiểm tra token số trong khoảng cho phép của giao diện.
+
+    Args:
+        key: Tên token để gắn lỗi đúng trường cấu hình.
+        raw: Giá trị JSON dạng số; boolean không được coi là số cấu hình.
+        min_val: Cận dưới được chấp nhận.
+        max_val: Cận trên được chấp nhận.
+
+    Returns:
+        Giá trị được chuyển thành số nguyên và nằm trong hai cận.
+
+    Raises:
+        ValidationError: Sai kiểu số hoặc giá trị sau chuyển đổi vượt giới hạn.
+    """
+    # bool kế thừa int trong Python nhưng không phải giá trị số hợp lệ của token giao diện.
     if isinstance(raw, bool) or not isinstance(raw, (int, float)):
         raise ValidationError(details={"style_config": [f"{key} phải là số nguyên."]})
     num = int(raw)
@@ -135,6 +187,17 @@ def _validate_int_range(key: str, raw: Any, min_val: int, max_val: int) -> int:
 
 
 def _validate_gradient_colors(raw: Any) -> list[str]:
+    """Kiểm tra bảng màu chuyển sắc trước khi chuyển sang renderer.
+
+    Args:
+        raw: Giá trị JSON dự kiến là danh sách hai hoặc ba mã màu HEX.
+
+    Returns:
+        Danh sách mã màu #rrggbb đã kiểm tra và chuẩn hóa.
+
+    Raises:
+        ValidationError: Sai kiểu danh sách, sai số lượng hoặc có mã màu không hợp lệ.
+    """
     if not isinstance(raw, list) or not (2 <= len(raw) <= 3):
         raise ValidationError(details={"style_config": ["gradient_colors phải gồm 2 đến 3 mã màu #RRGGBB."]})
     colors: list[str] = []
@@ -144,7 +207,17 @@ def _validate_gradient_colors(raw: Any) -> list[str]:
 
 
 def validate_style_config(value: Any) -> dict[str, Any]:
-    """Chuẩn hóa key về snake_case và kiểm tra toàn bộ token `style_config`."""
+    """Chuẩn hóa key về snake_case và kiểm tra toàn bộ token `style_config`.
+
+    Args:
+        value: Object JSON cấu hình giao diện; None được coi là cấu hình rỗng.
+
+    Returns:
+        Cấu hình có khóa snake_case và giá trị hợp lệ, bỏ qua token rỗng.
+
+    Raises:
+        ValidationError: Sai cấu trúc, khóa không được hỗ trợ hoặc token không hợp lệ.
+    """
     if value is None:
         return {}
     if not isinstance(value, dict):

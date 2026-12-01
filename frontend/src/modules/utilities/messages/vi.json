@@ -266,6 +266,7 @@
       },
       "viewLiveDemo": "Xem mẫu trực tiếp",
       "previewDevices": {
+        "label": "Thiết bị xem trước",
         "desktop": "Máy tính",
         "tablet": "Máy tính bảng",
         "mobile": "Điện thoại"
@@ -291,6 +292,13 @@
       "presetsDarkSectionDesc": "Tông màu trầm sang trọng, phong cách công nghệ và tương phản cao",
       "presetsEmpty": "Không tìm thấy bộ màu phù hợp",
       "maximizePreview": "Phóng to xem trước",
+      "previewScale": "Thu phóng {percent}%",
+      "previewLoading": "Đang tải xem trước…",
+      "previewLoadError": "Không tải được xem trước. Vui lòng thử lại.",
+      "previewRetry": "Tải lại xem trước",
+      "previewSaveToShare": "Lưu trang trước khi chia sẻ liên kết.",
+      "viewSavedPage": "Mở trang đã lưu",
+      "previewDraftHint": "Xem trực tiếp bản đang chỉnh sửa; thay đổi chỉ được lưu khi bấm Lưu trang.",
       "livePreviewTitle": "Xem trước giao diện: {title}",
       "sharePage": "Chia sẻ trang",
       "appearance": {
@@ -477,7 +485,14 @@
           "mobileColumnOptions": {
             "1": "1 cột · Thẻ rộng",
             "2": "2 cột · Thẻ gọn"
-          }
+          },
+          "badgeEffect": "Hiệu ứng nhãn",
+          "platformBadgeEffect": "Hiệu ứng nền tảng",
+          "displayOptions": "Thông tin hiển thị thêm",
+          "showOriginalPrice": "Hiện giá gốc",
+          "showDiscountBadge": "Hiện nhãn giảm giá khi chưa có nhãn riêng",
+          "showPlatformBadge": "Hiện nền tảng dưới ảnh",
+          "imageAspectRatio": "Tỷ lệ ảnh"
         },
         "typography": {
           "title": "Phông chữ & Khung hiển thị",
@@ -752,8 +767,9 @@
         "testUrlPlaceholder": "Dán thử URL sản phẩm vào đây để kiểm tra...",
         "color": "Màu nhận diện",
         "websiteUrl": "Website chính",
-        "iconUrl": "Ảnh biểu tượng riêng",
-        "iconPlaceholder": "Để trống để dùng biểu tượng website",
+        "iconUrl": "Link ảnh biểu tượng (URL)",
+        "iconPlaceholder": "https://example.com/logo.png",
+        "iconHint": "Dán link trực tiếp đến ảnh biểu tượng. Để trống để dùng biểu tượng website.",
         "advanced": "Nhận diện liên kết nâng cao",
         "advancedHint": "Mã được tạo từ tên. Để trống mẫu URL để tự nhận diện theo website chính; chỉ sửa khi cần nhiều tên miền hoặc quy tắc riêng.",
         "edit": "Sửa nền tảng · {name}",
@@ -1046,6 +1062,8 @@
       "descriptionLabel": "Mô tả",
       "customBadgePlaceholder": "Nhập nhãn riêng (tối đa 40 ký tự)",
       "buttonLabel": "Chữ trên nút truy cập",
+      "useSuggestedButtonLabel": "Dùng gợi ý",
+      "buttonLabelSuggestion": "Gợi ý: {label}. Bạn có thể nhập nội dung khác.",
       "openInNewTab": "Mở liên kết trong tab mới",
       "isVisible": "Hiển thị nội dung",
       "currencyLabel": "Tiền tệ",
@@ -1061,11 +1079,14 @@
       },
       "visitWebsite": "Truy cập website",
       "visitShop": "Ghé cửa hàng",
-      "viewProduct": "Xem sản phẩm"
+      "viewProduct": "Xem sản phẩm",
+      "badgeEffect": "Hiệu ứng nhãn",
+      "badgeAdvanced": "Tùy chỉnh màu nhãn"
     },
     "storefront": {
       "searchPlaceholder": "Tìm sản phẩm, website, shop…",
       "allCategories": "Tất cả ({count})",
+      "categoryCount": "({count})",
       "emptyFiltered": "Không có nội dung phù hợp với danh mục hoặc từ khóa.",
       "viewNow": "Xem ngay",
       "buyNow": "Mua tại {platform}",
@@ -1324,7 +1345,16 @@
       "hideToolbarLabel": "Ẩn thanh công cụ (chế độ Notion thuần)"
     },
     "decorativeBadge": "Huy hiệu trang trí",
-    "poweredBy": "Tạo với ToanNX"
+    "poweredBy": "Powered by ToanNX",
+    "badgeEffects": {
+      "inherit": "Theo cài đặt trang",
+      "none": "Không hiệu ứng",
+      "pulse": "Nhịp nhẹ",
+      "wiggle": "Rung nhẹ",
+      "color_cycle": "Đổi màu",
+      "blink": "Nhấp nháy",
+      "shine": "Ánh sáng lướt"
+    }
   },
   "navSections": {
     "overview": "Tổng quan",

@@ -11,15 +11,28 @@ import { Button } from "@/shares/components/ui/button";
 /**
  * Nút chia sẻ nhanh ở góc trên trang công khai: hỗ trợ Web Share API hoặc copy URL.
  *
- * @param props - Tiêu đề và URL công khai của trang.
+ * @param props - Tiêu đề, URL công khai và preview mặc định false; bản nháp thiếu URL khóa chia sẻ.
  * @returns Nút chia sẻ nổi gọn.
  */
-export function PageShareButton({ title, url }: { title: string; url: string }) {
+export function PageShareButton({
+  title,
+  url,
+  preview = false,
+}: {
+  title: string;
+  url: string;
+  preview?: boolean;
+}) {
   const t = useTranslations("utilities.customPages.pages");
   const [copied, setCopied] = useState(false);
 
+  /**
+   * Chia sẻ URL trang bằng Web Share hoặc sao chép khi trình duyệt không hỗ trợ.
+   * @throws Lỗi URL không hợp lệ hoặc lỗi quyền ghi clipboard của trình duyệt.
+   */
   const handleShare = async () => {
-    const shareUrl = url || (typeof window !== "undefined" ? window.location.href : "");
+    if (preview && !url) return;
+    const shareUrl = url ? new URL(url, window.location.origin).href : window.location.href;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({ title, url: shareUrl });
@@ -37,13 +50,14 @@ export function PageShareButton({ title, url }: { title: string; url: string }) 
   };
 
   return (
-    <AppTooltip content={t("sharePage")}>
+    <AppTooltip content={preview && !url ? t("previewSaveToShare") : t("sharePage")}>
       <Button
         type="button"
         size="icon"
         variant="outline"
         onClick={() => void handleShare()}
         aria-label={t("sharePage")}
+        disabled={preview && !url}
         className="bg-card/80 border-border/70 hover:bg-card size-9 rounded-full shadow-sm backdrop-blur-md"
       >
         {copied ? <Check className="text-primary size-4" /> : <Share2 className="size-4" />}

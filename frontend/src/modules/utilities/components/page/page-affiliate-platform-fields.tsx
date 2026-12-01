@@ -15,7 +15,11 @@ import { Label } from "@/shares/components/ui/label";
 
 import type { AffiliatePlatformDraft } from "../../types/page.types";
 
-/** Một form đầy đủ cho thêm/sửa nền tảng; mã và regex nằm trong phần nhận diện nâng cao. */
+/**
+ * Một form đầy đủ cho thêm/sửa nền tảng; mã và regex nằm trong phần nhận diện nâng cao.
+ * @param props - Bản nháp draft, callback onChange theo khóa và cờ disabled khóa các ô nhập.
+ * @returns Các trường cấu hình nơi bán để nhúng vào biểu mẫu.
+ */
 export function PageAffiliatePlatformFields({
   draft,
   onChange,
@@ -72,8 +76,12 @@ export function PageAffiliatePlatformFields({
             disabled={disabled}
             onChange={(e) => onChange("iconUrl", e.target.value)}
             placeholder={t("iconPlaceholder")}
+            aria-describedby={`${id}-icon-hint`}
             inputMode="url"
           />
+          <p id={`${id}-icon-hint`} className="text-muted-foreground text-xs">
+            {t("iconHint")}
+          </p>
         </div>
       </div>
       <Accordion type="single" collapsible>

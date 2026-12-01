@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ locale: "vi-VN" });
+
 /** Hồi quy footer trang quyên góp bằng số đo bố cục thật, không ghi dữ liệu vào DB. */
 for (const width of [375, 1366]) {
   for (const scenario of [
@@ -50,10 +52,20 @@ for (const width of [375, 1366]) {
       }
 
       await expect(footer).toBeVisible();
-      await expect(footer.getByRole("link", { name: /Tạo với ToanNX/ })).toHaveAttribute(
+      await expect(footer.getByRole("link", { name: /Powered by ToanNX/ })).toHaveAttribute(
         "href",
         "/vi",
       );
+      const brandLink = footer.getByRole("link", { name: "Powered by ToanNX", exact: true });
+      await expect(brandLink.locator("img")).toBeVisible();
+      await expect(
+        footer.getByText(String(new Date().getFullYear()), { exact: true }),
+      ).toBeVisible();
+      await brandLink.focus();
+      await expect(brandLink).toBeFocused();
+      expect(
+        await brandLink.evaluate((element) => element.getBoundingClientRect().height),
+      ).toBeGreaterThanOrEqual(40);
       await footer.scrollIntoViewIfNeeded();
       await expect
         .poll(() =>
@@ -67,6 +79,45 @@ for (const width of [375, 1366]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       );
+      await page.screenshot({ path: `test-results/footer-page-${width}-${scenario.footer}.png` });
+    });
+  }
+}
+
+for (const width of [375, 1366]) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`footer shortlink ${width}px ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+      await page.route("**/api/v1/utilities/short-links/resolve/footer-layout", (route) =>
+        route.fulfill({
+          json: {
+            success: true,
+            data: {
+              name: "Kiểm tra footer shortlink",
+              description: "Liên kết kiểm thử giao diện",
+              destinationUrl: null,
+              hasPassword: true,
+              autoRedirectSeconds: null,
+            },
+          },
+        }),
+      );
+      await page.goto("/s/footer-layout");
+      const footer = page.locator("footer");
+      const link = footer.getByRole("link", { name: "Powered by ToanNX", exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", "/vi");
+      await expect(link.locator("img")).toBeVisible();
+      await expect(
+        footer.getByText(String(new Date().getFullYear()), { exact: true }),
+      ).toBeVisible();
+      await link.focus();
+      await expect(link).toBeFocused();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+      await page.screenshot({ path: `test-results/footer-shortlink-${width}-${theme}.png` });
     });
   }
 }

@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 
 import { PAGE_PATTERN_KEYS, type PagePatternKey } from "./page-patterns";
 import type { PageStyleConfig, PublicPage } from "../types/page.types";
+import type { ProductBadgeEffect } from "../types/page.types";
+import { resolveProductBadgeEffect } from "./product-badge-effect";
 
 /** Cấu hình giao diện mở rộng đã chuẩn hóa giá trị mặc định. */
 export interface ResolvedAppearance {
@@ -32,6 +34,8 @@ export interface ResolvedAppearance {
   hoverEffect: "none" | "lift" | "scale" | "glow" | "shine" | "hard_push";
   entranceAnimation: "none" | "fade_up" | "scale_in" | "blur_in";
   highlightEffect: "none" | "pulse_ring" | "wiggle" | "shimmer";
+  badgeEffect: ProductBadgeEffect;
+  platformBadgeEffect: ProductBadgeEffect;
   linkLayout:
     | "classic_bar"
     | "thumbnail_card"
@@ -45,6 +49,7 @@ export interface ResolvedAppearance {
   imageAspectRatio: "1:1" | "4:3" | "16:9" | "4:5";
   ctaStyle: "full_button" | "icon_circle" | "inline_arrow";
   showDiscountBadge: boolean;
+  showOriginalPrice: boolean;
   showPlatformBadge: boolean;
   stickyFilterBar: boolean;
   qrCardStyle: "fintech_glass" | "split_modern" | "minimal_card";
@@ -114,6 +119,11 @@ const NEUTRAL_DEFAULT_TEXTS = new Set([
   "#ffffff",
 ]);
 
+/**
+ * Chuẩn hóa màu HEX ba hoặc sáu chữ số thành mã sáu chữ số viết thường.
+ * @param hex - Mã màu HEX cần chuẩn hóa hoặc tính độ tương phản.
+ * @returns Mã HEX sáu chữ số hoặc null nếu thiếu/sai định dạng.
+ */
 function normalizeHexColor(hex?: string | null): string | null {
   if (!hex) return null;
   const trimmed = hex.trim();
@@ -125,6 +135,13 @@ function normalizeHexColor(hex?: string | null): string | null {
   return null;
 }
 
+/**
+ * Trộn hai màu HEX theo trọng số đã giới hạn trong khoảng 0 đến 1.
+ * @param baseHex - Màu nền gốc; được giữ lại nếu một trong hai màu không hợp lệ.
+ * @param targetHex - Màu cần pha vào màu nền gốc.
+ * @param targetWeight - Tỷ trọng màu đích, được chặn trong khoảng 0 đến 1.
+ * @returns Màu HEX sau khi trộn, hoặc màu gốc khi đầu vào không hợp lệ.
+ */
 function mixHexColor(baseHex: string, targetHex: string, targetWeight: number): string {
   const base = normalizeHexColor(baseHex);
   const target = normalizeHexColor(targetHex);
@@ -157,6 +174,22 @@ export function isLightHexColor(hex?: string | null): boolean {
   return (r * 299 + g * 587 + b * 114) / 1000 > 150;
 }
 
+/**
+ * Chọn đen hoặc trắng có tỷ lệ tương phản WCAG tốt hơn trên nền HEX.
+ * @param hex - Mã màu HEX cần chuẩn hóa hoặc tính độ tương phản.
+ * @returns Mã đen hoặc trắng có tương phản cao hơn; màu sai dùng đen.
+ */
+export function getContrastingTextColor(hex: string): string {
+  const normalized = normalizeHexColor(hex);
+  if (!normalized) return "#000000";
+  const channels = [1, 3, 5].map((offset) => {
+    const channel = parseInt(normalized.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? "#000000" : "#ffffff";
+}
+
 const FONT_STACKS: Record<ResolvedAppearance["fontFamily"], string> = {
   inter: "var(--font-sans), ui-sans-serif, system-ui, sans-serif",
   plus_jakarta: "var(--font-plus-jakarta), var(--font-sans), sans-serif",
@@ -175,8 +208,21 @@ export function getDefaultPageGradientColors(isDark: boolean): string[] {
   return isDark ? ["#0F172A", "#1E1B4B", "#312E81"] : ["#F0FDF4", "#DCFCE7", "#BBF7D0"];
 }
 
+/**
+ * Chuẩn hóa token giao diện và bổ sung giá trị dự phòng theo chế độ sáng tối.
+ * @param raw - Object token giao diện chưa được chuẩn hóa.
+ * @param isDark - Trang đang dùng chế độ tối để chọn token mặc định phù hợp.
+ * @returns Cấu hình giao diện đầy đủ với token hợp lệ và giá trị mặc định.
+ */
 function resolveAppearance(raw: Record<string, unknown>, isDark: boolean): ResolvedAppearance {
   const s = raw as PageStyleConfig;
+  /**
+   * Chọn token hợp lệ trong danh mục, dùng giá trị dự phòng khi sai kiểu hoặc ngoài tập.
+   * @param val - Token chưa được xác nhận kiểu hoặc giá trị.
+   * @param allowed - Danh sách token chuỗi được hỗ trợ.
+   * @param fallback - Token dùng khi giá trị đầu vào không thuộc danh sách hỗ trợ.
+   * @returns Token đầu vào nếu hợp lệ, ngược lại là fallback.
+   */
   const pick = <T extends string>(val: unknown, allowed: readonly T[], fallback: T): T =>
     typeof val === "string" && (allowed as readonly string[]).includes(val) ? (val as T) : fallback;
 
@@ -233,6 +279,8 @@ function resolveAppearance(raw: Record<string, unknown>, isDark: boolean): Resol
       "none",
     ),
     highlightEffect: pick(s.highlightEffect, ["none", "pulse_ring", "wiggle", "shimmer"], "none"),
+    badgeEffect: resolveProductBadgeEffect(s.badgeEffect, s.highlightEffect),
+    platformBadgeEffect: resolveProductBadgeEffect(s.platformBadgeEffect ?? "shine"),
     linkLayout: pick(
       s.linkLayout,
       [
@@ -250,7 +298,8 @@ function resolveAppearance(raw: Record<string, unknown>, isDark: boolean): Resol
     cardDensity: pick(s.cardDensity, ["compact", "standard", "detailed"], "standard"),
     imageAspectRatio: pick(s.imageAspectRatio, ["1:1", "4:3", "16:9", "4:5"], "1:1"),
     ctaStyle: pick(s.ctaStyle, ["full_button", "icon_circle", "inline_arrow"], "full_button"),
-    showDiscountBadge: s.showDiscountBadge !== false,
+    showDiscountBadge: s.showDiscountBadge === true,
+    showOriginalPrice: s.showOriginalPrice === true,
     showPlatformBadge: s.showPlatformBadge !== false,
     stickyFilterBar: s.stickyFilterBar !== false,
     qrCardStyle: pick(
@@ -357,13 +406,7 @@ export function resolvePageTheme(
     (themeMode !== "system" || useCustomBg || !NEUTRAL_DEFAULT_TEXTS.has(normalizedText));
 
   const normalizedPrimary = normalizeHexColor(primaryColor) ?? DEFAULT_PRIMARY_COLOR;
-  const channels = [1, 3, 5].map((offset) => {
-    const channel = parseInt(normalizedPrimary.slice(offset, offset + 2), 16) / 255;
-    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
-  const primaryForeground =
-    (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? "#000000" : "#ffffff";
+  const primaryForeground = getContrastingTextColor(normalizedPrimary);
   const customStyle: Record<string, string> = {};
 
   if (pageThemeScope) {

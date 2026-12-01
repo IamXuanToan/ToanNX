@@ -66,6 +66,21 @@ function makePage(
 }
 
 describe("Phân giải theme Light/Dark cho trang công khai", () => {
+  it("mặc định bớt thông tin phụ và cho phép bật lại giá gốc/giảm giá", () => {
+    const page = makePage();
+    const initial = resolvePageTheme(page).appearance;
+    expect(initial.showOriginalPrice).toBe(false);
+    expect(initial.showDiscountBadge).toBe(false);
+    expect(initial.showPlatformBadge).toBe(true);
+    expect(initial.badgeEffect).toBe("pulse");
+    expect(initial.platformBadgeEffect).toBe("shine");
+    expect(initial.imageAspectRatio).toBe("1:1");
+    page.styleConfig = { showOriginalPrice: true, showDiscountBadge: true, badgeEffect: "shine" };
+    const configured = resolvePageTheme(page).appearance;
+    expect(configured.showOriginalPrice).toBe(true);
+    expect(configured.showDiscountBadge).toBe(true);
+    expect(configured.badgeEffect).toBe("shine");
+  });
   it("giữ chính xác màu trung tính đã chọn trong chế độ cố định", () => {
     const resolved = resolvePageTheme(
       makePage({

@@ -253,6 +253,11 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
 
   const showMultipleTabs = displayMode === "multiple" && qrCodes.length > 1;
 
+  /**
+   * Dịch nhãn phương thức nhận đóng góp để hiển thị trên thẻ tài khoản.
+   * @param type - Mã loại phương thức nhận đóng góp cần dịch nhãn.
+   * @returns Tên phương thức đã dịch để hiển thị.
+   */
   const getMethodBadgeName = (type: DonationQrItem["type"]) => {
     switch (type) {
       case "BANK_TRANSFER":
@@ -278,7 +283,11 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
 
       {appearance.showShareButton ? (
         <div className="absolute top-4 right-4 z-30">
-          <PageShareButton title={page.title} url={page.canonicalUrl} />
+          <PageShareButton
+            title={page.title}
+            url={page.canonicalUrl}
+            preview={Boolean(page.preview)}
+          />
         </div>
       ) : null}
 

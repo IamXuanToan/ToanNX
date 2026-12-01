@@ -39,6 +39,9 @@ def test_validate_style_config_accepts_full_options_and_normalizes_camel_case() 
             "hoverEffect": "shine",
             "entranceAnimation": "fade_up",
             "highlightEffect": "pulse_ring",
+            "badgeEffect": "wiggle",
+            "platformBadgeEffect": "shine",
+            "showOriginalPrice": False,
             "linkLayout": "bento_grid",
             "buttonTextAlign": "left",
             "layout": "carousel_featured",
@@ -69,6 +72,9 @@ def test_validate_style_config_accepts_full_options_and_normalizes_camel_case() 
     assert result["hover_effect"] == "shine"
     assert result["link_layout"] == "bento_grid"
     assert result["font_family"] == "plus_jakarta"
+    assert result["badge_effect"] == "wiggle"
+    assert result["platform_badge_effect"] == "shine"
+    assert result["show_original_price"] is False
 
 
 def test_validate_style_config_normalizes_legacy_card_radius() -> None:
@@ -89,6 +95,9 @@ def test_validate_style_config_normalizes_legacy_card_radius() -> None:
         {"gradientColors": ["not-a-color", "#000000"]},
         {"statusPill": "x" * 61},
         {"showDiscountBadge": "yes"},
+        {"badgeEffect": "animation: evil"},
+        {"platformBadgeEffect": "animation: evil"},
+        {"showOriginalPrice": "yes"},
     ],
 )
 def test_validate_style_config_rejects_invalid_values(payload: dict[str, object]) -> None:

@@ -18,10 +18,13 @@ import type {
   AffiliateItem,
   AffiliatePlatformConfig,
   PageMetadataResult,
+  ProductBadgeEffect,
 } from "../../../types/page.types";
 
 /**
  * Làm sạch chuỗi URL đầu vào, loại bỏ ký tự thừa do gõ phím tiếng Việt ở đầu (như 'đhttps://...').
+ * @param raw - Chuỗi URL người dùng vừa nhập, có thể kèm khoảng trắng hoặc ký tự thừa.
+ * @returns URL đã bỏ khoảng trắng và phần ký tự đứng trước tiền tố HTTP nếu có.
  */
 export function cleanIncomingUrl(raw: string): string {
   let cleaned = raw.trim();
@@ -34,6 +37,8 @@ export function cleanIncomingUrl(raw: string): string {
 
 /**
  * Trích xuất tiêu đề gợi ý từ URL slug (Shopee, Lazada, Tiki) nếu website không trả OpenGraph.
+ * @param rawUrl - URL dùng để suy ra tiêu đề từ phần slug khi metadata không có tiêu đề.
+ * @returns Tiêu đề suy ra từ slug hoặc chuỗi rỗng khi URL không phân tích được.
  */
 function extractSlugTitle(rawUrl: string): string {
   try {
@@ -62,7 +67,7 @@ function extractSlugTitle(rawUrl: string): string {
 }
 
 import { getAffiliateItemKind, type AffiliateItemKind } from "../../../lib/affiliate-item-display";
-import { getAffiliatePlatformName } from "../../../constants/affiliate-platforms";
+import { getAffiliateButtonLabel } from "../../../lib/affiliate-button-label";
 
 /**
  * Hook xử lý nhập URL, gọi API trích xuất metadata và chuyển đổi/chỉnh sửa sản phẩm Affiliate.
@@ -71,6 +76,7 @@ import { getAffiliatePlatformName } from "../../../constants/affiliate-platforms
  * @param onSave - Callback khi lưu chỉnh sửa sản phẩm đã có.
  * @param onClose - Callback đóng modal.
  * @param editingItem - Dữ liệu sản phẩm đang chỉnh sửa (hoặc null nếu thêm mới).
+ * @param platforms - Danh sách nơi bán của trang; mặc định dùng danh sách nền tảng có sẵn.
  * @returns Trạng thái loading, các trường biểu mẫu và các handler xử lý.
  */
 export function useQuickAddModal({
@@ -94,7 +100,8 @@ export function useQuickAddModal({
   const [metadata, setMetadata] = useState<PageMetadataResult | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [buttonLabel, setButtonLabel] = useState("");
+  const [buttonLabelOverride, setButtonLabel] = useState<string | null>(null);
+  const buttonLabelRef = useRef<HTMLInputElement>(null);
   const [openInNewTab, setOpenInNewTab] = useState(true);
   const [isVisible, setIsVisible] = useState(true);
   const [imageUrl, setImageUrl] = useState("");
@@ -105,8 +112,11 @@ export function useQuickAddModal({
   const [badgeText, setBadgeText] = useState("");
   const [badgeBgColor, setBadgeBgColor] = useState("#DC2626");
   const [badgeTextColor, setBadgeTextColor] = useState("#FFFFFF");
+  const [badgeEffect, setBadgeEffect] = useState<ProductBadgeEffect | "inherit">("inherit");
   const [categoryId, setCategoryId] = useState("");
   const [platform, setPlatform] = useState<AffiliateItem["platform"]>("custom");
+  const suggestedButtonLabel = getAffiliateButtonLabel(itemKind, platform, platforms, t);
+  const buttonLabel = buttonLabelOverride ?? suggestedButtonLabel;
   const [imageTab, setImageTab] = useState<"url" | "upload">("url");
   const [uploadedFile, setUploadedFile] = useState<UploadedFile | null>(null);
 
@@ -134,7 +144,14 @@ export function useQuickAddModal({
       setUrl(currentItem.destinationUrl || "");
       setTitle(currentItem.title || "");
       setDescription(currentItem.description || "");
-      setButtonLabel(currentItem.buttonConfig?.label || "");
+      const savedLabel = currentItem.buttonConfig?.label || "";
+      const suggestedLabel = getAffiliateButtonLabel(
+        getAffiliateItemKind(currentItem),
+        currentItem.platform || "custom",
+        platforms,
+        t,
+      );
+      setButtonLabel(savedLabel && savedLabel !== suggestedLabel ? savedLabel : null);
       setOpenInNewTab(currentItem.buttonConfig?.openInNewTab !== false);
       setIsVisible(currentItem.isVisible !== false);
       const existingImg = currentItem.imageUrl || "";
@@ -155,6 +172,7 @@ export function useQuickAddModal({
       setBadgeText(currentItem.badge?.text || "");
       setBadgeBgColor(currentItem.badge?.bgColor || "#DC2626");
       setBadgeTextColor(currentItem.badge?.textColor || "#FFFFFF");
+      setBadgeEffect(currentItem.badge?.effect ?? "inherit");
       setCategoryId(currentItem.categoryId || "");
       setPlatform(currentItem.platform || "custom");
       setUploadedFile(
@@ -176,7 +194,7 @@ export function useQuickAddModal({
       setUrl("");
       setTitle("");
       setDescription("");
-      setButtonLabel("");
+      setButtonLabel(null);
       setOpenInNewTab(true);
       setIsVisible(true);
       setImageUrl("");
@@ -187,6 +205,7 @@ export function useQuickAddModal({
       setBadgeText("");
       setBadgeBgColor("#DC2626");
       setBadgeTextColor("#FFFFFF");
+      setBadgeEffect("inherit");
       setCategoryId("");
       setPlatform("custom");
       setUploadedFile(null);
@@ -195,11 +214,18 @@ export function useQuickAddModal({
   }
 
   // Cập nhật imageUrl khi người dùng chọn file từ thư viện
+  /**
+   * Đồng bộ ảnh đã chọn trong thư viện sang URL của bản nháp sản phẩm.
+   * @param file - Ảnh trong thư viện đã chọn; null để bỏ ảnh khỏi bản nháp.
+   */
   const handleUploadedFileChange = (file: UploadedFile | null) => {
     setUploadedFile(file);
     setImageUrl(file?.url ?? "");
   };
 
+  /**
+   * Tải metadata và chỉ điền trường còn trống khi request vẫn thuộc nháp hiện tại.
+   */
   const handleFetch = async () => {
     const cleanedUrl = cleanIncomingUrl(url);
     if (!toSafeHttpUrl(cleanedUrl, { allowRelative: false })) {
@@ -294,6 +320,9 @@ export function useQuickAddModal({
     }
   };
 
+  /**
+   * Kiểm tra nháp, gọi callback thêm hoặc sửa và đóng modal khi dữ liệu hợp lệ.
+   */
   const handleConfirm = () => {
     if (!title.trim()) {
       toast.error(t("titleRequired"));
@@ -341,18 +370,10 @@ export function useQuickAddModal({
       editingItem &&
       badgeText === (editingItem.badge?.text ?? "") &&
       badgeBgColor === (editingItem.badge?.bgColor ?? "#DC2626") &&
-      badgeTextColor === (editingItem.badge?.textColor ?? "#FFFFFF");
+      badgeTextColor === (editingItem.badge?.textColor ?? "#FFFFFF") &&
+      badgeEffect === (editingItem.badge?.effect ?? "inherit");
 
-    const defaultLabel =
-      itemKind === "website"
-        ? t("visitWebsite")
-        : itemKind === "shop"
-          ? t("visitShop")
-          : platform === "custom"
-            ? t("viewProduct")
-            : t("buyAt", {
-                platform: getAffiliatePlatformName(platform, platforms, t("platformCustom")),
-              });
+    const defaultLabel = suggestedButtonLabel;
     const finalItem: AffiliateItem = {
       ...editingItem,
       id: editingItem?.id ?? "item-" + crypto.randomUUID(),
@@ -396,6 +417,7 @@ export function useQuickAddModal({
               tone: editingItem?.badge?.tone ?? "hot",
               bgColor: badgeBgColor || undefined,
               textColor: badgeTextColor || undefined,
+              effect: badgeEffect === "inherit" ? undefined : badgeEffect,
             }
           : undefined,
       sortOrder: editingItem?.sortOrder ?? Date.now(),
@@ -414,10 +436,13 @@ export function useQuickAddModal({
 
   return {
     itemKind,
+    /**
+     * Đổi loại nội dung trong nháp khi lựa chọn khác loại hiện tại.
+     * @param kind - Loại nội dung mới: sản phẩm, website hoặc cửa hàng.
+     */
     setItemKind: (kind: AffiliateItemKind) => {
       if (kind === itemKind) return;
       setItemKind(kind);
-      setButtonLabel("");
     },
     url,
     setUrl,
@@ -429,6 +454,15 @@ export function useQuickAddModal({
     setDescription,
     buttonLabel,
     setButtonLabel,
+    suggestedButtonLabel,
+    buttonLabelRef,
+    /**
+     * Bỏ nhãn tự nhập để dùng gợi ý và trả focus về ô nhãn nút.
+     */
+    resetButtonLabel: () => {
+      setButtonLabel(null);
+      buttonLabelRef.current?.focus();
+    },
     openInNewTab,
     setOpenInNewTab,
     isVisible,
@@ -449,6 +483,8 @@ export function useQuickAddModal({
     setBadgeBgColor,
     badgeTextColor,
     setBadgeTextColor,
+    badgeEffect,
+    setBadgeEffect,
     categoryId,
     setCategoryId,
     platform,

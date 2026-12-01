@@ -17,6 +17,10 @@ export function useAffiliatePageRenderer(page: PublicPage) {
   const table = useTableState({ filterKeys: ["category"], paramPrefix: "store_" });
   const selectedCategory = table.extraFilters.category || "all";
   const searchQuery = table.search.value;
+  /**
+   * Chọn danh mục sản phẩm và đồng bộ bộ lọc vào URL hiện tại.
+   * @param value - Mã danh mục mới; all để bỏ bộ lọc và hiển thị tất cả sản phẩm.
+   */
   const setSelectedCategory = (value: string) =>
     table.setFilter("category", value === "all" ? undefined : value);
   const setSearchQuery = table.search.onValueChange;
@@ -81,6 +85,12 @@ export function useAffiliatePageRenderer(page: PublicPage) {
       }));
   }, [config?.items]);
 
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) counts.set(item.categoryId, (counts.get(item.categoryId) ?? 0) + 1);
+    return counts;
+  }, [items]);
+
   const filteredItems = useMemo(() => {
     const query = normalizeSearchText(searchQuery.trim());
     return items.filter((item) => {
@@ -94,6 +104,7 @@ export function useAffiliatePageRenderer(page: PublicPage) {
 
   return {
     categories,
+    categoryCounts,
     items,
     filteredItems,
     selectedCategory,

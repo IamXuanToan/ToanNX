@@ -21,6 +21,12 @@ import { ColorInput } from "@/shares/components/common/color-input";
 import { SelectField } from "@/shares/components/common/select-field";
 import { NumberInput } from "@/shares/components/common/number-input";
 import { Button } from "@/shares/components/ui/button";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/shares/components/ui/accordion";
 import { Checkbox } from "@/shares/components/ui/checkbox";
 import {
   Dialog,
@@ -36,10 +42,18 @@ import { CURRENCY_CODES, CURRENCY_SYMBOLS } from "@/shares/constants/currency";
 import { toSafeImageSrc } from "@/shares/lib/safe-url";
 
 import { DEFAULT_AFFILIATE_PLATFORMS } from "../../constants/affiliate-platforms";
+import { AFFILIATE_BUTTON_LABEL_MAX_LENGTH } from "../../constants/page-constants";
+import {
+  DEFAULT_PRODUCT_BADGE_EFFECT,
+  PRODUCT_BADGE_EFFECTS,
+} from "../../constants/product-badge-effects";
+import { resolveProductBadgeEffect } from "../../lib/product-badge-effect";
+import { AffiliateProductLabel } from "./affiliate-product-label";
 import type {
   AffiliateCategory,
   AffiliateItem,
   AffiliatePlatformConfig,
+  ProductBadgeEffect,
 } from "../../types/page.types";
 import { useQuickAddModal } from "./hooks/use-quick-add-modal";
 
@@ -68,6 +82,7 @@ export function QuickAddModal({
   initialMode = "manual",
   onAdd,
   onSave,
+  defaultBadgeEffect = DEFAULT_PRODUCT_BADGE_EFFECT,
   onClose,
 }: {
   open: boolean;
@@ -77,9 +92,11 @@ export function QuickAddModal({
   initialMode?: "quick" | "manual";
   onAdd?: (item: AffiliateItem) => void;
   onSave?: (item: AffiliateItem) => void;
+  defaultBadgeEffect?: ProductBadgeEffect;
   onClose: () => void;
 }) {
   const t = useTranslations("utilities.customPages.quickAdd");
+  const effectT = useTranslations("utilities.customPages.badgeEffects");
   const [currentMode, setCurrentMode] = useState<"quick" | "manual">(initialMode);
   const [prevOpen, setPrevOpen] = useState(open);
 
@@ -102,6 +119,9 @@ export function QuickAddModal({
     setDescription,
     buttonLabel,
     setButtonLabel,
+    suggestedButtonLabel,
+    buttonLabelRef,
+    resetButtonLabel,
     openInNewTab,
     setOpenInNewTab,
     isVisible,
@@ -122,6 +142,8 @@ export function QuickAddModal({
     setBadgeBgColor,
     badgeTextColor,
     setBadgeTextColor,
+    badgeEffect,
+    setBadgeEffect,
     categoryId,
     setCategoryId,
     platform,
@@ -494,15 +516,12 @@ export function QuickAddModal({
                 {badgeText.trim() ? (
                   <div className="flex items-center gap-1.5">
                     <span className="text-muted-foreground text-xs">{t("preview")}</span>
-                    <span
-                      className="inline-flex h-6.5 shrink-0 items-center justify-center rounded-md px-2.5 text-xs font-bold shadow-2xs transition-all"
-                      style={{
-                        backgroundColor: badgeBgColor,
-                        color: badgeTextColor,
-                      }}
-                    >
-                      {badgeText.trim()}
-                    </span>
+                    <AffiliateProductLabel
+                      text={badgeText.trim()}
+                      bgColor={badgeBgColor}
+                      textColor={badgeTextColor}
+                      effect={badgeEffect === "inherit" ? defaultBadgeEffect : badgeEffect}
+                    />
                   </div>
                 ) : null}
               </div>
@@ -547,77 +566,124 @@ export function QuickAddModal({
 
               {/* Tùy chỉnh màu sắc riêng cho Nhãn nổi bật (Màu nền & Màu chữ) */}
               {badgeText.trim() ? (
-                <div className="border-border/60 space-y-3 border-t pt-3">
-                  <div className="space-y-1.5">
-                    <span className="text-muted-foreground block text-xs font-medium">
-                      {t("paletteFor", { badge: badgeText })}
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {BADGE_COLOR_PRESETS.map((p) => {
-                        const isSelected =
-                          badgeBgColor.toLowerCase() === p.bg.toLowerCase() &&
-                          badgeTextColor.toLowerCase() === p.text.toLowerCase();
-
-                        return (
-                          <Button
-                            key={p.key}
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setBadgeBgColor(p.bg);
-                              setBadgeTextColor(p.text);
-                            }}
-                            className={cn(
-                              "h-10 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all",
-                              isSelected
-                                ? "ring-primary ring-2 ring-offset-1"
-                                : "opacity-85 hover:opacity-100",
-                            )}
-                            style={{
-                              backgroundColor: p.bg,
-                              color: p.text,
-                              borderColor: p.bg,
-                            }}
-                          >
-                            <span>{t(`colorPresets.${p.key}`)}</span>
-                          </Button>
-                        );
-                      })}
-                    </div>
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="quick-add-badge-effect">{t("badgeEffect")}</Label>
+                    <SelectField
+                      id="quick-add-badge-effect"
+                      value={badgeEffect}
+                      onValueChange={(value) =>
+                        setBadgeEffect(
+                          value === "inherit" ? "inherit" : resolveProductBadgeEffect(value),
+                        )
+                      }
+                      options={[
+                        { value: "inherit", label: effectT("inherit") },
+                        ...PRODUCT_BADGE_EFFECTS.map((value) => ({ value, label: effectT(value) })),
+                      ]}
+                    />
                   </div>
+                  <Accordion type="single" collapsible>
+                    <AccordionItem value="badge-colors" className="border-0">
+                      <AccordionTrigger className="py-2 text-xs">
+                        {t("badgeAdvanced")}
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <div className="space-y-3 pt-2">
+                          <div className="space-y-1.5">
+                            <span className="text-muted-foreground block text-xs font-medium">
+                              {t("paletteFor", { badge: badgeText })}
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {BADGE_COLOR_PRESETS.map((p) => {
+                                const isSelected =
+                                  badgeBgColor.toLowerCase() === p.bg.toLowerCase() &&
+                                  badgeTextColor.toLowerCase() === p.text.toLowerCase();
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="space-y-1">
-                      <Label className="text-xs font-medium">{t("badgeBgColor")}</Label>
-                      <ColorInput
-                        value={badgeBgColor}
-                        defaultColor="#DC2626"
-                        pickerLabel={t("pickBadgeBg")}
-                        onChange={setBadgeBgColor}
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <Label className="text-xs font-medium">{t("badgeTextColor")}</Label>
-                      <ColorInput
-                        value={badgeTextColor}
-                        defaultColor="#FFFFFF"
-                        pickerLabel={t("pickBadgeText")}
-                        onChange={setBadgeTextColor}
-                      />
-                    </div>
-                  </div>
+                                return (
+                                  <Button
+                                    key={p.key}
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                      setBadgeBgColor(p.bg);
+                                      setBadgeTextColor(p.text);
+                                    }}
+                                    className={cn(
+                                      "h-10 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-all",
+                                      isSelected
+                                        ? "ring-primary ring-2 ring-offset-1"
+                                        : "opacity-85 hover:opacity-100",
+                                    )}
+                                    style={{
+                                      backgroundColor: p.bg,
+                                      color: p.text,
+                                      borderColor: p.bg,
+                                    }}
+                                  >
+                                    <span>{t(`colorPresets.${p.key}`)}</span>
+                                  </Button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="space-y-1">
+                              <Label className="text-xs font-medium">{t("badgeBgColor")}</Label>
+                              <ColorInput
+                                value={badgeBgColor}
+                                defaultColor="#DC2626"
+                                pickerLabel={t("pickBadgeBg")}
+                                onChange={setBadgeBgColor}
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-xs font-medium">{t("badgeTextColor")}</Label>
+                              <ColorInput
+                                value={badgeTextColor}
+                                defaultColor="#FFFFFF"
+                                pickerLabel={t("pickBadgeText")}
+                                onChange={setBadgeTextColor}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
                 </div>
               ) : null}
             </div>
             <div className="space-y-3">
-              <Label htmlFor="quick-add-button-label">{t("buttonLabel")}</Label>
+              <div className="flex min-h-10 flex-wrap items-center justify-between gap-2">
+                <Label htmlFor="quick-add-button-label">{t("buttonLabel")}</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={resetButtonLabel}
+                  className="gap-1.5 px-2 text-xs"
+                >
+                  <Sparkles aria-hidden="true" className="size-3.5" />
+                  {t("useSuggestedButtonLabel")}
+                </Button>
+              </div>
               <Input
+                ref={buttonLabelRef}
                 id="quick-add-button-label"
                 value={buttonLabel}
-                maxLength={100}
+                placeholder={suggestedButtonLabel}
+                aria-describedby="quick-add-button-label-hint"
+                maxLength={AFFILIATE_BUTTON_LABEL_MAX_LENGTH}
                 onChange={(event) => setButtonLabel(event.target.value)}
               />
+              <p
+                id="quick-add-button-label-hint"
+                className="text-muted-foreground text-xs leading-5"
+              >
+                {t("buttonLabelSuggestion", { label: suggestedButtonLabel })}
+              </p>
               <div className="flex items-center gap-2">
                 <Checkbox
                   id="quick-add-new-tab"

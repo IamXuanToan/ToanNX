@@ -434,3 +434,16 @@ Module khác được import các phần dưới đây (page ghép qua slot); ph
 Hiệu ứng trang công khai trong `globals.css` tôn trọng `prefers-reduced-motion`: tắt animation, dịch chuyển, phóng to và lớp ánh sáng khi hover.
 
 `FormDialog` nhận `onEscapeKeyDown` để khối nhúng chặn đóng popup khi hủy nháp dòng. `InlineLookupManager` áp dụng khi có dòng đang sửa; pending giữ nguyên nháp. `WorkspaceOptionSelect` hỗ trợ `nameMaxLength` (nhãn sản phẩm: 40), danh sách chỉ từ API DB.
+
+## Card trang sản phẩm dùng chung — module `utilities`
+
+| Export | Đường dẫn trong `frontend/src/modules/utilities/` | Dùng khi nào |
+| --- | --- | --- |
+| `AFFILIATE_PLATFORM_BRANDS` | `constants/affiliate-platform-brands.ts` | Màu và đường dẫn logo local của Shopee/TikTok Shop/Lazada/Tiki/Amazon; không tạo danh mục DB |
+| `resolveAffiliatePlatformAppearance` | `lib/affiliate-platform-appearance.ts` | Phân giải màu/icon riêng và nhận diện mặc định theo mã sàn/domain chính xác |
+| `getAffiliateButtonLabel` | `lib/affiliate-button-label.ts` | Nhãn nút mặc định theo nơi bán và loại nội dung, dùng chung cho card và gợi ý trong form thêm/sửa |
+| `getContrastingTextColor` | `lib/page-theme.ts` | Chọn chữ đen/trắng theo tỷ lệ tương phản WCAG cho theme trang và bộ phân giải màu |
+| `AffiliatePlatformIcon`, `useAffiliatePlatformIcon` | `components/page/affiliate-platform-icon.tsx`, `components/page/hooks/use-affiliate-platform-icon.ts` | Logo local, icon riêng lỗi dự phòng về logo sàn, website riêng giữ favicon |
+| `AffiliateProductCard`, `AffiliateProductAction`, `AffiliateProductPrice` | `components/page/affiliate-product-*.tsx` | Card/CTA/giá thống nhất giữa Grid/List/Links/Carousel và xem trước/công khai, tối ưu mobile |
+| `PagePreviewFrame`, `PagePreviewViewport`, `PagePreviewControls`, `PAGE_PREVIEW_DEVICES` | `components/page/page-preview-*.tsx`, `constants/page-preview.ts` | Xem nháp trong iframe cùng origin; viewport cố định, thu phóng vừa khung, phóng to, giữ bộ lọc, tải lại khi lỗi; dùng renderer công khai |
+| `AffiliateProductLabel`, `PRODUCT_BADGE_EFFECT_CLASSES`, `resolveProductBadgeEffect` | `components/page/affiliate-product-label.tsx`, `constants/product-badge-effects.ts`, `lib/product-badge-effect.ts` | Nhãn 16px trên ảnh; sáu hiệu ứng dùng lại cho nhãn và dòng nền tảng (`AffiliatePlatformBadge variant="caption"`), giới hạn ba chu kỳ, giảm chuyển động; cấu hình chung và ghi đè nhãn từng sản phẩm |

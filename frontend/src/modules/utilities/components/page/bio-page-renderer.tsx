@@ -200,7 +200,11 @@ export function BioPageRenderer({ page }: { page: PublicPage }) {
 
       {appearance.showShareButton ? (
         <div className="absolute top-4 right-4 z-30">
-          <PageShareButton title={displayName} url={page.canonicalUrl} />
+          <PageShareButton
+            title={displayName}
+            url={page.canonicalUrl}
+            preview={Boolean(page.preview)}
+          />
         </div>
       ) : null}
 

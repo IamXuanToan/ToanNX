@@ -182,6 +182,8 @@ class TestPageUpdateApi(BaseApiTestCase):
         [
             {"items": [{"title": "Tên", "destinationUrl": "javascript:alert(1)"}]},
             {"items": [{"badge": {"text": "x" * 41}}]},
+            {"items": [{"badge": {"text": "Hot", "effect": "animation: evil"}}]},
+            {"items": [{"badge": {"text": "Hot", "effect": {"name": "wiggle"}}}]},
             {"items": [{"priceConfig": {"amount": -1}}]},
             {"platforms": [{"code": "store", "name": "Shop", "color": "red"}]},
             {"platforms": [{"code": "store", "iconUrl": "data:text/html,script"}]},
@@ -195,3 +197,29 @@ class TestPageUpdateApi(BaseApiTestCase):
         self.assert_error(response, 400)
         page.refresh_from_db()
         assert page.content_config == {}
+
+    @pytest.mark.parametrize("effect", ["none", "pulse", "wiggle", "color_cycle", "blink", "shine"])
+    def test_update_product_badge_effect(self, user: Any, login: Any, effect: str) -> None:
+        """Lưu và đọc lại hiệu ứng chung, hiệu ứng riêng cùng tùy chọn giá gốc."""
+        grant(user, P.UPDATE)
+        page = Page.objects.create(owner=user, path=get_seeded_path("p"), title="Shop", slug="badge-effect")
+        response = login(user).patch(
+            f"{BASE_URL}/{page.pk}",
+            {
+                "style_config": {
+                    "badgeEffect": effect,
+                    "platformBadgeEffect": effect,
+                    "showOriginalPrice": effect == "none",
+                },
+                "content_config": {
+                    "items": [{"title": "Màn hình", "badge": {"text": "Cao cấp", "effect": effect}}]
+                },
+            },
+            format="json",
+        )
+        self.assert_success(response)
+        page.refresh_from_db()
+        assert page.style_config["badge_effect"] == effect
+        assert page.style_config["platform_badge_effect"] == effect
+        assert page.style_config["show_original_price"] is (effect == "none")
+        assert page.content_config["items"][0]["badge"]["effect"] == effect

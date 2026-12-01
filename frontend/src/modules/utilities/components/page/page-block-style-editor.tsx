@@ -8,8 +8,16 @@ import { FormSection } from "@/shares/components/common/form-section";
 import { SelectField } from "@/shares/components/common/select-field";
 import { Checkbox } from "@/shares/components/ui/checkbox";
 import { Label } from "@/shares/components/ui/label";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/shares/components/ui/accordion";
 
 import { PAGE_TYPE } from "../../constants/page-constants";
+import { PRODUCT_BADGE_EFFECTS } from "../../constants/product-badge-effects";
+import { resolveProductBadgeEffect } from "../../lib/product-badge-effect";
 import type { PageFormValues } from "../../schemas/page.schema";
 
 const SURFACE_STYLES = ["solid", "outline", "soft", "glass", "elevated", "hard_shadow"] as const;
@@ -45,6 +53,7 @@ export function PageBlockStyleEditor({
   disabled?: boolean;
 }) {
   const t = useTranslations("utilities.customPages.pages.appearance.blocks");
+  const effectT = useTranslations("utilities.customPages.badgeEffects");
   const id = useId();
   const styleConfig = (useWatch({ control, name: "styleConfig" }) ?? {}) as Record<string, unknown>;
 
@@ -71,6 +80,10 @@ export function PageBlockStyleEditor({
   const isBio = pageType === PAGE_TYPE.BIO || pageType === PAGE_TYPE.PORTFOLIO;
   const isAffiliate = pageType === PAGE_TYPE.AFFILIATE || pageType === PAGE_TYPE.PRODUCT_CATALOG;
 
+  /**
+   * Gộp các token giao diện vừa đổi vào cấu hình và thông báo cho form cha.
+   * @param patch - Các token giao diện cần gộp, giữ nguyên token khác.
+   */
   const patchStyle = (patch: Record<string, unknown>) => {
     setValue(
       "styleConfig",
@@ -142,16 +155,28 @@ export function PageBlockStyleEditor({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`${id}-highlightEffect`}>{t("highlightEffect")}</Label>
+            <Label htmlFor={`${id}-highlightEffect`}>
+              {t(isAffiliate ? "badgeEffect" : "highlightEffect")}
+            </Label>
             <SelectField
               id={`${id}-highlightEffect`}
-              value={highlightEffect}
-              onValueChange={(val) => patchStyle({ highlightEffect: val })}
+              value={
+                isAffiliate
+                  ? resolveProductBadgeEffect(styleConfig.badgeEffect, styleConfig.highlightEffect)
+                  : highlightEffect
+              }
+              onValueChange={(val) =>
+                patchStyle(isAffiliate ? { badgeEffect: val } : { highlightEffect: val })
+              }
               disabled={disabled}
-              options={HIGHLIGHT_EFFECTS.map((item) => ({
-                value: item,
-                label: t(`highlights.${item}`),
-              }))}
+              options={
+                isAffiliate
+                  ? PRODUCT_BADGE_EFFECTS.map((value) => ({ value, label: effectT(value) }))
+                  : HIGHLIGHT_EFFECTS.map((item) => ({
+                      value: item,
+                      label: t(`highlights.${item}`),
+                    }))
+              }
             />
           </div>
         </div>
@@ -223,6 +248,56 @@ export function PageBlockStyleEditor({
                 {t("stickyFilterBar")}
               </Label>
             </div>
+            <Accordion type="single" collapsible>
+              <AccordionItem value="product-details" className="border-0">
+                <AccordionTrigger>{t("displayOptions")}</AccordionTrigger>
+                <AccordionContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor={`${id}-imageAspectRatio`}>{t("imageAspectRatio")}</Label>
+                    <SelectField
+                      id={`${id}-imageAspectRatio`}
+                      value={String(styleConfig.imageAspectRatio ?? "1:1")}
+                      disabled={disabled}
+                      onValueChange={(value) => patchStyle({ imageAspectRatio: value })}
+                      options={["1:1", "4:3", "16:9", "4:5"].map((value) => ({
+                        value,
+                        label: value,
+                      }))}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor={`${id}-platformBadgeEffect`}>{t("platformBadgeEffect")}</Label>
+                    <SelectField
+                      id={`${id}-platformBadgeEffect`}
+                      value={resolveProductBadgeEffect(styleConfig.platformBadgeEffect ?? "shine")}
+                      disabled={disabled}
+                      onValueChange={(value) => patchStyle({ platformBadgeEffect: value })}
+                      options={PRODUCT_BADGE_EFFECTS.map((value) => ({
+                        value,
+                        label: effectT(value),
+                      }))}
+                    />
+                  </div>
+                  {(["showPlatformBadge", "showDiscountBadge", "showOriginalPrice"] as const).map(
+                    (key) => (
+                      <div key={key} className="flex items-center gap-2">
+                        <Checkbox
+                          id={`${id}-${key}`}
+                          disabled={disabled}
+                          checked={
+                            key === "showPlatformBadge"
+                              ? styleConfig[key] !== false
+                              : styleConfig[key] === true
+                          }
+                          onCheckedChange={(checked) => patchStyle({ [key]: checked === true })}
+                        />
+                        <Label htmlFor={`${id}-${key}`}>{t(key)}</Label>
+                      </div>
+                    ),
+                  )}
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </div>
         ) : null}
       </div>

@@ -66,6 +66,7 @@ import { PageButtonDialog } from "./page-button-dialog";
 import { PagePreviewFrame } from "./page-preview-frame";
 import { PageThemeEditor } from "./page-theme-editor";
 import { QuickAddModal } from "./quick-add-modal";
+import { resolveProductBadgeEffect } from "../../lib/product-badge-effect";
 
 /**
  * Form trang **một form cho tạo, sửa và xem**:
@@ -146,6 +147,11 @@ export function PageForm({
   });
   const showPreviewPanel = showLivePreview && activeTab !== "history";
 
+  /**
+   * Áp dụng bộ màu và kiểu thẻ vào form, đánh dấu nháp đã thay đổi.
+   * @param preset - Bộ màu, kiểu nút và token giao diện được chọn.
+   * @param applyMode - Mặc định true để áp chế độ sáng tối của mẫu; false giữ chế độ hiện tại.
+   */
   const handleApplyPreset = (preset: ThemePreset, applyMode = true) => {
     form.setValue("primaryColor", preset.primary, { shouldDirty: true, shouldValidate: true });
     form.setValue("buttonStyle", preset.buttonStyle, { shouldDirty: true, shouldValidate: true });
@@ -625,6 +631,7 @@ export function PageForm({
                 style={{ top: "calc(var(--tiptap-sticky-top, 144px) + 8px)" }}
               >
                 <PagePreviewFrame
+                  publicUrl={page?.publicUrl}
                   page={state.livePreviewData}
                   device={state.previewDevice}
                   onDeviceChange={state.setPreviewDevice}
@@ -637,6 +644,10 @@ export function PageForm({
 
       {/* Modal Thêm & Sửa sản phẩm bằng URL hoặc tải ảnh */}
       <QuickAddModal
+        defaultBadgeEffect={resolveProductBadgeEffect(
+          state.livePreviewData.styleConfig?.badgeEffect,
+          state.livePreviewData.styleConfig?.highlightEffect,
+        )}
         open={state.quickAddOpen}
         initialMode={state.productModalMode}
         categories={state.affiliateCategories}

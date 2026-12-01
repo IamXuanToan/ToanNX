@@ -1,61 +1,76 @@
 "use client";
 
-import Image from "next/image";
+import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
-
-import { toSafeHttpUrl, toSafeImageSrc } from "@/shares/lib/safe-url";
+import { cn } from "cn";
+import { AppTooltip } from "@/shares/components/common/app-tooltip";
 
 import {
   getAffiliatePlatformName,
   resolvePageAffiliatePlatforms,
 } from "../../constants/affiliate-platforms";
 import type { AffiliateContentConfig } from "../../types/page.types";
-import { DestinationFavicon } from "../short-link/destination-favicon";
+import { resolveAffiliatePlatformAppearance } from "../../lib/affiliate-platform-appearance";
+import { AffiliatePlatformIcon } from "./affiliate-platform-icon";
+import { PRODUCT_BADGE_EFFECT_CLASSES } from "../../constants/product-badge-effects";
+import { resolveProductBadgeEffect } from "../../lib/product-badge-effect";
+import type { ProductBadgeEffect } from "../../types/page.types";
 
-/** Nhãn nơi bán dùng màu và ảnh do chủ trang cấu hình. */
+/**
+ * Nhận diện nơi bán: badge cho biên tập hoặc dòng logo/tên nhẹ trong thông tin sản phẩm.
+ * @param props - Mã/config nơi bán, className, iconOnly mặc định false, variant mặc định badge và effect mặc định none.
+ * @returns Nhãn nơi bán với logo, tên và tooltip khi chỉ hiển thị icon.
+ */
 export function AffiliatePlatformBadge({
   code,
   config,
+  className,
+  iconOnly = false,
+  variant = "badge",
+  effect = "none",
 }: {
   code: string;
   config: Partial<AffiliateContentConfig>;
+  className?: string;
+  iconOnly?: boolean;
+  variant?: "badge" | "caption";
+  effect?: ProductBadgeEffect;
 }) {
   const t = useTranslations("utilities.customPages.quickAdd");
-  const platform = resolvePageAffiliatePlatforms(config).find((entry) => entry.code === code);
-  const color = /^#[\da-f]{6}$/i.test(platform?.color ?? "") ? platform?.color : undefined;
-  const website = toSafeHttpUrl(platform?.websiteUrl, { allowRelative: false });
-  const icon = toSafeImageSrc(platform?.iconUrl);
+  const { color } = resolveAffiliatePlatformAppearance(code, config);
+  const name = getAffiliatePlatformName(
+    code,
+    resolvePageAffiliatePlatforms(config),
+    t("platformCustom"),
+  );
   return (
-    <span
-      className="bg-muted text-foreground border-border inline-flex max-w-full items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold"
-      style={
-        color
-          ? {
-              borderColor: color,
-              backgroundColor: `color-mix(in srgb, ${color} 10%, var(--background))`,
-            }
-          : undefined
-      }
-    >
-      {icon ? (
-        <Image
-          src={icon}
-          alt=""
-          width={14}
-          height={14}
-          unoptimized
-          className="size-3.5 object-contain"
-        />
-      ) : website ? (
-        <DestinationFavicon
-          domain={new URL(website).hostname}
-          size={14}
-          className="size-3.5 sm:size-3.5"
-        />
-      ) : null}
-      <span className="truncate">
-        {getAffiliatePlatformName(code, resolvePageAffiliatePlatforms(config), t("platformCustom"))}
+    <AppTooltip content={name} disabled={!iconOnly}>
+      <span
+        data-page-platform-badge
+        role={iconOnly ? "img" : undefined}
+        aria-label={iconOnly ? name : undefined}
+        style={
+          {
+            backgroundColor:
+              variant === "badge" && color
+                ? `color-mix(in srgb, ${color} 5%, var(--card))`
+                : undefined,
+            "--product-badge-bg": "var(--card)",
+          } as CSSProperties
+        }
+        className={cn(
+          "product-badge relative inline-flex max-w-full items-center gap-1 overflow-hidden",
+          PRODUCT_BADGE_EFFECT_CLASSES[resolveProductBadgeEffect(effect)],
+          variant === "caption"
+            ? "text-muted-foreground h-4 text-[10px] leading-3 font-medium"
+            : "bg-card/95 text-foreground border-border/60 h-5 rounded-md border px-1.5 text-xs leading-3.5 font-medium",
+          iconOnly && "px-0.5",
+          className,
+        )}
+      >
+        <AffiliatePlatformIcon code={code} config={config} className="size-3" />
+        {!iconOnly ? <span className="truncate">{name}</span> : null}
       </span>
-    </span>
+    </AppTooltip>
   );
 }

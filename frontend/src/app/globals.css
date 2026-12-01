@@ -495,7 +495,99 @@
   animation: pageFloatOrb 16s ease-in-out infinite;
 }
 
+/* Hiệu ứng nhãn sản phẩm chỉ nhấn nhẹ vài chu kỳ, không làm toàn bộ card rung liên tục. */
+@keyframes productBadgePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.84;
+  }
+}
+@keyframes productBadgeWiggle {
+  0%,
+  70%,
+  100% {
+    rotate: 0deg;
+  }
+  76%,
+  88% {
+    rotate: -3deg;
+  }
+  82%,
+  94% {
+    rotate: 3deg;
+  }
+}
+@keyframes productBadgeColor {
+  0%,
+  100% {
+    background-color: var(--product-badge-bg);
+  }
+  50% {
+    background-color: color-mix(in srgb, var(--product-badge-bg) 85%, var(--foreground));
+  }
+}
+@keyframes productBadgeBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes productBadgeShine {
+  0%,
+  20% {
+    translate: -130% 0;
+  }
+  75%,
+  100% {
+    translate: 130% 0;
+  }
+}
+.product-badge {
+  isolation: isolate;
+  transition: filter 180ms ease;
+}
+.product-badge-effect-pulse {
+  animation: productBadgePulse 1.6s ease-in-out 3;
+}
+.product-badge-effect-wiggle {
+  animation: productBadgeWiggle 1.6s ease-in-out 3;
+}
+.product-badge-effect-color_cycle {
+  animation: productBadgeColor 1.6s ease-in-out 3;
+}
+.product-badge-effect-blink {
+  animation: productBadgeBlink 1.6s ease-in-out 3;
+}
+.product-badge-effect-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  translate: -130% 0;
+  background: linear-gradient(110deg, transparent 20%, #ffffff55 50%, transparent 80%);
+  animation: productBadgeShine 1.6s ease-in-out 3;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .product-badge:hover {
+    filter: brightness(1.06);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .product-badge,
+  .product-badge::after {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    rotate: none !important;
+    filter: none !important;
+  }
   .page-enter-fade_up,
   .page-enter-scale_in,
   .page-enter-blur_in,

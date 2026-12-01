@@ -5,7 +5,13 @@ import { PAGE_TYPE } from "../constants/page-constants";
 
 export { PAGE_TYPE, type PageTypeValue } from "../constants/page-constants";
 
+/**
+ * Danh mục trạng thái xuất bản trang dùng chung cho kiểu dữ liệu và biểu mẫu.
+ */
 export const PAGE_STATUSES = ["DRAFT", "PUBLISHED", "UNPUBLISHED"] as const;
+/**
+ * Danh mục template giao diện hỗ trợ bởi trang tùy chỉnh.
+ */
 export const PAGE_TEMPLATES = ["blank", "link_in_bio", "about", "donate"] as const;
 
 /** Toàn bộ các mã loại trang trong hệ thống (kể cả các loại cũ để tương thích ngược). */
@@ -33,8 +39,17 @@ export const PAGE_TYPES = [
   PAGE_TYPE.LEGACY_PAGE,
 ] as const;
 
+/**
+ * Kiểu trạng thái xuất bản lấy từ danh mục PAGE_STATUSES.
+ */
 export type PageStatus = (typeof PAGE_STATUSES)[number];
+/**
+ * Kiểu template giao diện lấy từ danh mục PAGE_TEMPLATES.
+ */
 export type PageTemplate = (typeof PAGE_TEMPLATES)[number];
+/**
+ * Kiểu mã loại trang do backend trả về.
+ */
 export type PageType = (typeof ALL_PAGE_TYPES)[number];
 
 /** Cấu hình giá sản phẩm affiliate. */
@@ -51,6 +66,9 @@ export type AffiliateButtonConfig = {
   label?: string;
   openInNewTab?: boolean;
 };
+
+/** Bộ hiệu ứng nhãn sản phẩm, chỉ nhận class được định nghĩa sẵn. */
+export type ProductBadgeEffect = "none" | "pulse" | "wiggle" | "color_cycle" | "blink" | "shine";
 
 /** Một sản phẩm hoặc liên kết trong trang Affiliate. */
 export type AffiliateItem = {
@@ -69,6 +87,7 @@ export type AffiliateItem = {
   buttonConfig: AffiliateButtonConfig;
   badge?: {
     text: string;
+    effect?: ProductBadgeEffect;
     tone?: "primary" | "hot" | "sale" | "neutral";
     bgColor?: string;
     textColor?: string;
@@ -175,6 +194,9 @@ export type BioContentConfig = {
   }>;
 };
 
+/**
+ * Loại tài khoản nhận tiền trong cấu hình trang đóng góp.
+ */
 export type QrAccountType = "BANK_TRANSFER" | "CUSTOM";
 
 /** Một mã QR nhận ủng hộ / quyên góp với đầy đủ tùy biến màu sắc, logo và thông tin tài khoản. */
@@ -278,6 +300,8 @@ export type PageStyleConfig = {
   hoverEffect?: "none" | "lift" | "scale" | "glow" | "shine" | "hard_push";
   entranceAnimation?: "none" | "fade_up" | "scale_in" | "blur_in";
   highlightEffect?: "none" | "pulse_ring" | "wiggle" | "shimmer";
+  badgeEffect?: ProductBadgeEffect;
+  platformBadgeEffect?: ProductBadgeEffect;
   linkLayout?:
     | "classic_bar"
     | "thumbnail_card"
@@ -294,6 +318,7 @@ export type PageStyleConfig = {
   showPrice?: boolean;
   showImage?: boolean;
   showDiscountBadge?: boolean;
+  showOriginalPrice?: boolean;
   showPlatformBadge?: boolean;
   stickyFilterBar?: boolean;
   qrCardStyle?: "fintech_glass" | "split_modern" | "minimal_card";
@@ -359,6 +384,9 @@ export type PageDetail = Page & {
   contentVersion: number;
 };
 
+/**
+ * Bộ lọc danh sách trang theo trạng thái, loại, đường dẫn và chủ sở hữu.
+ */
 export type PageFilters = ListParams & {
   status?: PageStatus[];
   pageType?: PageType[];
@@ -366,6 +394,9 @@ export type PageFilters = ListParams & {
   owner?: string[];
 };
 
+/**
+ * Dữ liệu tạo hoặc cập nhật trang, gồm nội dung, giao diện và tham chiếu ảnh.
+ */
 export type PageInput = {
   pathId: string;
   title: string;
