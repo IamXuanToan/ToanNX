@@ -51,6 +51,42 @@ def donate_page(django_user_model: type[User]) -> tuple[Page, str]:
     return page, token
 
 
+@pytest.mark.parametrize(
+    ("prefix", "content", "expected"),
+    [
+        ("Cafe", "Cafe chuc vui", "chuc vui"),
+        ("Ủng hộ", "Ung ho chuc vui", "chuc vui"),
+        ("", "donate chuc vui", "donate chuc vui"),
+    ],
+)
+def test_webhook_uses_page_prefix(
+    donate_page: tuple[Page, str], prefix: str, content: str, expected: str
+) -> None:
+    """Webhook dùng đúng cấu hình tiền tố của trang đã xác thực token.
+
+    Args:
+        donate_page: Trang và token webhook kiểm thử.
+        prefix: Tiền tố do chủ trang đặt.
+        content: Lời nhắn ngân hàng gửi.
+        expected: Nội dung công khai mong đợi.
+    """
+    page, token = donate_page
+    page.content_config["transferNotePrefix"] = prefix
+    page.save(update_fields=["content_config"])
+    response = APIClient().post(
+        f"/api/v1/utilities/donations/webhook/{token}",
+        {
+            "id": 123456,
+            "transferType": "in",
+            "transferAmount": 30000,
+            "content": content,
+        },
+        format="json",
+    )
+    assert response.status_code == 200
+    assert DonationTransaction.objects.get(sepay_id="123456").message == expected
+
+
 def test_webhook_ingest_creates_donation(
     donate_page: tuple[Page, str], django_capture_on_commit_callbacks: Any
 ) -> None:

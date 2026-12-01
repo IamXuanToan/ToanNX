@@ -6,12 +6,13 @@ import { PublicPageFooter } from "./public-page-footer";
 import Image from "next/image";
 import { Check, Copy, CreditCard, QrCode } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { cn } from "cn";
 
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { Button } from "@/shares/components/ui/button";
 import { Input } from "@/shares/components/ui/input";
+import { Label } from "@/shares/components/ui/label";
 import { CURRENCY_SYMBOLS } from "@/shares/constants/currency";
 import { normalizeMediaUrl } from "@/shares/lib/asset-paths";
 import { formatDisplayNumber, formatVndText, getNumberLocale } from "@/shares/lib/number-format";
@@ -20,6 +21,7 @@ import { toSafeImageSrc } from "@/shares/lib/safe-url";
 import { useResolvedPageTheme } from "../../hooks/use-resolved-page-theme";
 import { parsePresetAmount } from "../../lib/parse-preset-amount";
 import type { DonationQrItem, PublicPage } from "../../types/page.types";
+import { DEFAULT_DONATION_PREFIX, DONATION_TEXT_KEYS } from "../../constants/donation-content";
 import { useDonationPageRenderer } from "./hooks/use-donation-page-renderer";
 import { DonationPublicFeed } from "./donation-public-feed";
 import { PageBackgroundLayer } from "./page-background-layer";
@@ -34,6 +36,7 @@ import { PresetAmountIcon } from "./preset-amount-icon";
  * @returns Giao diện trang Donation.
  */
 export function DonationPageRenderer({ page }: { page: PublicPage }) {
+  const noteInputId = useId();
   const t = useTranslations("utilities.customPages.donation");
   const locale = useLocale();
   const numberLocale = getNumberLocale(locale);
@@ -173,6 +176,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
   );
 
   const {
+    prefix,
     activeQrId,
     setActiveQrId,
     activeQr,
@@ -191,7 +195,25 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
     handleCustomNoteChange,
     handleCopyAccount,
     handleCopyNote,
-  } = useDonationPageRenderer(qrCodes, fallbackBank.accountNumber, minAmount, displayMode);
+  } = useDonationPageRenderer(
+    qrCodes,
+    fallbackBank.accountNumber,
+    minAmount,
+    displayMode,
+    typeof config?.transferNotePrefix === "string"
+      ? config.transferNotePrefix
+      : DEFAULT_DONATION_PREFIX,
+    typeof config?.defaultTransferNote === "string" ? config.defaultTransferNote : "",
+  );
+  const textOverrides = (config?.textOverrides ?? {}) as Record<string, unknown>;
+  const copy = Object.fromEntries(
+    DONATION_TEXT_KEYS.map((key) => [
+      key,
+      typeof textOverrides[key] === "string" && textOverrides[key].trim()
+        ? textOverrides[key]
+        : t(key),
+    ]),
+  ) as Record<(typeof DONATION_TEXT_KEYS)[number], string>;
 
   const {
     pageThemeScope,
@@ -230,7 +252,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
       const holder = encodeURIComponent(
         (activeQr.accountHolder || fallbackBank.accountHolder || "").toUpperCase(),
       );
-      const note = encodeURIComponent(vietQrNote || "donate");
+      const note = encodeURIComponent(vietQrNote);
 
       if (selectedAmount && selectedAmount > 0) {
         return `https://img.vietqr.io/image/${bankId}-${acc}-compact2.svg?amount=${selectedAmount}&addInfo=${note}&accountName=${holder}`;
@@ -394,7 +416,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
           {showMultipleTabs && (
             <div className="mb-5 space-y-2">
               <span className="text-muted-foreground block text-center text-xs font-semibold tracking-wider uppercase">
-                {t("selectMethod")}
+                {copy.selectMethod}
               </span>
               <div className="flex flex-wrap justify-center gap-1.5">
                 {qrCodes.map((item) => {
@@ -449,7 +471,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
               ) : (
                 <div className="z-10 flex flex-col items-center justify-center gap-2 text-neutral-500">
                   <QrCode className="size-28 opacity-80" />
-                  <span className="text-xs font-medium">{t("vietQrHint")}</span>
+                  <span className="text-xs font-medium">{copy.vietQrHint}</span>
                 </div>
               )}
             </div>
@@ -539,10 +561,12 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
             {/* 4. Cấu hình số tiền & Lời nhắn chuyển khoản (với VietQR) */}
             {activeQr?.type === "BANK_TRANSFER" && (
               <div className="mt-5 w-full space-y-3.5">
-                {/* Ô nhập nội dung chuyển khoản với tiền tố donate */}
+                {/* Nội dung và tiền tố chuyển khoản theo cấu hình chủ trang. */}
                 <div className="border-border/80 bg-muted/25 space-y-2 rounded-2xl border p-3.5 shadow-2xs">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-foreground font-semibold">{t("transferNoteLabel")}</span>
+                    <Label htmlFor={noteInputId} className="text-foreground text-xs font-semibold">
+                      {copy.transferNoteLabel}
+                    </Label>
                     {customNote ? (
                       <Button
                         type="button"
@@ -558,19 +582,22 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
 
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="bg-primary/10 text-primary border-primary/20 inline-flex h-9 shrink-0 items-center rounded-lg border px-3 font-mono text-xs font-bold shadow-2xs">
-                        donate
-                      </span>
+                      {prefix && (
+                        <span className="bg-primary/10 text-primary border-primary/20 inline-flex h-10 max-w-32 shrink-0 items-center truncate rounded-lg border px-3 font-mono text-xs font-bold shadow-2xs">
+                          {prefix}
+                        </span>
+                      )}
                       <Input
+                        id={noteInputId}
                         value={customNote}
                         onChange={(e) => handleCustomNoteChange(e.target.value)}
-                        placeholder={t("transferNotePlaceholder")}
+                        placeholder={copy.transferNotePlaceholder}
                         maxLength={60}
                         className="h-9 flex-1 text-xs font-semibold shadow-2xs"
                       />
                     </div>
                     <p className="text-muted-foreground text-[10px] leading-tight">
-                      {t("transferNotePrefixHint")}
+                      {t("transferNoteConfigHint")}
                     </p>
                   </div>
                 </div>
@@ -580,7 +607,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                   <div className="border-border/80 bg-muted/25 space-y-2 rounded-2xl border p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-foreground font-semibold">
-                        {t("customAmountLabel")}
+                        {copy.customAmountLabel}
                       </span>
                       {selectedAmount ? (
                         <Button
@@ -622,7 +649,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                 {suggestedAmounts.length > 0 && (
                   <div className="w-full min-w-0">
                     <span className="text-muted-foreground mb-2.5 block text-center text-xs font-semibold tracking-wider uppercase">
-                      {t("suggestedAmountTitle")}
+                      {copy.suggestedAmountTitle}
                     </span>
                     <div className="grid w-full min-w-0 grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                       {suggestedAmounts.map((opt, index) => {
@@ -670,8 +697,14 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
               </div>
             )}
 
+            {typeof rawCreator.thankYouMessage === "string" &&
+              rawCreator.thankYouMessage.trim() && (
+                <p className="text-muted-foreground mt-5 text-center text-sm whitespace-pre-line">
+                  {rawCreator.thankYouMessage}
+                </p>
+              )}
             <p className="text-muted-foreground mt-5 text-center text-[11px] leading-tight">
-              {activeQr?.type === "CUSTOM" ? t("scanToPayCustom") : t("scanToPay")}
+              {activeQr?.type === "CUSTOM" ? copy.scanToPayCustom : copy.scanToPay}
             </p>
           </div>
         </div>

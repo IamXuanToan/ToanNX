@@ -26,6 +26,7 @@ from app.utilities.repositories.page_path_repository import PagePathRepository
 from app.utilities.repositories.page_repository import PageRepository
 from app.utilities.services.short_link_service import ShortLinkService
 from app.utilities.validators.affiliate_config_validator import validate_affiliate_config
+from app.utilities.validators.donation_config_validator import validate_donation_config
 from app.utilities.validators.page_content_validator import PageContentRefs, validate_page_content
 from app.utilities.validators.style_config_validator import validate_style_config
 from app.utilities.validators.theme_validator import validate_theme
@@ -52,7 +53,14 @@ class PageService(CoreCrudService[Page, PageRepository]):
         attachment_service: AttachmentService | None = None,
         short_link_service: ShortLinkService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc trong module và service của module nền."""
+        """Khởi tạo phụ thuộc trong module và service của module nền.
+
+        Args:
+            repository: Repository quản lý bản ghi; để trống dùng mặc định.
+            page_path_repository: Repository danh mục đường dẫn giữa.
+            attachment_service: Service kiểm quyền và phân giải ảnh.
+            short_link_service: Service kiểm quyền link rút gọn.
+        """
         super().__init__(repository)
         self.page_path_repository = page_path_repository or PagePathRepository()
         self.attachment_service = attachment_service or AttachmentService()
@@ -62,13 +70,30 @@ class PageService(CoreCrudService[Page, PageRepository]):
     # Đọc
     # ==================================================================
     def get_by_id_for(self, actor: Any, pk: Any) -> Page:
-        """Chi tiết kèm `editor_content` (ảnh/link rút gọn đã dựng URL) để editor hiển thị."""
+        """Chi tiết kèm `editor_content` (ảnh/link rút gọn đã dựng URL) để editor hiển thị.
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            pk: ID bản ghi cần thao tác.
+
+        Returns:
+            Trang có nội dung dành cho trình chỉnh sửa.
+        """
         page = super().get_by_id_for(actor, pk)
         page.editor_content = self._resolve(page, public=False)  # type: ignore[attr-defined]  # thuộc tính tạm
         return page
 
     def list_stale_for(self, actor: Any, cutoff: Any, *, limit: int = 15) -> list[Page]:
-        """Danh sách trang do chính `actor` sở hữu bị bỏ quên trước `cutoff` (cho AI tool cá nhân)."""
+        """Danh sách trang do chính `actor` sở hữu bị bỏ quên trước `cutoff` (cho AI tool cá nhân).
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            cutoff: Mốc cập nhật cuối để xác định trang bị bỏ quên.
+            limit: Số bản ghi tối đa trả về.
+
+        Returns:
+            Các trang cá nhân cũ nhất trong giới hạn yêu cầu.
+        """
         return self.repository.list_stale_for_owner(actor.pk, cutoff, limit=limit)
 
     def get_public(self, segment: str, slug: str, viewer: Any | None) -> dict[str, Any]:
@@ -80,12 +105,13 @@ class PageService(CoreCrudService[Page, PageRepository]):
             viewer: Người đang xem (None = khách).
 
         Returns:
-            Dữ liệu an toàn để render (không có id, owner).
+            Dữ liệu render đã bỏ owner và token webhook; giữ ID trang để tải bảng vinh danh.
 
         Raises:
             NotFoundError: Không có trang, hoặc chưa công khai mà người xem không có quyền (cùng một lỗi).
 
-        Trang đã xuất bản giống nhau với mọi người xem nên được cache (Redis); bản nháp không bao giờ cache.
+        Trang đã xuất bản giống nhau với mọi người xem nên được cache (Redis).
+        Bản nháp không bao giờ cache.
         """
         version = self.cache_service.namespace_version(PUBLIC_CACHE_NAMESPACE)
         key = None if version is None else f"{PUBLIC_CACHE_NAMESPACE}:{version}:page:{segment}:{slug}"
@@ -98,7 +124,19 @@ class PageService(CoreCrudService[Page, PageRepository]):
         return data
 
     def _load_public(self, segment: str, slug: str, viewer: Any | None) -> dict[str, Any]:
-        """Đọc trang công khai từ DB (xem `get_public`)."""
+        """Đọc trang công khai từ DB (xem `get_public`).
+
+        Args:
+            segment: Đoạn đường dẫn giữa của URL công khai.
+            slug: Slug trang giữ nguyên hoa thường.
+            viewer: Người xem hiện tại; None là khách.
+
+        Returns:
+            Dữ liệu render đã loại token webhook bí mật.
+
+        Raises:
+            NotFoundError: Trang không tồn tại hoặc người xem không được xem bản nháp.
+        """
         page = self.repository.find_by_url(segment, slug)
         if page is None:
             raise NotFoundError()
@@ -158,7 +196,14 @@ class PageService(CoreCrudService[Page, PageRepository]):
         }
 
     def public_url(self, page: Page) -> str:
-        """URL công khai tuyệt đối `/<segment>/<slug>` trên frontend."""
+        """URL công khai tuyệt đối `/<segment>/<slug>` trên frontend.
+
+        Args:
+            page: Bản ghi trang đang xử lý.
+
+        Returns:
+            URL tuyệt đối trên frontend hiện tại.
+        """
         request = get_current_request()
         return f"{get_frontend_origin(request)}/{page.path.segment}/{page.slug}"
 
@@ -167,7 +212,18 @@ class PageService(CoreCrudService[Page, PageRepository]):
     # ==================================================================
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> Page:
-        """Tạo trang (owner = actor), nội dung từ `content` hoặc mẫu `template`."""
+        """Tạo trang (owner = actor), nội dung từ `content` hoặc mẫu `template`.
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            data: Các trường cập nhật đã qua serializer.
+
+        Returns:
+            Trang mới thuộc người thực hiện.
+
+        Raises:
+            ConflictError: Slug trùng trong đường dẫn giữa.
+        """
         fields = dict(data)
         fields["path"] = self._active_path(fields.pop("path_id"))
         fields["slug"] = (
@@ -187,7 +243,19 @@ class PageService(CoreCrudService[Page, PageRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> Page:
-        """Sửa trang; sửa nội dung phải gửi đúng `content_version` (lệch → 409)."""
+        """Sửa trang; sửa nội dung phải gửi đúng `content_version` (lệch → 409).
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            pk: ID bản ghi cần thao tác.
+            data: Các trường cập nhật đã qua serializer.
+
+        Returns:
+            Bản ghi sau cập nhật và vô hiệu cache công khai.
+
+        Raises:
+            ConflictError: Slug trùng hoặc phiên bản nội dung đã cũ.
+        """
         page = self.get_for_write(actor, pk)
         fields = dict(data)
         version = fields.pop("content_version", None)
@@ -218,7 +286,15 @@ class PageService(CoreCrudService[Page, PageRepository]):
 
     @transaction.atomic
     def duplicate(self, actor: Any, pk: Any) -> Page:
-        """Nhân bản thành bản nháp của actor; bỏ tham chiếu ngoại và token webhook bí mật khỏi bản sao."""
+        """Nhân bản thành bản nháp của actor; bỏ tham chiếu ngoại và token webhook bí mật khỏi bản sao.
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            pk: ID bản ghi cần thao tác.
+
+        Returns:
+            Bản nháp mới thuộc người nhân bản, không chứa token webhook.
+        """
         source = super().get_by_id_for(actor, pk)
         content = source.content
         if source.owner_id != actor.pk:
@@ -245,7 +321,14 @@ class PageService(CoreCrudService[Page, PageRepository]):
 
     @staticmethod
     def _strip_qr_secrets(config: Any) -> dict[str, Any]:
-        """Xóa token bí mật (`webhookToken`/`webhook_token`) của mã QR khi trả công khai hoặc nhân bản."""
+        """Xóa token bí mật (`webhookToken`/`webhook_token`) của mã QR khi trả công khai hoặc nhân bản.
+
+        Args:
+            config: Object cấu hình nội dung trang.
+
+        Returns:
+            Bản sao cấu hình đã loại token bí mật trong mọi mã QR.
+        """
         if not isinstance(config, dict):
             return {}
         cloned = dict(config)
@@ -266,7 +349,15 @@ class PageService(CoreCrudService[Page, PageRepository]):
     # Nội bộ
     # ==================================================================
     def _can_preview(self, viewer: Any | None, page: Page) -> bool:
-        """Người đọc được trang ở API quản lý (quyền đọc + owner/manage_all)."""
+        """Người đọc được trang ở API quản lý (quyền đọc + owner/manage_all).
+
+        Args:
+            viewer: Người xem hiện tại; None là khách.
+            page: Bản ghi trang đang xử lý.
+
+        Returns:
+            True khi người xem có quyền đọc trang nháp.
+        """
         return bool(
             viewer is not None
             and getattr(viewer, "is_authenticated", False)
@@ -275,7 +366,17 @@ class PageService(CoreCrudService[Page, PageRepository]):
         )
 
     def _active_path(self, path_id: Any) -> Any:
-        """Đường dẫn giữa còn tồn tại và đang bật."""
+        """Đường dẫn giữa còn tồn tại và đang bật.
+
+        Args:
+            path_id: ID đường dẫn giữa cần kiểm trạng thái.
+
+        Returns:
+            Đường dẫn giữa đang hoạt động.
+
+        Raises:
+            BusinessRuleError: Đường dẫn giữa đang tắt.
+        """
         path = self.page_path_repository.get_by_id(path_id)
         if not path.is_active:
             raise BusinessRuleError("Đường dẫn giữa đang tắt.", code=UtilitiesErrorCode.PAGE_PATH_INACTIVE)
@@ -284,11 +385,19 @@ class PageService(CoreCrudService[Page, PageRepository]):
     def _prepare(
         self, owner: Any, fields: dict[str, Any], current_status: str | None, actor: Any | None = None
     ) -> None:
-        """Theme, style_config, ảnh đại diện/bìa/nền, mốc công khai."""
+        """Theme, style_config, ảnh đại diện/bìa/nền, mốc công khai.
+
+        Args:
+            owner: Chủ sở hữu dữ liệu được tham chiếu.
+            fields: Dữ liệu ghi, được chuẩn hóa trực tiếp.
+            current_status: Trạng thái trước khi cập nhật; None khi tạo mới.
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+        """
         if "theme" in fields:
             fields["theme"] = validate_theme(fields["theme"])
         if "content_config" in fields:
             fields["content_config"] = validate_affiliate_config(fields["content_config"])
+            fields["content_config"] = validate_donation_config(fields["content_config"])
         if "style_config" in fields:
             fields["style_config"] = validate_style_config(fields["style_config"])
         for source, target in (("avatar_id", "avatar"), ("cover_id", "cover")):
@@ -312,7 +421,20 @@ class PageService(CoreCrudService[Page, PageRepository]):
     def _public_image(
         self, owner: Any, attachment_id: Any, field: str, actor: Any | None = None
     ) -> Attachment:
-        """Ảnh nền trang công khai bắt buộc tồn tại, thuộc owner/manage_all và có `visibility=PUBLIC`."""
+        """Ảnh nền trang công khai bắt buộc tồn tại, thuộc owner/manage_all và có `visibility=PUBLIC`.
+
+        Args:
+            owner: Chủ sở hữu dữ liệu được tham chiếu.
+            attachment_id: ID ảnh thư viện cần kiểm quyền.
+            field: Tên trường để gắn chi tiết lỗi.
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+
+        Returns:
+            Ảnh công khai hợp lệ hoặc None.
+
+        Raises:
+            ValidationError: Ảnh không tồn tại, không phải ảnh hoặc chưa công khai.
+        """
         image = self._owned_image(owner, attachment_id, field, actor=actor)
         if getattr(image, "visibility", None) != Attachment.Visibility.PUBLIC:
             raise ValidationError(details={field: ["Ảnh nền trang công khai phải ở trạng thái công khai."]})
@@ -321,7 +443,20 @@ class PageService(CoreCrudService[Page, PageRepository]):
     def _owned_image(
         self, owner: Any, attachment_id: Any, field: str, actor: Any | None = None
     ) -> Attachment:
-        """Ảnh phải còn tồn tại và thuộc chủ trang (hoặc file công khai / actor có quyền quản trị)."""
+        """Ảnh phải còn tồn tại và thuộc chủ trang (hoặc file công khai / actor có quyền quản trị).
+
+        Args:
+            owner: Chủ sở hữu dữ liệu được tham chiếu.
+            attachment_id: ID ảnh thư viện cần kiểm quyền.
+            field: Tên trường để gắn chi tiết lỗi.
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+
+        Returns:
+            Ảnh thuộc chủ trang, hoặc ảnh được Admin phép dùng.
+
+        Raises:
+            ValidationError: Ảnh không tồn tại hoặc ngoài quyền của người dùng.
+        """
         image = self.attachment_service.find_alive_images([attachment_id]).get(str(attachment_id))
         allowed_owners = {owner.pk}
         if actor is not None and (
@@ -336,12 +471,31 @@ class PageService(CoreCrudService[Page, PageRepository]):
         return image
 
     def _checked_content(self, owner: Any, content: Any, actor: Any | None = None) -> dict[str, Any]:
-        """Validate tài liệu và kiểm ảnh/link rút gọn thuộc chủ trang."""
+        """Validate tài liệu và kiểm ảnh/link rút gọn thuộc chủ trang.
+
+        Args:
+            owner: Chủ sở hữu dữ liệu được tham chiếu.
+            content: Tài liệu Tiptap JSON đầu vào.
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+
+        Returns:
+            Tài liệu đã kiểm node, thuộc tính và quyền tham chiếu.
+        """
         document, refs = validate_page_content(content)
         self._check_refs(owner, refs, actor=actor)
         return document
 
     def _check_refs(self, owner: Any, refs: PageContentRefs, actor: Any | None = None) -> None:
+        """Kiểm quyền sở hữu các ảnh và link trong nội dung.
+
+        Args:
+            owner: Chủ sở hữu dữ liệu được tham chiếu.
+            refs: Các tham chiếu ảnh/link được trích từ tài liệu.
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+
+        Raises:
+            ValidationError: Tham chiếu không thuộc chủ trang hoặc không thể sử dụng.
+        """
         allowed_owners = {owner.pk}
         if actor is not None and (
             getattr(actor, "is_superuser", False) or actor.has_perm(PagePermission.MANAGE_ALL.code)
@@ -365,7 +519,15 @@ class PageService(CoreCrudService[Page, PageRepository]):
             )
 
     def _drop_foreign_refs(self, owner: Any, content: dict[str, Any]) -> dict[str, Any]:
-        """Bỏ node ảnh/nút tham chiếu tài nguyên không thuộc `owner`."""
+        """Bỏ node ảnh/nút tham chiếu tài nguyên không thuộc `owner`.
+
+        Args:
+            owner: Chủ sở hữu dữ liệu được tham chiếu.
+            content: Tài liệu Tiptap JSON đầu vào.
+
+        Returns:
+            Tài liệu đã bỏ tham chiếu ngoài phạm vi chủ mới.
+        """
         _, refs = validate_page_content(content)
         images = self.attachment_service.find_alive_images(refs.attachment_ids)
         links = self.short_link_service.find_by_ids(refs.short_link_ids)
@@ -373,6 +535,14 @@ class PageService(CoreCrudService[Page, PageRepository]):
         own_links = {pk for pk, item in links.items() if item.owner_id == owner.pk}
 
         def keep(node: dict[str, Any]) -> dict[str, Any] | None:
+            """Lọc tham chiếu ngoại khi nhân bản sang chủ mới.
+
+            Args:
+                node: Node Tiptap hiện tại cần biến đổi.
+
+            Returns:
+                Node được giữ nếu các tham chiếu thuộc chủ mới.
+            """
             attrs = node.get("attrs", {})
             if (
                 node["type"] == "image"
@@ -395,6 +565,13 @@ class PageService(CoreCrudService[Page, PageRepository]):
 
         Công khai: ảnh đã xóa và link rút gọn tắt/hết hạn/xóa thì bỏ node (trang vẫn 200).
         Editor: giữ node để người sửa thấy và thay.
+
+        Args:
+            page: Bản ghi trang đang xử lý.
+            public: Có phân giải cho người xem công khai hay không.
+
+        Returns:
+            Tài liệu có URL ảnh và link được phân giải.
         """
         document = page.content or {"type": "doc", "content": []}
         try:
@@ -405,6 +582,14 @@ class PageService(CoreCrudService[Page, PageRepository]):
         links = self.short_link_service.find_by_ids(refs.short_link_ids)
 
         def resolve(node: dict[str, Any]) -> dict[str, Any] | None:
+            """Phân giải URL cho một node Tiptap.
+
+            Args:
+                node: Node Tiptap hiện tại cần biến đổi.
+
+            Returns:
+                Node có URL ảnh hoặc link hiện tại.
+            """
             attrs = dict(node.get("attrs", {}))
             if node["type"] == "image" and attrs.get("attachmentId"):
                 image = images.get(attrs["attachmentId"])
@@ -424,13 +609,28 @@ class PageService(CoreCrudService[Page, PageRepository]):
 
     @staticmethod
     def _image_url(attachment: Attachment | None) -> str | None:
-        """URL ảnh công khai còn tồn tại; không lộ id attachment, bỏ ảnh riêng tư khỏi trang công khai."""
+        """URL ảnh công khai còn tồn tại; không lộ id attachment, bỏ ảnh riêng tư khỏi trang công khai.
+
+        Args:
+            attachment: Bản ghi ảnh hoặc None.
+
+        Returns:
+            URL ảnh tuyệt đối, hoặc None khi không có ảnh công khai.
+        """
         usable = attachment is not None and attachment.deleted_at is None and not attachment.is_private
         return build_absolute_url(attachment.file.url) if usable and attachment is not None else None
 
 
 def _transform(node: dict[str, Any], visit: Any) -> dict[str, Any] | None:
-    """Duyệt cây Tiptap, `visit` trả node mới hoặc None để bỏ node."""
+    """Duyệt cây Tiptap, `visit` trả node mới hoặc None để bỏ node.
+
+    Args:
+        node: Node Tiptap hiện tại cần biến đổi.
+        visit: Callback biến đổi từng node.
+
+    Returns:
+        Node mới sau biến đổi đệ quy.
+    """
     result = visit(node)
     if result is None:
         return None

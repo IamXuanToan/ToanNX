@@ -30,6 +30,7 @@ import {
 import { Input } from "@/shares/components/ui/input";
 import { Label } from "@/shares/components/ui/label";
 import { sanitizeSlugInput } from "@/shares/lib/code-slug-input";
+import { withEditMode } from "@/shares/lib/edit-mode";
 
 import { PORTAL_ROUTES } from "@/modules/portal/constants/routes";
 import { PAGE_TYPE } from "../../constants/page-constants";
@@ -39,6 +40,8 @@ import { useCreatePage } from "../../hooks/use-create-page";
 import { usePagePathOptions } from "../../hooks/use-page-path-options";
 import { PAGE_FORM_DEFAULTS } from "../../schemas/page.schema";
 import type { PageDetail, PageInput, PageType } from "../../types/page.types";
+import { DonationContentFields } from "./donation-content-fields";
+import type { DonationContentConfig } from "../../types/page.types";
 import { PagePathSelect } from "../page-path/page-path-select";
 
 /** 4 loại trang tiêu chuẩn hỗ trợ tạo mới */
@@ -111,11 +114,15 @@ export function PageCreateDialog({
   const [slugEdited, setSlugEdited] = useState(false);
   const [pathId, setPathId] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [donationConfig, setDonationConfig] = useState<DonationContentConfig>({
+    creator: { name: "", message: "" },
+  });
 
   // Tự động nhận path đầu tiên nếu người dùng chưa chọn thủ công
   const effectivePathId = pathId || pathQuery.data?.[0]?.id || "";
 
   // Reset form khi đóng mở dialog
+  /** Xóa toàn bộ nháp khi kết thúc tạo trang hoặc đóng dialog. */
   const resetForm = () => {
     setSelectedType(PAGE_TYPE.AFFILIATE);
     setTitle("");
@@ -123,8 +130,13 @@ export function PageCreateDialog({
     setSlugEdited(false);
     setPathId("");
     setSubmitting(false);
+    setDonationConfig({ creator: { name: "", message: "" } });
   };
 
+  /**
+   * Đổi trạng thái dialog khi không gửi dữ liệu.
+   * @param nextOpen - Trạng thái mở mới.
+   */
   const handleOpenChange = (nextOpen: boolean) => {
     if (!submitting) {
       if (!nextOpen) {
@@ -135,6 +147,10 @@ export function PageCreateDialog({
   };
 
   // Tự động sinh slug từ tiêu đề nếu người dùng chưa sửa tay
+  /**
+   * Đổi tiêu đề và gợi ý slug khi chưa sửa tay.
+   * @param val - Tiêu đề đang nhập.
+   */
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (!slugEdited) {
@@ -142,6 +158,10 @@ export function PageCreateDialog({
     }
   };
 
+  /**
+   * Ghi nhận slug riêng của người dùng.
+   * @param val - Slug đang nhập.
+   */
   const handleSlugChange = (val: string) => {
     setSlug(val);
     setSlugEdited(true);
@@ -153,6 +173,7 @@ export function PageCreateDialog({
     CREATE_PAGE_TYPE_OPTIONS.find((opt) => opt.type === selectedType) ??
     CREATE_PAGE_TYPE_OPTIONS[0];
 
+  /** Tạo trang nháp rồi mở chỉnh sửa; kiểm dữ liệu bắt buộc và báo lỗi qua toast. */
   const handleCreate = async () => {
     if (!title.trim()) {
       toast.error(tCreate("errorTitle"));
@@ -182,7 +203,12 @@ export function PageCreateDialog({
         template: "blank",
         templateKey: selectedOption.templateKey,
         templateVersion: 1,
-        contentConfig: isLegacy ? {} : PAGE_FORM_DEFAULTS.contentConfig,
+        contentConfig:
+          selectedType === PAGE_TYPE.DONATION
+            ? donationConfig
+            : isLegacy
+              ? {}
+              : PAGE_FORM_DEFAULTS.contentConfig,
         theme: {
           ...(isLegacy
             ? { buttonStyle: "rounded" as const }
@@ -200,6 +226,7 @@ export function PageCreateDialog({
       };
 
       const saved = await create.mutateAsync(input);
+      resetForm();
       onOpenChange(false);
 
       if (onSuccess) {
@@ -208,7 +235,7 @@ export function PageCreateDialog({
         const targetRoute = portalMode
           ? PORTAL_ROUTES.pageDetail(saved.id)
           : UTILITIES_ROUTES.pageDetail(saved.id);
-        router.push(targetRoute);
+        router.push(withEditMode(targetRoute) as Parameters<typeof router.push>[0]);
       }
     } catch {
       toast.error(tCreate("error"));
@@ -353,11 +380,18 @@ export function PageCreateDialog({
           </div>
         </div>
 
+        {selectedType === PAGE_TYPE.DONATION && (
+          <DonationContentFields
+            config={donationConfig}
+            onChange={setDonationConfig}
+            disabled={submitting}
+          />
+        )}
         <DialogFooter className="gap-2 sm:justify-end">
           <Button
             type="button"
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
             disabled={submitting}
             className="h-9 text-xs"
           >

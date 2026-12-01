@@ -2,6 +2,8 @@
 
 ## Hành vi
 
+- Trang Donate cấu hình nội dung ngay trong dialog tạo trang và phần nội dung của trình chỉnh sửa: lời ngỏ, lời cảm ơn, tiền tố/lời nhắn chuyển khoản mặc định, chữ hướng dẫn và nhãn hiển thị. Thiếu cấu hình tiền tố dùng `donate`, xóa trống thì bỏ tiền tố. QR và nút sao chép dùng cùng nội dung không dấu tối đa 30 ký tự; webhook tách đúng tiền tố của trang. Các trang cũ giữ mặc định, không sửa dữ liệu hàng loạt.
+
 - Nhắc việc chọn Dương/Âm. Âm lịch không có nút tháng nhuận: lặp hàng tháng chỉ nhập ngày (ngày 15 là rằm), hàng năm nhập ngày/tháng, không lặp nhập đủ ngày/tháng/năm. Kỳ đầu tìm từ ngày tham chiếu và hiển thị ngày dương UTC+7; chuyển đổi bằng thư viện `lunar-vn` chạy offline. Lặp đi qua cả tháng thường/nhuận cùng số; ngày 30 thiếu thì mặc định ngày cuối tháng, giữ ngày 30 gốc. Ô giờ nhắc rộng gọn 10rem, cao 40px, có nhãn truy cập được.
 - Ô chọn danh mục chỉ có icon `+` mở một màn danh sách có form thêm phía trên; bấm Sửa mở form ngay tại dòng, thay bút/thùng rác bằng ✓ Lưu / × Hủy. Dòng sửa có nền/viền nhận diện; không lặp nút lưu dưới footer. Enter lưu, Escape hủy nháp, lỗi hiện tại dòng và giữ popup mở sau lưu/hủy; focus trả về nút Sửa. Sửa/Xóa theo quyền danh mục. Áp dụng WorkspaceOption (7 nhóm), SubscriptionProvider, InvoiceType, Platform, PagePath và ReminderTopic. Danh mục đang dùng được tắt hoặc thay thế trước xóa; thay thế kiểm cả quyền cập nhật tài nguyên cha và thực hiện trong transaction.
 - Sản phẩm cho sửa dữ liệu lấy từ URL, mô tả, tiền tệ/giá, CTA, nhãn tự nhập; nơi bán có màu, website/favicon/ảnh thủ công. Bộ lọc Tất cả giữ tổng sản phẩm.
@@ -53,7 +55,7 @@ Form nhắc việc kiểm tối đa 12 mốc ngày nhắc trước, từng mốc
 
 Form dịch vụ định kỳ dùng shortcode chung cho Nhà cung cấp, Nhóm dịch vụ và Phương thức thanh toán (mẫu Tiền mặt/Chuyển khoản). Nhóm enum cũ được ghép vào danh mục thật để sửa được; không nhân đôi lựa chọn. Nút Thêm trong shortcode gửi form tạo, lỗi tên/URL giữ ngay dưới ô và không làm lệch hàng. Viền focus có khoảng đệm trong vùng cuộn để không bị cắt. URL quản lý dịch vụ bị khóa nhập và lấy từ Nhà cung cấp, có nút Mở nhanh ở tab mới (chỉ HTTP/HTTPS, noopener/noreferrer). Chỉ có quyền Sửa thì không hiện form thêm bị khóa.
 
-Ngày cố định trong tháng dùng common DaySelect có lựa chọn “Theo ngày gia hạn tới”; ẩn với chu kỳ tuần/tùy chỉnh ngày. Tự động gia hạn chỉ ghi nhận cài đặt tại nhà cung cấp; theo dõi điều khiển nhắc hạn và chi phí dự kiến. Nhắc trước hạn nhập chip 0–365 ngày bằng Enter/dấu phẩy. Xem [báo cáo kiểm thử dịch vụ](../reports/subscription-crud-validation-test.md).
+Ngày cố định trong tháng dùng common DaySelect có lựa chọn “Theo ngày gia hạn tới”; ẩn với chu kỳ tuần/tùy chỉnh ngày. Tự động gia hạn chỉ ghi nhận cài đặt tại nhà cung cấp; theo dõi điều khiển nhắc hạn và chi phí dự kiến. Nhắc trước hạn nhập chip 0–365 ngày bằng Enter/dấu phẩy. Xem [báo cáo kiểm thử dịch vụ](../audit/subscription-crud-validation-test.md).
 
 
 ## Thiết bị: nguồn danh mục và form
@@ -70,6 +72,12 @@ Phân loại dùng common shortcut CRUD và chỉ chọn bản ghi DB. Migration
 Form chia Thông tin bí mật và Phân loại & Ghi chú, trên mobile xếp dọc. Nhãn nhận Enter/dấu phẩy; bí mật che mặc định, tối đa 10000 ký tự theo API. Khi sửa, để trống bí mật để giữ nguyên; ghi chú không dùng để chứa mật khẩu/khóa. Quyền giải mã, nhật ký và owner isolation giữ nguyên.
 
 ## Thu nhập: form và shortcut Nền tảng
+
+### Kiểm hồi quy danh mục và trang sản phẩm — 01/12/2026
+
+- Nhà cung cấp và Loại hóa đơn chỉ đưa bản ghi DB vào danh sách chọn; snapshot cũ vẫn hiển thị qua placeholder nhưng không phải lựa chọn có thể chọn lại.
+- Common danh mục chặn hai submit trong cùng lượt sự kiện. Enter trong ô nhập của dòng sửa gửi đúng form dù nút ✓ nằm ngoài form; đang lưu không gửi thêm, IME không bị chặn. Escape vẫn hủy nháp tại dòng; sau lưu trả focus về nút Sửa.
+- Layout Links giữ thumbnail đủ 80px, không bị padding trong khung thu còn 76px. Các layout còn lại giữ cách hiển thị ảnh hiện có.
 
 Form tạo giữ nháp khi tải lại tiền tệ/danh mục; mặc định tiền tệ gốc chỉ được điền khi ô trống. Lỗi API hiện tại ngày, tiền tệ, nền tảng, số tiền hoặc thuế tương ứng. Số tiền gốc và tỷ giá giữ chuỗi thập phân trong payload; ngày tra tỷ giá/thuế theo ngày đang hiển thị. Khối xem trước phân biệt đang tải/lỗi và kết quả chính thức khi lưu; ô khấu trừ tay đủ rộng trên cột phụ.
 

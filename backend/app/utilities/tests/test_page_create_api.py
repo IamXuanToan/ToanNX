@@ -18,6 +18,56 @@ URL = "/api/v1/utilities/pages"
 class TestPageCreateApi(BaseApiTestCase):
     """Kiểm thử chi tiết endpoint POST /api/v1/utilities/pages."""
 
+    @pytest.mark.parametrize("prefix", ["Cafe", ""])
+    def test_create_custom_donation_content(self, user: Any, login: Any, prefix: str) -> None:
+        """Lưu cấu hình Donate riêng ngay khi tạo, kể cả chủ trang bỏ tiền tố.
+
+        Args:
+            user: Chủ trang kiểm thử.
+            login: Fixture tạo API client đăng nhập.
+            prefix: Tiền tố riêng hoặc chuỗi rỗng.
+        """
+        grant(user, P.CREATE)
+        config = {
+            "creator": {"name": "", "message": "Lời ngỏ riêng"},
+            "transferNotePrefix": prefix,
+            "defaultTransferNote": "Cam on",
+            "textOverrides": {"scanToPay": "Quét để đồng hành"},
+        }
+        response = login(user).post(
+            URL,
+            {
+                "path_id": str(get_seeded_path("p").pk),
+                "title": "Trang riêng",
+                "slug": "donation-custom",
+                "page_type": "DONATION",
+                "content_config": config,
+            },
+            format="json",
+        )
+        data = self.assert_success(response, 201)
+        assert data["content_config"] == config
+
+    def test_create_rejects_invalid_donation_prefix(self, user: Any, login: Any) -> None:
+        """API từ chối tiền tố sai kiểu trước khi lưu.
+
+        Args:
+            user: Chủ trang kiểm thử.
+            login: Fixture tạo API client đăng nhập.
+        """
+        grant(user, P.CREATE)
+        response = login(user).post(
+            URL,
+            {
+                "path_id": str(get_seeded_path("p").pk),
+                "title": "Trang riêng",
+                "page_type": "DONATION",
+                "content_config": {"transferNotePrefix": []},
+            },
+            format="json",
+        )
+        assert response.status_code == 400
+
     def test_create_success_with_template(self, user: Any, login: Any) -> None:
         """Tạo trang thành công kèm template tạo sẵn (ví dụ template 'donate')."""
         grant(user, P.CREATE)

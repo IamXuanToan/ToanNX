@@ -2,6 +2,7 @@ import type { TiptapDocument } from "@/shares/components/common/tiptap-editor.ty
 import type { ListParams } from "@/shares/types/api.types";
 import type { AttachmentSummary } from "@/shares/types/attachment.types";
 import { PAGE_TYPE } from "../constants/page-constants";
+import type { DONATION_TEXT_KEYS } from "../constants/donation-content";
 
 export { PAGE_TYPE, type PageTypeValue } from "../constants/page-constants";
 
@@ -229,6 +230,9 @@ export type DonationQrItem = {
 
 /** Cấu hình nội dung trang Donation. */
 export type DonationContentConfig = {
+  transferNotePrefix?: string;
+  defaultTransferNote?: string;
+  textOverrides?: Partial<Record<(typeof DONATION_TEXT_KEYS)[number], string>>;
   creator: {
     name: string;
     message: string;

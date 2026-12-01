@@ -33,6 +33,7 @@ hóa đơn) giữ nguyên chế độ; trợ lý không đổi chế độ hiể
 - Tải file mới làm trên giao diện. Xóa: `delete_personal_record(resource_type="file")` (vào thùng rác).
 
 ## Giao dịch ủng hộ — /ca-nhan/quyen-gop
+Trang nhận ủng hộ tạo tại `/ca-nhan/trang`: chọn Donate, nhập lời ngỏ, lời cảm ơn, tiền tố và lời nhắn chuyển khoản mặc định ngay khi tạo. Tiền tố mặc định là `donate`, có thể đổi hoặc xóa trống; các đoạn chữ hướng dẫn, nhãn số tiền và lời nhắn cũng tùy chỉnh trong nội dung Donate. Trang đã tạo tiếp tục sửa được các nội dung này. Không cần sửa bằng webhook hoặc tạo lại trang. Nội dung QR và nút sao chép được chuẩn hóa không dấu, tối đa 30 ký tự.
 Giao dịch ủng hộ đến tự động từ SePay (chuyển khoản), gồm người ủng hộ, số tiền, lời nhắn, thời điểm nhận.
 - "Ai ủng hộ tôi gần đây" → `list_my_records(resource="donation")`.
 - "Ẩn bình luận của người đó", "hiện lại lời nhắn" → `update_my_record(resource="donation", fields={"is_hidden":

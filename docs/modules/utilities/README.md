@@ -63,6 +63,9 @@ Ngoài ra, phần thống kê Quyên góp được gộp trực tiếp vào Dash
 - `/<đường dẫn>/<slug>`: trang tùy chỉnh công khai.
   - Tự động điều hướng hiển thị (`PageRendererDispatcher`): trang Affiliate Storefront, Bio Link, Donation VietQR hoặc Legacy Tiptap.
   - **Trang Donate SePay**:
+    + Khi tạo trang Donate, cấu hình được lời ngỏ, lời cảm ơn, tiền tố và lời nhắn chuyển khoản mặc định ngay trong dialog; tạo xong mở trang ở chế độ sửa. Các trường này tiếp tục sửa tại phần nội dung Donate.
+    + `content_config.transferNotePrefix`: thiếu khóa giữ mặc định `donate`, chuỗi rỗng bỏ tiền tố; `defaultTransferNote` dùng khi khách chưa nhập lời nhắn/chọn mức tiền, rồi mới dự phòng về ghi chú QR. `textOverrides` thay chữ chọn phương thức, hướng dẫn VietQR, nhãn/placeholder lời nhắn, nhãn số tiền, tiêu đề mức gợi ý và hướng dẫn quét. Trống dùng bản dịch mặc định; nội dung riêng hiển thị dạng văn bản thuần.
+    + QR và nút sao chép nội dung dùng cùng chuỗi đã chuẩn hóa không dấu, tối đa 30 ký tự. Webhook loại đúng tiền tố cấu hình ở đầu lời nhắn (hỗ trợ dạng không dấu); tiền tố được coi là văn bản, không diễn giải regex. Chủ trang bỏ tiền tố thì webhook giữ nguyên lời nhắn.
     + Bảng Vinh danh phân hạng 4 cấp (Đồng ≥100k, Bạc ≥200k, Vàng ≥500k, Kim Cương ≥1M) với đồng hồ đếm ngược trực tiếp (Live Countdown) theo số ngày cấu hình.
     + Danh sách Ủng hộ gần đây (`list_public_feed`) và Bảng Vinh danh (`list_public_leaderboard`) được cache Redis `600 giây` (Leaderboard tự cắt TTL không vượt quá thời điểm `tier_expires_at` gần nhất) trong namespace `utilities:public`, tự vô hiệu hóa cache khi webhook SePay tạo giao dịch hoặc quản trị viên sửa/duyệt/xóa giao dịch; FE chỉ polling tab đang xem khi trang hiển thị (`60 giây` cho Feed, `120 giây` cho Leaderboard, `refetchIntervalInBackground: false`), bỏ thanh ticker chạy ngang.
     + Quy đổi quà tặng hóm hỉnh (ly cà phê, gói mì tôm, bữa sáng, cuốn sách, nồi lẩu...).

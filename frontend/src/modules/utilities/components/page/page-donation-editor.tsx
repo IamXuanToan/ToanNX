@@ -1,5 +1,7 @@
 "use client";
 
+import { DonationContentFields } from "./donation-content-fields";
+
 import { AlertCircle, Heart, MessageSquare, Pencil, Plus, QrCode, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -13,7 +15,6 @@ import { Checkbox } from "@/shares/components/ui/checkbox";
 import { Input } from "@/shares/components/ui/input";
 import { Label } from "@/shares/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/shares/components/ui/radio-group";
-import { Textarea } from "@/shares/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shares/components/ui/tooltip";
 import { CURRENCY_SYMBOLS } from "@/shares/constants/currency";
 import { formatDisplayNumber, formatVndText } from "@/shares/lib/number-format";
@@ -44,7 +45,6 @@ export function PageDonationEditor({
   const t = useTranslations("utilities.customPages.pages.donationEditor");
 
   const displayMode = config.displayMode ?? "multiple";
-  const creator = config.creator ?? { name: "", message: "", thankYouMessage: "" };
   const suggestedAmounts = config.suggestedAmounts ?? [
     { amount: 30000, label: t("defaultCoffee") },
     { amount: 50000, label: t("defaultBreakfast") },
@@ -108,6 +108,9 @@ export function PageDonationEditor({
   const [editingAmountIndex, setEditingAmountIndex] = useState<number | null>(null);
   const [editingAmountItem, setEditingAmountItem] = useState<SuggestedAmountItem | null>(null);
 
+  /**
+   * Mở hộp thoại thêm mức tiền với nháp mới.
+   */
   const openAddAmountDialog = () => {
     if (disabled) return;
     setEditingAmountIndex(null);
@@ -115,6 +118,10 @@ export function PageDonationEditor({
     setIsAmountDialogOpen(true);
   };
 
+  /**
+   * Mở nháp sửa mức tiền.
+   * @param index - Vị trí mức tiền trong danh sách.
+   */
   const openEditAmountDialog = (index: number) => {
     if (disabled) return;
     const item = suggestedAmounts[index];
@@ -124,6 +131,10 @@ export function PageDonationEditor({
     setIsAmountDialogOpen(true);
   };
 
+  /**
+   * Thêm hoặc thay mức tiền đang sửa rồi đóng dialog.
+   * @param item - Mức tiền, nhãn và biểu tượng đã kiểm tra.
+   */
   const handleSaveAmount = (item: SuggestedAmountItem) => {
     if (editingAmountIndex !== null && editingAmountIndex >= 0) {
       const updated = [...suggestedAmounts];
@@ -142,6 +153,10 @@ export function PageDonationEditor({
     setEditingAmountItem(null);
   };
 
+  /**
+   * Đổi danh sách QR và đồng bộ tài khoản cũ để giữ tương thích.
+   * @param newQrCodes - Danh sách phương thức sau thay đổi.
+   */
   const updateQrCodes = (newQrCodes: DonationQrItem[]) => {
     const defaultItem = newQrCodes.find((q) => q.isDefault) ?? newQrCodes[0];
     onChange({
@@ -158,6 +173,10 @@ export function PageDonationEditor({
     });
   };
 
+  /**
+   * Thêm hoặc thay phương thức đang sửa.
+   * @param item - Cấu hình QR đã kiểm tra trong dialog.
+   */
   const handleSaveQrItem = (item: DonationQrItem) => {
     if (editingItem) {
       // Sửa item
@@ -172,6 +191,10 @@ export function PageDonationEditor({
     setEditingItem(null);
   };
 
+  /**
+   * Xóa phương thức khỏi nháp.
+   * @param id - ID phương thức cần xóa.
+   */
   const handleDeleteQrItem = (id: string) => {
     const filtered = qrCodes.filter((q) => q.id !== id);
     if (filtered.length > 0 && !filtered.some((q) => q.isDefault)) {
@@ -180,6 +203,10 @@ export function PageDonationEditor({
     updateQrCodes(filtered);
   };
 
+  /**
+   * Đặt duy nhất một phương thức mặc định.
+   * @param id - ID phương thức được chọn.
+   */
   const handleSetDefault = (id: string) => {
     const updated = qrCodes.map((q) => ({
       ...q,
@@ -188,16 +215,10 @@ export function PageDonationEditor({
     updateQrCodes(updated);
   };
 
-  const updateCreator = (field: keyof typeof creator, value: string) => {
-    onChange({
-      ...config,
-      creator: {
-        ...creator,
-        [field]: value,
-      },
-    });
-  };
-
+  /**
+   * Bỏ mức tiền khỏi nháp.
+   * @param amount - Giá trị mức tiền cần xóa.
+   */
   const handleRemoveAmount = (amount: number) => {
     onChange({
       ...config,
@@ -205,6 +226,10 @@ export function PageDonationEditor({
     });
   };
 
+  /**
+   * Lưu thứ tự mức tiền sau kéo thả.
+   * @param newAmounts - Danh sách theo thứ tự mới.
+   */
   const handleReorderAmounts = (newAmounts: typeof suggestedAmounts) => {
     onChange({
       ...config,
@@ -212,6 +237,10 @@ export function PageDonationEditor({
     });
   };
 
+  /**
+   * Chuyển chế độ một hoặc nhiều QR, bảo đảm có QR mặc định.
+   * @param val - Chế độ được chọn từ nhóm radio.
+   */
   const handleDisplayModeChange = (val: string) => {
     if (disabled) return;
     const newMode = val as "single" | "multiple";
@@ -388,28 +417,7 @@ export function PageDonationEditor({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium">{t("message")}</Label>
-            <Textarea
-              placeholder={t("messagePlaceholder")}
-              value={creator.message}
-              onChange={(e) => updateCreator("message", e.target.value)}
-              disabled={disabled}
-              rows={3}
-              className="text-xs"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium">{t("thankYouMessage")}</Label>
-            <Input
-              placeholder={t("thankYouMessagePlaceholder")}
-              value={creator.thankYouMessage}
-              onChange={(e) => updateCreator("thankYouMessage", e.target.value)}
-              disabled={disabled}
-              className="h-9 text-xs"
-            />
-          </div>
+          <DonationContentFields config={config} onChange={onChange} disabled={disabled} />
         </CardContent>
       </Card>
 

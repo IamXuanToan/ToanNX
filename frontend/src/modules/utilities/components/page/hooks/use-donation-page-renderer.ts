@@ -6,6 +6,8 @@ import { toast } from "sonner";
 
 import { formatDisplayNumber } from "@/shares/lib/number-format";
 
+import { DEFAULT_DONATION_PREFIX } from "../../../constants/donation-content";
+
 import type { DonationQrItem } from "../../../types/page.types";
 
 /**
@@ -15,6 +17,8 @@ import type { DonationQrItem } from "../../../types/page.types";
  * @param fallbackAccountNumber - Số tài khoản dự phòng khi chưa cấu hình danh sách qrCodes.
  * @param minAmount - Số tiền ủng hộ tối thiểu (mặc định 10.000 ₫).
  * @param displayMode - Chế độ hiển thị: "single" (chỉ 1 mã chính mặc định) hoặc "multiple" (nhiều mã).
+ * @param transferNotePrefix - Tiền tố do chủ trang đặt, chuỗi rỗng bỏ tiền tố.
+ * @param defaultTransferNote - Lời nhắn mặc định của trang, ưu tiên hơn ghi chú riêng của QR.
  * @returns Trạng thái activeQr, copied, số tiền chọn, input số tiền tùy ý và các hàm xử lý.
  */
 export function useDonationPageRenderer(
@@ -22,6 +26,8 @@ export function useDonationPageRenderer(
   fallbackAccountNumber: string = "",
   minAmount: number = 10000,
   displayMode: string = "multiple",
+  transferNotePrefix: string = DEFAULT_DONATION_PREFIX,
+  defaultTransferNote: string = "",
 ) {
   const t = useTranslations("utilities.customPages.donation");
 
@@ -50,24 +56,17 @@ export function useDonationPageRenderer(
   const activeQrId = activeQr?.id ?? "";
   const creatorNote = activeQr?.note;
 
-  // Tính toán nội dung chuyển khoản bắt buộc có tiền tố donate
+  // Chỉ tránh lặp khi khớp trọn cụm; "donated" không phải tiền tố "donate".
+  const prefix = transferNotePrefix.trim();
   const transferNote = useMemo(() => {
-    const cleanUserNote = customNote.trim();
-    if (cleanUserNote) {
-      return cleanUserNote.toLowerCase().startsWith("donate")
-        ? cleanUserNote
-        : `donate ${cleanUserNote}`;
-    }
-    if (creatorNote) {
-      const cleanCreatorNote = creatorNote.trim();
-      return cleanCreatorNote.toLowerCase().startsWith("donate")
-        ? cleanCreatorNote
-        : `donate ${cleanCreatorNote}`;
-    }
-    return "donate";
-  }, [customNote, creatorNote]);
+    const note = customNote.trim() || defaultTransferNote.trim() || creatorNote?.trim() || "";
+    if (!prefix) return note;
+    const lowerNote = note.toLocaleLowerCase();
+    const lowerPrefix = prefix.toLocaleLowerCase();
+    if (lowerNote === lowerPrefix || lowerNote.startsWith(`${lowerPrefix} `)) return note;
+    return [prefix, note].filter(Boolean).join(" ");
+  }, [customNote, defaultTransferNote, creatorNote, prefix]);
 
-  // Chuẩn hóa nội dung cho VietQR (NAPAS 247 không dấu, tối đa 30 ký tự)
   const vietQrNote = useMemo(() => {
     return transferNote
       .normalize("NFD")
@@ -81,6 +80,7 @@ export function useDonationPageRenderer(
 
   const currentAccountNumber = activeQr?.accountNumber || fallbackAccountNumber;
 
+  /** Sao chép tài khoản và báo kết quả qua toast, kể cả lỗi clipboard. */
   const handleCopyAccount = async () => {
     if (!currentAccountNumber) return;
     try {
@@ -93,10 +93,11 @@ export function useDonationPageRenderer(
     }
   };
 
+  /** Sao chép đúng nội dung trên mã QR và báo kết quả qua toast. */
   const handleCopyNote = async () => {
-    if (!transferNote) return;
+    if (!vietQrNote) return;
     try {
-      await navigator.clipboard.writeText(transferNote);
+      await navigator.clipboard.writeText(vietQrNote);
       setCopiedNote(true);
       toast.success(t("copyNoteSuccess"));
       setTimeout(() => setCopiedNote(false), 2500);
@@ -105,6 +106,11 @@ export function useDonationPageRenderer(
     }
   };
 
+  /**
+   * Chọn hoặc bỏ mức tiền, giữ nguyên lời nhắn đã nhập tay.
+   * @param amount - Số tiền gợi ý.
+   * @param presetTitle - Nhãn thay lời nhắn khi khách chưa nhập tay.
+   */
   const handleSelectPresetAmount = (amount: number, presetTitle?: string | null) => {
     if (selectedAmount === amount) {
       setSelectedAmount(null);
@@ -121,6 +127,10 @@ export function useDonationPageRenderer(
     }
   };
 
+  /**
+   * Định dạng số tiền, chỉ áp dụng khi đạt mức tối thiểu.
+   * @param raw - Giá trị đang nhập.
+   */
   const handleCustomAmountChange = (raw: string) => {
     const digits = raw.replace(/\D/g, "");
     if (!digits) {
@@ -137,11 +147,16 @@ export function useDonationPageRenderer(
     }
   };
 
+  /** Xóa số tiền và ô nhập đang hiển thị. */
   const handleClearAmount = () => {
     setSelectedAmount(null);
     setCustomAmountText("");
   };
 
+  /**
+   * Ghi nhận lời nhắn tay; xóa hết để dùng lại nội dung mặc định.
+   * @param text - Lời nhắn khách vừa nhập.
+   */
   const handleCustomNoteChange = (text: string) => {
     setCustomNote(text);
     if (!text.trim()) {
@@ -157,6 +172,7 @@ export function useDonationPageRenderer(
     Number(customAmountText.replace(/\D/g, "")) < minAmount;
 
   return {
+    prefix,
     activeQrId,
     setActiveQrId: setSelectedQrId,
     activeQr,
