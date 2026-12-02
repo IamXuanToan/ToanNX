@@ -50,6 +50,7 @@ PUBLIC_VIEWS = frozenset(
         "SocialAuthUrlView",
         "SocialLoginView",
         "PublicSettingView",
+        "PublicExchangeRateView",
         "SepayWebhookView",
         "DonationWebhookView",
         "DonationPublicFeedView",

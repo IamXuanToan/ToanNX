@@ -44,6 +44,7 @@ from app.system.views.password_reset_confirm_view import PasswordResetConfirmVie
 from app.system.views.password_reset_request_view import PasswordResetRequestView
 from app.system.views.password_reset_validate_token_view import PasswordResetValidateTokenView
 from app.system.views.permission_view_set import PermissionViewSet
+from app.system.views.public_exchange_rate_view import PublicExchangeRateView
 from app.system.views.public_setting_view import PublicSettingView
 from app.system.views.push_device_view import PushDeviceObjectView, PushDeviceView
 from app.system.views.readiness_view import ReadinessView
@@ -161,6 +162,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("notifications/dispatch", NotificationDispatchView.as_view(), name="notification-dispatch"),
     path("notifications/<uuid:pk>", NotificationObjectView.as_view(), name="notification"),
     path("notifications/<uuid:pk>/read", NotificationReadObjectView.as_view(), name="notification-read"),
+    path("exchange-rates/public", PublicExchangeRateView.as_view(), name="public-exchange-rates"),
     path("exchange-rates/resolve", ExchangeRateResolveView.as_view(), name="exchange-rate-resolve"),
     path("exchange-rates/fetch", ExchangeRateFetchView.as_view(), name="exchange-rate-fetch"),
     path("telegram/bot", TelegramBotView.as_view(), name="telegram-bot"),

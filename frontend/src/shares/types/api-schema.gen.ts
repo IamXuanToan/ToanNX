@@ -2474,6 +2474,31 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/system/exchange-rates/public": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Trả về bảng tỷ giá Vietcombank công khai đã được cache Redis.
+     *
+     *     Args:
+     *         request: Request HTTP.
+     *
+     *     Returns:
+     *         Bảng tỷ giá công khai.
+     */
+    get: operations["system_exchange_rates_public_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/system/exchange-rates/resolve": {
     parameters: {
       query?: never;
@@ -12576,6 +12601,32 @@ export interface components {
        */
       note: string;
     };
+    /** @description Thông tin tỷ giá một ngoại tệ so với VND. */
+    PublicExchangeRateItem: {
+      /** @description Mã ngoại tệ (ISO 4217, ví dụ USD, EUR). */
+      code: string;
+      /** @description Tên ngoại tệ từ nguồn Vietcombank. */
+      name: string;
+      /** @description Giá mua tiền mặt (VND). */
+      cash: string;
+      /** @description Giá mua chuyển khoản (VND). */
+      transfer: string;
+      /** @description Giá bán ra (VND). */
+      sell: string;
+    };
+    /** @description Dữ liệu bảng tỷ giá tham khảo từ Vietcombank. */
+    PublicExchangeRateResponse: {
+      /** @description Ngày áp dụng bảng tỷ giá (YYYY-MM-DD). */
+      date: string;
+      /** @description Thời điểm cập nhật từ nguồn. */
+      updated_at?: string | null;
+      /** @description Tên nguồn dữ liệu chính thống. */
+      provider: string;
+      /** @description True nếu tạm thời không lấy được dữ liệu mới. */
+      stale: boolean;
+      /** @description Danh sách ngoại tệ. */
+      items: components["schemas"]["PublicExchangeRateItem"][];
+    };
     /** @description Hợp đồng metadata công khai cho SEO và chia sẻ mạng xã hội. */
     PublicSeoResponse: {
       title: string;
@@ -22344,6 +22395,38 @@ export interface operations {
             /** @description Luôn true với response thành công. */
             success: boolean;
             data: components["schemas"]["ExchangeRateResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  system_exchange_rates_public_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["PublicExchangeRateResponse"];
             meta: {
               /** @description Id request (khớp header X-Request-ID). */
               request_id: string;
