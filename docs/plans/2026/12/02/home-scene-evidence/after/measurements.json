@@ -1,0 +1,88 @@
+{
+  "results": [
+    {
+      "mode": "Nắng",
+      "draws": 60,
+      "mean": 1.9733333190282185,
+      "p95": 2.799999952316284
+    },
+    {
+      "mode": "Mưa",
+      "draws": 60,
+      "mean": 1.9383333404858907,
+      "p95": 2.9000000953674316
+    },
+    {
+      "mode": "Bão",
+      "draws": 33,
+      "mean": 2.2818181731484155,
+      "p95": 4.900000095367432
+    },
+    {
+      "mode": "Sương",
+      "draws": 57,
+      "mean": 1.6543859557101601,
+      "p95": 2.5
+    },
+    {
+      "mode": "Đêm",
+      "draws": 61,
+      "mean": 1.9147540936704541,
+      "p95": 2.5999999046325684
+    },
+    {
+      "reducedDraws": 0
+    },
+    {
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "canvases": 1,
+      "overflow": false
+    },
+    {
+      "size": {
+        "width": 768,
+        "height": 1024
+      },
+      "canvases": 1,
+      "overflow": false
+    },
+    {
+      "size": {
+        "width": 375,
+        "height": 812
+      },
+      "canvases": 0,
+      "overflow": false
+    },
+    {
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "canvases": 1,
+      "overflow": false
+    },
+    {
+      "cycleAdvanceSeconds": 16
+    },
+    {
+      "cycleAdvanceSeconds": 20
+    },
+    {
+      "cycleAdvanceSeconds": 20
+    },
+    {
+      "cycleAdvanceSeconds": 20
+    },
+    {
+      "cycleAdvanceSeconds": 8
+    },
+    {
+      "cycleAdvanceSeconds": 84
+    }
+  ],
+  "errors": []
+}

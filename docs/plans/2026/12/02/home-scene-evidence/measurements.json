@@ -1,0 +1,1008 @@
+{
+  "results": [
+    {
+      "label": "sun",
+      "draws": 142,
+      "callbackMean": 2.4330986049813284,
+      "callbackP95": 3.700000047683716,
+      "canvas": {
+        "width": 1440,
+        "height": 900,
+        "display": "block"
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 452,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 819.7999999523163,
+          "duration": 0,
+          "value": 0.011090249914266118,
+          "recent": false
+        },
+        {
+          "start": 900.2999999523163,
+          "duration": 0,
+          "value": 3.980999228395062e-06,
+          "recent": false
+        },
+        {
+          "start": 1687.8999998569489,
+          "duration": 0,
+          "value": 1.7535258058984914e-06,
+          "recent": false
+        },
+        {
+          "start": 2687.7000000476837,
+          "duration": 0,
+          "value": 1.3789424189814816e-06,
+          "recent": false
+        },
+        {
+          "start": 3191.0999999046326,
+          "duration": 0,
+          "value": 0.00012557840229552472,
+          "recent": true
+        }
+      ],
+      "longCount": 2
+    },
+    {
+      "label": "rain",
+      "draws": 143,
+      "callbackMean": 2.714685318353293,
+      "callbackP95": 3.700000047683716,
+      "canvas": {
+        "width": 1440,
+        "height": 900,
+        "display": "block"
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 452,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 819.7999999523163,
+          "duration": 0,
+          "value": 0.011090249914266118,
+          "recent": false
+        },
+        {
+          "start": 900.2999999523163,
+          "duration": 0,
+          "value": 3.980999228395062e-06,
+          "recent": false
+        },
+        {
+          "start": 1687.8999998569489,
+          "duration": 0,
+          "value": 1.7535258058984914e-06,
+          "recent": false
+        },
+        {
+          "start": 2687.7000000476837,
+          "duration": 0,
+          "value": 1.3789424189814816e-06,
+          "recent": false
+        },
+        {
+          "start": 3191.0999999046326,
+          "duration": 0,
+          "value": 0.00012557840229552472,
+          "recent": true
+        },
+        {
+          "start": 6056.799999952316,
+          "duration": 0,
+          "value": 0.007837311385459534,
+          "recent": true
+        }
+      ],
+      "longCount": 2
+    },
+    {
+      "label": "storm",
+      "draws": 48,
+      "callbackMean": 7.31041665871938,
+      "callbackP95": 12.900000095367432,
+      "canvas": {
+        "width": 1440,
+        "height": 900,
+        "display": "block"
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 452,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 819.7999999523163,
+          "duration": 0,
+          "value": 0.011090249914266118,
+          "recent": false
+        },
+        {
+          "start": 900.2999999523163,
+          "duration": 0,
+          "value": 3.980999228395062e-06,
+          "recent": false
+        },
+        {
+          "start": 1687.8999998569489,
+          "duration": 0,
+          "value": 1.7535258058984914e-06,
+          "recent": false
+        },
+        {
+          "start": 2687.7000000476837,
+          "duration": 0,
+          "value": 1.3789424189814816e-06,
+          "recent": false
+        },
+        {
+          "start": 3191.0999999046326,
+          "duration": 0,
+          "value": 0.00012557840229552472,
+          "recent": true
+        },
+        {
+          "start": 6056.799999952316,
+          "duration": 0,
+          "value": 0.007837311385459534,
+          "recent": true
+        },
+        {
+          "start": 8979.899999856949,
+          "duration": 0,
+          "value": 0.030931775120027438,
+          "recent": true
+        },
+        {
+          "start": 10907.700000047684,
+          "duration": 0,
+          "value": 5.776320301783265e-06,
+          "recent": false
+        }
+      ],
+      "longCount": 4
+    },
+    {
+      "label": "fog",
+      "draws": 110,
+      "callbackMean": 2.4981818155808884,
+      "callbackP95": 3.700000047683716,
+      "canvas": {
+        "width": 1440,
+        "height": 900,
+        "display": "block"
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 452,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 819.7999999523163,
+          "duration": 0,
+          "value": 0.011090249914266118,
+          "recent": false
+        },
+        {
+          "start": 900.2999999523163,
+          "duration": 0,
+          "value": 3.980999228395062e-06,
+          "recent": false
+        },
+        {
+          "start": 1687.8999998569489,
+          "duration": 0,
+          "value": 1.7535258058984914e-06,
+          "recent": false
+        },
+        {
+          "start": 2687.7000000476837,
+          "duration": 0,
+          "value": 1.3789424189814816e-06,
+          "recent": false
+        },
+        {
+          "start": 3191.0999999046326,
+          "duration": 0,
+          "value": 0.00012557840229552472,
+          "recent": true
+        },
+        {
+          "start": 6056.799999952316,
+          "duration": 0,
+          "value": 0.007837311385459534,
+          "recent": true
+        },
+        {
+          "start": 8979.899999856949,
+          "duration": 0,
+          "value": 0.030931775120027438,
+          "recent": true
+        },
+        {
+          "start": 10907.700000047684,
+          "duration": 0,
+          "value": 5.776320301783265e-06,
+          "recent": false
+        },
+        {
+          "start": 11674.599999904633,
+          "duration": 0,
+          "value": 1.7535258058984914e-06,
+          "recent": false
+        },
+        {
+          "start": 12624.599999904633,
+          "duration": 0,
+          "value": 0.0002400726192772634,
+          "recent": true
+        },
+        {
+          "start": 12758.5,
+          "duration": 0,
+          "value": 1.3834635416666668e-06,
+          "recent": true
+        }
+      ],
+      "longCount": 5
+    },
+    {
+      "label": "night",
+      "draws": 83,
+      "callbackMean": 2.8373493889728225,
+      "callbackP95": 4.599999904632568,
+      "canvas": {
+        "width": 1440,
+        "height": 900,
+        "display": "block"
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 452,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 819.7999999523163,
+          "duration": 0,
+          "value": 0.011090249914266118,
+          "recent": false
+        },
+        {
+          "start": 900.2999999523163,
+          "duration": 0,
+          "value": 3.980999228395062e-06,
+          "recent": false
+        },
+        {
+          "start": 1687.8999998569489,
+          "duration": 0,
+          "value": 1.7535258058984914e-06,
+          "recent": false
+        },
+        {
+          "start": 2687.7000000476837,
+          "duration": 0,
+          "value": 1.3789424189814816e-06,
+          "recent": false
+        },
+        {
+          "start": 3191.0999999046326,
+          "duration": 0,
+          "value": 0.00012557840229552472,
+          "recent": true
+        },
+        {
+          "start": 6056.799999952316,
+          "duration": 0,
+          "value": 0.007837311385459534,
+          "recent": true
+        },
+        {
+          "start": 8979.899999856949,
+          "duration": 0,
+          "value": 0.030931775120027438,
+          "recent": true
+        },
+        {
+          "start": 10907.700000047684,
+          "duration": 0,
+          "value": 5.776320301783265e-06,
+          "recent": false
+        },
+        {
+          "start": 11674.599999904633,
+          "duration": 0,
+          "value": 1.7535258058984914e-06,
+          "recent": false
+        },
+        {
+          "start": 12624.599999904633,
+          "duration": 0,
+          "value": 0.0002400726192772634,
+          "recent": true
+        },
+        {
+          "start": 12758.5,
+          "duration": 0,
+          "value": 1.3834635416666668e-06,
+          "recent": true
+        },
+        {
+          "start": 15793,
+          "duration": 0,
+          "value": 0.004686021090534979,
+          "recent": true
+        }
+      ],
+      "longCount": 5
+    },
+    {
+      "label": "reduced-night",
+      "draws": 142,
+      "callbackMean": 2.520422534203865,
+      "callbackP95": 3.700000047683716,
+      "canvas": {
+        "width": 1440,
+        "height": 900,
+        "display": "block"
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 936,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 1384,
+          "duration": 0,
+          "value": 0.009657512431412893,
+          "recent": false
+        },
+        {
+          "start": 1492.6000001430511,
+          "duration": 0,
+          "value": 3.980999228395062e-06,
+          "recent": false
+        },
+        {
+          "start": 2242,
+          "duration": 0,
+          "value": 1.5753600823045268e-06,
+          "recent": false
+        },
+        {
+          "start": 3250.2999999523163,
+          "duration": 0,
+          "value": 1.7488372342249659e-06,
+          "recent": false
+        },
+        {
+          "start": 4238.700000047684,
+          "duration": 0,
+          "value": 1.3789424189814816e-06,
+          "recent": false
+        }
+      ],
+      "longCount": 1
+    },
+    {
+      "label": "desktop-to-mobile",
+      "draws": 0,
+      "callbackMean": 0,
+      "canvas": {
+        "width": 1440,
+        "height": 900,
+        "display": "none"
+      },
+      "viewport": [
+        375,
+        812
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 936,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 1384,
+          "duration": 0,
+          "value": 0.009657512431412893,
+          "recent": false
+        },
+        {
+          "start": 1492.6000001430511,
+          "duration": 0,
+          "value": 3.980999228395062e-06,
+          "recent": false
+        },
+        {
+          "start": 2242,
+          "duration": 0,
+          "value": 1.5753600823045268e-06,
+          "recent": false
+        },
+        {
+          "start": 3250.2999999523163,
+          "duration": 0,
+          "value": 1.7488372342249659e-06,
+          "recent": false
+        },
+        {
+          "start": 4238.700000047684,
+          "duration": 0,
+          "value": 1.3789424189814816e-06,
+          "recent": false
+        },
+        {
+          "start": 5127.100000143051,
+          "duration": 0,
+          "value": 1,
+          "recent": true
+        },
+        {
+          "start": 5272.600000143051,
+          "duration": 0,
+          "value": 0.00048684753330583124,
+          "recent": true
+        },
+        {
+          "start": 5368.600000143051,
+          "duration": 0,
+          "value": 0.00048684753330583124,
+          "recent": true
+        }
+      ],
+      "longCount": 1
+    },
+    {
+      "label": "mobile-to-desktop",
+      "draws": 0,
+      "callbackMean": 0,
+      "canvas": {
+        "width": 1440,
+        "height": 900,
+        "display": "block"
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 936,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 1384,
+          "duration": 0,
+          "value": 0.009657512431412893,
+          "recent": false
+        },
+        {
+          "start": 1492.6000001430511,
+          "duration": 0,
+          "value": 3.980999228395062e-06,
+          "recent": false
+        },
+        {
+          "start": 2242,
+          "duration": 0,
+          "value": 1.5753600823045268e-06,
+          "recent": false
+        },
+        {
+          "start": 3250.2999999523163,
+          "duration": 0,
+          "value": 1.7488372342249659e-06,
+          "recent": false
+        },
+        {
+          "start": 4238.700000047684,
+          "duration": 0,
+          "value": 1.3789424189814816e-06,
+          "recent": false
+        },
+        {
+          "start": 5127.100000143051,
+          "duration": 0,
+          "value": 1,
+          "recent": true
+        },
+        {
+          "start": 5272.600000143051,
+          "duration": 0,
+          "value": 0.00048684753330583124,
+          "recent": true
+        },
+        {
+          "start": 5368.600000143051,
+          "duration": 0,
+          "value": 0.00048684753330583124,
+          "recent": true
+        },
+        {
+          "start": 7713.200000047684,
+          "duration": 0,
+          "value": 0.5322945601851853,
+          "recent": true
+        }
+      ],
+      "longCount": 1
+    },
+    {
+      "label": "mobile-load",
+      "draws": 0,
+      "callbackMean": 0,
+      "canvas": {
+        "width": 300,
+        "height": 150,
+        "display": "none"
+      },
+      "viewport": [
+        375,
+        812
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 576,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 1150.7999999523163,
+          "duration": 0,
+          "value": 0.007250463908066199,
+          "recent": false
+        },
+        {
+          "start": 1229.5,
+          "duration": 0,
+          "value": 3.0048047756558034e-05,
+          "recent": false
+        },
+        {
+          "start": 1975.1999998092651,
+          "duration": 0,
+          "value": 6.9402315028270525e-06,
+          "recent": false
+        },
+        {
+          "start": 2974.899999856949,
+          "duration": 0,
+          "value": 7.546895095731515e-06,
+          "recent": false
+        },
+        {
+          "start": 3975.0999999046326,
+          "duration": 0,
+          "value": 5.9068811829131175e-06,
+          "recent": false
+        }
+      ],
+      "longCount": 1
+    },
+    {
+      "label": "mobile-load-to-desktop",
+      "draws": 0,
+      "callbackMean": 0,
+      "canvas": {
+        "width": 300,
+        "height": 150,
+        "display": "block"
+      },
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflow": false,
+      "lcp": [
+        {
+          "start": 576,
+          "duration": 0
+        }
+      ],
+      "cls": [
+        {
+          "start": 1150.7999999523163,
+          "duration": 0,
+          "value": 0.007250463908066199,
+          "recent": false
+        },
+        {
+          "start": 1229.5,
+          "duration": 0,
+          "value": 3.0048047756558034e-05,
+          "recent": false
+        },
+        {
+          "start": 1975.1999998092651,
+          "duration": 0,
+          "value": 6.9402315028270525e-06,
+          "recent": false
+        },
+        {
+          "start": 2974.899999856949,
+          "duration": 0,
+          "value": 7.546895095731515e-06,
+          "recent": false
+        },
+        {
+          "start": 3975.0999999046326,
+          "duration": 0,
+          "value": 5.9068811829131175e-06,
+          "recent": false
+        },
+        {
+          "start": 4637.099999904633,
+          "duration": 0,
+          "value": 0.5322945601851853,
+          "recent": true
+        }
+      ],
+      "longCount": 1
+    }
+  ],
+  "resources": [
+    {
+      "name": "http://localhost:3001/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2",
+      "transfer": 0,
+      "decoded": 48432,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/25d341d5876d8ede-s.p.2wu4yy186g04j.woff2",
+      "transfer": 0,
+      "decoded": 13428,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/45462fd7b7c12654-s.p.0k62hbripvv8p.woff2",
+      "transfer": 0,
+      "decoded": 10280,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2",
+      "transfer": 0,
+      "decoded": 40480,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/6ac706d910f2bd04-s.p.25pbmqxk8u2s7.woff2",
+      "transfer": 0,
+      "decoded": 5124,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/6bf0d8dd0c866b9f-s.p.10uaeld2xxvpt.woff2",
+      "transfer": 0,
+      "decoded": 5132,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/77d9a04c69f7b11b-s.p.1uklb5el4zgvl.woff2",
+      "transfer": 0,
+      "decoded": 4720,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/7d827713c9830e8a-s.p.1ubek13yfcpkr.woff2",
+      "transfer": 0,
+      "decoded": 5144,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/7f1976624c2b6255-s.p.1hvvd1t-trplq.woff2",
+      "transfer": 0,
+      "decoded": 13324,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/83940f62350fcaa7-s.p.13y-iz2lazqtb.woff2",
+      "transfer": 0,
+      "decoded": 13348,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/851ce0e34689f040-s.p.0unco9n87mni8.woff2",
+      "transfer": 0,
+      "decoded": 13380,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/9d036f80216c14ee-s.p.3u4lli0-axodc.woff2",
+      "transfer": 0,
+      "decoded": 38460,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/b4fb5dfe9580f890-s.p.1zvg0ggiaivzo.woff2",
+      "transfer": 0,
+      "decoded": 5100,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/cabb10e1d7cbc7c1-s.p.10u7vx61f1ie7.woff2",
+      "transfer": 0,
+      "decoded": 8292,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2",
+      "transfer": 0,
+      "decoded": 27272,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/dd018b41519c2d93-s.p.2g-0we2o5_ngd.woff2",
+      "transfer": 0,
+      "decoded": 12908,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/ece6651c07dc3133-s.p.0t8ljjjn9wtsx.woff2",
+      "transfer": 0,
+      "decoded": 9056,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/f9cd5a77d065db98-s.p.1fby2rem9ngyr.woff2",
+      "transfer": 0,
+      "decoded": 7468,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/%5Broot-of-the-server%5D__0wekcymy2tkxr._.css",
+      "transfer": 300,
+      "decoded": 422892,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/image?url=%2Fbrand%2Flogo-mark.png&w=256&q=75",
+      "transfer": 300,
+      "decoded": 0,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1nqv8nxzuim52._.js",
+      "transfer": 300,
+      "decoded": 600,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/1a4v_next_dist_compiled_react-dom_cjs_react-dom-client_development_0xx3c3v5koz_o.js",
+      "transfer": 300,
+      "decoded": 1052746,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/1a4v_next_dist_compiled_react-dom_cjs_react-dom_development_0ir8p2-9ryk9r.js",
+      "transfer": 300,
+      "decoded": 17028,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/1a4v_next_dist_compiled_react-dom_04wfg91nzq25p._.js",
+      "transfer": 300,
+      "decoded": 4463,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/1a4v_next_dist_compiled_react-server-dom-turbopack_1xk6jfmw39lw3._.js",
+      "transfer": 300,
+      "decoded": 181472,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/_1anvha4rlo79g._.js",
+      "transfer": 300,
+      "decoded": 1025,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/1a4v_next_dist_compiled_1f_z17pgr9led._.js",
+      "transfer": 300,
+      "decoded": 148123,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/1a4v_next_dist_1y5d87_d6dkgo._.js",
+      "transfer": 300,
+      "decoded": 182521,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/0zix_%40swc_helpers_cjs_0hi-e474n4mns._.js",
+      "transfer": 300,
+      "decoded": 2060,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/1a4v_next_dist_client_0x1h38vfm6t04._.js",
+      "transfer": 300,
+      "decoded": 950513,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/1a4v_next_dist_compiled_next-devtools_index_04ov4okwo4oyq.js",
+      "transfer": 300,
+      "decoded": 886704,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/_1hwd3tcrtk9-p._.js",
+      "transfer": 300,
+      "decoded": 940,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/turbopack-_1ryete3gj79g8._.js",
+      "transfer": 300,
+      "decoded": 112107,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/node_modules__pnpm_11ax4-0qf5giw._.js",
+      "transfer": 300,
+      "decoded": 1010769,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/src_shares_0zip58c623qh_._.js",
+      "transfer": 300,
+      "decoded": 56420,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/node_modules__pnpm_1fgay02_i35ms._.js",
+      "transfer": 300,
+      "decoded": 124081,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/node_modules__pnpm_1bfjbdz_77wgi._.js",
+      "transfer": 300,
+      "decoded": 125884,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/src_144cuijynh950._.js",
+      "transfer": 300,
+      "decoded": 153563,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/src_02gk0-g2s7b9w._.js",
+      "transfer": 300,
+      "decoded": 535431,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/node_modules__pnpm_0g5ta9avi8-6h._.js",
+      "transfer": 300,
+      "decoded": 658614,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/src_0dnhp_vr8v2m2._.js",
+      "transfer": 300,
+      "decoded": 261513,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/src_app_globals_css_1o9jubfkxlfx1.css",
+      "transfer": 300,
+      "decoded": 408021,
+      "type": "link"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/node_modules__pnpm_17xwlrrahb_ly._.js",
+      "transfer": 300,
+      "decoded": 121545,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/src_1mn9cb32wnc-0._.js",
+      "transfer": 300,
+      "decoded": 94689,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/node_modules__pnpm_0ga15_s4jdb8n._.js",
+      "transfer": 300,
+      "decoded": 133008,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/media/ba63f6a0e436df8e-s.3-6t-g6q0vh0a.woff2",
+      "transfer": 0,
+      "decoded": 85272,
+      "type": "css"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+      "transfer": 300,
+      "decoded": 16525,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/node_modules__pnpm_1rh25_fsx9h_l._.js",
+      "transfer": 300,
+      "decoded": 262853,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/_next/static/chunks/src_0j-ptaluhkq4c._.js",
+      "transfer": 300,
+      "decoded": 95813,
+      "type": "script"
+    },
+    {
+      "name": "http://localhost:3001/favicon.ico?favicon.3nid4sw7oboq5.ico",
+      "transfer": 300,
+      "decoded": 7673,
+      "type": "other"
+    },
+    {
+      "name": "http://localhost:3001/favicon.ico?favicon.3nid4sw7oboq5.ico",
+      "transfer": 300,
+      "decoded": 7673,
+      "type": "other"
+    }
+  ]
+}
