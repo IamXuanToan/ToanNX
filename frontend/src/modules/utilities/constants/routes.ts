@@ -175,5 +175,7 @@ export const RESERVED_SEGMENTS = new Set([
   DEMO_SEGMENT,
   "portal",
   "ca-nhan",
+  "tien-ich",
+  "utilities",
   PUBLIC_PAGE_ROUTE_PREFIX,
 ]);

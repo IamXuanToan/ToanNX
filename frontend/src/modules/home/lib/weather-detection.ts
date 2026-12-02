@@ -1,4 +1,5 @@
 import { DEFAULT_TIMEZONE } from "@/shares/constants/locale";
+import { getSyncedNow } from "@/shares/lib/server-time";
 
 import type { RainIntensityType } from "../components/landing/weather-canvas";
 
@@ -91,7 +92,7 @@ export function parseClockMinutes(value?: string | null): number | null {
  */
 export function getTimezoneClockMinutes(
   timeZone: string = DEFAULT_TIMEZONE,
-  date: Date = new Date(),
+  date: Date = getSyncedNow(),
 ): number {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone,
@@ -122,7 +123,7 @@ export function getTimezoneClockMinutes(
 export function isDaytimeBySchedule(
   sunrise?: string | null,
   sunset?: string | null,
-  date: Date = new Date(),
+  date: Date = getSyncedNow(),
   timeZone: string = DEFAULT_TIMEZONE,
 ): boolean {
   const sunriseMinutes = parseClockMinutes(sunrise) ?? DEFAULT_SUNRISE_MINUTES;

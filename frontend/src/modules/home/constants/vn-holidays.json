@@ -1,0 +1,237 @@
+{
+  "_doc": {
+    "moTa": "Danh mục ngày lễ, ngày kỷ niệm, lễ hội truyền thống và lịch nghỉ hưởng lương tại Việt Nam.",
+    "categories": {
+      "public_holiday": "Ngày nghỉ lễ hưởng nguyên lương theo Bộ luật Lao động",
+      "commemorative_day": "Ngày kỷ niệm, ngày truyền thống Việt Nam (không nghỉ hưởng lương)",
+      "traditional_festival": "Lễ hội truyền thống Việt Nam (âm lịch và tiết khí)",
+      "international_day": "Ngày quốc tế phổ biến tại Việt Nam"
+    },
+    "fields": {
+      "solar": "Ngày dương lịch cố định toàn quốc: month (1-12), day (1-31), name, category, fromYear (năm bắt đầu), toYear (năm kết thúc)",
+      "lunar": "Ngày âm lịch cố định toàn quốc: month (1-12), day (1-30), name, category (Đêm Giao thừa, Tết Thanh Minh và ngày nghỉ liền kề Quốc khánh 02/09 được tính tự động cho mọi năm trong vn-lunar-calendar.ts)"
+    }
+  },
+  "solar": [
+    { "month": 1, "day": 1, "name": "Tết Dương lịch", "category": "public_holiday" },
+    {
+      "month": 1,
+      "day": 6,
+      "name": "Ngày Tổng tuyển cử đầu tiên",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 1,
+      "day": 9,
+      "name": "Ngày Học sinh – Sinh viên VN",
+      "category": "commemorative_day"
+    },
+    { "month": 2, "day": 3, "name": "Ngày thành lập Đảng CSVN", "category": "commemorative_day" },
+    { "month": 2, "day": 14, "name": "Lễ Tình nhân (Valentine)", "category": "international_day" },
+    { "month": 2, "day": 27, "name": "Ngày Thầy thuốc Việt Nam", "category": "commemorative_day" },
+    { "month": 3, "day": 8, "name": "Ngày Quốc tế Phụ nữ", "category": "international_day" },
+    { "month": 3, "day": 20, "name": "Ngày Quốc tế Hạnh phúc", "category": "international_day" },
+    {
+      "month": 3,
+      "day": 26,
+      "name": "Ngày thành lập Đoàn TNCS HCM",
+      "category": "commemorative_day"
+    },
+    { "month": 3, "day": 27, "name": "Ngày Thể thao Việt Nam", "category": "commemorative_day" },
+    {
+      "month": 4,
+      "day": 19,
+      "name": "Ngày Văn hóa các dân tộc Việt Nam",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 4,
+      "day": 21,
+      "name": "Ngày Sách và Văn hóa đọc VN",
+      "category": "commemorative_day"
+    },
+    { "month": 4, "day": 30, "name": "Ngày Giải phóng miền Nam", "category": "public_holiday" },
+    { "month": 5, "day": 1, "name": "Ngày Quốc tế Lao động", "category": "public_holiday" },
+    {
+      "month": 5,
+      "day": 7,
+      "name": "Ngày Chiến thắng Điện Biên Phủ",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 5,
+      "day": 15,
+      "name": "Ngày thành lập Đội TNTP HCM",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 5,
+      "day": 18,
+      "name": "Ngày Khoa học và Công nghệ Việt Nam",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 5,
+      "day": 19,
+      "name": "Ngày sinh Chủ tịch Hồ Chí Minh",
+      "category": "commemorative_day"
+    },
+    { "month": 6, "day": 1, "name": "Ngày Quốc tế Thiếu nhi", "category": "international_day" },
+    { "month": 6, "day": 5, "name": "Ngày Môi trường thế giới", "category": "international_day" },
+    {
+      "month": 6,
+      "day": 6,
+      "name": "Ngày truyền thống Người cao tuổi Việt Nam",
+      "category": "commemorative_day"
+    },
+    { "month": 6, "day": 8, "name": "Ngày Đại dương thế giới", "category": "international_day" },
+    { "month": 6, "day": 21, "name": "Ngày Báo chí Cách mạng VN", "category": "commemorative_day" },
+    { "month": 6, "day": 28, "name": "Ngày Gia đình Việt Nam", "category": "commemorative_day" },
+    {
+      "month": 7,
+      "day": 27,
+      "name": "Ngày Thương binh - Liệt sĩ",
+      "category": "commemorative_day",
+      "toYear": 2026
+    },
+    {
+      "month": 7,
+      "day": 27,
+      "name": "Ngày Tổ quốc tri ân và Ngày Thương binh, liệt sĩ",
+      "category": "public_holiday",
+      "fromYear": 2027
+    },
+    {
+      "month": 7,
+      "day": 28,
+      "name": "Ngày thành lập Công đoàn VN",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 8,
+      "day": 19,
+      "name": "Cách mạng Tháng Tám & Ngày truyền thống CAND",
+      "category": "commemorative_day"
+    },
+    { "month": 9, "day": 2, "name": "Ngày Quốc khánh", "category": "public_holiday" },
+    {
+      "month": 9,
+      "day": 5,
+      "name": "Ngày Toàn dân đưa trẻ đến trường",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 10,
+      "day": 1,
+      "name": "Ngày Quốc tế Người cao tuổi",
+      "category": "international_day"
+    },
+    {
+      "month": 10,
+      "day": 1,
+      "name": "Ngày hội Đổi mới sáng tạo quốc gia",
+      "category": "commemorative_day"
+    },
+    { "month": 10, "day": 10, "name": "Ngày Giải phóng Thủ đô", "category": "commemorative_day" },
+    {
+      "month": 10,
+      "day": 10,
+      "name": "Ngày Chuyển đổi số quốc gia",
+      "category": "commemorative_day"
+    },
+    { "month": 10, "day": 13, "name": "Ngày Doanh nhân Việt Nam", "category": "commemorative_day" },
+    {
+      "month": 10,
+      "day": 14,
+      "name": "Ngày thành lập Hội Nông dân VN",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 10,
+      "day": 15,
+      "name": "Ngày truyền thống Hội Liên hiệp Thanh niên Việt Nam",
+      "category": "commemorative_day"
+    },
+    { "month": 10, "day": 20, "name": "Ngày Phụ nữ Việt Nam", "category": "commemorative_day" },
+    { "month": 11, "day": 9, "name": "Ngày Pháp luật Việt Nam", "category": "commemorative_day" },
+    {
+      "month": 11,
+      "day": 18,
+      "name": "Ngày Đại đoàn kết toàn dân tộc",
+      "category": "commemorative_day"
+    },
+    { "month": 11, "day": 20, "name": "Ngày Nhà giáo Việt Nam", "category": "commemorative_day" },
+    {
+      "month": 11,
+      "day": 23,
+      "name": "Ngày thành lập Hội Chữ thập đỏ Việt Nam",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 11,
+      "day": 24,
+      "name": "Ngày Văn hóa Việt Nam",
+      "category": "public_holiday",
+      "fromYear": 2026
+    },
+    {
+      "month": 12,
+      "day": 1,
+      "name": "Ngày Thế giới phòng chống AIDS",
+      "category": "international_day"
+    },
+    { "month": 12, "day": 5, "name": "Ngày Quốc tế Tình nguyện", "category": "international_day" },
+    {
+      "month": 12,
+      "day": 19,
+      "name": "Ngày Toàn quốc kháng chiến",
+      "category": "commemorative_day"
+    },
+    {
+      "month": 12,
+      "day": 22,
+      "name": "Ngày thành lập QĐND Việt Nam",
+      "category": "commemorative_day"
+    },
+    { "month": 12, "day": 25, "name": "Lễ Giáng sinh", "category": "international_day" }
+  ],
+  "lunar": [
+    { "month": 1, "day": 1, "name": "Mùng 1 Tết Nguyên Đán", "category": "public_holiday" },
+    { "month": 1, "day": 2, "name": "Mùng 2 Tết Nguyên Đán", "category": "public_holiday" },
+    { "month": 1, "day": 3, "name": "Mùng 3 Tết Nguyên Đán", "category": "public_holiday" },
+    { "month": 1, "day": 4, "name": "Mùng 4 Tết Nguyên Đán", "category": "public_holiday" },
+    { "month": 1, "day": 7, "name": "Tết Khai Hạ", "category": "traditional_festival" },
+    {
+      "month": 1,
+      "day": 15,
+      "name": "Rằm tháng Giêng (Tết Nguyên Tiêu)",
+      "category": "traditional_festival"
+    },
+    { "month": 3, "day": 3, "name": "Tết Hàn Thực", "category": "traditional_festival" },
+    { "month": 3, "day": 10, "name": "Giỗ Tổ Hùng Vương", "category": "public_holiday" },
+    { "month": 4, "day": 15, "name": "Lễ Phật Đản", "category": "traditional_festival" },
+    { "month": 5, "day": 5, "name": "Tết Đoan Ngọ", "category": "traditional_festival" },
+    { "month": 7, "day": 7, "name": "Lễ Thất Tịch", "category": "traditional_festival" },
+    {
+      "month": 7,
+      "day": 15,
+      "name": "Lễ Vu Lan (Rằm tháng 7)",
+      "category": "traditional_festival"
+    },
+    {
+      "month": 8,
+      "day": 15,
+      "name": "Tết Trung Thu (Rằm tháng 8)",
+      "category": "traditional_festival"
+    },
+    { "month": 9, "day": 9, "name": "Tết Trùng Cửu", "category": "traditional_festival" },
+    {
+      "month": 10,
+      "day": 10,
+      "name": "Tết Thường Tân (Cơm mới)",
+      "category": "traditional_festival"
+    },
+    { "month": 10, "day": 15, "name": "Tết Hạ Nguyên", "category": "traditional_festival" },
+    { "month": 12, "day": 23, "name": "Ông Công Ông Táo", "category": "traditional_festival" }
+  ]
+}

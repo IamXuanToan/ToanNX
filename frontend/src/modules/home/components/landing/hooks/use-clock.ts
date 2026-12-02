@@ -8,6 +8,11 @@ import {
   DEFAULT_TIMEZONE,
   EN_NUMBER_LOCALE,
 } from "@/shares/constants/locale";
+import {
+  ensureServerTimeSynced,
+  getSyncedNow,
+  subscribeServerTime,
+} from "@/shares/lib/server-time";
 
 import type { ClockSnapshot } from "../../../types/clock.types";
 
@@ -205,13 +210,18 @@ function getServerSnapshot(): ClockSnapshot {
 
 function subscribe(callback: () => void) {
   const update = () => {
-    currentClientSnapshot = calculateClockSnapshot(new Date());
+    currentClientSnapshot = calculateClockSnapshot(getSyncedNow());
     callback();
   };
 
+  void ensureServerTimeSynced();
+  const unsubscribeSync = subscribeServerTime(update);
   update();
   const id = setInterval(update, 1000);
-  return () => clearInterval(id);
+  return () => {
+    clearInterval(id);
+    unsubscribeSync();
+  };
 }
 
 /**

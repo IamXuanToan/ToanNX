@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useStoredPreference } from "@/shares/hooks/use-stored-preference";
 
+/**
+ * Các không gian âm thanh được tổng hợp nội bộ.
+ */
+
 export type ChillTrack = "lofi" | "rain" | "storm" | "ocean";
 
 /**
@@ -21,8 +25,20 @@ export interface UseChillAudioProps {
 const VOLUME_STORAGE_KEY = "audio_volume";
 const MUTED_STORAGE_KEY = "audio_muted";
 
+/**
+ * Kiểm tra âm lượng lấy từ storage.
+ * @param value - Giá trị chưa tin cậy.
+ * @returns True khi là số hữu hạn trong khoảng 0–100.
+ */
+
 const isValidVolume = (value: unknown): value is number =>
   typeof value === "number" && !Number.isNaN(value) && value >= 0 && value <= 100;
+
+/**
+ * Kiểm tra lựa chọn tắt tiếng lấy từ storage.
+ * @param value - Giá trị chưa tin cậy.
+ * @returns True khi là boolean.
+ */
 
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 
@@ -37,6 +53,9 @@ const isBoolean = (value: unknown): value is boolean => typeof value === "boolea
  */
 export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioProps) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioUnavailable, setAudioUnavailable] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
+  const pendingPlayRef = useRef(false);
   const [currentTrack, setCurrentTrack] = useState<ChillTrack>(suggestedTrack || "lofi");
   const [prevSuggestedTrack, setPrevSuggestedTrack] = useState(suggestedTrack);
 
@@ -79,9 +98,6 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
 
       audioCtxRef.current = ctx;
       masterGainRef.current = masterGain;
-    }
-    if (audioCtxRef.current.state === "suspended") {
-      audioCtxRef.current.resume().catch(() => {});
     }
     return { ctx: audioCtxRef.current, masterGain: masterGainRef.current! };
   }, []);
@@ -193,10 +209,10 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
 
   // Lắng nghe tín hiệu sấm sét từ canvas
   useEffect(() => {
-    if (thunderTrigger && thunderTrigger > 0) {
+    if (isPlaying && thunderTrigger && thunderTrigger > 0) {
       playThunderSound();
     }
-  }, [thunderTrigger, playThunderSound]);
+  }, [thunderTrigger, playThunderSound, isPlaying]);
 
   // 1. Synth Giai điệu Lofi Chill Hoài Niệm (Chords & Arpeggio)
   const playLofiMusic = useCallback((ctx: AudioContext, destination: AudioNode) => {
@@ -208,8 +224,13 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
     ];
 
     let isRunning = true;
+    const voices = new Set<OscillatorNode>();
     let step = 0;
     let timerId: NodeJS.Timeout | null = null;
+
+    /**
+     * Lên lịch hợp âm kế tiếp khi trình phát còn hoạt động.
+     */
 
     const stepLofi = () => {
       if (!isRunning) return;
@@ -235,6 +256,13 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
         filter.connect(gain);
         gain.connect(destination);
 
+        voices.add(osc);
+        osc.onended = () => {
+          voices.delete(osc);
+          osc.disconnect();
+          filter.disconnect();
+          gain.disconnect();
+        };
         osc.start(now + idx * 0.1);
         osc.stop(now + idx * 0.1 + 2.4);
       });
@@ -246,9 +274,12 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
     stepLofi();
 
     return {
+      /** Dừng nguồn âm và timer thuộc track, không ảnh hưởng track mới. */
       stop: () => {
         isRunning = false;
         if (timerId) clearTimeout(timerId);
+        for (const voice of voices) voice.stop();
+        voices.clear();
       },
     };
   }, []);
@@ -300,6 +331,7 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
     noise.start();
 
     return {
+      /** Dừng nguồn âm và timer thuộc track, không ảnh hưởng track mới. */
       stop: () => {
         gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.6);
         setTimeout(() => noise.stop(), 650);
@@ -342,6 +374,7 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
       windNoise.start();
 
       return {
+        /** Dừng nguồn âm và timer thuộc track, không ảnh hưởng track mới. */
         stop: () => {
           rain.stop();
           windNoise.stop();
@@ -396,6 +429,7 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
     lfo.start();
 
     return {
+      /** Dừng nguồn âm và timer thuộc track, không ảnh hưởng track mới. */
       stop: () => {
         noise.stop();
         lfo.stop();
@@ -404,30 +438,47 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   }, []);
 
   // Bật / tắt thanh âm thanh
-  const togglePlay = useCallback(() => {
-    const { ctx, masterGain } = getAudioContext();
+  /** Phát sau thao tác rõ ràng, chỉ báo đang phát khi AudioContext thực sự chạy. */
+  const togglePlay = useCallback(async () => {
+    if (pendingPlayRef.current) return;
+    pendingPlayRef.current = true;
+    setIsStarting(true);
+    try {
+      setAudioUnavailable(false);
+      const { ctx, masterGain } = getAudioContext();
 
-    if (isPlaying) {
-      if (activeNodesRef.current) {
-        activeNodesRef.current.stop();
-        activeNodesRef.current = null;
+      if (isPlaying) {
+        if (activeNodesRef.current) {
+          activeNodesRef.current.stop();
+          activeNodesRef.current = null;
+        }
+        setIsPlaying(false);
+        await ctx.suspend();
+      } else {
+        await ctx.resume();
+        if (audioCtxRef.current !== ctx) return;
+        if (ctx.state !== "running") throw new Error("Audio suspended");
+        if (activeNodesRef.current) {
+          activeNodesRef.current.stop();
+        }
+
+        if (currentTrack === "lofi") {
+          activeNodesRef.current = playLofiMusic(ctx, masterGain);
+        } else if (currentTrack === "rain") {
+          activeNodesRef.current = playRainSound(ctx, masterGain);
+        } else if (currentTrack === "storm") {
+          activeNodesRef.current = playStormSound(ctx, masterGain);
+        } else if (currentTrack === "ocean") {
+          activeNodesRef.current = playOceanSound(ctx, masterGain);
+        }
+        setIsPlaying(true);
       }
+    } catch {
       setIsPlaying(false);
-    } else {
-      if (activeNodesRef.current) {
-        activeNodesRef.current.stop();
-      }
-
-      if (currentTrack === "lofi") {
-        activeNodesRef.current = playLofiMusic(ctx, masterGain);
-      } else if (currentTrack === "rain") {
-        activeNodesRef.current = playRainSound(ctx, masterGain);
-      } else if (currentTrack === "storm") {
-        activeNodesRef.current = playStormSound(ctx, masterGain);
-      } else if (currentTrack === "ocean") {
-        activeNodesRef.current = playOceanSound(ctx, masterGain);
-      }
-      setIsPlaying(true);
+      setAudioUnavailable(true);
+    } finally {
+      pendingPlayRef.current = false;
+      setIsStarting(false);
     }
   }, [
     isPlaying,
@@ -473,47 +524,25 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
     ],
   );
 
-  // Tự động phát khi tải trang lần đầu (chuẩn UX cá nhân yên bình)
-  useEffect(() => {
-    const handleFirstUserInteraction = () => {
-      const { ctx, masterGain } = getAudioContext();
-      if (!isPlaying && !activeNodesRef.current) {
-        if (currentTrack === "lofi") {
-          activeNodesRef.current = playLofiMusic(ctx, masterGain);
-        } else if (currentTrack === "rain") {
-          activeNodesRef.current = playRainSound(ctx, masterGain);
-        } else if (currentTrack === "storm") {
-          activeNodesRef.current = playStormSound(ctx, masterGain);
-        } else if (currentTrack === "ocean") {
-          activeNodesRef.current = playOceanSound(ctx, masterGain);
-        }
-        setIsPlaying(true);
-      }
-      window.removeEventListener("pointerdown", handleFirstUserInteraction);
-      window.removeEventListener("keydown", handleFirstUserInteraction);
-    };
-
-    window.addEventListener("pointerdown", handleFirstUserInteraction, { once: true });
-    window.addEventListener("keydown", handleFirstUserInteraction, { once: true });
-
-    return () => {
-      window.removeEventListener("pointerdown", handleFirstUserInteraction);
-      window.removeEventListener("keydown", handleFirstUserInteraction);
-      if (activeNodesRef.current) {
-        activeNodesRef.current.stop();
-      }
-    };
-  }, [
-    currentTrack,
-    getAudioContext,
-    isPlaying,
-    playLofiMusic,
-    playRainSound,
-    playStormSound,
-    playOceanSound,
-  ]);
+  // Chỉ giải phóng khi unmount: cleanup theo isPlaying từng làm node dừng ngay sau nút Phát.
+  useEffect(
+    () => () => {
+      activeNodesRef.current?.stop();
+      activeNodesRef.current = null;
+      const context = audioCtxRef.current;
+      audioCtxRef.current = null;
+      masterGainRef.current = null;
+      if (context && context.state !== "closed") void context.close().catch(() => undefined);
+    },
+    [],
+  );
 
   // Xử lý thay đổi âm lượng
+
+  /**
+   * Đổi âm lượng và lưu lựa chọn trên thiết bị.
+   * @param newVal - Mức âm lượng 0–100 từ Slider.
+   */
   const handleVolumeChange = (newVal: number) => {
     setVolume(newVal);
     const shouldMute = newVal === 0;
@@ -524,6 +553,10 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
       masterGainRef.current.gain.setTargetAtTime(targetGain, audioCtxRef.current.currentTime, 0.05);
     }
   };
+
+  /**
+   * Đổi trạng thái tắt tiếng, không khởi tạo AudioContext mới.
+   */
 
   const toggleMute = () => {
     if (isMuted) {
@@ -548,6 +581,8 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
 
   return {
     isPlaying,
+    audioUnavailable,
+    isStarting,
     currentTrack,
     volume,
     isMuted,

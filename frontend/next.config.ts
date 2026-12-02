@@ -23,7 +23,7 @@ const contentSecurityPolicy = [
   `img-src 'self' https: data: blob:${isDev ? " http:" : ""}`,
   "media-src 'self' https: blob:",
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin} https://api.open-meteo.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://cloud.umami.is https://gateway.umami.is https://cloudflareinsights.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com`,
+  `connect-src 'self' ${apiOrigin} https://api.open-meteo.com https://air-quality-api.open-meteo.com https://www.vang.today https://api.frankfurter.dev https://liu.com.vn https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://cloud.umami.is https://gateway.umami.is https://cloudflareinsights.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com`,
   "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",

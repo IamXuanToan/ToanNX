@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { WEATHER_CACHE_STORAGE_KEY, WEATHER_CACHE_TTL_MS } from "../constants/weather-config";
 
 export type LocationKey = "danang" | "quangtri";
@@ -35,7 +37,7 @@ export interface MoonPhaseInfo {
  * Chu kỳ tuần trăng bình quân: 29.53058867 ngày.
  * Pha từ 0.0 đến 1.0 (0.0: Trăng mới, 0.25: Trăng bán nguyệt đầu tháng, 0.50: Trăng rằm tròn, 0.75: Trăng bán nguyệt cuối tháng).
  */
-export function calculateAstronomicalMoonPhase(date: Date = new Date()): number {
+export function calculateAstronomicalMoonPhase(date: Date = getSyncedNow()): number {
   const KNOWN_NEW_MOON = 947182440000; // Jan 6, 2000, 18:14 UTC
   const SYNODIC_MONTH = 29.53058867 * 86400 * 1000;
   const diff = date.getTime() - KNOWN_NEW_MOON;

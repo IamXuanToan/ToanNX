@@ -109,6 +109,8 @@ async function send(method: HttpMethod, path: string, options: RequestOptions): 
     credentials: "include",
     signal: controller.signal,
   });
+  // Tránh unhandled rejection khi `cancelled` thắng cuộc đua rồi `request` nền bị timeout/lỗi mạng.
+  void request.catch(() => undefined);
   try {
     return await Promise.race([request, cancelled]);
   } catch (error) {
