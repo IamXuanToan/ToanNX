@@ -33,6 +33,8 @@ into both `.agents/skills/` and `.claude/skills/` and verify its trigger. The us
 
 ## Core rules (mirror of AGENTS.md "Quy tắc cốt lõi")
 
+- **Không bao giờ dùng giờ của trình duyệt**: thời điểm hiện tại lấy từ giờ server; lịch/ngày/giờ nghiệp vụ luôn theo `DEFAULT_TIMEZONE = Asia/Ho_Chi_Minh` (UTC+7), không theo timezone hay đồng hồ thiết bị. Client dùng `getSyncedNow` / `useSystemNow`; giá trị mặc định và ô lịch dùng `getSystemCalendarDate`, datetime gửi API dùng `parseSystemDateTime`. Không dùng `Date.now()`, `new Date()` không đối số hoặc timezone ngầm ở code client. DatePicker được dùng Date làm tọa độ lịch đã quy đổi, không coi Date đó là instant để gửi API. Test phải giữ cùng kết quả khi đổi timezone và làm lệch đồng hồ thiết bị; không sửa kỳ vọng theo giờ máy để làm CI xanh.
+
 - **Keep `AGENTS.md` and `CLAUDE.md` in sync**: when you edit one, update the matching part of the other in the
   same change; the rules in both must agree. If a `docs/rules/` change touches something summarized here, update both.
 - **AI rules: `.agents/rules/` is the single source; Claude rule files are generated**: each `.agents/rules/<nn>-<name>.md`

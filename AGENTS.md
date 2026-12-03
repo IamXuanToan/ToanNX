@@ -31,6 +31,8 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
 
 ## Quy tắc cốt lõi
 
+- **Không bao giờ dùng giờ của trình duyệt**: thời điểm hiện tại lấy từ giờ server; lịch/ngày/giờ nghiệp vụ luôn theo `DEFAULT_TIMEZONE = Asia/Ho_Chi_Minh` (UTC+7), không theo timezone hay đồng hồ thiết bị. Client dùng `getSyncedNow` / `useSystemNow`; giá trị mặc định và ô lịch dùng `getSystemCalendarDate`, datetime gửi API dùng `parseSystemDateTime`. Không dùng `Date.now()`, `new Date()` không đối số hoặc timezone ngầm ở code client. DatePicker được dùng Date làm tọa độ lịch đã quy đổi, không coi Date đó là instant để gửi API. Test phải giữ cùng kết quả khi đổi timezone và làm lệch đồng hồ thiết bị; không sửa kỳ vọng theo giờ máy để làm CI xanh.
+
 - **Tạo/đổi skill nội bộ**: dùng tiền tố `tnx-` (ToanNX), tên thư mục và frontmatter `name` khớp ở `.agents/skills/` và `.claude/skills/`; cập nhật lệnh gọi, link, bảng workflow và registry `scripts/check-workflow-skills.py`, chạy kiểm parity. Skill bên ngoài giữ tên gốc; `rule-*` là bản sinh. Không giữ bản skill trùng dưới tên cũ.
 
 - **Docstring/comment/DRY bắt buộc**: Python Google-style và JSDoc tiếng Việt phải khớp signature, cả helper private/named handler; đủ tham số, kết quả và lỗi/side effect có ý nghĩa. Comment giải thích logic khó; route/segment/key/config cùng vai trò khai gốc một lần. Chạy `python scripts/check-code-docs.py --files <source...>` rồi đọc source để kiểm chất lượng. Khi người dùng yêu cầu review toàn hệ thống, `tnx-review-code` lập inventory toàn source, kể cả PASS/ngoài diff, ghi đã kiểm/chưa kiểm; không tự chạy full test suite. Chuẩn đầy đủ: `docs/rules/common.md` §4, `backend.md` mục Docstring Python, `frontend.md` §2.

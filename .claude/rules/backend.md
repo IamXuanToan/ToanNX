@@ -7,6 +7,9 @@ paths:
 
 # Backend (Django 6 + DRF)
 
+- **Không bao giờ dùng giờ của trình duyệt**: thời điểm hiện tại lấy từ giờ server; lịch/ngày/giờ nghiệp vụ luôn theo `DEFAULT_TIMEZONE = Asia/Ho_Chi_Minh` (UTC+7), không theo timezone hay đồng hồ thiết bị. Client dùng `getSyncedNow` / `useSystemNow`; giá trị mặc định và ô lịch dùng `getSystemCalendarDate`, datetime gửi API dùng `parseSystemDateTime`. Không dùng `Date.now()`, `new Date()` không đối số hoặc timezone ngầm ở code client. DatePicker được dùng Date làm tọa độ lịch đã quy đổi, không coi Date đó là instant để gửi API. Test phải giữ cùng kết quả khi đổi timezone và làm lệch đồng hồ thiết bị; không sửa kỳ vọng theo giờ máy để làm CI xanh.
+
+
 - Docstring Google-style tiếng Việt cho class/hàm/method có tên, cả `_helper`: Args đúng tham số (trừ self/cls), Returns/Yields cho dữ liệu, Raises cho lỗi chủ động có ý nghĩa; comment quyết định khó. Không nhồi section giả cho None/không tham số. Chi tiết: `docs/rules/backend.md` mục Docstring Python.
 
 Chi tiết: `docs/rules/backend.md`, `docs/architecture/`, `docs/common-catalog.md` mục 1–3.

@@ -222,7 +222,10 @@ Correctness > Security > Maintainability > Performance > Developer Experience > 
 ## 5.1 Thời gian và số tiền
 
 - BE lưu và so sánh thời gian ở UTC có múi giờ (`django.utils.timezone.now()`), không dùng `datetime.now()` naive.
-  API trả ISO 8601; FE hiển thị theo locale và múi giờ người xem.
+  API trả ISO 8601; FE hiển thị theo locale với múi giờ hệ thống `DEFAULT_TIMEZONE` (`Asia/Ho_Chi_Minh`, UTC+7).
+- **Không bao giờ dùng giờ của trình duyệt**: thời điểm hiện tại lấy từ giờ server; lịch/ngày/giờ nghiệp vụ luôn theo `DEFAULT_TIMEZONE = Asia/Ho_Chi_Minh` (UTC+7), không theo timezone hay đồng hồ thiết bị. Client dùng `getSyncedNow` / `useSystemNow`; giá trị mặc định và ô lịch dùng `getSystemCalendarDate`, datetime gửi API dùng `parseSystemDateTime`. Không dùng `Date.now()`, `new Date()` không đối số hoặc timezone ngầm ở code client. DatePicker được dùng Date làm tọa độ lịch đã quy đổi, không coi Date đó là instant để gửi API. Test phải giữ cùng kết quả khi đổi timezone và làm lệch đồng hồ thiết bị; không sửa kỳ vọng theo giờ máy để làm CI xanh.
+- Client bootstrap mốc epoch từ server render và làm mới qua `/api/time`; nội suy bằng `performance.now()` (đồng hồ đơn điệu chỉ đo khoảng trôi qua). Nếu mất mạng thì giữ mốc server đã biết; chưa có mốc server thì báo chưa sẵn sàng, tuyệt đối không dự phòng về giờ thiết bị. Ngày người dùng tự chọn giữ nguyên tọa độ lịch; datetime không có offset phải được hiểu theo múi giờ hệ thống trước khi gửi ISO UTC.
+
 - Tiền và số cần chính xác dùng `Decimal` (BE) / số nguyên đơn vị nhỏ nhất hoặc chuỗi (FE), không dùng float để tính.
 
 - **Lịch âm/dương dùng thư viện chạy nội bộ**: chuyển đổi lịch Việt Nam UTC+7 qua `LunarCalendarService` dùng `lunar-vn`; không tự viết/sao chép công thức thiên văn hoặc gọi API lịch ngoài. Giới hạn nhập phải khớp phạm vi thư viện. Lặp âm lịch tính cả tháng thường và tháng nhuận cùng số, không ép người dùng chọn chính sách chỉ tháng nhuận; ngày 30 gặp tháng 29 ngày mặc định nhắc ngày cuối tháng, giữ ngày gốc cho kỳ sau.

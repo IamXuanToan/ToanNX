@@ -4,6 +4,8 @@
 
 **Review code là rà tĩnh và sửa lỗi đơn giản**: `tnx-review-code` và `tnx-review-code-global` đối chiếu rule, tìm bug/lỗ hổng và tự sửa lỗi đơn giản đã rõ từ source: bản sửa cục bộ, ít rủi ro, giữ contract và kiến trúc. Lỗi phức tạp, liên quan quyết định nghiệp vụ, quyền/bảo mật nhạy cảm, migration hoặc phải kiểm chứng rộng thì báo finding/hướng sửa, không tự mở rộng xử lý. Sau sửa chạy kiểm tra tối thiểu đúng phần thay đổi; không mặc định dựng DB/server/tài khoản QA, tạo test hàng loạt, mở browser hay kiểm ma trận UI/quyền/locale/theme. Global quét inventory rồi đọc sâu phần rủi ro; phân biệt đã quét và đã đọc. Hoàn tất sau lượt rà, sửa lỗi đơn giản và báo lỗi phức tạp còn lại; không lặp kiểm–sửa vô hạn. Công việc sửa lớn hoặc kiểm thử chuyên sâu chỉ thực hiện khi được giao rõ.
 
+- [ ] Ngày/giờ lấy từ server và DEFAULT_TIMEZONE, không đọc giờ/múi giờ thiết bị; kiểm biên ngày trên UTC/Việt Nam/Los Angeles và test đồng hồ thiết bị lệch.
+
 - [ ] Docstring Python Google-style/JSDoc khớp signature của cả hàm public và helper private: tham số, kết quả, lỗi/side effect có ý nghĩa; comment tại logic khó, không mô tả lỗi thời; route/segment/key cùng vai trò không khai lặp. Review không đánh PASS chỉ vì có `/**` hoặc lint xanh.
 
 Tự chạy trước **mọi báo cáo hoàn thành**, không đợi người dùng gọi lệnh. Áp dụng cho **từng file đã mở hoặc sửa**
