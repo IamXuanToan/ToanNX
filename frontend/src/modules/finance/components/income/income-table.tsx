@@ -1,10 +1,9 @@
 "use client";
 
-import { Calculator, Download, ScanSearch } from "lucide-react";
+import { Calculator, Download, Loader2, ScanSearch } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
-import { env } from "@/shares/config/env";
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { DataTable } from "@/shares/components/common/data-table";
 import type { DataTableColumn } from "@/shares/components/common/data-table.types";
@@ -15,7 +14,6 @@ import { Button } from "@/shares/components/ui/button";
 import { DEFAULT_CURRENCY } from "@/shares/constants/currency";
 import { formatOwnerDisplayName, formatOwnerDisplayTooltip } from "@/shares/lib/user-display";
 
-import { FINANCE_API_ENDPOINTS } from "../../constants/api-endpoints";
 import { INCOME_SOURCES, TAX_STATUSES } from "../../constants/finance-enums";
 import { useFinanceRoutes } from "../../hooks/use-finance-routes";
 import type { Income, IncomeFilters } from "../../types/income.types";
@@ -23,31 +21,15 @@ import { useIncomeTable } from "./hooks/use-income-table";
 import { MoneyText } from "./money-text";
 import { TaxStatusBadge } from "./tax-status-badge";
 
-/** Query string CSV theo đúng bộ lọc (snake_case như BE). */
-function exportHref(filters: IncomeFilters): string {
-  const params = new URLSearchParams();
-  const map: Record<string, unknown> = {
-    year: filters.year,
-    month: filters.month,
-    owner: filters.owner,
-    platform: filters.platform,
-    tax_status: filters.taxStatus,
-    source: filters.source,
-    currency: filters.currency,
-    needs_review: filters.needsReview,
-    has_invoice: filters.hasInvoice,
-    search: filters.search,
-  };
-  for (const [key, value] of Object.entries(map))
-    if (value !== undefined && value !== "") params.set(key, String(value));
-  return `${env.apiBaseUrl}${FINANCE_API_ENDPOINTS.incomeExport}?${params.toString()}`;
-}
-
 /**
  * Bảng giao dịch thu nhập: ngày, nền tảng, nội dung, số gốc + tỷ giá, VNĐ, khấu trừ (%/tiền thuế), trạng
  * thái, chứng từ; hàng loạt nhận diện lại / tính lại khấu trừ / xóa; xuất CSV.
  *
  * @param props - Quyền, bộ lọc cố định (báo cáo).
+ * @param props.canUpdate - Cho phép sửa và thao tác hàng loạt cần quyền update.
+ * @param props.canDelete - Cho phép xóa một/nhiều dòng; thiếu quyền vẫn giữ nút dòng ở trạng thái khóa.
+ * @param props.scope - Bộ lọc cố định của báo cáo, ưu tiên hơn bộ lọc URL; Portal luôn khóa owner cá nhân.
+ * @param props.tableId - ID lưu cấu hình cột bảng, mặc định finance-incomes. Mặc định `"finance-incomes"`.
  * @returns Bảng.
  */
 export function IncomeTable({
@@ -56,9 +38,13 @@ export function IncomeTable({
   scope,
   tableId = "finance-incomes",
 }: {
+  /** Cho phép sửa và thao tác hàng loạt cần quyền update. */
   canUpdate: boolean;
+  /** Cho phép xóa một/nhiều dòng; thiếu quyền vẫn giữ nút dòng ở trạng thái khóa. */
   canDelete: boolean;
+  /** Bộ lọc cố định của báo cáo, ưu tiên hơn bộ lọc URL; Portal luôn khóa owner cá nhân. */
   scope?: IncomeFilters;
+  /** ID lưu cấu hình cột bảng, mặc định finance-incomes. */
   tableId?: string;
 }) {
   const t = useTranslations("finance.incomes");
@@ -72,6 +58,12 @@ export function IncomeTable({
       header: t("fields.receivedAt"),
       sortKey: "received_at",
       mobile: "title",
+      /**
+       * Hiển thị thời gian và link chi tiết.
+       *
+       * @param income - Thu nhập của dòng.
+       * @returns Liên kết xem.
+       */
       cell: (income) => (
         <Link
           href={routes.incomeDetail(income.id)}
@@ -84,6 +76,12 @@ export function IncomeTable({
     {
       id: "platform",
       header: t("fields.platform"),
+      /**
+       * Hiển thị nền tảng hoặc trạng thái chưa nhận diện.
+       *
+       * @param income - Thu nhập của dòng.
+       * @returns Tên hoặc badge.
+       */
       cell: (income) =>
         income.platformName ?? <StatusBadge tone="warning">{tTax("UNCLASSIFIED")}</StatusBadge>,
     },
@@ -93,6 +91,12 @@ export function IncomeTable({
             id: "owner",
             header: t("fields.owner"),
             hideBelow: "xl" as const,
+            /**
+             * Hiển thị tên chủ sở hữu thống nhất.
+             *
+             * @param income - Thu nhập của dòng.
+             * @returns Tên và tooltip.
+             */
             cell: (income: Income) => {
               const ownerLabel = formatOwnerDisplayName(income);
               return (
@@ -111,6 +115,12 @@ export function IncomeTable({
       header: t("fields.content"),
       className: "md:w-full",
       hideBelow: "lg",
+      /**
+       * Rút gọn nội dung và giữ toàn văn trong tooltip.
+       *
+       * @param income - Thu nhập của dòng.
+       * @returns Nội dung.
+       */
       cell: (income) => (
         <AppTooltip content={income.content}>
           <span className="text-muted-foreground block max-w-80 truncate">{income.content}</span>
@@ -122,6 +132,12 @@ export function IncomeTable({
       header: t("fields.originalAmount"),
       align: "end",
       hideBelow: "xl",
+      /**
+       * Hiển thị tiền gốc và tỷ giá khi khác tiền mặc định.
+       *
+       * @param income - Thu nhập của dòng.
+       * @returns Tiền và tooltip tỷ giá.
+       */
       cell: (income) =>
         income.currencyCode === DEFAULT_CURRENCY ? (
           <span className="text-muted-foreground">—</span>
@@ -147,6 +163,12 @@ export function IncomeTable({
       header: t("fields.amount"),
       sortKey: "amount",
       align: "end",
+      /**
+       * Hiển thị tiền quy đổi hoặc trạng thái chưa rõ số tiền.
+       *
+       * @param income - Thu nhập của dòng.
+       * @returns Tiền hoặc badge.
+       */
       cell: (income) =>
         income.amountStatus === "UNKNOWN" ? (
           <StatusBadge tone="warning">{t("unknownAmount")}</StatusBadge>
@@ -158,11 +180,23 @@ export function IncomeTable({
       id: "taxAmount",
       header: t("fields.taxAmount"),
       align: "end",
+      /**
+       * Hiển thị thuế đã khấu trừ.
+       *
+       * @param income - Thu nhập của dòng.
+       * @returns Tiền thuế hoặc ký hiệu không có.
+       */
       cell: (income) => <MoneyText value={income.taxWithheld ? income.taxAmount : null} />,
     },
     {
       id: "taxStatus",
       header: t("fields.taxStatus"),
+      /**
+       * Ghép trạng thái thuế, thuế nhập tay và chứng từ.
+       *
+       * @param income - Thu nhập của dòng.
+       * @returns Nhóm badge.
+       */
       cell: (income) => (
         <span className="flex flex-wrap gap-1">
           <TaxStatusBadge status={income.taxStatus} rate={income.taxRate} />
@@ -240,18 +274,37 @@ export function IncomeTable({
         </>
       }
       toolbar={
-        <Button type="button" variant="outline" asChild>
-          <Link href={exportHref(state.filters) as never}>
-            <Download />
-            {t("actions.export")}
-          </Link>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={state.exportCsv}
+          disabled={state.isExporting || !state.canExport}
+          aria-busy={state.isExporting}
+        >
+          {state.isExporting ? (
+            <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+          ) : (
+            <Download aria-hidden="true" />
+          )}
+          {t("actions.export")}
         </Button>
       }
       ordering={table.ordering}
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thử tải lại danh sách sau lỗi.
+               *
+               * @returns Promise kết quả truy vấn.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("empty") }}
       onReload={() => query.refetch()}
       pagination={

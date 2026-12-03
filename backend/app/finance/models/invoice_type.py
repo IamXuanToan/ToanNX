@@ -9,14 +9,14 @@ from app.core.tracking.journal_tracker import JournalTracker
 
 
 class InvoiceType(JournalTracker, CoreModel):
-    """Danh mục riêng theo owner, giữ ngữ nghĩa cũ cho tài nguyên tham chiếu."""
+    """Danh mục dùng chung, giữ người tạo ban đầu và ngữ nghĩa của chứng từ tham chiếu."""
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="invoice_types",
-        verbose_name="Chủ sở hữu",
-        help_text="Người sở hữu danh mục.",
+        verbose_name="Người tạo ban đầu",
+        help_text="Người tạo ban đầu; danh mục dùng chung theo quyền CRUD.",
         db_comment="Chủ sở hữu danh mục",
     )
     name = models.CharField(
@@ -44,6 +44,8 @@ class InvoiceType(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Cấu hình bảng và ràng buộc tương thích danh mục có người tạo ban đầu."""
+
         db_table = "finance_invoice_type"
         verbose_name = "Loại hóa đơn"
         verbose_name_plural = verbose_name
@@ -65,5 +67,9 @@ class InvoiceType(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Tên hiển thị trong nhật ký."""
+        """Lấy tên dùng trong nhật ký.
+
+        Returns:
+            Tên hiển thị hiện tại của loại hóa đơn.
+        """
         return self.name

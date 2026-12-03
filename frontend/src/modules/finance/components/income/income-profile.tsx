@@ -9,6 +9,7 @@ import { RecordDetailTabs } from "@/shares/components/common/record-detail-tabs"
 import { QueryErrorState } from "@/shares/components/errors/query-error-state";
 import { Button } from "@/shares/components/ui/button";
 import { Skeleton } from "@/shares/components/ui/skeleton";
+import { formatExplicitDate } from "@/shares/lib/date-time-format";
 
 import { useFinanceRoutes } from "../../hooks/use-finance-routes";
 import { useIncome } from "../../hooks/use-income";
@@ -20,6 +21,9 @@ import { IncomeForm } from "./income-form";
  * Chi tiết giao dịch: form + nút "Tính lại theo nền tảng" (bỏ thuế tay), "Lấy lại tỷ giá" (tỷ giá tự động).
  *
  * @param props - Id, quyền sửa, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Trang chi tiết.
  */
 export function IncomeProfile({
@@ -48,7 +52,7 @@ export function IncomeProfile({
   const income = query.data;
   return (
     <FormPage
-      title={t("detailTitle", { date: income.receivedDate })}
+      title={t("detailTitle", { date: formatExplicitDate(income.receivedDate) })}
       backHref={routes.incomes}
       actions={
         canUpdate ? (

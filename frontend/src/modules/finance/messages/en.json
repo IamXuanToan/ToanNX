@@ -17,7 +17,8 @@
     "slug": "Lowercase letters, numbers and hyphens only.",
     "colorHex": "HEX color must follow #RRGGBB format.",
     "positive": "Enter a valid number.",
-    "attachments": "At least one file is required."
+    "attachments": "At least one file is required.",
+    "priorityRange": "Priority must be an integer between -2,147,483,648 and 2,147,483,647."
   },
   "taxStatus": {
     "WITHHELD": "Withheld",
@@ -408,5 +409,23 @@
     "isActive": "Active",
     "sortOrder": "Order",
     "owner": "Owner"
+  },
+  "notificationEvents": {
+    "income": {
+      "received": {
+        "name": "Income received",
+        "description": "A SePay webhook or manual retrieval records an income payment."
+      },
+      "needs_review": {
+        "name": "Income needs review",
+        "description": "The amount is unclear, the platform is unrecognized, or its tax threshold is missing."
+      }
+    },
+    "sepay": {
+      "webhook_auth_failed": {
+        "name": "Invalid SePay webhook signature",
+        "description": "Your SePay webhook rejects a request with a missing or invalid signature; alerts are grouped by hour."
+      }
+    }
   }
 }

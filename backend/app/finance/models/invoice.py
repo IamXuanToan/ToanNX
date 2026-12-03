@@ -38,7 +38,7 @@ class Invoice(JournalTracker, CoreModel):
         on_delete=models.PROTECT,
         related_name="+",
         verbose_name="Danh mục loại hóa đơn",
-        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        help_text="Danh mục loại hóa đơn dùng chung, giữ field cũ để tương thích.",
         db_comment="Tham chiếu danh mục loại hóa đơn",
     )
 
@@ -170,11 +170,17 @@ class Invoice(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Tên bảng, nhãn và thứ tự hóa đơn mặc định."""
+
         db_table = "finance_invoice"
         verbose_name = "Hóa đơn / chứng từ"
         verbose_name_plural = "Hóa đơn / chứng từ"
         ordering = ("-issued_on", "-created_at")
 
     def __str__(self) -> str:
-        """Loại + số."""
+        """Ghép tên loại và số chứng từ để hiển thị.
+
+        Returns:
+            Nhãn loại và số đã bỏ khoảng trắng thừa ở hai đầu.
+        """
         return f"{self.get_doc_type_display()} {self.number}".strip()

@@ -7,6 +7,7 @@ SePay nhận biến động số dư. Phụ thuộc `system` (tiền tệ, file 
 - URL quản trị: `/quan-tri/tai-chinh/...` · nhóm `finance` (Tổng quan, Báo cáo, Thu nhập, Hóa đơn toàn sàn)
 - URL cá nhân (Portal): `/ca-nhan` (Dashboard hợp nhất cùng Workspace & Ủng hộ) và `/ca-nhan/tai-chinh/...` (Báo cáo, Thu nhập, Hóa đơn, Nền tảng kèm dialog phím tắt `+` / `Alt+R` quản lý Quy tắc phân loại, Kết nối SePay riêng của tài khoản)
 - Cài đặt SePay: [../../guides/finance-setup.md](../../guides/finance-setup.md)
+- Tiêu đề chi tiết Thu nhập định dạng ngày bằng `formatExplicitDate` (`dd/MM/yyyy`) ở cả vi/en, thay vì hiển thị ngày ISO từ API.
 
 ## Model
 
@@ -88,3 +89,39 @@ Shortcut danh mục sửa trực tiếp trong dòng qua `InlineLookupManager.edi
 ### Nền tảng dùng trang quản lý riêng
 
 Nền tảng có nhiều cấu hình (tiền tệ, trạng thái, ghi chú, quy tắc và mốc thuế), nên form Thu nhập chỉ hiển thị ô chọn có tìm kiếm từ DB, không có nút `+` hoặc popup CRUD. Thêm/sửa nền tảng tại mục Nền tảng trong menu Tài chính. Không ẩn bớt trường để ép thành shortcut; shortcut chỉ cho danh mục đơn giản khoảng 2–3 trường cơ bản. Danh mục vẫn dùng chung theo quyền, khoản thu vẫn riêng theo owner.
+
+### Dữ liệu tài chính mẫu local
+
+`seed_finance --email ...` chỉ chạy khi DEBUG=True, toàn bộ lượt seed nằm trong một transaction. Nền tảng được tìm theo code dùng chung, quy tắc theo nền tảng và tên; không tạo bộ danh mục riêng khi seed cho tài khoản khác. Thu nhập vẫn theo owner được chỉ định, chạy lại giữ ID, tạo/sửa qua repository có audit.
+
+### Xuất CSV thu nhập
+
+`GET /finance/incomes/export` dùng cùng `IncomeFilter`, `CoreSearchFilter` và danh sách field tìm kiếm với danh sách thu nhập. Bộ lọc sai trả 400; từ khóa tìm kiếm không phân biệt dấu. Quyền đọc và phạm vi owner được kiểm trước khi xuất. Response là `text/csv; charset=utf-8`, có BOM, dòng tổng, `Cache-Control: private, no-store` và `X-Content-Type-Options: nosniff`; schema mô tả tệp trực tiếp, không bọc JSON.
+
+Nút Xuất CSV gọi mutation → service → `apiClient.getBlob`, giữ owner/search/bộ lọc hiện tại và bỏ phân trang. Khi access token hết hạn, API client tự làm mới phiên rồi thử lại. Nút khóa trong lúc tải; lỗi hiện thông báo và cho thử lại, chỉ tạo lượt tải khi đã nhận Blob thành công. Client Portal luôn cố định owner của tài khoản hiện tại.
+
+Số tiền gốc sau làm tròn theo tiền tệ phải lớn hơn 0, kể cả khi bổ sung ngoại tệ cho khoản ngân hàng đã xác nhận VNĐ. Snapshot quy đổi và khấu trừ được kiểm bằng validator DecimalField từ metadata Income trước khi ghi; số suy ra vượt precision trả lỗi field thay vì lỗi PostgreSQL. Khi đồng bộ lại tiền ủng hộ có thuế nhập tay, giữ cờ/phần trăm/tiền thuế người dùng đặt và tính lại gross_amount theo số thực nhận mới.
+
+Shortcut loại hóa đơn và quy tắc có thể tải lại danh mục lỗi tại chỗ bằng ErrorState chung, không gửi form cha. Selector loại hóa đơn giữ snapshot thiếu FK ở placeholder, chỉ chọn UUID từ DB.
+
+Ưu tiên quy tắc dùng cùng biên integer của PostgreSQL tại validator model và OpenAPI; FE kiểm trước khi lưu (cả editor độc lập và popup). Hai biên hợp lệ vẫn được lưu, giá trị vượt biên trả lỗi field/400. Form nền tảng/quy tắc khóa submit trước validate async qua useActionLock; palette màu có vùng bấm 40px và aria-pressed.
+
+Metadata quy tắc và API thử nội dung mô tả đúng danh mục dùng chung, owner là người tạo ban đầu. Migration 0006 chỉ đổi help_text (SQL no-op), không đổi dữ liệu/quyền. Engine bỏ nội dung rỗng trước query, tải danh mục kèm quan hệ bằng một SQL; regex lỗi/quá hạn là không khớp, cảnh báo không chứa nội dung mẫu.
+
+Kiểm precision snapshot Income dùng common `validate_model_decimal_fields` cùng Workspace, vẫn lấy validator từ metadata từng model và giữ nguyên Decimal, không tự đặt giới hạn thứ hai.
+
+`VALIDATION_FIELD_CODES_KEY` (`app/core/constants/validation_details.py`) và `API_VALIDATION_DETAILS.fieldCodes` (`shares/constants/api-validation.ts`) cùng khai khóa `_field_codes` trong error.details. Đây là metadata tùy chọn; root `VALIDATION_ERROR` và mảng message tại field vẫn giữ nguyên. `validate_model_decimal_fields` phát mã chi tiết `DECIMAL_PRECISION_EXCEEDED`; form dùng `useApiFieldErrors` để dịch thông báo, tránh phụ thuộc chuỗi Django.
+
+### Hóa đơn: tiền, bản nháp và chứng từ
+
+Form hóa đơn giữ tiền gốc/thuế/tỷ giá dạng chuỗi Decimal cả khi mở sửa và khi nhập; số tiền chỉ đọc dùng formatter chung, không ép `Number`. Ngày lập mặc định lấy ngày local. Submit được khóa trước validate; lỗi API ánh xạ về ô nhập, kể cả UUID loại chứng từ về ô chọn loại. Đổi lựa chọn hợp lệ kiểm lại lỗi tại ô đó.
+
+Tỷ giá nhập tay tối thiểu `0.000001` theo contract API. Khi đổi về tiền gốc, form bỏ kiểm ô tỷ giá đang ẩn và gửi `rate_source=API`, `exchange_rate=null`; backend quyết định `BASE` và tỷ giá 1. Không gửi giá trị tay trống hoặc giá trị cũ của ngoại tệ cho tiền gốc.
+
+Invoice dùng `useRecordForm` để giữ field đã sửa khi tiền tệ hoặc danh mục tải lại cùng UUID. Sau lưu nhận đầy đủ snapshot server và xóa dirty; đổi UUID bỏ nháp của hóa đơn cũ. Metadata chứng từ theo `useFormFiles`, chỉ hiển thị các ID đang chọn; file riêng tư vẫn dùng URL có kiểm quyền và không gọi nội dung file khi đồng bộ form.
+
+`InvoiceService` kiểm snapshot Decimal theo metadata model trước tạo/cập nhật, báo lỗi tại `original_amount` / `original_tax_amount` khi số quy đổi vượt precision và không ghi dở hóa đơn. Phép đối chiếu chỉ khai trong service, repository cung cấp giao dịch còn sống và dùng lại prefetch; serializer chỉ đổi count thành integer và tiền thành chuỗi. Có prefetch thì đối chiếu không phát sinh query, chưa prefetch thì một query quan hệ.
+
+Metadata `Invoice.doc_type_ref`, `InvoiceType.owner` và schema mô tả đúng danh mục dùng chung; owner lưu người tạo ban đầu. Migration `0007_invoice_shared_metadata` chỉ đổi state mô tả, SQL no-op, giữ nguyên FK/ràng buộc và quyền hiện hành.
+
+Thay loại hóa đơn được kiểm quyền trên từng chứng từ, chọn loại đích đang bật trong danh mục dùng chung. Mã nền và FK được cập nhật cùng transaction; form giữ ghi chú đang nhập khi query tải lại. Loại đã tắt chỉ được giữ ở hóa đơn đang tham chiếu, không chọn mới loại đã tắt khác.

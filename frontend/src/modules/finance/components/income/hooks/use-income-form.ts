@@ -9,8 +9,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
 import { useExchangeRateResolve } from "@/modules/system/hooks/use-exchange-rate-resolve";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
-import { isApiError } from "@/shares/lib/api/api-error";
-import { keysToCamel } from "@/shares/lib/api/case-conversion";
+import { useApiFieldErrors } from "@/shares/hooks/use-api-field-errors";
 import { formatDateTimeLocal, parseDateTimeLocal } from "@/shares/lib/date-time-input";
 
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
@@ -26,6 +25,12 @@ import {
 } from "../../../schemas/income.schema";
 import type { Income, IncomeInput } from "../../../types/income.types";
 
+/**
+ * Ánh xạ thu nhập sang form, giữ chuỗi Decimal và đổi thời điểm sang ô giờ địa phương.
+ *
+ * @param income - Giao dịch đã tải từ API.
+ * @returns Giá trị form theo lựa chọn tiền tệ, tỷ giá và thuế hiện có.
+ */
 function fromIncome(income: Income): IncomeFormValues {
   return {
     receivedAt: formatDateTimeLocal(new Date(income.receivedAt)),
@@ -57,6 +62,7 @@ export function useIncomeForm(income?: Income) {
   const routes = useFinanceRoutes();
   const save = useSaveIncome(income?.id);
   const errorMessage = useApiErrorMessage();
+  const fieldErrors = useApiFieldErrors();
   const currencies = useCurrencyOptions();
   const platforms = usePlatformOptions();
   const base = currencies.data?.find((currency) => currency.isBase);
@@ -169,9 +175,7 @@ export function useIncomeForm(income?: Income) {
       const saved = await save.mutateAsync(input);
       if (!income) router.push(routes.incomeDetail(saved.id));
     } catch (error) {
-      const fields = isApiError(error)
-        ? keysToCamel<Record<string, string>>(error.fieldErrors())
-        : {};
+      const fields = fieldErrors(error);
       const matched = INCOME_FORM_FIELDS.filter((name) => fields[name]);
       for (const name of matched) form.setError(name, { message: fields[name] });
       if (!matched.length) form.setError("root", { message: errorMessage(error) });
@@ -191,10 +195,20 @@ export function useIncomeForm(income?: Income) {
       label: platform.name,
       disabled: !platform.isActive && platform.id !== income?.platformId,
     })),
+    /**
+     * Chọn tiền tệ; về tiền gốc thì chuyển nguồn tỷ giá sang tự động.
+     *
+     * @param currencyId - UUID tiền tệ người dùng vừa chọn.
+     */
     onCurrencyChange: (currencyId: string) => {
       form.setValue("currencyId", currencyId, { shouldDirty: true, shouldValidate: true });
       if (currencyId === base?.id) form.setValue("rateSource", "API");
     },
+    /**
+     * Chọn nền tảng, chỉ gợi ý tiền tệ khi tạo và thực sự đổi lựa chọn.
+     *
+     * @param platformId - UUID nền tảng người dùng vừa chọn.
+     */
     onPlatformChange: (platformId: string) => {
       const changed = platformId !== form.getValues("platformId");
       form.setValue("platformId", platformId, { shouldDirty: true, shouldValidate: true });

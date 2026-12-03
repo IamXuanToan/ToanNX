@@ -7,6 +7,7 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework.request import Request
 
+from app.core.constants.cache_control import PRIVATE_CACHE_CONTROL
 from app.core.decorators.rate_limit import rate_limit
 from app.core.decorators.validate_request import validate_request
 from app.core.views.core_api_view import CoreApiView
@@ -24,6 +25,11 @@ class ReportExportView(CoreApiView):
     """Yêu cầu cả quyền báo cáo và đọc giao dịch vì tệp chứa chi tiết."""
 
     def __init__(self, **kwargs: Any) -> None:
+        """Khai báo service dựng báo cáo cho request xuất file.
+
+        Args:
+            **kwargs: Tùy chọn khởi tạo APIView của Django/DRF.
+        """
         super().__init__(**kwargs)
         self.report_export_service = ReportExportService()
 
@@ -37,10 +43,18 @@ class ReportExportView(CoreApiView):
     @rate_limit(FinanceRateLimitKey.REPORT_EXPORT)
     @validate_request(ReportExportValidateSerializer)
     def get(self, request: Request, validated_data: dict[str, Any]) -> HttpResponse:
-        """Tối đa 10.000 dòng Excel/1.000 dòng Word và 10 MB."""
+        """Xuất báo cáo riêng tư, tối đa 10.000 dòng Excel/1.000 dòng Word và 10 MB.
+
+        Args:
+            request: Request đã qua xác thực và kiểm cả quyền báo cáo/đọc thu nhập.
+            validated_data: Bộ lọc và định dạng đã qua ReportExportValidateSerializer.
+
+        Returns:
+            Response Excel hoặc Word, có filename tải xuống và chính sách private/no-store.
+        """
         content, mime, filename = self.report_export_service.export(self.get_actor(request), validated_data)
         response = HttpResponse(content, content_type=mime)
         response["Content-Disposition"] = f'attachment; filename="{filename}"'
-        response["Cache-Control"] = "private, no-store"
+        response["Cache-Control"] = PRIVATE_CACHE_CONTROL
         response["X-Content-Type-Options"] = "nosniff"
         return response

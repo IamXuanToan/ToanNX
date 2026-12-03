@@ -1,6 +1,5 @@
 """Response hóa đơn / chứng từ."""
 
-from decimal import Decimal
 from typing import Any
 
 from rest_framework import serializers
@@ -8,6 +7,7 @@ from rest_framework import serializers
 from app.finance.models.income import Income
 from app.finance.models.invoice import Invoice
 from app.finance.serializers.responses.invoice_type_response_serializer import InvoiceTypeResponseSerializer
+from app.finance.services.invoice_service import InvoiceService
 from app.system.serializers.responses.attachment_detail_response_serializer import (
     AttachmentDetailResponseSerializer,
 )
@@ -41,24 +41,33 @@ class InvoiceResponseSerializer(serializers.ModelSerializer[Invoice]):
     )
     reconciliation = serializers.SerializerMethodField(help_text="Tổng của giao dịch gắn và chênh lệch.")
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Khởi tạo serializer cùng service đối chiếu, không truy vấn trong constructor.
+
+        Args:
+            *args: Đối tượng/dữ liệu vị trí theo contract ModelSerializer.
+            **kwargs: Context, many và tùy chọn serializer của DRF.
+        """
+        super().__init__(*args, **kwargs)
+        self.invoice_service = InvoiceService()
+
     def get_reconciliation(self, obj: Invoice) -> dict[str, Any]:
-        """N/T/G của giao dịch gắn so với chứng từ."""
-        incomes = list(obj.incomes.all())
-        amount = sum((item.amount or Decimal(0) for item in incomes), Decimal(0))
-        tax = sum((item.tax_amount or Decimal(0) for item in incomes if item.tax_withheld), Decimal(0))
-        gross = sum((item.gross_amount or Decimal(0) for item in incomes), Decimal(0))
-        return {
-            "income_count": len(incomes),
-            "income_amount": str(amount),
-            "income_tax_amount": str(tax),
-            "income_gross_amount": str(gross),
-            "gross_difference": str(obj.amount - gross),
-            "tax_difference": str((obj.tax_amount or Decimal(0)) - tax),
-        }
+        """Chuẩn hóa kết quả service sang count integer và tiền dạng chuỗi API.
+
+        Args:
+            obj: Hóa đơn với quan hệ được repository prefetch khi có.
+
+        Returns:
+            Bảng đối chiếu chỉ đọc, không cộng giao dịch xóa mềm và không làm tròn float.
+        """
+        result = self.invoice_service.reconciliation(obj)
+        return {key: int(value) if key == "income_count" else str(value) for key, value in result.items()}
 
     doc_type_ref = InvoiceTypeResponseSerializer(read_only=True, allow_null=True)
 
     class Meta:
+        """Contract response hóa đơn chỉ đọc và các trường liên kết."""
+
         model = Invoice
         fields = (
             "id",

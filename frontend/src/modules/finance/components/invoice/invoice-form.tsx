@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Controller, useWatch } from "react-hook-form";
 
 import { ChoiceList } from "@/shares/components/common/choice-list";
@@ -17,7 +17,8 @@ import { RadioGroupField } from "@/shares/components/common/radio-group-field";
 import { SelectField } from "@/shares/components/common/select-field";
 import { Input } from "@/shares/components/ui/input";
 import { Textarea } from "@/shares/components/ui/textarea";
-import { CURRENCY_SYMBOLS } from "@/shares/constants/currency";
+import { formatDisplayNumber, formatVndText } from "@/shares/lib/number-format";
+import { formatExplicitDate } from "@/shares/lib/date-time-format";
 
 import { InvoiceTypeSelect } from "../invoice-type/invoice-type-select";
 import { DOC_TYPES } from "../../constants/finance-enums";
@@ -32,6 +33,8 @@ import { MoneyText } from "../income/money-text";
  * và đối chiếu (chỉ hiển thị, không kết luận đúng/sai).
  *
  * @param props - Hóa đơn (khi sửa), khóa sửa.
+ * @param props.invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form.
  */
 export function InvoiceForm({
@@ -44,14 +47,13 @@ export function InvoiceForm({
   const t = useTranslations("finance.invoices");
   const tCommon = useTranslations("common.actions");
   const routes = useFinanceRoutes();
-  const format = useFormatter();
   const state = useInvoiceForm(invoice);
   const { form } = state;
   const locked = disabled || state.isSubmitting;
   const rateSource = useWatch({ control: form.control, name: "rateSource" });
   const rootError = form.formState.errors.root?.message;
   return (
-    <Form onSubmit={state.onSubmit} className="space-y-6">
+    <Form onSubmit={state.onSubmit} aria-busy={state.isSubmitting} className="space-y-6">
       {rootError ? (
         <p role="alert" className="text-destructive text-sm">
           {rootError}
@@ -143,6 +145,7 @@ export function InvoiceForm({
             <FormField control={form.control} name="issuedOn" label={t("fields.issuedOn")} required>
               {(field) => (
                 <DatePicker
+                  id={field.id}
                   value={field.value}
                   onChange={field.onChange}
                   disabled={locked}
@@ -153,30 +156,36 @@ export function InvoiceForm({
             <FormField control={form.control} name="platformId" label={t("fields.platform")}>
               {(field) => (
                 <SelectField
+                  id={field.id}
                   options={[{ value: "", label: "—" }, ...state.platformOptions]}
                   value={field.value}
                   onValueChange={field.onChange}
                   disabled={locked}
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>
             <FormField control={form.control} name="periodFrom" label={t("fields.periodFrom")}>
               {(field) => (
                 <DatePicker
+                  id={field.id}
                   value={field.value}
                   onChange={field.onChange}
                   disabled={locked}
                   clearable
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>
             <FormField control={form.control} name="periodTo" label={t("fields.periodTo")}>
               {(field) => (
                 <DatePicker
+                  id={field.id}
                   value={field.value}
                   onChange={field.onChange}
                   disabled={locked}
                   clearable
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>
@@ -192,10 +201,12 @@ export function InvoiceForm({
             >
               {(field) => (
                 <SelectField
+                  id={field.id}
                   options={state.currencyOptions}
                   value={field.value}
                   onValueChange={field.onChange}
                   disabled={locked}
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>
@@ -209,7 +220,8 @@ export function InvoiceForm({
                 <NumberInput
                   {...field}
                   min={0}
-                  onChange={(value) => field.onChange(String(value))}
+                  onChange={undefined}
+                  onStringChange={field.onChange}
                   disabled={locked}
                 />
               )}
@@ -223,7 +235,8 @@ export function InvoiceForm({
                 <NumberInput
                   {...field}
                   min={0}
-                  onChange={(value) => field.onChange(String(value))}
+                  onChange={undefined}
+                  onStringChange={field.onChange}
                   disabled={locked}
                 />
               )}
@@ -258,7 +271,8 @@ export function InvoiceForm({
                     <NumberInput
                       {...field}
                       min={0}
-                      onChange={(value) => field.onChange(String(value))}
+                      onChange={undefined}
+                      onStringChange={field.onChange}
                       disabled={locked}
                     />
                   )}
@@ -269,8 +283,8 @@ export function InvoiceForm({
           {invoice ? (
             <p className="text-muted-foreground text-sm">
               {t("vndSummary", {
-                amount: format.number(Number(invoice.amount)),
-                tax: format.number(Number(invoice.taxAmount ?? 0)),
+                amount: formatDisplayNumber(invoice.amount),
+                tax: formatDisplayNumber(invoice.taxAmount ?? 0),
               })}
             </p>
           ) : null}
@@ -284,8 +298,8 @@ export function InvoiceForm({
                 control="checkbox"
                 items={state.incomes.map((income) => ({
                   value: income.id,
-                  label: `${income.receivedDate} · ${income.platformName ?? "?"}`,
-                  description: `${format.number(Number(income.amount ?? 0))} ${CURRENCY_SYMBOLS.VND} · ${income.content}`,
+                  label: `${formatExplicitDate(income.receivedDate)} · ${income.platformName ?? "?"}`,
+                  description: `${formatVndText(income.amount ?? 0)} · ${income.content}`,
                 }))}
                 value={field.value}
                 onToggle={(value, checked) =>

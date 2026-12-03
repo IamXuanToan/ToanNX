@@ -62,5 +62,5 @@ class InvoiceValidateSerializer(CoreValidateSerializer):
     note = serializers.CharField(required=False, allow_blank=True, default="", help_text="Ghi chú.")
 
     doc_type_ref_id = serializers.UUIDField(
-        required=False, allow_null=True, help_text="ID loại hóa đơn của chủ sở hữu."
+        required=False, allow_null=True, help_text="ID loại hóa đơn trong danh mục dùng chung."
     )

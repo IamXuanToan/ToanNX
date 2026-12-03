@@ -10,6 +10,7 @@ import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options"
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
 import { keysToCamel } from "@/shares/lib/api/case-conversion";
+import { useActionLock } from "@/shares/hooks/use-action-lock";
 
 import { useClassificationRules } from "../../../hooks/use-classification-rules";
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
@@ -28,6 +29,10 @@ import type { Platform } from "../../../types/platform.types";
  *
  * @param platform - Nền tảng đang sửa.
  * @param canReadRules - Có quyền xem danh sách quy tắc phân loại hay không.
+ * @param options - Callback sau lưu/pending và nguồn tạo tùy chọn khi thêm nền tảng.
+ * @param options.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param options.ownerId - Khóa chính chủ sở hữu được dùng làm bộ lọc hoặc dữ liệu thao tác.
+ * @param options.onPendingChange - Callback cho tương tác `onPendingChange`, do component cha cung cấp.
  * @returns Form, submit, lựa chọn tiền tệ & state dialog quy tắc phân loại.
  */
 export function usePlatformForm(
@@ -47,6 +52,7 @@ export function usePlatformForm(
   const [createdPlatform, setCreatedPlatform] = useState<Platform | null>(null);
   const save = useSavePlatform(platform?.id ?? createdPlatform?.id);
   const errorMessage = useApiErrorMessage();
+  const runAction = useActionLock();
   const currencies = useCurrencyOptions();
   const schema = useMemo(() => platformSchema(t), [t]);
   const base = currencies.data?.find((currency) => currency.isBase);
@@ -91,6 +97,11 @@ export function usePlatformForm(
 
   useEffect(() => {
     if (!canReadRules) return;
+    /**
+     * Mở popup khi đúng Alt+R, không ghi dữ liệu hoặc gửi form nền tảng.
+     *
+     * @param event - Phím toàn cục.
+     */
     function handleShortcut(event: KeyboardEvent) {
       if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "r") {
         event.preventDefault();
@@ -123,6 +134,11 @@ export function usePlatformForm(
         await createDraftRules.mutateAsync({
           platformId: saved.id,
           drafts: draftRules,
+          /**
+           * Bỏ đúng quy tắc đã được API lưu, giữ các nháp còn lại để thử tiếp.
+           *
+           * @param id - ID nháp local.
+           */
           onCreated: (id) =>
             setDraftRules((pending) => pending.filter((draft) => draft.localId !== id)),
         });
@@ -146,9 +162,16 @@ export function usePlatformForm(
 
   return {
     form,
+    /**
+     * Chặn gửi lan sang form cha khi được ghép trong dialog.
+     *
+     * @param event - Sự kiện submit tùy chọn của form.
+     * @returns Promise validate/lưu nền tảng và các quy tắc nháp.
+     */
     onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.preventDefault();
       event?.stopPropagation();
-      return onSubmit(event);
+      return runAction(() => onSubmit(event));
     },
     isSubmitting: save.isPending || createDraftRules.isPending,
     currencyOptions,

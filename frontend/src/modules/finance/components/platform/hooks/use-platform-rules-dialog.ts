@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
+import { useActionLock } from "@/shares/hooks/use-action-lock";
 
 import { useClassificationRuleOptions } from "../../../hooks/use-classification-rule-options";
 import { useSaveClassificationRule } from "../../../hooks/use-save-classification-rule";
@@ -28,6 +29,12 @@ const EMPTY_FORM: PlatformRuleFormValues = {
   isActive: true,
 };
 
+/**
+ * Cấp ID nháp tiếp theo theo chỉ số còn trong danh sách, tránh trùng sau khi xóa dòng giữa.
+ *
+ * @param items - Các quy tắc nháp chưa lưu DB.
+ * @returns ID local dạng draft-N, không phải UUID tài nguyên API.
+ */
 function nextDraftLocalId(items: DraftClassificationRule[]): string {
   const maxIndex = items.reduce((max, item) => {
     const matched = /^draft-(\d+)$/.exec(item.localId);
@@ -37,6 +44,7 @@ function nextDraftLocalId(items: DraftClassificationRule[]): string {
   return `draft-${maxIndex + 1}`;
 }
 
+/** Dòng hiển thị chung cho quy tắc DB và nháp, giữ cờ nguồn để chọn đúng luồng lưu/xóa. */
 export type PlatformRuleRow = {
   id: string;
   name: string;
@@ -52,6 +60,11 @@ export type PlatformRuleRow = {
  * cả với Nền tảng đã lưu (gọi API) lẫn Nền tảng đang tạo mới (danh sách nháp đồng bộ khi submit).
  *
  * @param props - Trạng thái dialog, ID nền tảng (nếu đã lưu), danh sách nháp & cờ quyền.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.platformId - Khóa chính nền tảng thu nhập liên quan.
+ * @param props.draftRules - Các quy tắc phân loại đang soạn trước khi lưu nền tảng. Mặc định `[]`.
+ * @param props.onDraftRulesChange - Callback cho tương tác `onDraftRulesChange`, do component cha cung cấp.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
  * @returns Danh sách quy tắc, state editor, xác nhận xóa & mutation handlers.
  */
 export function usePlatformRulesDialog({
@@ -70,6 +83,7 @@ export function usePlatformRulesDialog({
   const tValidation = useTranslations("finance.validation");
   const tRules = useTranslations("finance.rules");
   const errorMessage = useApiErrorMessage();
+  const runAction = useActionLock();
 
   const isSavedPlatform = Boolean(platformId);
   const rulesQuery = useClassificationRuleOptions(platformId, open && isSavedPlatform);
@@ -106,12 +120,18 @@ export function usePlatformRulesDialog({
         isDraft: true,
       }));
 
+  /** Bỏ editor cũ và khởi tạo nháp thêm; giữ danh sách quy tắc của nền tảng. */
   function openCreate() {
     setEditingId(null);
     form.reset(EMPTY_FORM);
     form.clearErrors();
   }
 
+  /**
+   * Nạp đúng dòng quy tắc vào form sửa.
+   *
+   * @param row - Dòng DB hoặc nháp được chọn.
+   */
   function openEdit(row: PlatformRuleRow) {
     setEditingId(row.id);
     form.reset({
@@ -123,6 +143,7 @@ export function usePlatformRulesDialog({
     form.clearErrors();
   }
 
+  /** Bỏ nháp editor và lỗi field, giữ popup danh sách đang mở. */
   function closeEditor() {
     setEditingId(null);
     form.reset(EMPTY_FORM);
@@ -191,33 +212,45 @@ export function usePlatformRulesDialog({
     }
   });
 
+  /**
+   * Chốt đúng dòng để xác nhận xóa.
+   *
+   * @param row - Dòng quy tắc nguồn.
+   */
   function requestDelete(row: PlatformRuleRow) {
     setDeleteTarget(row);
   }
 
+  /**
+   * Xóa nháp local hoặc bản ghi API; lỗi giữ xác nhận để người dùng thử lại.
+   *
+   * @returns Promise xử lý xong kết quả thao tác; mutation chịu toast của bản ghi DB.
+   */
   async function confirmDelete() {
-    if (!deleteTarget) return;
-    if (!isSavedPlatform) {
+    await runAction(async () => {
+      if (!deleteTarget) return;
+      if (!isSavedPlatform) {
+        try {
+          onDraftRulesChange?.(draftRules.filter((item) => item.localId !== deleteTarget.id));
+          if (editingId === deleteTarget.id) closeEditor();
+          setDeleteTarget(null);
+          toast.success(tRules("deletedNotice"));
+        } catch (error) {
+          toast.error(errorMessage(error));
+        }
+        return;
+      }
+      setIsDeleting(true);
       try {
-        onDraftRulesChange?.(draftRules.filter((item) => item.localId !== deleteTarget.id));
+        await remove.mutateAsync(deleteTarget.id);
         if (editingId === deleteTarget.id) closeEditor();
         setDeleteTarget(null);
-        toast.success(tRules("deletedNotice"));
-      } catch (error) {
-        toast.error(errorMessage(error));
+      } catch {
+        // Mutation đã báo lỗi; giữ mục đang xóa để người dùng thử lại.
+      } finally {
+        setIsDeleting(false);
       }
-      return;
-    }
-    setIsDeleting(true);
-    try {
-      await remove.mutateAsync(deleteTarget.id);
-      if (editingId === deleteTarget.id) closeEditor();
-      setDeleteTarget(null);
-    } catch {
-      // Mutation đã báo lỗi; giữ mục đang xóa để người dùng thử lại.
-    } finally {
-      setIsDeleting(false);
-    }
+    });
   }
 
   return {
@@ -230,9 +263,16 @@ export function usePlatformRulesDialog({
     closeEditor,
     form,
     watchedPattern,
+    /**
+     * Gửi form con và chặn submit lan sang nền tảng đang thêm/sửa.
+     *
+     * @param event - Sự kiện submit từ form quy tắc.
+     * @returns Promise validate và lưu nháp hoặc bản ghi API.
+     */
     onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.preventDefault();
       event?.stopPropagation();
-      return onSubmit(event);
+      return runAction(() => onSubmit(event));
     },
     isSaving,
     deleteTarget,

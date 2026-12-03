@@ -31,6 +31,16 @@ import { PlatformRulesDialog } from "./platform-rules-dialog";
  * Form nền tảng (một form cho tạo, sửa, xem) kèm nút `+` (`Alt+R`) mở dialog Quy tắc phân loại.
  *
  * @param props - Nền tảng (khi sửa), khóa sửa & cờ quyền quản lý quy tắc phân loại.
+ * @param props.platform - Nền tảng hiện tại cần chọn hoặc chỉnh sửa.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.canReadRules - Cờ quyền `canReadRules` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canCreateRule - Cờ quyền `canCreateRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canUpdateRule - Cờ quyền `canUpdateRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDeleteRule - Cờ quyền `canDeleteRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
+ * @param props.ownerId - Khóa chính chủ sở hữu được dùng làm bộ lọc hoặc dữ liệu thao tác.
+ * @param props.onPendingChange - Callback cho tương tác `onPendingChange`, do component cha cung cấp.
  * @returns Form và Dialog quy tắc phân loại.
  */
 export function PlatformForm({
@@ -133,8 +143,9 @@ export function PlatformForm({
                       size="icon-xs"
                       disabled={locked}
                       aria-label={t("fields.colorPreset", { color: preset })}
+                      aria-pressed={field.value.toLowerCase() === preset.toLowerCase()}
                       onClick={() => field.onChange(preset)}
-                      className="size-6 rounded-full p-0"
+                      className="size-10 rounded-full p-0"
                       style={{ backgroundColor: preset }}
                     />
                   </AppTooltip>

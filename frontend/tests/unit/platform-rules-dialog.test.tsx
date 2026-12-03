@@ -108,6 +108,7 @@ describe("PlatformForm + PlatformRulesDialog (+ shortcut)", () => {
     fireEvent.keyDown(window, { key: "r", altKey: true });
     const dialog = await screen.findByTestId("platform-rules-dialog");
     expect(dialog).toBeTruthy();
+    expect(within(dialog).getByLabelText(/Ưu tiên/)).toBeTruthy();
 
     // Thêm nhanh 1 quy tắc nháp
     fireEvent.change(within(dialog).getByLabelText(/Tên/), { target: { value: "Shopee Payout" } });

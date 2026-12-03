@@ -15,7 +15,18 @@ import type { InvoiceTypeInput, InvoiceTypeSelectProps } from "../../../types/in
 
 /**
  * Chỉ đưa loại hóa đơn đã lưu DB vào danh sách, giữ snapshot cũ ở nhãn giữ chỗ.
+ *
  * @param props - Tham chiếu hiện tại, snapshot cũ và callback chọn loại hóa đơn.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.ownerId - Khóa chính chủ sở hữu được dùng làm bộ lọc hoặc dữ liệu thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.onSelectionChange - Callback cho tương tác `onSelectionChange`, do component cha cung cấp.
+ * @param props.referenceId - Khóa chính mục danh mục đang được tham chiếu.
+ * @param props.legacyValue - Giá trị snapshot cũ cần giữ nhãn khi chưa có tham chiếu danh mục tương ứng.
+ * @param props.currentReference - Thông tin mục danh mục đang được bản ghi hiện tại tham chiếu.
+ * @param props.legacyOptions - Các lựa chọn dự phòng để vẫn hiển thị được dữ liệu cũ.
  * @returns Contract danh mục dùng chung và CRUD theo quyền, không tạo lựa chọn từ enum.
  */
 export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLookupSelectProps {
@@ -39,6 +50,7 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
   }));
   /**
    * Chọn bản ghi DB còn hoạt động hoặc loại hóa đơn đang được tham chiếu.
+   *
    * @param entry - Loại hóa đơn đã được API trả về.
    */
   const choose = (entry: InlineLookupEntry) => {
@@ -61,6 +73,8 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     invalid: props.invalid,
     isLoading: query.isLoading && canRead,
     loadError: query.isError,
+    /** Tải lại danh mục mà không thay đổi nháp của form cha. */
+    onRetry: () => void query.refetch(),
     can: {
       read: canRead,
       create: canCreate,
@@ -74,6 +88,7 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     showManageUrl: false,
     /**
      * Chỉ chấp nhận UUID có trong danh mục DB đã tải.
+     *
      * @param value - Giá trị ref:UUID từ ô chọn; bỏ qua snapshot/enum cũ.
      */
     onValueChange: (value) => {
@@ -84,6 +99,7 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     },
     /**
      * Lưu loại hóa đơn qua API; khi sửa giữ nguyên semanticCode.
+     *
      * @param input - Nháp tên, trạng thái và mã ngữ nghĩa cho mục mới.
      * @param id - UUID khi sửa; bỏ trống để tạo loại hóa đơn mới.
      * @returns Bản ghi loại hóa đơn đã được API xác nhận lưu.
@@ -103,6 +119,7 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
       .map((entry) => ({ value: entry.id, label: entry.name })),
     /**
      * Thay thế loại hóa đơn nguồn và xóa trong transaction phía API.
+     *
      * @param sourceId - UUID loại hóa đơn cần thay thế.
      * @param replacementId - UUID loại hóa đơn đích còn hoạt động.
      */
@@ -111,6 +128,7 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     },
     /**
      * Đồng bộ lựa chọn khi form đang tham chiếu loại hóa đơn vừa thay thế.
+     *
      * @param sourceId - UUID loại hóa đơn đã được thay thế.
      * @param id - UUID loại hóa đơn đích đã lưu.
      */
@@ -121,11 +139,13 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     },
     /**
      * Xóa đúng dòng danh mục đã chọn trong xác nhận.
+     *
      * @param id - UUID loại hóa đơn cần xóa.
      */
     onDelete: (id) => remove.mutateAsync(id),
     /**
      * Chọn mục mới hoặc cập nhật mục đang chọn, giữ lựa chọn khi sửa dòng khác.
+     *
      * @param entry - Loại hóa đơn đã lưu thành công.
      * @param editedId - UUID dòng vừa sửa; bỏ trống khi tạo mới.
      */
@@ -134,6 +154,7 @@ export function useInvoiceTypeSelect(props: InvoiceTypeSelectProps): InlineLooku
     },
     /**
      * Gỡ FK đã xóa khỏi form nhưng giữ snapshot cũ ở nhãn giữ chỗ.
+     *
      * @param id - UUID loại hóa đơn đã được API xác nhận xóa.
      */
     onDeleted: (id) => {

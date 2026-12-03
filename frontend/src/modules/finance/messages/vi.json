@@ -17,7 +17,8 @@
     "slug": "Chỉ chữ thường, số và dấu gạch ngang.",
     "colorHex": "Mã màu HEX phải có dạng #RRGGBB.",
     "positive": "Nhập số hợp lệ.",
-    "attachments": "Cần ít nhất một file."
+    "attachments": "Cần ít nhất một file.",
+    "priorityRange": "Ưu tiên phải là số nguyên từ -2.147.483.648 đến 2.147.483.647."
   },
   "taxStatus": {
     "WITHHELD": "Đã khấu trừ",
@@ -408,5 +409,23 @@
     "isActive": "Đang sử dụng",
     "sortOrder": "Thứ tự",
     "owner": "Chủ sở hữu"
+  },
+  "notificationEvents": {
+    "income": {
+      "received": {
+        "name": "Có tiền vào",
+        "description": "Webhook SePay hoặc lấy thủ công ghi nhận một khoản thu nhập."
+      },
+      "needs_review": {
+        "name": "Thu nhập cần xử lý",
+        "description": "Không rõ số tiền, chưa nhận diện nền tảng hoặc nền tảng chưa có mốc thuế."
+      }
+    },
+    "sepay": {
+      "webhook_auth_failed": {
+        "name": "Webhook SePay sai chữ ký",
+        "description": "Request tới webhook SePay của bạn bị từ chối vì sai/thiếu chữ ký (gom theo giờ)."
+      }
+    }
   }
 }

@@ -8,6 +8,7 @@ from django.db import transaction
 from app.core.exceptions.business_rule_error import BusinessRuleError
 from app.core.exceptions.validation_error import ValidationError
 from app.core.services.core_crud_service import CoreCrudService
+from app.core.utils.model_decimal_fields import validate_model_decimal_fields
 from app.finance.constants.finance_choices import RateSource
 from app.finance.constants.finance_error_code import FinanceErrorCode
 from app.finance.models.invoice import Invoice
@@ -49,7 +50,16 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
         exchange_rate_service: ExchangeRateService | None = None,
         attachment_service: AttachmentService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo các phụ thuộc xử lý hóa đơn và liên kết.
+
+        Args:
+            repository: Kho hóa đơn; mặc định dùng InvoiceRepository.
+            income_repository: Kho giao dịch để kiểm chủ sở hữu khi gắn chứng từ.
+            platform_service: Dịch vụ kiểm nền tảng được phép dùng.
+            currency_service: Dịch vụ lấy tiền tệ đang hoạt động.
+            exchange_rate_service: Dịch vụ giải tỷ giá theo ngày lập.
+            attachment_service: Dịch vụ kiểm quyền và chuyển chứng từ sang riêng tư.
+        """
         super().__init__(repository or InvoiceRepository())
         self.income_repository = income_repository or IncomeRepository()
         self.platform_service = platform_service or PlatformService()
@@ -61,7 +71,19 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> Invoice:
-        """Tạo chứng từ + file + giao dịch."""
+        """Tạo hóa đơn cùng liên kết tệp/giao dịch trong một transaction.
+
+        Args:
+            actor: Người tạo và sở hữu hóa đơn.
+            data: Dữ liệu đã qua serializer, gồm UUID các liên kết.
+
+        Returns:
+            Hóa đơn đã lưu với các liên kết được đồng bộ.
+
+        Raises:
+            ValidationError: Danh mục hoặc số Decimal tính ra không hợp lệ.
+            BusinessRuleError: Kỳ, số chứng từ, tiền, file hoặc giao dịch vi phạm nghiệp vụ.
+        """
         data = dict(data)
         self._apply_doc_type_reference(actor, data)
         attachment_ids = data.pop("attachment_ids", [])
@@ -74,7 +96,20 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> Invoice:
-        """Sửa; gửi `attachment_ids`/`income_ids` thì đồng bộ lại."""
+        """Sửa hóa đơn trong phạm vi quyền, chỉ đồng bộ liên kết được gửi kèm.
+
+        Args:
+            actor: Người sửa, phải có quyền trên hóa đơn.
+            pk: UUID hóa đơn cần cập nhật.
+            data: Các field thay đổi; bỏ UUID liên kết thì giữ liên kết hiện tại.
+
+        Returns:
+            Hóa đơn sau cập nhật và đồng bộ liên kết.
+
+        Raises:
+            ValidationError: Danh mục hoặc snapshot Decimal không hợp lệ.
+            BusinessRuleError: Dữ liệu vi phạm nghiệp vụ; transaction không lưu dở dang.
+        """
         invoice = self.get_for_write(actor, pk)
         data = dict(data)
         self._apply_doc_type_reference(invoice.owner, data, invoice)
@@ -105,7 +140,16 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
     def _apply_doc_type_reference(
         self, owner: Any, payload: dict[str, Any], current: Invoice | None = None
     ) -> None:
-        """Đồng bộ loại tùy chỉnh và mã nền, không gắn loại của người dùng khác."""
+        """Đồng bộ danh mục loại hóa đơn dùng chung và mã ngữ nghĩa của chứng từ.
+
+        Args:
+            owner: Chủ hóa đơn dùng làm ngữ cảnh tra danh mục qua service.
+            payload: Dict được sửa tại chỗ từ UUID sang đối tượng tham chiếu/mã nền.
+            current: Hóa đơn hiện tại, cho phép giữ loại đã tắt đang được tham chiếu.
+
+        Raises:
+            ValidationError: Thiếu loại, chọn mới loại đã tắt hoặc mã nền không khớp.
+        """
         if "doc_type_ref_id" not in payload:
             if current and "doc_type" in payload and payload["doc_type"] != current.doc_type:
                 payload["doc_type_ref"] = None
@@ -127,8 +171,15 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
         payload["doc_type"] = reference.semantic_code
 
     def reconciliation(self, invoice: Invoice) -> dict[str, Decimal]:
-        """Tổng N/T/G của giao dịch gắn (chưa xóa) so với chứng từ (chỉ hiển thị)."""
-        incomes = list(invoice.incomes.all())
+        """Tính số đối chiếu giao dịch chưa xóa, không thay đổi số liệu báo cáo.
+
+        Args:
+            invoice: Hóa đơn đã tải cùng giao dịch prefetch khi có.
+
+        Returns:
+            Số giao dịch, tổng tiền/thuế/gross và chênh lệch với chứng từ dạng Decimal.
+        """
+        incomes = self.repository.list_incomes(invoice)
         amount = sum((item.amount or Decimal(0) for item in incomes), Decimal(0))
         tax = sum((item.tax_amount or Decimal(0) for item in incomes if item.tax_withheld), Decimal(0))
         gross = sum((item.gross_amount or Decimal(0) for item in incomes), Decimal(0))
@@ -142,6 +193,16 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
         }
 
     def _validate(self, actor: Any, data: dict[str, Any], exclude_id: Any) -> None:
+        """Kiểm kỳ, trùng số, nền tảng và quan hệ thuế/tổng tiền trước ghi dữ liệu.
+
+        Args:
+            actor: Chủ hóa đơn, dùng xác định phạm vi trùng số và nền tảng.
+            data: Snapshot đầy đủ của các field nghiệp vụ.
+            exclude_id: UUID bỏ qua khi kiểm trùng trong thao tác sửa; None khi tạo.
+
+        Raises:
+            BusinessRuleError: Kỳ đảo, số trùng hoặc tiền thuế lớn hơn tổng tiền.
+        """
         if data.get("period_from") and data.get("period_to") and data["period_from"] > data["period_to"]:
             raise BusinessRuleError("Kỳ không hợp lệ.", code=FinanceErrorCode.INVOICE_PERIOD_INVALID)
         if data.get("number") and self.repository.exists_number(
@@ -157,7 +218,18 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
             )
 
     def _amounts(self, data: dict[str, Any]) -> dict[str, Any]:
-        """Quy VNĐ theo ngày lập (BASE / API / MANUAL)."""
+        """Quy VNĐ theo ngày lập và kiểm toàn bộ Decimal trước khi chạm DB.
+
+        Args:
+            data: Snapshot tiền gốc, thuế, tiền tệ, ngày lập và tùy chọn tỷ giá.
+
+        Returns:
+            Các field Decimal đã làm tròn cùng nguồn/ngày tỷ giá.
+
+        Raises:
+            BusinessRuleError: Thiếu tỷ giá nhập tay hoặc không giải được tỷ giá API.
+            ValidationError: Tiền/tỷ giá sau tính vượt precision cột model.
+        """
         currency = self.currency_service.get_active(data["currency_id"])
         original = self.converter.round_original(Decimal(data["original_amount"]), currency.decimal_places)
         tax_raw = data.get("original_tax_amount")
@@ -182,7 +254,7 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
                     ) from exc
                 raise
             rate, source, rate_date = fetched.rate, RateSource.API, fetched.rate_date
-        return {
+        fields = {
             "original_amount": original,
             "original_tax_amount": original_tax,
             "exchange_rate": rate,
@@ -191,10 +263,26 @@ class InvoiceService(CoreCrudService[Invoice, InvoiceRepository]):
             "amount": self.converter.to_vnd(original, rate),
             "tax_amount": self.converter.to_vnd(original_tax, rate) if original_tax is not None else None,
         }
+        return validate_model_decimal_fields(
+            Invoice,
+            fields,
+            field_aliases={"amount": "original_amount", "tax_amount": "original_tax_amount"},
+        )
 
     def _sync_relations(
         self, actor: Any, invoice: Invoice, attachment_ids: list[Any] | None, income_ids: list[Any] | None
     ) -> None:
+        """Đồng bộ liên kết, giữ chứng từ riêng tư và chỉ nhận giao dịch của chủ hóa đơn.
+
+        Args:
+            actor: Người thao tác, dùng kiểm quyền trên từng tệp.
+            invoice: Hóa đơn đích đã được kiểm quyền ghi.
+            attachment_ids: UUID tệp mới; None để giữ nguyên, danh sách rỗng bị từ chối.
+            income_ids: UUID giao dịch mới; None để giữ nguyên, rỗng để gỡ hết.
+
+        Raises:
+            BusinessRuleError: Thiếu tệp hoặc có giao dịch không tồn tại/khác chủ.
+        """
         if attachment_ids is not None:
             if not attachment_ids:
                 raise BusinessRuleError(

@@ -21,6 +21,17 @@ import { usePlatformRulesDialog } from "./hooks/use-platform-rules-dialog";
  * Shortcut quy tắc dùng chung một nút cộng và popup Thêm/Danh sách, giữ regex tester và quy tắc nháp.
  *
  * @param props - Nền tảng, quy tắc nháp, quyền, trạng thái mở và triggerTestId tùy chọn cho nút mở tại caller.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
+ * @param props.platformId - Khóa chính nền tảng thu nhập liên quan.
+ * @param props.platformName - Tên nền tảng dùng khi hiển thị hoặc kiểm quy tắc.
+ * @param props.draftRules - Các quy tắc phân loại đang soạn trước khi lưu nền tảng.
+ * @param props.onDraftRulesChange - Callback cho tương tác `onDraftRulesChange`, do component cha cung cấp.
+ * @param props.canCreate - Cờ quyền `canCreate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.triggerTestId - Định danh kiểm thử của phần tử mở hộp thoại. Mặc định `"platform-rules-shortcut-btn"`.
  * @returns Common Thêm/Danh sách với editor regex đầy đủ.
  */
 export function PlatformRulesDialog({
@@ -81,6 +92,7 @@ export function PlatformRulesDialog({
         }))}
         isLoading={state.isSavedPlatform && state.rulesQuery.isPending}
         loadError={state.isSavedPlatform && state.rulesQuery.isError}
+        onRetry={state.isSavedPlatform ? () => void state.rulesQuery.refetch() : undefined}
         onCreate={state.openCreate}
         onEdit={(entry) => {
           const row = state.rules.find((row) => row.id === entry.id);
@@ -114,6 +126,7 @@ export function PlatformRulesDialog({
             <FormField control={form.control} name="priority" label={t("fields.priority")} required>
               {(field) => (
                 <NumberInput
+                  {...field}
                   value={field.value}
                   onChange={(value) => field.onChange(String(value))}
                   integer

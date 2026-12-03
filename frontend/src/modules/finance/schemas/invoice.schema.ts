@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+/** Bộ dịch lỗi bắt buộc, số tiền/tỷ giá và chứng từ đính kèm. */
 type Translate = (key: "required" | "positive" | "attachments") => string;
 
 /** Tên trường form hóa đơn có thể nhận lỗi từ BE. */
@@ -23,9 +24,17 @@ export const INVOICE_FORM_FIELDS = [
 ] as const;
 
 const NUMBER = /^\d+(\.\d+)?$/;
+const MIN_MANUAL_EXCHANGE_RATE = 0.000001;
 
-/** @param t - Hàm dịch `finance.validation`. @returns Schema form hóa đơn. */
-export function invoiceSchema(t: Translate) {
+/**
+ * Kiểm nháp hóa đơn giữ tiền/tỷ giá dưới dạng chuỗi, bắt buộc có file chứng từ.
+ *
+ * @param t - Hàm dịch `finance.validation`.
+ * @param options - UUID tiền gốc để bỏ kiểm ô tỷ giá đang ẩn; mặc định kiểm mọi tiền tệ.
+ * @param options.baseCurrencyId - Khóa chính tiền tệ gốc để phân biệt khoản ngoại tệ cần tỷ giá.
+ * @returns Schema nhận field UI và kiểm tỷ giá khi chọn nhập tay.
+ */
+export function invoiceSchema(t: Translate, options: { baseCurrencyId?: string } = {}) {
   return z
     .object({
       docTypeRefId: z.string().optional(),
@@ -47,7 +56,13 @@ export function invoiceSchema(t: Translate) {
       note: z.string().max(2000),
     })
     .superRefine((value, ctx) => {
-      if (value.rateSource === "MANUAL" && !NUMBER.test(value.exchangeRate)) {
+      if (
+        value.currencyId !== options.baseCurrencyId &&
+        value.rateSource === "MANUAL" &&
+        (!NUMBER.test(value.exchangeRate) ||
+          !Number.isFinite(Number(value.exchangeRate)) ||
+          Number(value.exchangeRate) < MIN_MANUAL_EXCHANGE_RATE)
+      ) {
         ctx.addIssue({ code: "custom", path: ["exchangeRate"], message: t("positive") });
       }
       if (value.originalTaxAmount && !NUMBER.test(value.originalTaxAmount)) {
@@ -56,4 +71,5 @@ export function invoiceSchema(t: Translate) {
     });
 }
 
+/** Nháp hóa đơn, tiền/tỷ giá dạng chuỗi và quan hệ là danh sách UUID. */
 export type InvoiceFormValues = z.infer<ReturnType<typeof invoiceSchema>>;

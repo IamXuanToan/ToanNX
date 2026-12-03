@@ -2,13 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useMemo, type FormEvent } from "react";
+import { useWatch } from "react-hook-form";
 
 import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
-import { isApiError } from "@/shares/lib/api/api-error";
+import { useApiFieldErrors } from "@/shares/hooks/use-api-field-errors";
+import { useActionLock } from "@/shares/hooks/use-action-lock";
+import { useRecordForm } from "@/shares/hooks/use-record-form";
+import { useFormFiles } from "@/shares/hooks/use-form-files";
+import { formatIsoDate } from "@/shares/lib/date-time-input";
 import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup-select.types";
 
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
@@ -23,6 +27,12 @@ import {
 import type { Invoice, InvoiceInput } from "../../../types/invoice.types";
 import type { InvoiceAttachment } from "../../../types/invoice-attachment.types";
 
+/**
+ * Đổi snapshot hóa đơn thành giá trị form, giữ Decimal dạng chuỗi và UUID liên kết.
+ *
+ * @param invoice - Hóa đơn đã tải với metadata tệp riêng tư.
+ * @returns Giá trị nhập không qua số thực; thuế null được biểu diễn bằng ô trống.
+ */
 function fromInvoice(invoice: Invoice): InvoiceFormValues {
   return {
     docType: invoice.docType,
@@ -35,10 +45,10 @@ function fromInvoice(invoice: Invoice): InvoiceFormValues {
     periodTo: invoice.periodTo ?? "",
     platformId: invoice.platformId ?? "",
     currencyId: invoice.currencyId,
-    originalAmount: String(Number(invoice.originalAmount)),
-    originalTaxAmount: invoice.originalTaxAmount ? String(Number(invoice.originalTaxAmount)) : "",
+    originalAmount: invoice.originalAmount,
+    originalTaxAmount: invoice.originalTaxAmount ?? "",
     rateSource: invoice.rateSource === "MANUAL" ? "MANUAL" : "API",
-    exchangeRate: String(Number(invoice.exchangeRate)),
+    exchangeRate: invoice.exchangeRate,
     attachmentIds: invoice.attachments.map((file) => file.id),
     incomeIds: invoice.incomeIds,
     note: invoice.note,
@@ -57,18 +67,19 @@ export function useInvoiceForm(invoice?: Invoice) {
   const routes = useFinanceRoutes();
   const save = useSaveInvoice(invoice?.id);
   const errorMessage = useApiErrorMessage();
+  const fieldErrors = useApiFieldErrors();
+  const runAction = useActionLock();
   const currencies = useCurrencyOptions();
   const platforms = usePlatformOptions();
-  const schema = useMemo(() => invoiceSchema(t), [t]);
   const base = currencies.data?.find((currency) => currency.isBase);
-  const [files, setFiles] = useState<InvoiceAttachment[]>(invoice?.attachments ?? []);
+  const schema = useMemo(() => invoiceSchema(t, { baseCurrencyId: base?.id }), [t, base?.id]);
   const empty: InvoiceFormValues = {
     docTypeRefId: "",
     docType: "WITHHOLDING_CERTIFICATE",
     number: "",
     issuer: "",
     issuerTaxCode: "",
-    issuedOn: new Date().toISOString().slice(0, 10),
+    issuedOn: formatIsoDate(new Date()),
     periodFrom: "",
     periodTo: "",
     platformId: "",
@@ -81,16 +92,39 @@ export function useInvoiceForm(invoice?: Invoice) {
     incomeIds: [],
     note: "",
   };
-  const form = useForm<InvoiceFormValues>({
+  const form = useRecordForm<InvoiceFormValues>({
+    recordId: invoice?.id,
     resolver: zodResolver(schema),
     defaultValues: empty,
     values: invoice ? fromInvoice(invoice) : base ? empty : undefined,
   });
+  const attachmentIds = useWatch({ control: form.control, name: "attachmentIds" });
+  const fileState = useFormFiles<InvoiceAttachment>({
+    recordId: invoice?.id,
+    selectedIds: attachmentIds,
+    sourceFiles: invoice?.attachments,
+    /**
+     * Đánh dấu liên kết file đã thay đổi, giữ metadata riêng trong common.
+     *
+     * @param ids - Danh sách UUID theo thứ tự người dùng chọn.
+     */
+    onChange: (ids) =>
+      form.setValue("attachmentIds", ids, { shouldDirty: true, shouldValidate: true }),
+  });
   const platformId = useWatch({ control: form.control, name: "platformId" });
   const docTypeRefId = useWatch({ control: form.control, name: "docTypeRefId" });
+  /**
+   * Chọn loại chứng từ theo FK và mã ngữ nghĩa được API trả về.
+   *
+   * @param entry - Danh mục đã chọn; null khi bỏ liên kết.
+   * @param value - Mã nền tương ứng của loại chứng từ.
+   */
   const selectDocType = (entry: InlineLookupEntry | null, value: string) => {
     form.setValue("docTypeRefId", entry?.id ?? "", { shouldDirty: true });
-    form.setValue("docType", value as InvoiceFormValues["docType"], { shouldDirty: true });
+    form.setValue("docType", value as InvoiceFormValues["docType"], {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   };
   const issuedOn = useWatch({ control: form.control, name: "issuedOn" });
   const currencyId = useWatch({ control: form.control, name: "currencyId" });
@@ -102,6 +136,7 @@ export function useInvoiceForm(invoice?: Invoice) {
   const currency = currencies.data?.find((item) => item.id === currencyId);
 
   const onSubmit = form.handleSubmit(async (values) => {
+    const manualRate = values.currencyId !== base?.id && values.rateSource === "MANUAL";
     const input: InvoiceInput = {
       ...values,
       docTypeRefId: values.docTypeRefId || null,
@@ -109,15 +144,18 @@ export function useInvoiceForm(invoice?: Invoice) {
       periodTo: values.periodTo || null,
       platformId: values.platformId || null,
       originalTaxAmount: values.originalTaxAmount || null,
-      exchangeRate: values.rateSource === "MANUAL" ? values.exchangeRate : null,
+      rateSource: manualRate ? "MANUAL" : "API",
+      exchangeRate: manualRate ? values.exchangeRate : null,
     };
     try {
       const saved = await save.mutateAsync(input);
+      if (invoice) form.reset(fromInvoice(saved), { keepDirtyValues: false, keepDirty: false });
       if (!invoice) router.push(routes.invoiceDetail(saved.id));
     } catch (error) {
-      const fields = isApiError(error) ? error.fieldErrors() : {};
+      const fields = fieldErrors(error);
       const matched = INVOICE_FORM_FIELDS.filter((name) => fields[name]);
-      for (const name of matched) form.setError(name, { message: fields[name] });
+      for (const name of matched)
+        form.setError(name === "docTypeRefId" ? "docType" : name, { message: fields[name] });
       if (!matched.length) form.setError("root", { message: errorMessage(error) });
     }
   });
@@ -125,30 +163,21 @@ export function useInvoiceForm(invoice?: Invoice) {
     docTypeRefId,
     selectDocType,
     form,
-    onSubmit,
-    isSubmitting: save.isPending,
-    files,
-    addFiles: (selected: InvoiceAttachment[]) => {
-      const merged = [
-        ...files,
-        ...selected.filter((file) => !files.some((item) => item.id === file.id)),
-      ];
-      setFiles(merged);
-      form.setValue(
-        "attachmentIds",
-        merged.map((file) => file.id),
-        { shouldDirty: true, shouldValidate: true },
-      );
+    /**
+     * Hủy HTML/lan form trước khóa đồng bộ và giữ một lượt validate/lưu/điều hướng.
+     *
+     * @param event - Sự kiện submit tùy chọn.
+     * @returns Promise của lượt lưu, bỏ lần gọi trùng đang bận.
+     */
+    onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.preventDefault();
+      event?.stopPropagation();
+      return runAction(() => onSubmit(event));
     },
-    removeFile: (id: string) => {
-      const next = files.filter((file) => file.id !== id);
-      setFiles(next);
-      form.setValue(
-        "attachmentIds",
-        next.map((file) => file.id),
-        { shouldDirty: true, shouldValidate: true },
-      );
-    },
+    isSubmitting: save.isPending || form.formState.isSubmitting,
+    files: fileState.files,
+    addFiles: fileState.addFiles,
+    removeFile: fileState.removeFile,
     isForeign: Boolean(currency && !currency.isBase),
     currencyOptions: (currencies.data ?? [])
       .filter((item) => item.isActive || item.id === invoice?.currencyId)

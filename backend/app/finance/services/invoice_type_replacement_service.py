@@ -25,7 +25,21 @@ class InvoiceTypeReplacementService:
 
     @transaction.atomic
     def replace(self, actor: Any, pk: Any, replacement_id: Any) -> int:
-        """Không cấp quyền sửa chứng từ thông qua quyền xóa danh mục."""
+        """Chuyển tham chiếu và xóa mềm loại nguồn, không vượt quyền sửa từng hóa đơn.
+
+        Args:
+            actor: Người thao tác, phải có quyền danh mục và hóa đơn bị tác động.
+            pk: UUID loại nguồn cần xóa sau thay thế.
+            replacement_id: UUID loại đích đang bật trong danh mục dùng chung.
+
+        Returns:
+            Số hóa đơn còn sống đã chuyển sang loại đích.
+
+        Raises:
+            ConflictError: Số hóa đơn vượt ngân sách một transaction.
+            AuthorizationError: Thiếu quyền sửa hóa đơn liên quan.
+            ValidationError: Loại đích trùng nguồn hoặc đã tắt.
+        """
         self.invoice_type_service.get_by_id_for(actor, pk)
         ids = self.repository.reference_ids(pk, LOOKUP_REPLACEMENT_LIMIT + 1)
         if len(ids) > LOOKUP_REPLACEMENT_LIMIT:
@@ -44,7 +58,7 @@ class InvoiceTypeReplacementService:
         current, target = locked[str(pk)], locked[str(replacement_id)]
         if str(pk) == str(replacement_id) or not target.is_active:
             raise ValidationError(
-                details={"replacement_id": ["Chọn loại khác đang bật của cùng chủ sở hữu."]}
+                details={"replacement_id": ["Chọn loại khác đang bật trong danh mục dùng chung."]}
             )
         for record_id in ids:
             self.invoice_service.update(actor, record_id, {"doc_type_ref_id": target.pk})
