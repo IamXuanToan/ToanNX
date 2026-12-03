@@ -1,4 +1,9 @@
 {
+  "validation": {
+    "required": "This field is required.",
+    "minNumber": "Chapter number must be at least 1.",
+    "maxLength": "Must be {count} characters or fewer."
+  },
   "module": {
     "name": "Novels",
     "description": "Manage novels, chapters, and import novel data from JSON."
@@ -19,8 +24,8 @@
     "unknownAuthor": "Anonymous",
     "readingAt": "Reading chapter {chapter}",
     "continueChapter": "Read ch.{number}",
-    "chaptersCount": "{count} chapters",
-    "chapterCount": "{count} chapters"
+    "chaptersCount": "{count, plural, one {# chapter} other {# chapters}}",
+    "chapterCount": "{count, plural, one {# chapter} other {# chapters}}"
   },
   "auth": {
     "accessDenied": "Your account does not have permission to access Novels."
@@ -30,7 +35,7 @@
     "favoriteRemoved": "Removed novel from favorites.",
     "historyDeleted": "Reading history record deleted.",
     "historyCleared": "All reading history has been cleared.",
-    "importSuccess": "Successfully imported novel \"{title}\" with {count} chapters."
+    "importSuccess": "Successfully imported novel \"{title}\" with {count, plural, one {# chapter} other {# chapters}}."
   },
   "catalog": {
     "title": "Novel Library",
@@ -72,7 +77,7 @@
     "unknown": "Unknown",
     "unknownAuthor": "Unknown",
     "chapters": "chapters",
-    "chaptersCount": "{count} chapters",
+    "chaptersCount": "{count, plural, one {# chapter} other {# chapters}}",
     "views": "views",
     "viewsCount": "{count} views",
     "favorites": "favorites",
@@ -94,7 +99,7 @@
     "sortAscending": "Oldest",
     "sortDesc": "Newest",
     "sortDescending": "Newest",
-    "totalCount": "Total {count} chapters",
+    "totalCount": "Total {count, plural, one {# chapter} other {# chapters}}",
     "noChaptersFound": "No matching chapters found.",
     "emptySearch": "No matching chapters found.",
     "emptyList": "No chapters published yet.",

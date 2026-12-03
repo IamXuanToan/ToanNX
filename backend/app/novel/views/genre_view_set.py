@@ -29,6 +29,7 @@ class GenreViewSet(CoreModelViewSet[Genre]):
     create_serializer_class = GenreValidateSerializer
     update_serializer_class = GenreUpdateValidateSerializer
     bulk_delete_enabled = True
+    history_enabled = True
     action_permissions = {
         "list": permission_rule(P.READ),
         "retrieve": permission_rule(P.READ),
@@ -36,4 +37,5 @@ class GenreViewSet(CoreModelViewSet[Genre]):
         "partial_update": permission_rule(P.UPDATE),
         "destroy": permission_rule(P.DELETE),
         "bulk_delete": permission_rule(P.DELETE),
+        "history": permission_rule(P.READ),
     }

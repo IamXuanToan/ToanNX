@@ -6,12 +6,14 @@
 
 "use client";
 
-import { Bookmark, History, Search } from "lucide-react";
+import { Bookmark, History } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/shares/components/ui/button";
-import { Input } from "@/shares/components/ui/input";
+import { DataPagination } from "@/shares/components/common/data-pagination";
+import { SearchInput } from "@/shares/components/common/search-input";
+import { QueryErrorState } from "@/shares/components/errors/query-error-state";
 import {
   Select,
   SelectContent,
@@ -32,7 +34,20 @@ import { NovelCard } from "./novel-card";
  */
 export function NovelCatalog() {
   const t = useTranslations("novel");
-  const { novels, isLoading, search, setSearch, status, setStatus, historyMap } = useNovelCatalog();
+  const {
+    novels,
+    isLoading,
+    error,
+    refetch,
+    search,
+    setSearch,
+    status,
+    setStatus,
+    historyMap,
+    pagination,
+    onPageChange,
+    onPageSizeChange,
+  } = useNovelCatalog();
 
   return (
     <div className="space-y-6">
@@ -61,19 +76,16 @@ export function NovelCatalog() {
 
       {/* Toolbar: Tìm kiếm & Lọc */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("catalog.searchPlaceholder")}
-            className="pl-9"
-          />
-        </div>
+        <SearchInput
+          value={search}
+          onValueChange={setSearch}
+          placeholder={t("catalog.searchPlaceholder")}
+          className="flex-1 sm:max-w-none"
+        />
 
         <div className="w-full sm:w-48">
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger>
+            <SelectTrigger aria-label={t("catalog.statusFilter.ALL")}>
               <SelectValue placeholder={t("catalog.statusFilter.ALL")} />
             </SelectTrigger>
             <SelectContent>
@@ -97,6 +109,8 @@ export function NovelCatalog() {
             </div>
           ))}
         </div>
+      ) : error ? (
+        <QueryErrorState error={error} onRetry={() => void refetch()} />
       ) : novels.length > 0 ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {novels.map((novel) => (
@@ -113,6 +127,14 @@ export function NovelCatalog() {
           <p className="text-muted-foreground mt-1 text-xs">{t("catalog.emptyNovelsDesc")}</p>
         </div>
       )}
+      {pagination && !error ? (
+        <DataPagination
+          pagination={pagination}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+          disabled={isLoading}
+        />
+      ) : null}
     </div>
   );
 }

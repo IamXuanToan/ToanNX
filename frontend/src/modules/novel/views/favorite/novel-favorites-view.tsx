@@ -17,7 +17,7 @@ import { NovelGuard } from "../../components/novel/novel-guard";
 export function NovelFavoritesView() {
   return (
     <NovelGuard>
-      <div className="container max-w-6xl py-6 sm:py-10">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
         <NovelFavorites />
       </div>
     </NovelGuard>

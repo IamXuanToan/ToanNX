@@ -32,6 +32,19 @@ Tác giả, thể loại, tag là danh mục dùng chung: thành viên chỉ ch�
 
 Danh mục truyện, chi tiết truyện, trang đọc chương, truyện yêu thích, lịch sử đọc.
 
+Các màn danh sách, chi tiết, yêu thích và lịch sử dùng khung căn giữa có khoảng đệm ở cả desktop/mobile.
+Gốc URL `novels`/`truyen` được dành riêng cho module, bao gồm các trang con lịch sử và yêu thích;
+không dùng làm đoạn đường dẫn trang tùy chỉnh.
+
+Tab lịch sử của tác giả, thể loại, tag và chương gọi `GET /api/v1/novel/<resource>/<id>/history`
+với quyền `read` tương ứng. Endpoint dùng lịch sử `JournalTracker` và kiểm phạm vi của bản ghi.
+Lần đọc chương đầu tiên dùng `get_or_create` theo người đọc/chương để nhiều thiết bị đọc đồng thời
+không tạo bản ghi trùng hoặc làm API trả 409; những lần sau cập nhật thời điểm đọc.
+
 ## Sự kiện, webhook, callback
 
 Không có.
+
+### Kho Truyện: lỗi, phân trang và URL
+
+Kho Truyện dùng useNovels/khóa cache chung với quản trị, SearchInput và DataPagination; tìm kiếm chỉ gửi khi Enter. Search, status, page, pageSize và ordering đồng bộ URL qua useTableState, tải lại vẫn giữ bộ lọc/trang. View kiểm novel.read ngoài cờ nhóm nghiệp vụ Novel. Lỗi API có QueryErrorState và nút thử lại, không hiển thị thành danh sách rỗng. Bộ đếm chương tiếng Anh dùng số ít/số nhiều ICU; thống kê trên thẻ tự xuống dòng khi giá trị dài.

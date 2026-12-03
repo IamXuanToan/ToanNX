@@ -55,17 +55,16 @@ class ReadingHistoryRepository(CoreRepository[ReadingHistory]):
         Returns:
             ReadingHistory: Bản ghi lịch sử đọc vừa tạo hoặc cập nhật.
         """
-        history = self.model.objects.alive().filter(user_id=actor.pk, chapter_id=chapter_id).first()
-        if history is not None:
+        # get_or_create dùng savepoint và đọc lại khi thiết bị khác vừa chèn cùng khóa unique.
+        history, created = self.model.objects.alive().get_or_create(
+            user_id=actor.pk,
+            chapter_id=chapter_id,
+            defaults={"novel_id": novel_id, "created_by": actor, "updated_by": actor},
+        )
+        if not created:
             history.last_read_at = timezone.now()
             history.save(update_fields=["last_read_at", "updated_at"])
-            return history
-        return self.create(
-            actor=actor,
-            user_id=actor.pk,
-            novel_id=novel_id,
-            chapter_id=chapter_id,
-        )
+        return history
 
     def get_read_chapter_ids(self, user_id: Any, novel_id: Any) -> set[Any]:
         """Lấy tập hợp ID các chương mà người dùng đã đọc trong một tiểu thuyết.

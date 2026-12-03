@@ -5,6 +5,8 @@
 import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 
 import { NOVEL_ROUTES } from "../../../constants/routes";
 import { useCreateAuthor } from "../../../hooks/use-create-author";
@@ -22,6 +24,8 @@ import type { Author } from "../../../types/author.types";
  * Quản lý form tác giả.
  *
  * @param props - Tác giả có sẵn (khi sửa) và callback sau khi lưu thành công.
+ * @param props.author - Tác giả được chọn để hiển thị hoặc thao tác.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
  * @returns Instance form, submit handler và cờ trạng thái submitting.
  */
 export function useAuthorForm({
@@ -32,11 +36,13 @@ export function useAuthorForm({
   onSaved?: (author: Author) => unknown;
 } = {}) {
   const router = useRouter();
+  const tValidation = useTranslations("novel.validation");
+  const errorMessage = useApiErrorMessage();
   const create = useCreateAuthor();
   const update = useUpdateAuthor(author?.id ?? "");
 
   const form = useForm<AuthorFormValues>({
-    resolver: zodResolver(authorSchema((k: string) => k)),
+    resolver: zodResolver(authorSchema(tValidation)),
     defaultValues: author ? fromAuthor(author) : AUTHOR_DEFAULTS,
   });
 
@@ -52,8 +58,8 @@ export function useAuthorForm({
       if (onSaved) onSaved(saved);
       // Tạo mới xong mà nơi dùng không tự xử lý → về danh sách.
       else if (!author) router.push(NOVEL_ROUTES.adminAuthors);
-    } catch {
-      // lỗi API được quản lý bởi useResourceMutation
+    } catch (error) {
+      form.setError("root", { message: errorMessage(error) });
     }
   });
 

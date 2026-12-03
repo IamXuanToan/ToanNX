@@ -24,8 +24,7 @@ export function useNovels(params?: Record<string, unknown>, enabled = true) {
   const safeParams = params ?? {};
   return useListQuery<Paginated<Novel>>(
     novelKeys.novel.list(safeParams),
-    (signal) =>
-      novelService.list(safeParams, signal) as Promise<unknown> as Promise<Paginated<Novel>>,
+    (signal) => novelService.list(safeParams, signal),
     { enabled },
   );
 }

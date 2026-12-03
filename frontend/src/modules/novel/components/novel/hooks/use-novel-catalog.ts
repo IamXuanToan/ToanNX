@@ -4,14 +4,12 @@
 
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useTableState } from "@/shares/hooks/use-table-state";
 
-import { novelKeys } from "../../../constants/query-keys";
+import { useNovels } from "../../../hooks/use-novels";
 import { useReadingHistory } from "../../../hooks/use-reading-history";
-import { novelService } from "../../../services/novel.service";
-import type { Novel } from "../../../types/novel.types";
+
+const _CATALOG_PAGE_SIZE = 50;
 
 /**
  * Quản lý danh mục tiểu thuyết, bộ lọc từ khóa, trạng thái và tiến độ đọc dở.
@@ -19,12 +17,13 @@ import type { Novel } from "../../../types/novel.types";
  * @returns Trạng thái danh mục, danh sách truyện, từ khóa tìm kiếm và hàm thay đổi.
  */
 export function useNovelCatalog() {
-  const searchParams = useSearchParams();
-  const initialSearch = searchParams.get("search") || "";
-  const initialStatus = searchParams.get("status") || "ALL";
-
-  const [search, setSearch] = useState(initialSearch);
-  const [status, setStatus] = useState(initialStatus);
+  const table = useTableState({
+    pageSize: _CATALOG_PAGE_SIZE,
+    ordering: "-created_at",
+    filterKeys: ["status"],
+  });
+  const search = table.search.value;
+  const status = table.extraFilters.status || "ALL";
 
   const { data: history } = useReadingHistory();
 
@@ -37,33 +36,31 @@ export function useNovelCatalog() {
     }
   }
 
-  const query = useQuery({
-    queryKey: novelKeys.catalog({ search, status }),
-    queryFn: async ({ signal }) => {
-      const params: Record<string, string> = {
-        ordering: "-created_at",
-        page_size: "50",
-      };
-      if (search.trim()) params.search = search.trim();
-      if (status !== "ALL") params.status = status;
-      return novelService.list(params, signal);
-    },
+  const query = useNovels({
+    ...table.filters,
+    status: status === "ALL" ? undefined : status,
   });
 
-  const novels: Novel[] = query.data
-    ? Array.isArray(query.data)
-      ? query.data
-      : query.data.items || []
-    : [];
+  const novels = query.data?.items ?? [];
 
   return {
     novels,
     isLoading: query.isLoading,
     isError: query.isError,
+    error: query.error,
+    refetch: query.refetch,
+    pagination: query.data?.pagination,
+    onPageChange: table.onPageChange,
+    onPageSizeChange: table.onPageSizeChange,
     search,
-    setSearch,
+    setSearch: table.search.onValueChange,
     status,
-    setStatus,
+    /**
+     * Áp bộ lọc trạng thái lên URL và quay về trang đầu.
+     *
+     * @param value - Trạng thái truyện, hoặc ALL để bỏ lọc.
+     */
+    setStatus: (value: string) => table.setFilter("status", value === "ALL" ? undefined : value),
     historyMap,
   };
 }

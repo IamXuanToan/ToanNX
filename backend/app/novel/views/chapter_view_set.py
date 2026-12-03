@@ -39,6 +39,7 @@ class ChapterViewSet(CoreModelViewSet[Chapter]):
     update_serializer_class = ChapterUpdateValidateSerializer
     bulk_update_serializer_class = ChapterBulkUpdateValidateSerializer
     bulk_delete_enabled = True
+    history_enabled = True
     action_rate_limits = {"create": NovelRateLimitKey.CREATE}
     action_permissions = {
         "list": permission_rule(P.READ),
@@ -48,4 +49,5 @@ class ChapterViewSet(CoreModelViewSet[Chapter]):
         "destroy": permission_rule(P.DELETE),
         "bulk_update": permission_rule(P.UPDATE),
         "bulk_delete": permission_rule(P.DELETE),
+        "history": permission_rule(P.READ),
     }

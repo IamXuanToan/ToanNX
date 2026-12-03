@@ -8,7 +8,7 @@ import type { UploadedFile } from "@/shares/components/common/image-upload.types
 
 import type { ChapterCreateInput, ChapterDetail, ChapterListItem } from "../types/novel.types";
 
-type Translate = (key: string) => string;
+import type { NovelFormTranslate } from "../types/novel-form.types";
 
 /**
  * Tạo schema xác thực form chương truyện.
@@ -16,20 +16,34 @@ type Translate = (key: string) => string;
  * @param t - Hàm dịch i18n thông báo lỗi.
  * @returns Zod schema.
  */
-export function chapterSchema(t: Translate) {
+export function chapterSchema(t: NovelFormTranslate) {
   return z.object({
     novelId: z.string().uuid(t("required")),
     chapterNumber: z.number().int().min(1, t("minNumber")),
-    title: z.string().trim().min(1, t("required")).max(255),
-    slug: z.string().trim().max(255).optional(),
+    title: z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .max(255, t("maxLength", { count: 255 })),
+    slug: z
+      .string()
+      .trim()
+      .max(255, t("maxLength", { count: 255 }))
+      .optional(),
     content: z.string().min(1, t("required")),
     thumbnail: z.custom<UploadedFile | null>().nullable().optional(),
     isPublished: z.boolean(),
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `ChapterFormValues` dùng cho chương truyện theo các trường được khai báo.
+ */
 export type ChapterFormValues = z.infer<ReturnType<typeof chapterSchema>>;
 
+/**
+ * Giá trị mặc định của chương truyện khi người dùng chưa cấu hình riêng.
+ */
 export const CHAPTER_DEFAULTS: ChapterFormValues = {
   novelId: "",
   chapterNumber: 1,
@@ -48,16 +62,15 @@ export const CHAPTER_DEFAULTS: ChapterFormValues = {
  */
 export function fromChapter(chapter: ChapterDetail | ChapterListItem): ChapterFormValues {
   return {
-    novelId:
-      "novel" in chapter && typeof chapter.novel === "object" && chapter.novel !== null
-        ? (chapter.novel as { id: string }).id
-        : "",
+    novelId: chapter.novelId,
     chapterNumber: chapter.chapterNumber,
     title: chapter.title,
     slug: chapter.slug,
     content: "content" in chapter ? (chapter.content ?? "") : "",
-    thumbnail: null,
-    isPublished: true,
+    thumbnail: chapter.thumbnail
+      ? { id: chapter.thumbnail.id, url: chapter.thumbnail.url, name: "" }
+      : null,
+    isPublished: chapter.isPublished ?? false,
   };
 }
 

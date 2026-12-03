@@ -1,4 +1,9 @@
 {
+  "validation": {
+    "required": "Trường này là bắt buộc.",
+    "minNumber": "Số thứ tự chương phải từ 1 trở lên.",
+    "maxLength": "Tối đa {count} ký tự."
+  },
   "module": {
     "name": "Tiểu thuyết",
     "description": "Quản lý truyện, chương và nhập dữ liệu truyện từ JSON."

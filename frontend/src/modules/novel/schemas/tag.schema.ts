@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import type { Tag, TagCreateInput } from "../types/tag.types";
 
-type Translate = (key: string) => string;
+import type { NovelFormTranslate } from "../types/novel-form.types";
 
 /**
  * Tạo schema xác thực form thẻ phân loại.
@@ -14,15 +14,29 @@ type Translate = (key: string) => string;
  * @param t - Hàm dịch i18n thông báo lỗi.
  * @returns Zod schema.
  */
-export function tagSchema(t: Translate) {
+export function tagSchema(t: NovelFormTranslate) {
   return z.object({
-    name: z.string().trim().min(1, t("required")).max(100),
-    slug: z.string().trim().max(100).optional(),
+    name: z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .max(100, t("maxLength", { count: 100 })),
+    slug: z
+      .string()
+      .trim()
+      .max(100, t("maxLength", { count: 100 }))
+      .optional(),
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `TagFormValues` dùng cho thẻ truyện theo các trường được khai báo.
+ */
 export type TagFormValues = z.infer<ReturnType<typeof tagSchema>>;
 
+/**
+ * Giá trị mặc định của thẻ truyện khi người dùng chưa cấu hình riêng.
+ */
 export const TAG_DEFAULTS: TagFormValues = {
   name: "",
   slug: "",
