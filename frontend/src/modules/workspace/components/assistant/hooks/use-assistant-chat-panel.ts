@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import type { KeyboardEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -125,7 +127,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
     }
 
     setPendingUserMsg({
-      id: `pending-user-${Date.now()}`,
+      id: `pending-user-${getSyncedNow().getTime()}`,
       conversationId: "",
       role: "USER",
       senderTelegramId: null,
@@ -141,7 +143,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
       quickReplies: [],
       quickInput: null,
       cards: [],
-      createdAt: new Date().toISOString(),
+      createdAt: getSyncedNow().toISOString(),
     });
 
     try {

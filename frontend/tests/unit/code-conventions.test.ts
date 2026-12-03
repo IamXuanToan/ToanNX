@@ -12,6 +12,38 @@ import { describe, expect, it } from "vitest";
  */
 const SRC = join(process.cwd(), "src");
 
+it("code client không lấy thời điểm hiện tại từ đồng hồ trình duyệt", () => {
+  const invalid: string[] = [];
+  for (const file of walk(SRC).filter((name) => /\.tsx?$/.test(name))) {
+    const rel = toRel(file);
+    if (rel === "shares/lib/server-time.ts" || rel === "app/api/time/route.ts") continue;
+    const text = readFileSync(file, "utf8");
+    if (!text.includes("Date")) continue;
+    // Scanner bỏ comment/chuỗi, không dựng toàn AST của hàng nghìn file chỉ để tìm hai lời gọi.
+    const scanner = ts.createScanner(
+      ts.ScriptTarget.Latest,
+      true,
+      ts.LanguageVariant.Standard,
+      text,
+    );
+    const recent: string[] = [];
+    while (scanner.scan() !== ts.SyntaxKind.EndOfFileToken) {
+      recent.push(scanner.getTokenText());
+      if (recent.length > 4) recent.shift();
+      if (recent.join(" ") === "Date . now (" || recent.slice(-3).join(" ") === "Date ( )") {
+        invalid.push(rel);
+        break;
+      }
+    }
+  }
+  expect(invalid).toEqual([]);
+});
+
+/**
+ * Liệt kê source để kiểm quy ước, kể cả trong các thư mục con.
+ * @param dir - Thư mục nguồn cần duyệt.
+ * @returns Các đường dẫn file trong cây thư mục.
+ */
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
@@ -19,6 +51,11 @@ function walk(dir: string): string[] {
   });
 }
 
+/**
+ * Chuẩn hóa đường dẫn tương đối theo SRC để chạy được trên Windows và Linux.
+ * @param file - Đường dẫn tuyệt đối của source.
+ * @returns Đường dẫn dùng dấu gạch chéo để đối chiếu các ngoại lệ.
+ */
 function toRel(file: string): string {
   return relative(SRC, file).replaceAll("\\", "/");
 }

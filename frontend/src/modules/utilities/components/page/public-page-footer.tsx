@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
 
@@ -36,7 +38,7 @@ export function PublicPageFooter({
           <span>{t("poweredBy")}</span>
         </Link>
         <span aria-hidden="true">·</span>
-        <span className="text-xs tabular-nums">{new Date().getFullYear()}</span>
+        <span className="text-xs tabular-nums">{getSystemCalendarDate().getFullYear()}</span>
       </div>
     </footer>
   );

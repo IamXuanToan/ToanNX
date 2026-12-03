@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo, type FormEvent } from "react";
@@ -79,7 +81,7 @@ export function useInvoiceForm(invoice?: Invoice) {
     number: "",
     issuer: "",
     issuerTaxCode: "",
-    issuedOn: formatIsoDate(new Date()),
+    issuedOn: formatIsoDate(getSystemCalendarDate()),
     periodFrom: "",
     periodTo: "",
     platformId: "",

@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import type { JSONContent } from "@tiptap/core";
 import { MoveVertical, StickyNote } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -156,7 +158,7 @@ export function useNotionDemo() {
    * @param doc - Tài liệu ProseMirror/Tiptap cần đo hoặc đọc nội dung.
    */
   const handlePostComment = (doc: JSONContent) => {
-    setComments((prev) => [{ id: `cmt-${Date.now()}`, doc }, ...prev]);
+    setComments((prev) => [{ id: `cmt-${getSyncedNow().getTime()}`, doc }, ...prev]);
   };
 
   return {

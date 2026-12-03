@@ -181,7 +181,7 @@ export const useWeatherStore = create<WeatherStoreState>()(
             ...state.cache,
             [location]: {
               data,
-              timestamp: Date.now(),
+              timestamp: getSyncedNow().getTime(),
               queryKey,
             },
           },
@@ -199,7 +199,7 @@ export const useWeatherStore = create<WeatherStoreState>()(
         const item = get().cache[location];
         if (!item) return null;
         if (queryKey && item.queryKey !== queryKey) return null;
-        if (Date.now() - item.timestamp < maxAgeMs) {
+        if (getSyncedNow().getTime() - item.timestamp < maxAgeMs) {
           return item.data;
         }
         return null;

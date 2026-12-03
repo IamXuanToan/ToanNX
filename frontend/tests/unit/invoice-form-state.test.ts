@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useInvoiceForm } from "@/modules/finance/components/invoice/hooks/use-invoice-form";
 import type { Invoice } from "@/modules/finance/types/invoice.types";
 import { ApiError } from "@/shares/lib/api/api-error";
+import { initializeServerTime } from "@/shares/lib/server-time";
 
 const { save, push, currencies } = vi.hoisted(() => ({
   save: vi.fn(),
@@ -119,12 +120,16 @@ it.each([
   expect(result.current.form.getFieldState("note").isDirty).toBe(false);
 });
 
-it("ngày lập mặc định theo ngày Việt Nam ở biên UTC", () => {
-  vi.useFakeTimers();
-  vi.setSystemTime(new Date("2026-12-02T18:15:00Z"));
-  const { result } = renderHook(() => useInvoiceForm());
-  expect(result.current.form.getValues("issuedOn")).toBe("2026-12-03");
-});
+it.each(["2001-01-01T00:00:00Z", "2040-12-31T23:59:00Z"])(
+  "ngày lập theo giờ server Việt Nam khi đồng hồ thiết bị là %s",
+  (deviceTime) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(deviceTime));
+    initializeServerTime(Date.parse("2026-12-02T18:15:00Z"));
+    const { result } = renderHook(() => useInvoiceForm());
+    expect(result.current.form.getValues("issuedOn")).toBe("2026-12-03");
+  },
+);
 
 it("tiền tệ tải xong không xóa issuer/note đang nhập và vẫn chọn VND", async () => {
   currencies.data = undefined;

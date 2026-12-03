@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -47,7 +49,10 @@ function wasRecentlySynced(fingerprint: string, ownerId: string): boolean {
       fp?: unknown;
       syncedAt?: unknown;
     } | null;
-    const age = parsed && typeof parsed.syncedAt === "number" ? Date.now() - parsed.syncedAt : NaN;
+    const age =
+      parsed && typeof parsed.syncedAt === "number"
+        ? getSyncedNow().getTime() - parsed.syncedAt
+        : NaN;
     return (
       parsed?.ownerId === ownerId &&
       parsed.fp === fingerprint &&
@@ -69,7 +74,7 @@ function rememberSynced(fingerprint: string, ownerId: string): void {
   try {
     localStorage.setItem(
       PUSH_DEVICE_SYNC_STORAGE_KEY,
-      JSON.stringify({ ownerId, fp: fingerprint, syncedAt: Date.now() }),
+      JSON.stringify({ ownerId, fp: fingerprint, syncedAt: getSyncedNow().getTime() }),
     );
   } catch {
     // Bỏ qua nếu bộ nhớ trình duyệt bị khóa.

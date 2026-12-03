@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { type SyntheticEvent, useId, useState } from "react";
 
 import { formatIsoDate, parseIsoDate } from "@/shares/lib/date-time-input";
@@ -22,7 +24,7 @@ export function useDatePicker({
   const [open, setOpen] = useState(false);
   const calendarId = useId();
   const selected = parseIsoDate(value);
-  const year = new Date().getFullYear();
+  const year = getSystemCalendarDate().getFullYear();
 
   /**
    * Phát ngày theo múi giờ trình duyệt và đóng popover, không tự ghi dữ liệu API.

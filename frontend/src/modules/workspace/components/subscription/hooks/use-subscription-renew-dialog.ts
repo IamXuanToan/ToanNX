@@ -1,5 +1,9 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
+import { formatIsoDate } from "@/shares/lib/date-time-input";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -34,7 +38,7 @@ export function useSubscriptionRenewDialog(subscription: Subscription, onSuccess
   const form = useForm<SubscriptionRenewFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      paidOn: new Date().toISOString().slice(0, 10),
+      paidOn: formatIsoDate(getSystemCalendarDate()),
       amount: subscription.amount ? String(Number(subscription.amount)) : "",
       exchangeRate: "",
       paymentMethod: subscription.paymentMethod || "",

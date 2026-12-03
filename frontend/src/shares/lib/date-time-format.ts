@@ -1,3 +1,4 @@
+import { getSyncedNow } from "@/shares/lib/server-time";
 import { formatDistanceStrict, isValid, parseISO } from "date-fns";
 
 import { DEFAULT_LOCALE_CODE, DEFAULT_TIMEZONE } from "@/shares/constants/locale";
@@ -69,7 +70,7 @@ export type DateInputValue = Date | string | number | null | undefined;
  * Tùy chọn định dạng thời gian kèm khoảng đếm tương đối (`6 giây trước`).
  */
 export type DateTimeRelativeOptions = {
-  /** Mốc thời gian hiện tại (ưu tiên lấy từ `useNow()` của `next-intl` để đồng bộ SSR/CSR). */
+  /** Mốc server hiện tại (ưu tiên lấy từ common useSystemNow). */
   now?: Date;
   /** Locale hiện tại (dùng khi fallback sang `date-fns`). */
   locale?: string;
@@ -161,7 +162,7 @@ export function formatRelativeTimeLabel(
   date: Date,
   options?: Omit<DateTimeRelativeOptions, "customStatusLabel">,
 ): string {
-  const baseNow = options?.now ?? new Date();
+  const baseNow = options?.now ?? getSyncedNow();
   if (options?.relativeFormatter) {
     const formatted = options.relativeFormatter(date, baseNow);
     if (formatted) return formatted;

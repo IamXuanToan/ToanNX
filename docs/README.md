@@ -35,6 +35,7 @@ Kiểm tài liệu trong code: [chuẩn docstring/comment/DRY](rules/common.md#4
 
 - [Portal, trang công khai và báo cáo](features/portal-public-pages-and-reports.md)
 - [Cảnh vườn, thời tiết và âm thanh Home](features/home-scene.md)
+- [Ngày và giờ hệ thống](features/system-time.md)
 
 - [Phạm vi quyền: của mình và của mọi người](features/permission-scope.md)
 - [Ẩn/khóa giao diện theo quyền](features/permission-ui.md)

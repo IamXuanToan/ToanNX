@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { cn } from "cn";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -103,7 +105,7 @@ export function DateTimePicker({
    *
    * @returns Date cơ sở: ưu tiên combinedDate, sau đó activeDate parse được, cuối cùng thời điểm hiện tại.
    */
-  const combinedBase = () => combinedDate ?? parseIsoDate(activeDate) ?? new Date();
+  const combinedBase = () => combinedDate ?? parseIsoDate(activeDate) ?? getSystemCalendarDate();
 
   /**
    * Cập nhật phần ngày và ghép lại giá trị ngày giờ.
@@ -115,7 +117,7 @@ export function DateTimePicker({
       onDateChange?.(next);
       return;
     }
-    if (next) updateCombined(parseIsoDate(next) ?? new Date(), hour, minute);
+    if (next) updateCombined(parseIsoDate(next) ?? getSystemCalendarDate(), hour, minute);
     else onChange?.("");
   };
 

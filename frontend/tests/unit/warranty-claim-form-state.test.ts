@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useWarrantyClaimForm } from "@/modules/workspace/components/asset-warranty-claim/hooks/use-warranty-claim-form";
 import type { AssetWarrantyClaim } from "@/modules/workspace/types/asset-warranty-claim.types";
 import { ApiError } from "@/shares/lib/api/api-error";
+import { initializeServerTime } from "@/shares/lib/server-time";
 import { attachmentFixture } from "../helpers/attachment-fixture";
 
 const mocks = vi.hoisted(() => ({ save: vi.fn() }));
@@ -132,13 +133,16 @@ it.each([
   },
 );
 
-it("ngày gửi mặc định theo Việt Nam khi UTC vẫn ở hôm trước", () => {
-  vi.useFakeTimers();
-  vi.setSystemTime(new Date("2026-12-02T18:15:00Z"));
-  expect(new Date().getDate()).toBe(3);
-  const { result } = renderHook(() => useWarrantyClaimForm());
-  expect(result.current.form.getValues("submittedDate")).toBe("2026-12-03");
-});
+it.each(["2001-01-01T00:00:00Z", "2040-12-31T23:59:00Z"])(
+  "ngày gửi theo giờ server Việt Nam khi đồng hồ thiết bị là %s",
+  (deviceTime) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(deviceTime));
+    initializeServerTime(Date.parse("2026-12-02T18:15:00Z"));
+    const { result } = renderHook(() => useWarrantyClaimForm());
+    expect(result.current.form.getValues("submittedDate")).toBe("2026-12-03");
+  },
+);
 
 it("hai submit phiếu trước pending render chỉ gọi lưu một lần", async () => {
   let finish!: (value: unknown) => void;

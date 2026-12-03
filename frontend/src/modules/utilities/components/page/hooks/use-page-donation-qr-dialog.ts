@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -223,7 +225,7 @@ export function usePageDonationQrDialog({
       if (type === "CUSTOM" && (!title.trim() || !customImageUrl)) return;
 
       const savedItem: DonationQrItem = {
-        id: initialItem?.id ?? `qr-${Date.now()}`,
+        id: initialItem?.id ?? `qr-${getSyncedNow().getTime()}`,
         type,
         title: title.trim() || (type === "BANK_TRANSFER" ? bankName : t("qrFallback")),
         bankBin: type === "BANK_TRANSFER" ? bankBin : undefined,

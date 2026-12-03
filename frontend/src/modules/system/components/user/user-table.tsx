@@ -1,9 +1,11 @@
 "use client";
 
+import { useSystemNow } from "@/shares/hooks/use-system-now";
+
 import { cn } from "cn";
 import Image from "next/image";
 import { CheckCircle2 } from "lucide-react";
-import { useNow, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Link } from "@/i18n/navigation";
@@ -47,7 +49,7 @@ export function UserTable({
 }) {
   const t = useTranslations("system.account.users");
   const tStatus = useTranslations("common.status");
-  const now = useNow({ updateInterval: 60_000 });
+  const now = useSystemNow(60_000);
   const { query, table, isSelf, view, edit, copy, setActive, remove, bulkSetActive, bulkDelete } =
     useUserTable();
 

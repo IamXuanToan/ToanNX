@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { useQuery } from "@tanstack/react-query";
 
 import { notificationKeys } from "../constants/query-keys";
@@ -35,7 +37,7 @@ export function useTelegramChats(enabled = true) {
         (chat) =>
           chat.status === "pending" &&
           chat.registrationExpiresAt &&
-          Date.parse(chat.registrationExpiresAt) > Date.now(),
+          Date.parse(chat.registrationExpiresAt) > getSyncedNow().getTime(),
       )
         ? 5000
         : false,

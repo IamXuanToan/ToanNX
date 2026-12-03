@@ -1,5 +1,7 @@
 "use client";
 
+import { parseSystemDateTime, getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -8,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "@/i18n/navigation";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
-import { formatDateTimeLocal, parseDateTimeLocal } from "@/shares/lib/date-time-input";
+import { formatDateTimeLocal } from "@/shares/lib/date-time-input";
 
 import { UTILITIES_ROUTES } from "../../../constants/routes";
 import { useCreateShortLink } from "../../../hooks/use-create-short-link";
@@ -52,7 +54,9 @@ function fromLink(link: ShortLinkDetail): ShortLinkFormValues {
     removePassword: false,
     isActive: link.status === "ACTIVE",
     hasExpiry: Boolean(link.expiresAt),
-    expiresAt: link.expiresAt ? formatDateTimeLocal(new Date(link.expiresAt)) : "",
+    expiresAt: link.expiresAt
+      ? formatDateTimeLocal(getSystemCalendarDate(new Date(link.expiresAt)))
+      : "",
   };
 }
 
@@ -64,7 +68,7 @@ function fromLink(link: ShortLinkDetail): ShortLinkFormValues {
  * @returns Payload tạo/sửa link từ form, chuyển chế độ hẹn giờ, hạn dùng và trạng thái, xử lý mật khẩu theo editing.
  */
 function toInput(values: ShortLinkFormValues, editing: boolean): ShortLinkInput {
-  const expires = parseDateTimeLocal(values.expiresAt);
+  const expires = parseSystemDateTime(values.expiresAt);
   const input: ShortLinkInput = {
     name: values.name,
     slug: values.slug || undefined,
@@ -102,7 +106,7 @@ export function useShortLinkForm({
   const update = useUpdateShortLink(link?.id ?? "");
   const errorMessage = useApiErrorMessage();
   const existingExpiry = link?.expiresAt
-    ? formatDateTimeLocal(new Date(link.expiresAt))
+    ? formatDateTimeLocal(getSystemCalendarDate(new Date(link.expiresAt)))
     : undefined;
   const schema = useMemo(() => shortLinkSchema(t, existingExpiry), [t, existingExpiry]);
   const form = useForm<ShortLinkFormValues>({

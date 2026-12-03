@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { cn } from "cn";
 import { format } from "date-fns";
 import { CalendarIcon, X } from "lucide-react";
@@ -126,7 +128,7 @@ export function DatePicker({
           mode="single"
           captionLayout="dropdown"
           selected={selected}
-          defaultMonth={selected ?? new Date()}
+          defaultMonth={selected ?? getSystemCalendarDate()}
           startMonth={fromDate ?? new Date(year - 100, 0)}
           endMonth={toDate ?? new Date(year + 10, 11)}
           locale={dateFnsLocale}
@@ -142,7 +144,7 @@ export function DatePicker({
             variant="ghost"
             size="sm"
             className="text-xs font-medium"
-            onClick={() => select(new Date())}
+            onClick={() => select(getSystemCalendarDate())}
           >
             {t("today")}
           </Button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup-select.types";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -85,7 +87,7 @@ export function useSubscriptionForm(subscription?: Subscription) {
     amount: "",
     currencyId: baseCurrency?.id ?? "",
     exchangeRate: "",
-    renewDate: formatIsoDate(new Date()),
+    renewDate: formatIsoDate(getSystemCalendarDate()),
     autoRenew: false,
     paymentMethod: "",
     manageUrl: "",

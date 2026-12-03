@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate, parseSystemDateTime } from "@/shares/lib/system-date";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
@@ -10,7 +12,7 @@ import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options"
 import { useExchangeRateResolve } from "@/modules/system/hooks/use-exchange-rate-resolve";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { useApiFieldErrors } from "@/shares/hooks/use-api-field-errors";
-import { formatDateTimeLocal, parseDateTimeLocal } from "@/shares/lib/date-time-input";
+import { formatDateTimeLocal } from "@/shares/lib/date-time-input";
 
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
 import { usePlatformOptions } from "../../../hooks/use-platform-options";
@@ -33,7 +35,7 @@ import type { Income, IncomeInput } from "../../../types/income.types";
  */
 function fromIncome(income: Income): IncomeFormValues {
   return {
-    receivedAt: formatDateTimeLocal(new Date(income.receivedAt)),
+    receivedAt: formatDateTimeLocal(getSystemCalendarDate(new Date(income.receivedAt))),
     platformId: income.platformId ?? "",
     currencyId: income.currencyId,
     originalAmount: income.originalAmount ?? "",
@@ -72,7 +74,7 @@ export function useIncomeForm(income?: Income) {
     [t, base?.id, sepayLocked],
   );
   const empty: IncomeFormValues = {
-    receivedAt: formatDateTimeLocal(new Date()),
+    receivedAt: formatDateTimeLocal(getSystemCalendarDate()),
     platformId: "",
     currencyId: base?.id ?? "",
     originalAmount: "",
@@ -97,7 +99,7 @@ export function useIncomeForm(income?: Income) {
   }, [income, base?.id, form]);
   const values = useWatch({ control: form.control });
   const currency = currencies.data?.find((item) => item.id === values.currencyId);
-  const receivedAt = parseDateTimeLocal(values.receivedAt ?? "");
+  const receivedAt = parseSystemDateTime(values.receivedAt ?? "");
   const day = receivedAt ? (values.receivedAt ?? "").slice(0, 10) : "";
   const isForeign = Boolean(currency && !currency.isBase);
   const apiRate = useExchangeRateResolve(
@@ -147,7 +149,7 @@ export function useIncomeForm(income?: Income) {
   };
 
   const onSubmit = form.handleSubmit(async (formValues) => {
-    const when = parseDateTimeLocal(formValues.receivedAt);
+    const when = parseSystemDateTime(formValues.receivedAt);
     const input: IncomeInput = {
       receivedAt: when ? when.toISOString() : formValues.receivedAt,
       platformId: formValues.platformId || null,

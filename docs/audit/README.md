@@ -34,6 +34,7 @@ Mọi review (code, UI, bảo mật, i18n, phân quyền, plan và bộ skill/ru
 
 | Ngày | Trục/phạm vi | Báo cáo | Kết quả và giới hạn |
 | --- | --- | --- | --- |
+| 04/12/2026 | code/git-diff | [Giờ server, timezone hệ thống và CI](code/git-diff/2026-12-04-03-24-04.md) | Cấm giờ thiết bị, đồng bộ rule/docs và common clock; 1.939 test BE + 10 subtest, 1.523 test FE, đủ CI đạt; kiểm lệch đồng hồ và 3 timezone, chưa kiểm UI thật |
 | 04/12/2026 | code/git-diff | [Kiểm CI trước commit/push](code/git-diff/2026-12-04-01-57-04.md) | Đủ 4 pha CI đạt: 1.939 test BE + 10 subtest, 1.511 test FE, OpenAPI/migration/API types, lint/typecheck/build; sửa lint/format và regression test registry; không chạy E2E, không đóng các audit đang chờ |
 | 03/12/2026 | code/global | [Docstring/JSDoc toàn project](code/global/2026-12-03-21-57-22.md) | Kiểm tĩnh 2.770 file; sửa tài liệu trong 1.728 file nguồn và sinh lại API types; checker cấu trúc còn 0, kiểm cả handler bọc useCallback; AST không đổi. Mypy mở rộng còn 6 lỗi có sẵn ở fixture/factory; không kiểm runtime/UI |
 | 03/12/2026 | code/global | [Review nhanh docstring và quy ước](code/global/2026-12-03-19-59-32.md) | Quét AST 2.726 file; sửa lỗi locale và tài liệu 18 khai báo/5 file; 35 test đạt. Lượt fix tiếp theo bổ sung 16 khai báo/6 file, AST giữ nguyên, lint/typecheck đạt; còn cảnh báo ngoài phạm vi sửa nhanh, chưa kiểm UI/runtime tích hợp |

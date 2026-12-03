@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useFormatter, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -23,7 +25,7 @@ export function useFinanceDashboard(options?: { enabled?: boolean }) {
   const searchParams = useSearchParams();
   const enabled = options?.enabled ?? true;
   const urlYear = Number.parseInt(searchParams.get("year") ?? "", 10);
-  const currentYear = new Date().getFullYear();
+  const currentYear = getSystemCalendarDate().getFullYear();
   const initialYear = Number.isFinite(urlYear) && urlYear > 2000 ? urlYear : currentYear;
   const { isPortal, personalOwnerId, scopeReady, canFilterOwner, ownerOptions } =
     useOwnerFilterOptions(INCOME_PERMISSIONS.manageAll);
@@ -142,7 +144,7 @@ export function useFinanceDashboard(options?: { enabled?: boolean }) {
     setOwner,
     canFilterOwner,
     ownerOptions,
-    years: Array.from({ length: 6 }, (_, index) => new Date().getFullYear() - index),
+    years: Array.from({ length: 6 }, (_, index) => getSystemCalendarDate().getFullYear() - index),
     monthly,
     points,
     platformSeries,

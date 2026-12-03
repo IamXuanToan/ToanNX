@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -85,7 +87,7 @@ export function useWarrantyClaimForm(claim?: AssetWarrantyClaim) {
     claimCode: "",
     claimType: "WARRANTY",
     status: "SUBMITTED",
-    submittedDate: formatIsoDate(new Date()),
+    submittedDate: formatIsoDate(getSystemCalendarDate()),
     estimatedReturnDate: "",
     returnedDate: "",
     serviceCenter: "",

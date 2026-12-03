@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Editor } from "@tiptap/react";
 import { MousePointerClick, MoveVertical, StickyNote } from "lucide-react";
@@ -289,9 +291,9 @@ export function usePageForm({
   const addCategory = (name: string) => {
     if (!name.trim()) return;
     const newCat: AffiliateCategory = {
-      id: "cat-" + Date.now(),
+      id: "cat-" + getSyncedNow().getTime(),
       name: name.trim(),
-      slug: "cat-" + Date.now(),
+      slug: "cat-" + getSyncedNow().getTime(),
       sortOrder: affiliateCategories.length + 1,
       isVisible: true,
     };

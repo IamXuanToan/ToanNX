@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo, type FormEvent } from "react";
@@ -84,11 +86,11 @@ export function useReminderForm(
     defaultValues: {
       title: "",
       description: "",
-      dueDate: options.defaultDueDate || formatIsoDate(new Date()),
+      dueDate: options.defaultDueDate || formatIsoDate(getSystemCalendarDate()),
       calendarType: "SOLAR",
       lunarDay: "",
       lunarMonth: "",
-      lunarYear: String(new Date().getFullYear()),
+      lunarYear: String(getSystemCalendarDate().getFullYear()),
       dueTime: "",
       notifyMinutesBefore: "30",
       reminderDaysBefore: [],

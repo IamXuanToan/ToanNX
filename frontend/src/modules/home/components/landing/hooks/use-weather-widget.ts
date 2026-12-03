@@ -1,4 +1,6 @@
 "use client";
+
+import { getSyncedNow } from "@/shares/lib/server-time";
 import { useEffect, useState } from "react";
 import { useStoredPreference } from "@/shares/hooks/use-stored-preference";
 import {
@@ -58,7 +60,7 @@ export function useWeatherWidget({ onWeatherChange, isDay = true }: UseWeatherWi
   const [lastRefresh, setLastRefresh] = useState(0);
   const [now, setNow] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    const id = setInterval(() => setNow(getSyncedNow().getTime()), 1000);
     return () => clearInterval(id);
   }, []);
   const weatherData = query.snapshot?.data ?? DEFAULT_WEATHER_FALLBACK[selectedLocation];
@@ -123,7 +125,7 @@ export function useWeatherWidget({ onWeatherChange, isDay = true }: UseWeatherWi
   /** Làm mới thủ công tối đa một lần/30 giây, không xóa dữ liệu gần nhất. */
   const handleReload = () => {
     if (!refreshDisabled) {
-      setLastRefresh(Date.now());
+      setLastRefresh(getSyncedNow().getTime());
       void query.refetch();
     }
   };

@@ -504,3 +504,11 @@ Các formatter trong `lib/number-format.ts` truyền Decimal dạng chuỗi và 
 Utilities dùng donation-legacy.ts để chuyển bankAccount cũ và đồng bộ ngược từ QR mặc định, không giữ người nhận đã xóa. donation-qr.ts khai chung thiết kế tương thích và ngân hàng phổ biến cho editor/dialog/renderer.
 
 `DataTableRowAction.disabledReason` nhận lý do đã dịch: nút riêng vẫn hiện nhưng bị khóa, tooltip giải thích lý do. Dùng cho thao tác có xác nhận nghiệp vụ riêng như xóa thư mục giữ/xóa tệp; thiếu quyền không dùng hidden.
+
+
+### Nguồn thời gian hệ thống
+
+- `SERVER_TIME_SYNC_INTERVAL_MS`, `initializeServerTime`, `getSyncedNow`, `ensureServerTimeSynced`, `subscribeServerTime` (`frontend/src/shares/lib/server-time.ts`): nhận epoch từ server render/API, neo bằng performance.now; không dùng đồng hồ lịch thiết bị hoặc offset sessionStorage làm nguồn thời gian.
+- `useServerTimeSync` (`frontend/src/shares/hooks/use-server-time-sync.ts`): bootstrap giờ server trong AppProviders và làm mới từ endpoint thời gian.
+- `useSystemNow` (`frontend/src/shares/hooks/use-system-now.ts`): Date theo giờ server cập nhật định kỳ cho thời gian đếm và trạng thái quá hạn.
+- `getSystemCalendarDate`, `parseSystemDateTime` (`frontend/src/shares/lib/system-date.ts`): chuyển mốc server/API sang tọa độ lịch DEFAULT_TIMEZONE cho ô nhập, chuyển datetime hệ thống về instant để gửi API. Không gửi toISOString từ Date dùng làm tọa độ lịch.

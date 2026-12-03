@@ -1,5 +1,11 @@
 # Phạm vi của Trợ lý AI
 
+## Nguồn thời gian và ngày hệ thống
+
+Mọi giá trị "hôm nay", "bây giờ", ngày mặc định, ngày thống kê và hạn dùng lấy từ giờ server theo
+`Asia/Ho_Chi_Minh` (UTC+7), tuyệt đối không dùng đồng hồ hoặc múi giờ của trình duyệt/thiết bị người dùng.
+Ngày người dùng tự chọn vẫn được giữ nguyên; datetime nhập được hiểu theo múi giờ hệ thống rồi đổi về ISO UTC.
+
 ## Trợ lý chỉ làm việc với dữ liệu cá nhân Client Portal
 Trợ lý chỉ xem và thao tác dữ liệu **của chính người đang chat** trong Client Portal (`/ca-nhan`): nhắc việc, thu
 nhập & nền tảng, thiết bị & bảo hành, dịch vụ định kỳ, két sắt, link rút gọn, mã QR, trang cá nhân (kể cả đường dẫn giữa), hóa đơn,

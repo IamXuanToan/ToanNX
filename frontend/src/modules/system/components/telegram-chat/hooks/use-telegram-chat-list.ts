@@ -1,4 +1,6 @@
 "use client";
+
+import { getSyncedNow } from "@/shares/lib/server-time";
 import { useEffect, useState } from "react";
 import { useDeleteTelegramChat } from "../../../hooks/use-delete-telegram-chat";
 import { useRegisterTelegramChat } from "../../../hooks/use-register-telegram-chat";
@@ -23,9 +25,9 @@ import type {
  * `verify`, `checkPermissions`, `test`, `setGroupReplyMode`, `remove`, `cancel`.
  */
 export function useTelegramChatList(enabled: boolean, kind: "all" | "group" | "private" = "all") {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => getSyncedNow().getTime());
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 5000);
+    const timer = setInterval(() => setNow(getSyncedNow().getTime()), 5000);
     return () => clearInterval(timer);
   }, []);
   const chats = useTelegramChats(enabled);

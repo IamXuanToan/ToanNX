@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useSearchParams } from "next/navigation";
 
 import { useExportReport } from "../../../hooks/use-export-report";
@@ -15,7 +17,7 @@ import { INCOME_PERMISSIONS } from "../../../permissions/income-permission";
  */
 export function useFinanceReport() {
   const params = useSearchParams();
-  const currentYear = new Date().getFullYear();
+  const currentYear = getSystemCalendarDate().getFullYear();
   const urlYear = Number.parseInt(params.get("year") ?? "", 10);
   const initialYear =
     Number.isFinite(urlYear) && urlYear >= 2000 && urlYear <= 2100 ? urlYear : currentYear;
@@ -85,7 +87,7 @@ export function useFinanceReport() {
     ownerQuery,
     canFilterOwner,
     ownerOptions,
-    years: Array.from({ length: 6 }, (_, index) => new Date().getFullYear() - index),
+    years: Array.from({ length: 6 }, (_, index) => getSystemCalendarDate().getFullYear() - index),
     query,
     exportReport,
     /**

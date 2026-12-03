@@ -1,7 +1,9 @@
 "use client";
 
+import { useSystemNow } from "@/shares/hooks/use-system-now";
+
 import { AlertCircle, CheckCircle2, Mail } from "lucide-react";
-import { useNow, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 
 import { FormSection } from "@/shares/components/common/form-section";
 import { TimestampText } from "@/shares/components/common/timestamp-text";
@@ -20,7 +22,7 @@ import type { User } from "../../types/account.types";
  */
 export function UserActivitySection({ user }: { user: User }) {
   const t = useTranslations("system.account.users");
-  const now = useNow({ updateInterval: 60_000 });
+  const now = useSystemNow(60_000);
   const online = isOnline(user.lastSeenAt, now);
   const rows = [
     { label: t("columns.lastSeen"), at: user.lastSeenAt },

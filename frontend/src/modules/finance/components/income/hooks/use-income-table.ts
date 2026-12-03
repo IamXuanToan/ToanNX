@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useRouter } from "@/i18n/navigation";
 import { useTableState } from "@/shares/hooks/use-table-state";
 import { withEditMode } from "@/shares/lib/edit-mode";
@@ -88,7 +90,7 @@ export function useIncomeTable(scope: IncomeFilters = {}) {
     canFilterOwner: ownerFilter.canFilterOwner,
     ownerOptions: ownerFilter.ownerOptions,
     yearOptions: Array.from({ length: 6 }, (_, index) => {
-      const value = String(new Date().getFullYear() - index);
+      const value = String(getSystemCalendarDate().getFullYear() - index);
       return { value, label: value };
     }),
     platformOptions: (platforms.data ?? []).map((platform) => ({

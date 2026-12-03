@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useTranslations } from "next-intl";
 import { Controller, useWatch } from "react-hook-form";
 
@@ -85,7 +87,7 @@ export function AnnouncementForm() {
                 <DateTimePicker
                   value={field.value}
                   onChange={field.onChange}
-                  fromDate={new Date()}
+                  fromDate={getSystemCalendarDate()}
                 />
               )}
             </FormField>

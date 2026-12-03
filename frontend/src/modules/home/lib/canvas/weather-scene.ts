@@ -1,3 +1,4 @@
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
 import { ENGLISH_LOCALE_CODE } from "@/shares/constants/locale";
 import { drawAncientTree } from "./ancient-tree";
 import { drawAngler } from "./angler";
@@ -822,7 +823,7 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
     // ==========================================
     // A. NỀN TRỜI & ÁNH SÁNG THIÊN THỂ (QUỸ ĐẠO THỰC TẾ)
     // ==========================================
-    const now = new Date();
+    const now = getSystemCalendarDate();
     const currentMinutes = getTimezoneClockMinutes(DEFAULT_TIMEZONE, now);
 
     const sunriseMinutes = parseClockMinutes(sunrise) ?? 5 * 60 + 50;

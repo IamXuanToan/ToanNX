@@ -1,4 +1,8 @@
 "use client";
+
+import { getSystemCalendarDate, parseSystemDateTime } from "@/shares/lib/system-date";
+import { formatIsoDate } from "@/shares/lib/date-time-input";
+import { getSyncedNow } from "@/shares/lib/server-time";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useCurrentUser } from "@/modules/system/hooks/use-current-user";
@@ -98,31 +102,30 @@ export function usePortalDonationDashboard() {
    * @returns Bộ lọc date_from/date_to từ khoảng ngày đang chọn để gửi tới API thống kê quyên góp.
    */
   const getDateFilter = () => {
-    const now = new Date();
+    const now = getSystemCalendarDate();
     if (dateRange === "today") {
-      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+      const day = formatIsoDate(now);
+      const startOfDay = parseSystemDateTime(`${day}T00:00:00`)!;
+      const endOfDay = parseSystemDateTime(`${day}T23:59:59.999`)!;
       return {
         date_from: startOfDay.toISOString(),
         date_to: endOfDay.toISOString(),
       };
     }
     if (dateRange === "7d") {
-      const past = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      const past = new Date(getSyncedNow().getTime() - 7 * 24 * 60 * 60 * 1000);
       return { date_from: past.toISOString() };
     }
     if (dateRange === "30d") {
-      const past = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const past = new Date(getSyncedNow().getTime() - 30 * 24 * 60 * 60 * 1000);
       return { date_from: past.toISOString() };
     }
     if (dateRange === "custom") {
       const filter: { date_from?: string; date_to?: string } = {};
-      if (customFrom && Number.isFinite(Date.parse(`${customFrom}T00:00:00`))) {
-        filter.date_from = new Date(`${customFrom}T00:00:00`).toISOString();
-      }
-      if (customTo && Number.isFinite(Date.parse(`${customTo}T23:59:59.999`))) {
-        filter.date_to = new Date(`${customTo}T23:59:59.999`).toISOString();
-      }
+      const from = parseSystemDateTime(`${customFrom}T00:00:00`);
+      const to = parseSystemDateTime(`${customTo}T23:59:59.999`);
+      if (from) filter.date_from = from.toISOString();
+      if (to) filter.date_to = to.toISOString();
       return filter;
     }
     return {};

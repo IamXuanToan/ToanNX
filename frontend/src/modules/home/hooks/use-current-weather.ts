@@ -1,4 +1,6 @@
 "use client";
+
+import { getSyncedNow } from "@/shares/lib/server-time";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { HOME_QUERY_KEYS } from "../constants/query-keys";
@@ -22,7 +24,7 @@ export function useCurrentWeather(location: LocationKey) {
       .catch(() => undefined)
       .then(() => {
         const saved = useWeatherStore.getState().cache[location];
-        if (isValidWeatherCache(saved, signature, Date.now())) {
+        if (isValidWeatherCache(saved, signature, getSyncedNow().getTime())) {
           client.setQueryData(
             HOME_QUERY_KEYS.currentWeather(location),
             { data: saved.data, timestamp: saved.timestamp },
@@ -45,7 +47,7 @@ export function useCurrentWeather(location: LocationKey) {
      */
     queryFn: async ({ signal }) => {
       const data = await weatherService.getCurrent(location, signal);
-      const snapshot = { data, timestamp: Date.now() };
+      const snapshot = { data, timestamp: getSyncedNow().getTime() };
       useWeatherStore.getState().setCachedWeather(location, data, signature);
       return snapshot;
     },

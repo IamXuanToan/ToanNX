@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import {
   addMonths,
   eachDayOfInterval,
@@ -38,7 +40,7 @@ function parseMonthOrToday(raw: string | null): Date {
     const parsed = parseISO(`${raw}-01`);
     if (!Number.isNaN(parsed.getTime())) return startOfMonth(parsed);
   }
-  return startOfMonth(new Date());
+  return startOfMonth(getSystemCalendarDate());
 }
 
 /**
@@ -52,7 +54,7 @@ function parseDateOrToday(raw: string | null): string {
     const parsed = parseISO(raw);
     if (!Number.isNaN(parsed.getTime()) && format(parsed, "yyyy-MM-dd") === raw) return raw;
   }
-  return format(new Date(), "yyyy-MM-dd");
+  return format(getSystemCalendarDate(), "yyyy-MM-dd");
 }
 
 /**
@@ -197,7 +199,7 @@ export function usePortalCalendar(enabled = true) {
     },
     /** Chọn hôm nay, chuyển về tháng hiện tại và đồng bộ URL. */
     goToday: () => {
-      const today = new Date();
+      const today = getSystemCalendarDate();
       const todayMonth = startOfMonth(today);
       const todayStr = format(today, "yyyy-MM-dd");
       setMonthDate(todayMonth);

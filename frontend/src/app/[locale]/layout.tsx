@@ -1,3 +1,4 @@
+import { getSyncedNow } from "@/shares/lib/server-time";
 import "../globals.css";
 
 import type { Metadata } from "next";
@@ -92,9 +93,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html lang={locale} suppressHydrationWarning className={FONT_VARIABLES}>
       <body className="min-h-svh font-sans antialiased">
         <NextIntlClientProvider>
-          <AppProviders>{children}</AppProviders>
+          <AppProviders serverNowMs={getSyncedNow().getTime()}>
+            {children}
+            <AppAnalytics />
+          </AppProviders>
         </NextIntlClientProvider>
-        <AppAnalytics />
       </body>
     </html>
   );

@@ -1,7 +1,9 @@
 "use client";
 
+import { useSystemNow } from "@/shares/hooks/use-system-now";
+
 import { cn } from "cn";
-import { useFormatter, useLocale, useNow } from "next-intl";
+import { useFormatter, useLocale } from "next-intl";
 
 import {
   formatExplicitDateTime,
@@ -29,7 +31,7 @@ export type TimestampTextProps = {
 /**
  * Hiển thị mốc thời gian theo chuẩn hệ thống `dd/MM/yyyy HH:mm:ss (thời gian đếm)`,
  * ví dụ `27/11/2026 13:24:05 (6 giây trước)`.
- * Tự động cập nhật phần đếm tương đối theo `useNow` của `next-intl` và chống lỗi hydration.
+ * Tự động cập nhật phần đếm tương đối theo common `useSystemNow` theo giờ server và chống lỗi hydration.
  *
  * @param props - Giá trị thời gian, nhãn trạng thái tùy chọn và lớp CSS.
  * @param props.value - Giá trị ngày giờ ISO, timestamp hoặc Date.
@@ -50,7 +52,7 @@ export function TimestampText({
 }: TimestampTextProps) {
   const format = useFormatter();
   const locale = useLocale();
-  const now = useNow({ updateInterval: 60_000 });
+  const now = useSystemNow(60_000);
   const parsed = parseDateValue(value);
 
   if (!parsed) {

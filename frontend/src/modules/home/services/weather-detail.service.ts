@@ -1,3 +1,4 @@
+import { getSyncedNow } from "@/shares/lib/server-time";
 import { DEFAULT_TIMEZONE } from "@/shares/constants/locale";
 import { safeFetch } from "@/shares/lib/api/safe-fetch";
 
@@ -197,7 +198,7 @@ export const weatherDetailService = {
           ),
           sunrise: sunriseStr,
           sunset: sunsetStr,
-          moonPhase: calculateAstronomicalMoonPhase(new Date()),
+          moonPhase: calculateAstronomicalMoonPhase(getSyncedNow()),
         },
         buildWeatherQuerySignature(homeKey),
       );

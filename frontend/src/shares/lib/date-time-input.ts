@@ -35,7 +35,7 @@ export function parseIsoDate(value?: string | null): Date | undefined {
   if (!value) return undefined;
   const datePart = value.slice(0, 10);
   if (!ISO_DATE_PATTERN.test(datePart)) return undefined;
-  const parsed = parse(datePart, "yyyy-MM-dd", new Date());
+  const parsed = parse(datePart, "yyyy-MM-dd", new Date(2000, 0, 1));
   return isValid(parsed) ? parsed : undefined;
 }
 
@@ -88,7 +88,7 @@ export function formatTimeString(hour: number, minute: number): string {
 export function parseDateTimeLocal(value?: string | null): Date | undefined {
   if (!value) return undefined;
   const normalized = value.length === 16 ? value : value.slice(0, 16);
-  const parsed = parse(normalized, "yyyy-MM-dd'T'HH:mm", new Date());
+  const parsed = parse(normalized, "yyyy-MM-dd'T'HH:mm", new Date(2000, 0, 1));
   return isValid(parsed) ? parsed : undefined;
 }
 

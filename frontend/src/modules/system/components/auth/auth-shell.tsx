@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -162,7 +164,7 @@ export function AuthShell({
 
       {/* 4. Footer bản quyền nhẹ nhàng */}
       <footer className="text-muted-foreground/60 relative z-10 flex-none py-1.5 text-center text-[11px] tracking-wide sm:text-xs">
-        © {new Date().getFullYear()} ToanNX · toannx.com
+        © {getSystemCalendarDate().getFullYear()} ToanNX · toannx.com
       </footer>
     </main>
   );

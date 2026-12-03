@@ -1,7 +1,9 @@
 "use client";
 
+import { useSystemNow } from "@/shares/hooks/use-system-now";
+
 import { Copy, KeyRound, Plug, RefreshCcw, Trash2 } from "lucide-react";
-import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
 import { FormSection } from "@/shares/components/common/form-section";
 import { PasswordInput } from "@/shares/components/common/password-input";
@@ -26,7 +28,7 @@ export function SepayConnection() {
   const t = useTranslations("finance.sepay");
   const format = useFormatter();
   const locale = useLocale();
-  const now = useNow({ updateInterval: 60_000 });
+  const now = useSystemNow(60_000);
   const state = useSepayConnection();
   if (state.status.isPending) return <Skeleton className="h-64 w-full rounded-xl" />;
   if (state.status.isError) return <ErrorState onRetry={() => state.status.refetch()} />;

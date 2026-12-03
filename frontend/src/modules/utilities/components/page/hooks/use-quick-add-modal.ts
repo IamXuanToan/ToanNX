@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -440,7 +442,7 @@ export function useQuickAddModal({
               effect: badgeEffect === "inherit" ? undefined : badgeEffect,
             }
           : undefined,
-      sortOrder: editingItem?.sortOrder ?? Date.now(),
+      sortOrder: editingItem?.sortOrder ?? getSyncedNow().getTime(),
       isVisible,
     };
 

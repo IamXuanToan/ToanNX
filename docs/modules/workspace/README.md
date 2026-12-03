@@ -119,7 +119,7 @@ Kiểm thử Nhắc việc: xem [báo cáo CRUD và thông báo](../../audit/rem
 
 `WorkspaceOptionSelect` không ghép enum/chuỗi legacy vào options. Mọi mục chọn/CRUD lấy từ DB (kể cả tham chiếu cũ có trong response thiết bị); snapshot chưa có FK chỉ hiện nhãn giữ chỗ. Migration `0020_seed_asset_catalogs` bổ sung 25 mã mẫu thuộc phân loại/trạng thái/kênh mua/loại bảo hành; không đổi tên/cờ có sẵn, không khôi phục mã từng bị xóa. Không seed hãng tùy ý.
 
-Tạo thiết bị gắn ID DB cho các mặc định khi danh mục tải xong. Tải lại tiền tệ/danh mục không reset form đang nhập; ngày mua theo ngày local. Lỗi API `*_ref_id` được đổi camelCase rồi gắn vào ô người dùng thấy, không giấu ở field FK.
+Tạo thiết bị gắn ID DB cho các mặc định khi danh mục tải xong. Tải lại tiền tệ/danh mục không reset form đang nhập; ngày mua theo giờ server tại DEFAULT_TIMEZONE (UTC+7), không lấy ngày thiết bị. Lỗi API `*_ref_id` được đổi camelCase rồi gắn vào ô người dùng thấy, không giấu ở field FK.
 
 Form: Định danh + Mua hàng/Ghi chú ở cột chính; Bảo hành + Chứng từ riêng tư ở cột phụ. Mobile xếp lần lượt theo thứ tự này. Loại BH có trọn hàng để ô chọn và nút + không bị rớt; tiền/tỷ giá giữ chuỗi thập phân. Giữ nguyên quyền, API/enum nghiệp vụ và phạm vi dữ liệu cá nhân.
 
@@ -154,7 +154,7 @@ Snapshot tiền/tỷ giá sau làm tròn hoặc quy đổi được kiểm bằn
 
 `VALIDATION_FIELD_CODES_KEY` (`app/core/constants/validation_details.py`) và `API_VALIDATION_DETAILS.fieldCodes` (`shares/constants/api-validation.ts`) cùng khai khóa `_field_codes` trong error.details. Đây là metadata tùy chọn; root `VALIDATION_ERROR` và mảng message tại field vẫn giữ nguyên. `validate_model_decimal_fields` phát mã chi tiết `DECIMAL_PRECISION_EXCEEDED`; form dùng `useApiFieldErrors` để dịch thông báo, tránh phụ thuộc chuỗi Django.
 
-Form Dịch vụ và Phiếu bảo hành giữ tiền/tỷ giá dưới dạng chuỗi Decimal, kể cả tỷ giá bằng 1; ô số tiền phiếu phát chuỗi khi gõ. Hai form khóa submit trước validate bất đồng bộ và hủy submit HTML ngay cả lượt bị bỏ qua. Ngày gửi mặc định theo ngày trình duyệt qua formatIsoDate. Mọi ô ngày phiếu nhận trạng thái invalid của FormField; lỗi ngày trả trước ngày gửi giữ root VALIDATION_ERROR, bổ sung metadata WORKSPACE_CLAIM_RETURN_BEFORE_SUBMISSION để dịch đúng locale. Bảng route Workspace dùng chung gốc/suffix, giữ nguyên 17 route và 17 pathname theo ngôn ngữ.
+Form Dịch vụ và Phiếu bảo hành giữ tiền/tỷ giá dưới dạng chuỗi Decimal, kể cả tỷ giá bằng 1; ô số tiền phiếu phát chuỗi khi gõ. Hai form khóa submit trước validate bất đồng bộ và hủy submit HTML ngay cả lượt bị bỏ qua. Ngày gửi mặc định theo giờ server tại DEFAULT_TIMEZONE (UTC+7), qua getSystemCalendarDate và formatIsoDate; không đọc giờ thiết bị. Mọi ô ngày phiếu nhận trạng thái invalid của FormField; lỗi ngày trả trước ngày gửi giữ root VALIDATION_ERROR, bổ sung metadata WORKSPACE_CLAIM_RETURN_BEFORE_SUBMISSION để dịch đúng locale. Bảng route Workspace dùng chung gốc/suffix, giữ nguyên 17 route và 17 pathname theo ngôn ngữ.
 
 Danh mục WorkspaceOption dùng chung theo quyền CRUD; owner_id ghi nhận người tạo ban đầu, không giới hạn phạm vi đọc/sửa/xóa. Migration 0024 đồng bộ help_text và tên model hiển thị, SQL no-op; giữ unique/index legacy. Doc test mô tả đúng việc sửa/xóa mục người khác tạo.
 

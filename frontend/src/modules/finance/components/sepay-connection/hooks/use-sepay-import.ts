@@ -1,5 +1,8 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+import { formatIsoDate } from "@/shares/lib/date-time-input";
+
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -19,11 +22,11 @@ const DAY_MS = 86_400_000;
  */
 export function useSepayImportState() {
   const t = useTranslations("finance.sepay.import");
-  const today = new Date();
+  const today = getSystemCalendarDate();
   const [dateFrom, setDateFrom] = useState(
-    new Date(today.getTime() - DEFAULT_DAYS * DAY_MS).toISOString().slice(0, 10),
+    formatIsoDate(new Date(today.getTime() - DEFAULT_DAYS * DAY_MS)),
   );
-  const [dateTo, setDateTo] = useState(today.toISOString().slice(0, 10));
+  const [dateTo, setDateTo] = useState(formatIsoDate(today));
   const [rows, setRows] = useState<SepayPreviewRow[] | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const preview = useSepayPreview();

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseDateTimeLocal } from "@/shares/lib/date-time-input";
+import { parseSystemDateTime } from "@/shares/lib/system-date";
 
 /** Bộ dịch lỗi trường bắt buộc và giá trị số của khoản thu. */
 type Translate = (key: "required" | "positive") => string;
@@ -40,7 +40,7 @@ export function incomeSchema(
       receivedAt: z
         .string()
         .min(1, t("required"))
-        .refine((value) => Boolean(parseDateTimeLocal(value)), t("required")),
+        .refine((value) => Boolean(parseSystemDateTime(value)), t("required")),
       platformId: z.string(),
       currencyId: z.string().min(1, t("required")),
       originalAmount: z

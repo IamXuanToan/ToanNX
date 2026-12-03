@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { AlertCircle, CheckCircle2, Upload, UploadCloud } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -201,7 +203,7 @@ export function PageAffiliateImportDialog({
             validCategories.push({
               id: String(catObj.id ?? `cat-${crypto.randomUUID().slice(0, 8)}`),
               name,
-              slug: String(catObj.slug ?? `cat-${Date.now()}`),
+              slug: String(catObj.slug ?? `cat-${getSyncedNow().getTime()}`),
               sortOrder: Number(catObj.sortOrder ?? catObj.sort_order ?? validCategories.length),
               isVisible: true,
             });

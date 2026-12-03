@@ -1,8 +1,10 @@
 "use client";
 
+import { useSystemNow } from "@/shares/hooks/use-system-now";
+
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Clock, Loader2, Sparkles, Trophy } from "lucide-react";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Badge } from "@/shares/components/ui/badge";
@@ -40,7 +42,7 @@ export function DonationPublicFeed({
 }) {
   const t = useTranslations("utilities.customPages.donation");
   const format = useFormatter();
-  const now = useNow({ updateInterval: 60_000 });
+  const now = useSystemNow(60_000);
   const nowMs = now.getTime();
 
   const demoLeaderboardItems = useMemo<DonationPublicLeaderboardItem[]>(

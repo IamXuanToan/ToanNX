@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useSyncExternalStore } from "react";
 
 import {
@@ -156,27 +158,38 @@ function calculateClockSnapshot(now: Date): ClockSnapshot {
   }
 
   // 4. Thống kê lịch: Ngày trong năm, Tuần trong năm, Tiến độ ngày %
-  const year = now.getFullYear();
-  const startOfYear = new Date(year, 0, 1);
-  const diff = now.getTime() - startOfYear.getTime();
+  const calendar = getSystemCalendarDate(now);
+  const year = calendar.getFullYear();
+  const calendarUtc = new Date(
+    Date.UTC(
+      year,
+      calendar.getMonth(),
+      calendar.getDate(),
+      calendar.getHours(),
+      calendar.getMinutes(),
+      calendar.getSeconds(),
+    ),
+  );
+  const startOfYear = Date.UTC(year, 0, 1);
+  const diff = calendarUtc.getTime() - startOfYear;
   const oneDay = 1000 * 60 * 60 * 24;
   const dayOfYear = Math.floor(diff / oneDay) + 1;
   const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
   const totalDays = isLeap ? 366 : 365;
 
-  const target = new Date(now.valueOf());
-  const dayNr = (now.getDay() + 6) % 7;
-  target.setDate(target.getDate() - dayNr + 3);
+  const target = new Date(calendarUtc.valueOf());
+  const dayNr = (calendarUtc.getUTCDay() + 6) % 7;
+  target.setUTCDate(target.getUTCDate() - dayNr + 3);
   const firstThursday = target.valueOf();
-  target.setMonth(0, 1);
-  if (target.getDay() !== 4) {
-    target.setMonth(0, 1 + ((4 - target.getDay() + 7) % 7));
+  target.setUTCMonth(0, 1);
+  if (target.getUTCDay() !== 4) {
+    target.setUTCMonth(0, 1 + ((4 - target.getUTCDay() + 7) % 7));
   }
   const weekOfYear = Math.max(1, 1 + Math.ceil((firstThursday - target.valueOf()) / 604800000));
 
-  const h = now.getHours();
-  const m = now.getMinutes();
-  const s = now.getSeconds();
+  const h = calendar.getHours();
+  const m = calendar.getMinutes();
+  const s = calendar.getSeconds();
   const dayProgress = Math.min(
     100,
     Math.max(0, Math.round(((h * 3600 + m * 60 + s) / 86400) * 100)),

@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { Download, PackagePlus, Plus, Sparkles, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -82,7 +84,7 @@ export function PageAffiliateItemsEditor({
     }
     const exportData = {
       version: 1,
-      exportedAt: new Date().toISOString(),
+      exportedAt: getSyncedNow().toISOString(),
       categories: categories,
       items: items,
     };
@@ -92,7 +94,7 @@ export function PageAffiliateItemsEditor({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `affiliate-products-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `affiliate-products-${getSyncedNow().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

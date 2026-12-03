@@ -114,7 +114,7 @@ Kiểm precision snapshot Income dùng common `validate_model_decimal_fields` c�
 
 ### Hóa đơn: tiền, bản nháp và chứng từ
 
-Form hóa đơn giữ tiền gốc/thuế/tỷ giá dạng chuỗi Decimal cả khi mở sửa và khi nhập; số tiền chỉ đọc dùng formatter chung, không ép `Number`. Ngày lập mặc định lấy ngày local. Submit được khóa trước validate; lỗi API ánh xạ về ô nhập, kể cả UUID loại chứng từ về ô chọn loại. Đổi lựa chọn hợp lệ kiểm lại lỗi tại ô đó.
+Form hóa đơn giữ tiền gốc/thuế/tỷ giá dạng chuỗi Decimal cả khi mở sửa và khi nhập; số tiền chỉ đọc dùng formatter chung, không ép `Number`. Ngày lập mặc định lấy giờ server, quy đổi theo DEFAULT_TIMEZONE (UTC+7), độc lập múi giờ và đồng hồ thiết bị. Submit được khóa trước validate; lỗi API ánh xạ về ô nhập, kể cả UUID loại chứng từ về ô chọn loại. Đổi lựa chọn hợp lệ kiểm lại lỗi tại ô đó.
 
 Tỷ giá nhập tay tối thiểu `0.000001` theo contract API. Khi đổi về tiền gốc, form bỏ kiểm ô tỷ giá đang ẩn và gửi `rate_source=API`, `exchange_rate=null`; backend quyết định `BASE` và tỷ giá 1. Không gửi giá trị tay trống hoặc giá trị cũ của ngoại tệ cho tiền gốc.
 

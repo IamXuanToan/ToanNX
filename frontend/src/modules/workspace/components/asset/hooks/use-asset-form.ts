@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup-select.types";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -102,7 +104,7 @@ export function useAssetForm(asset?: Asset) {
     serialNumber: "",
     imei: "",
     status: "IN_USE",
-    purchaseDate: formatIsoDate(new Date()),
+    purchaseDate: formatIsoDate(getSystemCalendarDate()),
     purchasePrice: "0",
     currencyId: baseCurrency?.id ?? "",
     exchangeRate: "",

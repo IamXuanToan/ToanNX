@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useTranslations } from "next-intl";
 
 import { DEFAULT_TIMEZONE } from "@/shares/constants/locale";
@@ -44,7 +46,7 @@ export function YearSelect({
   const year = Number(value);
   const currentYear = Number(
     new Intl.DateTimeFormat("en", { year: "numeric", timeZone: DEFAULT_TIMEZONE }).format(
-      new Date(),
+      getSystemCalendarDate(),
     ),
   );
   const years = Array.from(

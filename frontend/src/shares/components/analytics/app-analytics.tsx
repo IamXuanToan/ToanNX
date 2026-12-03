@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { usePathname } from "next/navigation";
@@ -50,13 +52,19 @@ const GTM_ID_PATTERN = /^GTM-[A-Z0-9]+$/;
 
 const GTM_SCRIPT_URL = "https://www.googletagmanager.com/gtm.js";
 
-/** Khởi tạo `dataLayer`/`gtag` và phát sự kiện `gtm.js` để trigger "All Pages" của container chạy. */
-const GTM_INIT_SCRIPT = `
+/**
+ * Dựng script dataLayer/gtag với mốc giờ server.
+ *
+ * @returns JavaScript khởi tạo GTM, không đọc đồng hồ trình duyệt trong script.
+ */
+function gtmInitScript() {
+  return `
   window.dataLayer = window.dataLayer || [];
   function gtag(){window.dataLayer.push(arguments);}
-  gtag('js', new Date());
-  window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  gtag('js', new Date(${getSyncedNow().getTime()}));
+  window.dataLayer.push({ "gtm.start": ${getSyncedNow().getTime()}, event: "gtm.js" });
 `;
+}
 
 /**
  * Nhúng các công cụ phân tích truy cập và số liệu hiệu năng (Umami Analytics, Google Tag Manager & Vercel
@@ -75,7 +83,7 @@ export function AppAnalytics() {
       {gtmId && !isExcluded ? (
         <>
           <Script id="gtm-init" strategy="afterInteractive">
-            {GTM_INIT_SCRIPT}
+            {gtmInitScript()}
           </Script>
           <Script async src={`${GTM_SCRIPT_URL}?id=${gtmId}`} strategy="afterInteractive" />
         </>

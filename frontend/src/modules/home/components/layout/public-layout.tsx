@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { type ReactNode, Suspense } from "react";
 
 import { usePathname } from "@/i18n/navigation";
@@ -67,7 +69,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </main>
       {!isAmbientSpace ? (
         <footer className="text-muted-foreground border-t py-6 text-center text-xs">
-          © {new Date().getFullYear()} ToanNX · toannx.com
+          © {getSystemCalendarDate().getFullYear()} ToanNX · toannx.com
         </footer>
       ) : null}
     </div>

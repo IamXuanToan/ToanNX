@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { usePermission } from "@/modules/system/hooks/use-permission";
 import { useInvoiceTypes } from "../../../hooks/use-invoice-types";
 import { INVOICE_TYPE_PERMISSIONS } from "../../../permissions/invoice-type-permission";
@@ -57,7 +59,7 @@ export function useInvoiceTable() {
     canFilterOwner: ownerFilter.canFilterOwner,
     ownerOptions: ownerFilter.ownerOptions,
     yearOptions: Array.from({ length: 6 }, (_, index) => {
-      const value = String(new Date().getFullYear() - index);
+      const value = String(getSystemCalendarDate().getFullYear() - index);
       return { value, label: value };
     }),
     platformOptions: (platforms.data ?? []).map((platform) => ({

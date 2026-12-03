@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import {
   Briefcase,
   ExternalLink,
@@ -114,7 +116,7 @@ export function PageBioEditor({
     if (!newExp.company.trim() || !newExp.role.trim()) return;
     const item: BioExperience = {
       ...newExp,
-      id: "exp-" + Date.now(),
+      id: "exp-" + getSyncedNow().getTime(),
     };
     onChange({
       ...config,
@@ -175,7 +177,7 @@ export function PageBioEditor({
     const item: BioProject = {
       ...newProject,
       tags,
-      id: "proj-" + Date.now(),
+      id: "proj-" + getSyncedNow().getTime(),
     };
     onChange({
       ...config,
@@ -276,7 +278,7 @@ export function PageBioEditor({
   const handleAddLink = () => {
     if (!newLink.title.trim() || !newLink.url.trim()) return;
     const item = {
-      id: "link-" + Date.now(),
+      id: "link-" + getSyncedNow().getTime(),
       title: newLink.title.trim(),
       url: newLink.url.trim(),
       description: newLink.description.trim() || undefined,
