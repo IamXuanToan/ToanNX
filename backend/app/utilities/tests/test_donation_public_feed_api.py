@@ -86,6 +86,29 @@ class TestDonationPublicFeedApi(BaseApiTestCase):
         self.assert_error(client.get(_feed_url(uuid.uuid4()), {"limit": "abc"}), 400, "VALIDATION_ERROR")
         self.assert_error(client.get(_feed_url(uuid.uuid4()), {"page": "xyz"}), 400, "VALIDATION_ERROR")
 
+    @pytest.mark.parametrize("page_number", ["10001", str(2**63), "9" * 4301])
+    def test_oversized_page_rejected_before_database_offset(self, client: Any, page_number: str) -> None:
+        """Số trang do khách nhập không được làm tràn OFFSET bigint của PostgreSQL."""
+        page = Page.objects.create(
+            owner=UserFactory(),
+            path=get_seeded_path("p"),
+            title="Donate offset boundary",
+            slug="donate-offset-boundary",
+            page_type=Page.PageType.DONATION,
+            status=Page.Status.PUBLISHED,
+        )
+        response = client.get(_feed_url(page.pk), {"page": page_number, "limit": "100"})
+        self.assert_error(response, 400, "VALIDATION_ERROR")
+
+    def test_last_allowed_page_returns_empty_feed(self, client: Any) -> None:
+        """Trang hợp lệ ở biên trên vẫn trả dữ liệu rỗng, không bị coi là lỗi đầu vào."""
+        assert self.assert_success(client.get(_feed_url(uuid.uuid4()), {"page": "10000"})) == []
+
+    @pytest.mark.parametrize("query", [{"page": "", "limit": ""}, {"page": "-1", "limit": "1000"}])
+    def test_legacy_pagination_defaults_remain_supported(self, client: Any, query: dict[str, str]) -> None:
+        """Query rỗng hoặc giá trị từng được chuẩn hóa vẫn không làm hỏng client cũ."""
+        assert self.assert_success(client.get(_feed_url(uuid.uuid4()), query)) == []
+
     def test_feed_cache_hit_0_db_and_invalidation_on_webhook_moderation_delete_and_page_update(
         self,
         client: Any,

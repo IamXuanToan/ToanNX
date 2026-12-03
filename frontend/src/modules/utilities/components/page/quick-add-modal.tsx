@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { cn } from "cn";
 
 import { WorkspaceOptionSelect } from "@/modules/workspace/components/workspace-option/workspace-option-select";
@@ -42,7 +41,15 @@ import { CURRENCY_CODES, CURRENCY_SYMBOLS } from "@/shares/constants/currency";
 import { toSafeImageSrc } from "@/shares/lib/safe-url";
 
 import { DEFAULT_AFFILIATE_PLATFORMS } from "../../constants/affiliate-platforms";
-import { AFFILIATE_BUTTON_LABEL_MAX_LENGTH } from "../../constants/page-constants";
+import {
+  AFFILIATE_BADGE_COLOR_PRESETS,
+  DEFAULT_AFFILIATE_BADGE_COLORS,
+} from "../../constants/affiliate-badge-colors";
+import {
+  AFFILIATE_BUTTON_LABEL_MAX_LENGTH,
+  QUICK_ADD_MODE,
+  type QuickAddMode,
+} from "../../constants/page-constants";
 import {
   DEFAULT_PRODUCT_BADGE_EFFECT,
   PRODUCT_BADGE_EFFECTS,
@@ -57,21 +64,20 @@ import type {
 } from "../../types/page.types";
 import { useQuickAddModal } from "./hooks/use-quick-add-modal";
 
-const BADGE_COLOR_PRESETS = [
-  { key: "red", bg: "#DC2626", text: "#FFFFFF" },
-  { key: "orange", bg: "#F97316", text: "#0F172A" },
-  { key: "green", bg: "#10B981", text: "#0F172A" },
-  { key: "blue", bg: "#2563EB", text: "#FFFFFF" },
-  { key: "purple", bg: "#7C3AED", text: "#FFFFFF" },
-  { key: "black", bg: "#18181B", text: "#FFFFFF" },
-  { key: "light", bg: "#F1F5F9", text: "#0F172A" },
-] as const;
-
 /**
  * Modal thêm mới và chỉnh sửa sản phẩm Affiliate to rộng, hỗ trợ lấy thông tin tự động từ URL,
  * tùy chọn tải ảnh lên từ thư viện hoặc dán link ảnh trực tiếp, và điền đầy đủ giá, danh mục, nhãn.
  *
  * @param props - Trạng thái mở, danh mục hiện có, item đang sửa, callback thêm/lưu và đóng.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.categories - Các danh mục dùng để nhóm hoặc chọn phần tử.
+ * @param props.platforms - Các nền tảng cần biểu diễn hoặc dùng làm lựa chọn. Mặc định `DEFAULT_AFFILIATE_PLATFORMS`.
+ * @param props.editingItem - Phần tử đang được chỉnh sửa.
+ * @param props.initialMode - Chế độ ban đầu khi mở hộp thoại biên tập AI.
+ * @param props.onAdd - Callback cho tương tác `onAdd`, do component cha cung cấp.
+ * @param props.onSave - Callback lưu dữ liệu hiện tại.
+ * @param props.defaultBadgeEffect - Hiệu ứng nhãn dùng khi phần tử chưa cấu hình riêng. Mặc định `DEFAULT_PRODUCT_BADGE_EFFECT`.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
  * @returns Dialog modal quản lý sản phẩm.
  */
 export function QuickAddModal({
@@ -79,7 +85,7 @@ export function QuickAddModal({
   categories,
   platforms = DEFAULT_AFFILIATE_PLATFORMS,
   editingItem,
-  initialMode = "manual",
+  initialMode,
   onAdd,
   onSave,
   defaultBadgeEffect = DEFAULT_PRODUCT_BADGE_EFFECT,
@@ -89,7 +95,7 @@ export function QuickAddModal({
   categories: AffiliateCategory[];
   platforms?: AffiliatePlatformConfig[];
   editingItem?: AffiliateItem | null;
-  initialMode?: "quick" | "manual";
+  initialMode?: QuickAddMode;
   onAdd?: (item: AffiliateItem) => void;
   onSave?: (item: AffiliateItem) => void;
   defaultBadgeEffect?: ProductBadgeEffect;
@@ -97,17 +103,9 @@ export function QuickAddModal({
 }) {
   const t = useTranslations("utilities.customPages.quickAdd");
   const effectT = useTranslations("utilities.customPages.badgeEffects");
-  const [currentMode, setCurrentMode] = useState<"quick" | "manual">(initialMode);
-  const [prevOpen, setPrevOpen] = useState(open);
-
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open) {
-      setCurrentMode(initialMode);
-    }
-  }
-
   const {
+    currentMode,
+    setCurrentMode,
     itemKind,
     setItemKind,
     url,
@@ -155,7 +153,7 @@ export function QuickAddModal({
     handleFetch,
     handleConfirm,
     isEditing,
-  } = useQuickAddModal({ onAdd, onSave, onClose, editingItem, platforms });
+  } = useQuickAddModal({ onAdd, onSave, onClose, editingItem, platforms, open, initialMode });
 
   const platformOptions = [
     ...platforms
@@ -173,7 +171,7 @@ export function QuickAddModal({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent className="flex max-h-[90svh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl md:max-w-3xl">
+      <DialogContent className="flex h-[90svh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl md:max-w-3xl">
         <DialogHeader className="shrink-0 border-b p-4 pr-12">
           <DialogTitle className="flex items-center gap-2 text-base font-semibold">
             {isEditing ? (
@@ -181,7 +179,7 @@ export function QuickAddModal({
                 <Pencil className="text-primary size-4.5" />
                 <span>{t("editTitle")}</span>
               </>
-            ) : currentMode === "quick" ? (
+            ) : currentMode === QUICK_ADD_MODE.QUICK ? (
               <>
                 <Sparkles className="text-primary size-4.5" />
                 <span>{t("addQuickTitle")}</span>
@@ -210,15 +208,16 @@ export function QuickAddModal({
           </div>
           {/* Bộ chuyển đổi chế độ Thêm thường vs Thêm nhanh khi thêm mới */}
           {!isEditing ? (
-            <div className="bg-muted/50 border-border flex items-center rounded-xl border p-1">
+            <div className="bg-muted/50 border-border grid grid-cols-2 items-center rounded-xl border p-1">
               <Button
                 type="button"
-                variant={currentMode === "manual" ? "secondary" : "ghost"}
+                variant={currentMode === QUICK_ADD_MODE.MANUAL ? "secondary" : "ghost"}
                 size="sm"
-                onClick={() => setCurrentMode("manual")}
+                onClick={() => setCurrentMode(QUICK_ADD_MODE.MANUAL)}
+                aria-pressed={currentMode === QUICK_ADD_MODE.MANUAL}
                 className={cn(
-                  "h-10 flex-1 gap-1.5 text-sm font-semibold",
-                  currentMode === "manual" && "shadow-xs",
+                  "h-10 min-w-0 gap-1.5 px-2 py-1 text-xs leading-4 font-semibold whitespace-normal sm:text-sm",
+                  currentMode === QUICK_ADD_MODE.MANUAL && "shadow-xs",
                 )}
               >
                 <PackagePlus className="size-3.5" />
@@ -226,12 +225,13 @@ export function QuickAddModal({
               </Button>
               <Button
                 type="button"
-                variant={currentMode === "quick" ? "secondary" : "ghost"}
+                variant={currentMode === QUICK_ADD_MODE.QUICK ? "secondary" : "ghost"}
                 size="sm"
-                onClick={() => setCurrentMode("quick")}
+                onClick={() => setCurrentMode(QUICK_ADD_MODE.QUICK)}
+                aria-pressed={currentMode === QUICK_ADD_MODE.QUICK}
                 className={cn(
-                  "h-10 flex-1 gap-1.5 text-sm font-semibold",
-                  currentMode === "quick" && "shadow-xs",
+                  "h-10 min-w-0 gap-1.5 px-2 py-1 text-xs leading-4 font-semibold whitespace-normal sm:text-sm",
+                  currentMode === QUICK_ADD_MODE.QUICK && "shadow-xs",
                 )}
               >
                 <Sparkles className="text-primary size-3.5" />
@@ -246,7 +246,9 @@ export function QuickAddModal({
               htmlFor="quick-add-url"
               className="flex items-center gap-1 text-sm font-semibold"
             >
-              <span>{currentMode === "quick" ? t("urlLabel") : t("manualUrlLabel")}</span>
+              <span>
+                {currentMode === QUICK_ADD_MODE.QUICK ? t("urlLabel") : t("manualUrlLabel")}
+              </span>
               <span aria-hidden className="text-destructive text-sm leading-none font-medium">
                 *
               </span>
@@ -255,7 +257,9 @@ export function QuickAddModal({
               <Input
                 id="quick-add-url"
                 placeholder={
-                  currentMode === "quick" ? t("urlPlaceholder") : t("manualUrlPlaceholder")
+                  currentMode === QUICK_ADD_MODE.QUICK
+                    ? t("urlPlaceholder")
+                    : t("manualUrlPlaceholder")
                 }
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
@@ -268,21 +272,21 @@ export function QuickAddModal({
                 className="h-10 shrink-0 gap-1.5 px-3 text-sm font-medium"
               >
                 {loading ? (
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" />
                 ) : (
                   <Sparkles className="size-3.5" />
                 )}
                 <span>
                   {loading
                     ? t("fetching")
-                    : currentMode === "quick"
+                    : currentMode === QUICK_ADD_MODE.QUICK
                       ? t("fetchButton")
                       : t("fetchManual")}
                 </span>
               </Button>
             </div>
             <p className="text-muted-foreground text-xs">
-              {currentMode === "quick" ? t("quickUrlHint") : t("manualUrlHint")}
+              {currentMode === QUICK_ADD_MODE.QUICK ? t("quickUrlHint") : t("manualUrlHint")}
             </p>
           </div>
 
@@ -321,14 +325,20 @@ export function QuickAddModal({
             {/* Hình ảnh sản phẩm (Hỗ trợ URL hoặc Tải từ thư viện) */}
             <div className="border-border bg-muted/20 space-y-3 rounded-xl border p-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Label className="text-sm font-semibold">{t("imageSection")}</Label>
-                <div className="border-border bg-background flex items-center rounded-lg border p-0.5">
+                <Label
+                  htmlFor={imageTab === "url" ? "quick-add-image-url" : undefined}
+                  className="text-sm font-semibold"
+                >
+                  {t("imageSection")}
+                </Label>
+                <div className="border-border bg-background grid w-full grid-cols-2 items-center rounded-lg border p-0.5 sm:flex sm:w-auto">
                   <Button
                     type="button"
                     size="sm"
                     variant={imageTab === "url" ? "secondary" : "ghost"}
                     onClick={() => setImageTab("url")}
-                    className="h-6.5 gap-1 px-2.5 text-xs"
+                    aria-pressed={imageTab === "url"}
+                    className="h-10 min-w-0 gap-1 px-2 py-1 text-xs leading-4 whitespace-normal"
                   >
                     <Link2 className="size-3" />
                     <span>{t("imageTabUrl")}</span>
@@ -338,7 +348,8 @@ export function QuickAddModal({
                     size="sm"
                     variant={imageTab === "upload" ? "secondary" : "ghost"}
                     onClick={() => setImageTab("upload")}
-                    className="h-6.5 gap-1 px-2.5 text-xs"
+                    aria-pressed={imageTab === "upload"}
+                    className="h-10 min-w-0 gap-1 px-2 py-1 text-xs leading-4 whitespace-normal"
                   >
                     <Upload className="size-3" />
                     <span>{t("imageTabUpload")}</span>
@@ -370,6 +381,7 @@ export function QuickAddModal({
                   {imageTab === "url" ? (
                     <div className="space-y-1">
                       <Input
+                        id="quick-add-image-url"
                         value={imageUrl}
                         onChange={(e) => setImageUrl(e.target.value)}
                         placeholder={t("imageUrlPlaceholder")}
@@ -595,7 +607,7 @@ export function QuickAddModal({
                               {t("paletteFor", { badge: badgeText })}
                             </span>
                             <div className="flex flex-wrap gap-1.5">
-                              {BADGE_COLOR_PRESETS.map((p) => {
+                              {AFFILIATE_BADGE_COLOR_PRESETS.map((p) => {
                                 const isSelected =
                                   badgeBgColor.toLowerCase() === p.bg.toLowerCase() &&
                                   badgeTextColor.toLowerCase() === p.text.toLowerCase();
@@ -634,7 +646,7 @@ export function QuickAddModal({
                               <Label className="text-xs font-medium">{t("badgeBgColor")}</Label>
                               <ColorInput
                                 value={badgeBgColor}
-                                defaultColor="#DC2626"
+                                defaultColor={DEFAULT_AFFILIATE_BADGE_COLORS.bg}
                                 pickerLabel={t("pickBadgeBg")}
                                 onChange={setBadgeBgColor}
                               />
@@ -643,7 +655,7 @@ export function QuickAddModal({
                               <Label className="text-xs font-medium">{t("badgeTextColor")}</Label>
                               <ColorInput
                                 value={badgeTextColor}
-                                defaultColor="#FFFFFF"
+                                defaultColor={DEFAULT_AFFILIATE_BADGE_COLORS.text}
                                 pickerLabel={t("pickBadgeText")}
                                 onChange={setBadgeTextColor}
                               />

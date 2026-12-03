@@ -2,6 +2,8 @@
 
 ## Hành vi
 
+- Mẫu email Portal khóa cả danh sách và chi tiết mở bằng ID theo `portal_only=true`: chỉ nhóm `FEEDBACK_THANKS`/`CUSTOM`, mẫu cá nhân của mình và mẫu hệ thống đang hoạt động được phép. Quyền Admin không mở rộng phạm vi Portal; mẫu ngoài phạm vi hiện trạng thái không tìm thấy. Cache chi tiết tách với Admin để không hiện lại mẫu vận hành đã mở trước đó.
+
 - Trang Donate cấu hình nội dung ngay trong dialog tạo trang và phần nội dung của trình chỉnh sửa: lời ngỏ, lời cảm ơn, tiền tố/lời nhắn chuyển khoản mặc định, chữ hướng dẫn và nhãn hiển thị. Thiếu cấu hình tiền tố dùng `donate`, xóa trống thì bỏ tiền tố. QR và nút sao chép dùng cùng nội dung không dấu tối đa 30 ký tự; webhook tách đúng tiền tố của trang. Các trang cũ giữ mặc định, không sửa dữ liệu hàng loạt.
 
 - Nhắc việc chọn Dương/Âm. Âm lịch không có nút tháng nhuận: lặp hàng tháng chỉ nhập ngày (ngày 15 là rằm), hàng năm nhập ngày/tháng, không lặp nhập đủ ngày/tháng/năm. Kỳ đầu tìm từ ngày tham chiếu và hiển thị ngày dương UTC+7; chuyển đổi bằng thư viện `lunar-vn` chạy offline. Lặp đi qua cả tháng thường/nhuận cùng số; ngày 30 thiếu thì mặc định ngày cuối tháng, giữ ngày 30 gốc. Ô giờ nhắc rộng gọn 10rem, cao 40px, có nhãn truy cập được.
@@ -104,3 +106,27 @@ Chia sẻ trong xem trước dùng URL trang đã lưu; trang mới chưa có UR
 - Dòng nền tảng trong thông tin sản phẩm là nơi duy nhất hiển thị logo trên card công khai. Nút truy cập cao 40px lấy màu của nền tảng, không logo và giữ mũi tên chéo. `AFFILIATE_PLATFORM_BRANDS` cung cấp màu/logo local cho Shopee/TikTok Shop/Lazada/Tiki/Amazon; nơi bán riêng vẫn được đặt màu/icon riêng. Icon riêng lỗi chuyển sang logo sàn local. CTA dài có tooltip và nhãn truy cập đầy đủ; URL không hợp lệ khóa nút.
 - **Chữ trên nút truy cập** trong form thêm/sửa có gợi ý hiện sẵn theo nền tảng và loại nội dung (`Mua tại Shopee`, `Mua tại TikTok Shop`, `Truy cập website`, `Ghé cửa hàng`…). Đổi sàn/nhận diện URL cập nhật nhãn tự động; chữ tự nhập được giữ qua các lần đổi sàn và metadata về muộn. Bấm **Dùng gợi ý** để trở lại nhãn tự động và focus ô nhập. Nhãn lưu khớp mặc định được xem là tự động khi mở lại; nhãn riêng được giữ. `getAffiliateButtonLabel` dùng chung cho form và card, không đổi schema dữ liệu.
 - Xuất/nhập JSON giữ loại nội dung, USD/VND, giá 0, CTA và cách mở liên kết. Popup nhập và sửa nội dung có header/footer cố định, chỉ thân cuộn. Thay đổi tại các tab chỉ ghi DB sau khi bấm **Lưu** trang.
+
+Feed Donate công khai giới hạn trang tối đa 10000 (400 khi vượt); sitemap phần vượt giới hạn trả 404. Giới hạn được áp trước truy vấn PostgreSQL, không ảnh hưởng quy tắc ẩn tiền/bình luận và phạm vi trang công khai. HTML email gửi cảm ơn được lọc qua parser allowlist, gồm cả URL đã mã hóa entity và handler không có dấu nháy.
+
+Xuất CSV ở bảng Thu nhập giữ từ khóa tìm kiếm, người dùng và các bộ lọc đang chọn, bỏ phân trang để xuất toàn bộ kết quả khớp trong phạm vi quyền. Bộ lọc không hợp lệ trả lỗi. Nút xuất khóa khi đang tải; lỗi mạng hoặc dịch vụ cho phép thử lại và không tải tệp lỗi. Tệp đi qua API client để tự làm mới phiên khi cần; phạm vi cá nhân trong Portal vẫn cố định theo tài khoản đang đăng nhập. CSV gồm dòng tiêu đề và dòng tổng kể cả khi không có giao dịch khớp.
+
+Lịch tổng hợp trong Portal hiện giờ Việt Nam cho thu nhập, phân biệt đang tải/lỗi/không có sự kiện và có nút thử lại. Ngày query không tồn tại được thay bằng ngày hiện tại; loại trùng không làm mất lựa chọn cuối. Đổi trạng thái nhắc việc khóa thao tác khi chờ, báo lỗi có thể thử lại và chỉ gạch ngang nhắc việc đã hoàn thành.
+
+Tổng quan Portal lấy tổng số trang từ metadata phân trang, tổng link/click và nhóm link nhiều lượt truy cập từ API thống kê cá nhân; danh sách gần đây vẫn chỉ tải 5 dòng mỗi loại. Tổng không bị cắt ở 5 và biểu đồ không lấy nhầm top trong trang gần đây. Mỗi nhóm giữ trạng thái đang tải/lỗi/không có dữ liệu; khi lỗi số liệu hiện — và có thể thử lại. Sao chép link chỉ báo thành công sau khi clipboard xác nhận, lỗi được thông báo để thử lại. Welcome hiển thị fullname (username), nút dùng chiều cao chuẩn hệ thống và icon có nhãn truy cập.
+
+### Vòng đời hộp thêm nội dung Affiliate
+
+Hộp thêm/chỉnh sửa nội dung giữ chiều cao 90svh, header/footer đứng yên và chỉ thân cuộn. Nhóm chế độ/nguồn ảnh co trong lưới hai cột trên mobile, nút cao 40px, đọc được trạng thái chọn qua aria-pressed; ô URL ảnh có nhãn liên kết. Hủy hoặc đóng hộp rồi mở lại tạo nháp mới, reset chế độ/nguồn ảnh; khi sửa thì nạp lại bản ghi gốc. Metadata trả về từ lượt đã đóng không điền nháp mới, kể cả nhập lại cùng URL; giá 0 hợp lệ vẫn được điền/lưu.
+
+Các shortcut danh mục dùng callback tải lại tại chỗ khi query lỗi. Snapshot chưa có FK giữ ở nhãn giữ chỗ, kể cả khi trùng tên/mã một mục DB; chọn hoặc tạo thành công mới gắn UUID vào form. Chủ đề nhắc việc chặn submit/xóa trùng ngay trong lượt sự kiện, không chỉ đợi state pending của render sau.
+
+Metadata ReminderTopic ghi rõ nguồn tạo thay vì phạm vi cá nhân. Migration `0023_reminder_topic_shared_metadata` chỉ cập nhật state help_text, SQL no-op. Phân giải tên chủ đề cho Trợ lý ưu tiên tên khớp chính xác trước khớp một phần; giữ danh mục dùng chung, một query, tên rỗng không truy vấn.
+
+Shortcut Đường dẫn nhận trạng thái query và callback tải lại từ cả form Trang và popup tạo Trang. Lỗi tải không bị hiển thị thành danh mục rỗng; retry giữ lựa chọn/nháp. Submit form con luôn preventDefault và stopPropagation trước khi khóa tác vụ, kể cả lần gửi trùng bị bỏ qua.
+
+Popup tạo Trang dùng hook riêng và cấu hình loại trang trong constants. Chỉ tự chọn Đường dẫn đang bật; lần tạo trùng bị bỏ qua ngay trước validate/lưu, lỗi giữ nháp và lựa chọn cho lần thử lại.
+
+Form hóa đơn Portal giữ nguyên nháp và tiền Decimal khi thêm loại chứng từ làm query tải lại. Tệp đã gắn luôn là chứng từ riêng tư với URL kiểm quyền; đổi hóa đơn thay metadata tệp theo UUID mới. Lỗi ngày/loại chứng từ hiện tại ô nhập và cho sửa/lưu lại; snapshot quy đổi vượt precision bị từ chối trước ghi DB. Xem chi tiết tại [module Tài chính](../modules/finance/README.md).
+
+Trang ủng hộ công khai chỉ dùng người nhận được cấu hình. Danh sách QR hoặc mức tiền rỗng được giữ nguyên; chưa có phương thức thì hiển thị trạng thái trống, không dựng mã nhận tiền mẫu. Editor và renderer dùng cùng chuyển đổi tài khoản legacy.

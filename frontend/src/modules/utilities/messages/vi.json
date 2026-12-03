@@ -1133,6 +1133,7 @@
       "copyNote": "Sao chép nội dung chuyển khoản",
       "copyNoteSuccess": "Đã sao chép nội dung chuyển khoản!",
       "accountFallback": "Tài khoản",
+      "noPaymentMethods": "Chưa có phương thức nhận tiền được cấu hình.",
       "customType": "Tùy chỉnh",
       "qrAlt": "Mã QR",
       "notePrefix": "Lời nhắn:",
@@ -1568,6 +1569,14 @@
       "defaultResolutionNote": "Chúng tôi đã kiểm tra và cập nhật lại nội dung chính xác.",
       "sendAction": "Gửi cảm ơn",
       "sentToast": "Đã gửi email cảm ơn tới người góp ý!"
+    }
+  },
+  "notificationEvents": {
+    "feedback": {
+      "received": {
+        "name": "Có góp ý / báo lỗi mới",
+        "description": "Khách vãng lai vừa gửi góp ý hoặc báo lỗi trên Custom Page / ShortLink của bạn."
+      }
     }
   }
 }

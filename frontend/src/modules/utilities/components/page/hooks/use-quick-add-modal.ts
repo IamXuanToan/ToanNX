@@ -8,12 +8,16 @@ import type { UploadedFile } from "@/shares/components/common/image-upload.types
 import { toSafeHttpUrl, toSafeImageSrc } from "@/shares/lib/safe-url";
 import { CURRENCY_CODES, DEFAULT_CURRENCY, type MoneyCurrency } from "@/shares/constants/currency";
 
+import { DEFAULT_AFFILIATE_BADGE_COLORS } from "../../../constants/affiliate-badge-colors";
+import { QUICK_ADD_MODE, type QuickAddMode } from "../../../constants/page-constants";
 import {
   DEFAULT_AFFILIATE_PLATFORMS,
   getAffiliatePlatformPattern,
   matchAffiliatePlatformByUrl,
 } from "../../../constants/affiliate-platforms";
 import { useFetchPageMetadata } from "../../../hooks/use-fetch-page-metadata";
+import { getAffiliateItemKind, type AffiliateItemKind } from "../../../lib/affiliate-item-display";
+import { getAffiliateButtonLabel } from "../../../lib/affiliate-button-label";
 import type {
   AffiliateItem,
   AffiliatePlatformConfig,
@@ -23,6 +27,7 @@ import type {
 
 /**
  * Làm sạch chuỗi URL đầu vào, loại bỏ ký tự thừa do gõ phím tiếng Việt ở đầu (như 'đhttps://...').
+ *
  * @param raw - Chuỗi URL người dùng vừa nhập, có thể kèm khoảng trắng hoặc ký tự thừa.
  * @returns URL đã bỏ khoảng trắng và phần ký tự đứng trước tiền tố HTTP nếu có.
  */
@@ -37,6 +42,7 @@ export function cleanIncomingUrl(raw: string): string {
 
 /**
  * Trích xuất tiêu đề gợi ý từ URL slug (Shopee, Lazada, Tiki) nếu website không trả OpenGraph.
+ *
  * @param rawUrl - URL dùng để suy ra tiêu đề từ phần slug khi metadata không có tiêu đề.
  * @returns Tiêu đề suy ra từ slug hoặc chuỗi rỗng khi URL không phân tích được.
  */
@@ -66,17 +72,17 @@ function extractSlugTitle(rawUrl: string): string {
   }
 }
 
-import { getAffiliateItemKind, type AffiliateItemKind } from "../../../lib/affiliate-item-display";
-import { getAffiliateButtonLabel } from "../../../lib/affiliate-button-label";
-
 /**
  * Hook xử lý nhập URL, gọi API trích xuất metadata và chuyển đổi/chỉnh sửa sản phẩm Affiliate.
  *
- * @param onAdd - Callback khi xác nhận thêm sản phẩm mới.
- * @param onSave - Callback khi lưu chỉnh sửa sản phẩm đã có.
- * @param onClose - Callback đóng modal.
- * @param editingItem - Dữ liệu sản phẩm đang chỉnh sửa (hoặc null nếu thêm mới).
- * @param platforms - Danh sách nơi bán của trang; mặc định dùng danh sách nền tảng có sẵn.
+ * @param options - Cấu hình callback, sản phẩm đang sửa và trạng thái mở của modal thêm nhanh.
+ * @param options.onAdd - - Callback khi xác nhận thêm sản phẩm mới.
+ * @param options.onSave - - Callback khi lưu chỉnh sửa sản phẩm đã có.
+ * @param options.onClose - - Callback đóng modal.
+ * @param options.editingItem - - Dữ liệu sản phẩm đang chỉnh sửa (hoặc null nếu thêm mới).
+ * @param options.platforms - - Danh sách nơi bán của trang; mặc định dùng danh sách nền tảng có sẵn.
+ * @param options.open - - Dialog đang mở; mặc định true cho caller chỉ dùng hook, mở lại khởi tạo nháp mới.
+ * @param options.initialMode - - Chế độ cho mỗi lần mở; mặc định tự nhập theo QUICK_ADD_MODE.MANUAL.
  * @returns Trạng thái loading, các trường biểu mẫu và các handler xử lý.
  */
 export function useQuickAddModal({
@@ -85,14 +91,20 @@ export function useQuickAddModal({
   onClose,
   editingItem,
   platforms = DEFAULT_AFFILIATE_PLATFORMS,
+  open = true,
+  initialMode = QUICK_ADD_MODE.MANUAL,
 }: {
   onAdd?: (item: AffiliateItem) => void;
   onSave?: (item: AffiliateItem) => void;
   onClose: () => void;
   editingItem?: AffiliateItem | null;
   platforms?: AffiliatePlatformConfig[];
+  open?: boolean;
+  initialMode?: QuickAddMode;
 }) {
   const t = useTranslations("utilities.customPages.quickAdd");
+  const [currentMode, setCurrentMode] = useState<QuickAddMode>(initialMode);
+  const [prevOpen, setPrevOpen] = useState(open);
 
   const [itemKind, setItemKind] = useState<AffiliateItemKind>("product");
   const [url, setUrl] = useState("");
@@ -110,8 +122,8 @@ export function useQuickAddModal({
   const [originalPrice, setOriginalPrice] = useState("");
   const [showPrice, setShowPrice] = useState(true);
   const [badgeText, setBadgeText] = useState("");
-  const [badgeBgColor, setBadgeBgColor] = useState("#DC2626");
-  const [badgeTextColor, setBadgeTextColor] = useState("#FFFFFF");
+  const [badgeBgColor, setBadgeBgColor] = useState<string>(DEFAULT_AFFILIATE_BADGE_COLORS.bg);
+  const [badgeTextColor, setBadgeTextColor] = useState<string>(DEFAULT_AFFILIATE_BADGE_COLORS.text);
   const [badgeEffect, setBadgeEffect] = useState<ProductBadgeEffect | "inherit">("inherit");
   const [categoryId, setCategoryId] = useState("");
   const [platform, setPlatform] = useState<AffiliateItem["platform"]>("custom");
@@ -134,11 +146,18 @@ export function useQuickAddModal({
     return () => {
       requestSequence.current += 1;
     };
-  }, [currentItem]);
-  // Điền dữ liệu khi ở chế độ chỉnh sửa sản phẩm (đồng bộ state trong render theo chuẩn React)
-  if (currentItem !== prevEditingItem) {
+  }, [currentItem, open]);
+  const opening = open && !prevOpen;
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setCurrentMode(initialMode);
+  }
+  // Khởi tạo nháp theo bản ghi mỗi lần mở (đồng bộ state trong render theo chuẩn React).
+  // Dialog giữ hook khi đóng: mỗi lần mở lại phải bỏ nháp cũ, kể cả hai lần thêm mới đều có item=null.
+  if (currentItem !== prevEditingItem || opening) {
     setPrevEditingItem(currentItem);
     setLoading(false);
+    setImageTab("url");
     if (currentItem) {
       setItemKind(getAffiliateItemKind(currentItem));
       setUrl(currentItem.destinationUrl || "");
@@ -170,8 +189,8 @@ export function useQuickAddModal({
           currentItem.priceConfig?.amount != null,
       );
       setBadgeText(currentItem.badge?.text || "");
-      setBadgeBgColor(currentItem.badge?.bgColor || "#DC2626");
-      setBadgeTextColor(currentItem.badge?.textColor || "#FFFFFF");
+      setBadgeBgColor(currentItem.badge?.bgColor || DEFAULT_AFFILIATE_BADGE_COLORS.bg);
+      setBadgeTextColor(currentItem.badge?.textColor || DEFAULT_AFFILIATE_BADGE_COLORS.text);
       setBadgeEffect(currentItem.badge?.effect ?? "inherit");
       setCategoryId(currentItem.categoryId || "");
       setPlatform(currentItem.platform || "custom");
@@ -185,7 +204,7 @@ export function useQuickAddModal({
         platform: currentItem.platform,
         siteName: currentItem.platform,
         price: currentItem.priceConfig?.amount ?? null,
-        currency: currentItem.priceConfig?.currency ?? "VND",
+        currency: currentItem.priceConfig?.currency ?? DEFAULT_CURRENCY,
         canonicalUrl: currentItem.destinationUrl,
         destinationUrl: currentItem.destinationUrl,
       });
@@ -203,8 +222,8 @@ export function useQuickAddModal({
       setOriginalPrice("");
       setShowPrice(true);
       setBadgeText("");
-      setBadgeBgColor("#DC2626");
-      setBadgeTextColor("#FFFFFF");
+      setBadgeBgColor(DEFAULT_AFFILIATE_BADGE_COLORS.bg);
+      setBadgeTextColor(DEFAULT_AFFILIATE_BADGE_COLORS.text);
       setBadgeEffect("inherit");
       setCategoryId("");
       setPlatform("custom");
@@ -216,6 +235,7 @@ export function useQuickAddModal({
   // Cập nhật imageUrl khi người dùng chọn file từ thư viện
   /**
    * Đồng bộ ảnh đã chọn trong thư viện sang URL của bản nháp sản phẩm.
+   *
    * @param file - Ảnh trong thư viện đã chọn; null để bỏ ảnh khỏi bản nháp.
    */
   const handleUploadedFileChange = (file: UploadedFile | null) => {
@@ -311,7 +331,7 @@ export function useQuickAddModal({
         platform: detectedPlatform,
         siteName: "",
         price: null,
-        currency: "VND",
+        currency: DEFAULT_CURRENCY,
         canonicalUrl: url,
         destinationUrl: url,
       });
@@ -369,8 +389,8 @@ export function useQuickAddModal({
     const badgeUnchanged =
       editingItem &&
       badgeText === (editingItem.badge?.text ?? "") &&
-      badgeBgColor === (editingItem.badge?.bgColor ?? "#DC2626") &&
-      badgeTextColor === (editingItem.badge?.textColor ?? "#FFFFFF") &&
+      badgeBgColor === (editingItem.badge?.bgColor ?? DEFAULT_AFFILIATE_BADGE_COLORS.bg) &&
+      badgeTextColor === (editingItem.badge?.textColor ?? DEFAULT_AFFILIATE_BADGE_COLORS.text) &&
       badgeEffect === (editingItem.badge?.effect ?? "inherit");
 
     const defaultLabel = suggestedButtonLabel;
@@ -435,9 +455,12 @@ export function useQuickAddModal({
   };
 
   return {
+    currentMode,
+    setCurrentMode,
     itemKind,
     /**
      * Đổi loại nội dung trong nháp khi lựa chọn khác loại hiện tại.
+     *
      * @param kind - Loại nội dung mới: sản phẩm, website hoặc cửa hàng.
      */
     setItemKind: (kind: AffiliateItemKind) => {

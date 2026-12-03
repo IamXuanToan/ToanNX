@@ -12,6 +12,7 @@ import { normalizeMediaUrl } from "@/shares/lib/asset-paths";
 
 import type { DonationQrItem } from "../../types/page.types";
 
+/** Phương thức nhận tiền và callback thao tác nháp tại card. */
 export interface PageDonationQrItemCardProps {
   item: DonationQrItem;
   onEdit: () => void;
@@ -22,6 +23,14 @@ export interface PageDonationQrItemCardProps {
 
 /**
  * Thẻ hiển thị một phương thức nhận tiền / mã QR trong danh sách sắp xếp của PageDonationEditor.
+ *
+ * @param props - Dữ liệu phương thức, callback sửa/xóa/đặt mặc định và cờ khóa.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.onEdit - Callback mở chế độ sửa bản ghi đã chọn.
+ * @param props.onDelete - Callback yêu cầu xóa bản ghi đã chọn.
+ * @param props.onSetDefault - Callback cho tương tác `onSetDefault`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @returns Card thông tin phương thức cùng thao tác trên nháp.
  */
 export function PageDonationQrItemCard({
   item,
@@ -31,6 +40,12 @@ export function PageDonationQrItemCard({
   disabled = false,
 }: PageDonationQrItemCardProps) {
   const t = useTranslations("utilities.customPages.pages.donationEditor");
+  /**
+   * Chọn biến thể badge.
+   *
+   * @param type - Loại phương thức.
+   * @returns Màu ngữ nghĩa của badge.
+   */
   const getBadgeVariant = (type: DonationQrItem["type"]) => {
     switch (type) {
       case "BANK_TRANSFER":
@@ -42,6 +57,12 @@ export function PageDonationQrItemCard({
     }
   };
 
+  /**
+   * Dịch nhãn loại.
+   *
+   * @param type - Loại phương thức.
+   * @returns Tên loại hiển thị.
+   */
   const getTypeName = (type: DonationQrItem["type"]) => {
     switch (type) {
       case "BANK_TRANSFER":
@@ -136,8 +157,9 @@ export function PageDonationQrItemCard({
                 variant="ghost"
                 size="sm"
                 onClick={onSetDefault}
+                aria-label={t("setDefaultTooltip")}
                 disabled={disabled}
-                className="text-muted-foreground hover:text-foreground h-8 gap-1 px-2 text-[11px]"
+                className="text-muted-foreground hover:text-foreground h-10 gap-1 px-2 text-[11px]"
               >
                 <Star className="size-3" />
                 <span className="hidden sm:inline">{t("setDefaultAction")}</span>
@@ -152,7 +174,7 @@ export function PageDonationQrItemCard({
           size="sm"
           onClick={onEdit}
           disabled={disabled}
-          className="h-8 px-2.5 text-xs"
+          className="h-10 px-2.5 text-xs"
         >
           <Edit2 className="mr-1 size-3" />
           <span>{t("editAction")}</span>
@@ -165,8 +187,9 @@ export function PageDonationQrItemCard({
               variant="ghost"
               size="icon-sm"
               onClick={onDelete}
+              aria-label={t("deleteMethodTooltip")}
               disabled={disabled}
-              className="text-muted-foreground hover:text-destructive h-8 w-8"
+              className="text-muted-foreground hover:text-destructive size-10"
             >
               <Trash2 className="size-3.5" />
             </Button>

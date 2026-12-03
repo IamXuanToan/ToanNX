@@ -64,7 +64,7 @@ vi.mock("@/modules/utilities/components/page/page-button-dialog", () => ({
 vi.mock("@/modules/utilities/components/page/quick-add-modal", () => ({
   QuickAddModal: () => null,
 }));
-vi.mock("@/modules/utilities/components/page/page-path/page-path-select", () => ({
+vi.mock("@/modules/utilities/components/page-path/page-path-select", () => ({
   PagePathSelect: () => null,
 }));
 

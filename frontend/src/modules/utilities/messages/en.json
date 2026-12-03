@@ -1133,6 +1133,7 @@
       "copyNote": "Copy transfer message",
       "copyNoteSuccess": "Transfer message copied to clipboard!",
       "accountFallback": "Account",
+      "noPaymentMethods": "No payment method has been configured.",
       "customType": "Custom",
       "qrAlt": "QR Code",
       "notePrefix": "Message:",
@@ -1568,6 +1569,14 @@
       "defaultResolutionNote": "We have reviewed and updated the information.",
       "sendAction": "Send thank-you",
       "sentToast": "Thank-you email sent!"
+    }
+  },
+  "notificationEvents": {
+    "feedback": {
+      "received": {
+        "name": "New feedback or issue report",
+        "description": "A visitor submitted feedback or an issue report on your custom page or short link."
+      }
     }
   }
 }

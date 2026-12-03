@@ -76,6 +76,14 @@ import { resolveProductBadgeEffect } from "../../lib/product-badge-effect";
  * - Hỗ trợ Quick Add dán link tự bóc tách ảnh/tên/giá qua API SSRF-safe.
  *
  * @param props - Trang (khi sửa), cờ vô hiệu hóa, quyền đường dẫn giữa và hàm tải lại khi xung đột phiên bản.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.canCreatePath - Cờ quyền `canCreatePath` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdatePath - Cờ quyền `canUpdatePath` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.backHref - Đường dẫn nội bộ của thao tác Quay lại.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @param props.onCreated - Callback cho tương tác `onCreated`, do component cha cung cấp.
+ * @param props.onReload - Callback cho tương tác `onReload`, do component cha cung cấp.
  * @returns Form trang.
  */
 export function PageForm({
@@ -149,6 +157,7 @@ export function PageForm({
 
   /**
    * Áp dụng bộ màu và kiểu thẻ vào form, đánh dấu nháp đã thay đổi.
+   *
    * @param preset - Bộ màu, kiểu nút và token giao diện được chọn.
    * @param applyMode - Mặc định true để áp chế độ sáng tối của mẫu; false giữ chế độ hiện tại.
    */
@@ -195,7 +204,10 @@ export function PageForm({
             value={field.value}
             onChange={field.onChange}
             paths={state.paths.data ?? []}
-            disabled={locked || state.paths.isPending}
+            disabled={locked}
+            isLoading={state.paths.isPending}
+            loadError={state.paths.isError}
+            onRetry={() => void state.paths.refetch()}
             invalid={field["aria-invalid"]}
             canCreate={canCreatePath && !disabled}
             canUpdate={canUpdatePath && !disabled}

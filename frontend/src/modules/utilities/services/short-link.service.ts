@@ -9,6 +9,7 @@ import type {
   ShortLinkFilters,
   ShortLinkInput,
   ShortLinkStatus,
+  ShortLinkStats,
 } from "../types/short-link.types";
 
 const crud = createCrudService<
@@ -23,7 +24,23 @@ const crud = createCrudService<
 export const shortLinkService = {
   ...crud,
 
-  /** @param input - Dữ liệu form; slug trống thì BE tự sinh. @returns Link mới. */
+  /**
+   * Lấy tổng link/click và top link của chính tài khoản hiện tại.
+   *
+   * @param signal - Tín hiệu hủy chờ từ React Query.
+   * @returns Thống kê không phân trang; server luôn cố định owner kể cả tài khoản Admin.
+   */
+  async stats(signal?: AbortSignal): Promise<ShortLinkStats> {
+    return (await apiClient.get<ShortLinkStats>(UTILITIES_API_ENDPOINTS.shortLinkStats, { signal }))
+      .data;
+  },
+
+  /**
+   * Tạo link, bỏ slug rỗng để backend tự sinh.
+   *
+   * @param input - Dữ liệu form đã validate.
+   * @returns Link mới.
+   */
   create(input: ShortLinkInput): Promise<ShortLinkDetail> {
     const { slug, ...rest } = input;
     return crud.create(slug ? input : rest);
@@ -44,7 +61,13 @@ export const shortLinkService = {
     return response.data;
   },
 
-  /** @param slug - Slug công khai. @param password - Mật khẩu người xem nhập. @returns URL đích. */
+  /**
+   * Mở khóa link công khai.
+   *
+   * @param slug - Slug công khai.
+   * @param password - Mật khẩu người xem nhập.
+   * @returns URL đích sau xác thực.
+   */
   async unlock(slug: string, password: string): Promise<string> {
     const response = await apiClient.post<{ destinationUrl: string }>(
       UTILITIES_API_ENDPOINTS.shortLinkResolve(slug),
@@ -53,7 +76,13 @@ export const shortLinkService = {
     return response.data.destinationUrl;
   },
 
-  /** @param ids - Id link. @param status - Bật/tắt. @returns Số bản ghi đã đổi. */
+  /**
+   * Đổi trạng thái một nhóm link.
+   *
+   * @param ids - ID link trong phạm vi quyền.
+   * @param status - Bật/tắt.
+   * @returns Số bản ghi đã đổi.
+   */
   bulkSetStatus(ids: string[], status: ShortLinkStatus): Promise<number> {
     return crud.bulkUpdate(ids, { status });
   },

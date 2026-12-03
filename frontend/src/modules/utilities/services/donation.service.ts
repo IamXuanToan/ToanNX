@@ -1,5 +1,6 @@
 import { apiClient } from "@/shares/lib/api/api-client";
 import { createCrudService } from "@/shares/lib/api/create-crud-service";
+import { DEFAULT_PAGE_SIZE } from "@/shares/constants/pagination";
 
 import { UTILITIES_API_ENDPOINTS } from "../constants/api-endpoints";
 import type {
@@ -18,7 +19,14 @@ const crud = createCrudService<DonationTransaction, DonationListParams>(
 export const donationService = {
   ...crud,
 
-  /** Đổi trạng thái ẩn/hiện bình luận. */
+  /**
+   * Đổi trạng thái ẩn/hiện bình luận giao dịch ủng hộ.
+   *
+   * @param id - ID giao dịch trong phạm vi quyền của người gọi.
+   * @param isHidden - Có ẩn bình luận trên feed công khai hay không.
+   * @param signal - Tín hiệu hủy chờ tùy chọn.
+   * @returns Giao dịch sau cập nhật.
+   */
   async toggleHidden(
     id: string,
     isHidden: boolean,
@@ -33,7 +41,13 @@ export const donationService = {
     ).data;
   },
 
-  /** Lấy số liệu thống kê quyên góp. */
+  /**
+   * Đọc thống kê ủng hộ theo trang, khoảng ngày và owner.
+   *
+   * @param params - Bộ lọc được backend kiểm quyền; Portal truyền owner hiện tại.
+   * @param signal - Tín hiệu hủy chờ từ React Query.
+   * @returns Tổng tiền, nhóm quà tặng và chuỗi số liệu theo ngày.
+   */
   async stats(
     params?: {
       page_id?: string;
@@ -53,10 +67,18 @@ export const donationService = {
     ).data;
   },
 
-  /** Lấy danh sách lượt ủng hộ công khai cho trang (hỗ trợ phân trang cuộn). */
+  /**
+   * Đọc feed ủng hộ công khai theo trang, giữ quy tắc ẩn tiền/bình luận của server.
+   *
+   * @param pageId - ID trang ủng hộ công khai.
+   * @param limit - Số mục tối đa của trang, mặc định 20.
+   * @param page - Số trang từ 1, mặc định 1.
+   * @param signal - Tín hiệu hủy chờ từ React Query.
+   * @returns Các lượt ủng hộ được phép hiển thị công khai.
+   */
   async getPublicFeed(
     pageId: string,
-    limit: number = 20,
+    limit: number = DEFAULT_PAGE_SIZE,
     page: number = 1,
     signal?: AbortSignal,
   ): Promise<DonationPublicFeedItem[]> {
@@ -71,7 +93,13 @@ export const donationService = {
     ).data;
   },
 
-  /** Lấy danh sách Bảng Vinh danh công khai cho trang. */
+  /**
+   * Đọc bảng vinh danh ủng hộ công khai của trang.
+   *
+   * @param pageId - ID trang ủng hộ công khai.
+   * @param signal - Tín hiệu hủy chờ từ React Query.
+   * @returns Nhóm người ủng hộ do server cho phép công khai.
+   */
   async getPublicLeaderboard(
     pageId: string,
     signal?: AbortSignal,

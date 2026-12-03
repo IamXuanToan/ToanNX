@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "@/i18n/navigation";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
+import { useActionLock } from "@/shares/hooks/use-action-lock";
 
 import { UTILITIES_ROUTES } from "../../../constants/routes";
 import { useCreatePagePath } from "../../../hooks/use-create-page-path";
@@ -26,7 +27,10 @@ import type { PagePath } from "../../../types/page-path.types";
  * State form đường dẫn giữa **dùng chung cho trang riêng và dialog tạo/sửa nhanh**. Có `onSaved` (dialog) thì
  * gọi sau khi lưu; không thì tạo → sang trang chi tiết.
  *
- * @param params - Đường dẫn đang sửa, callback sau lưu.
+ * @param params - Đường dẫn đang sửa, callback sau lưu và callback trạng thái validate/lưu cho popup.
+ * @param params.path - Đường dẫn hoặc khóa truy cập tới dữ liệu cần xử lý.
+ * @param params.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param params.onPendingChange - Callback cho tương tác `onPendingChange`, do component cha cung cấp.
  * @returns Form, submit, trạng thái.
  */
 export function usePagePathForm({
@@ -43,6 +47,7 @@ export function usePagePathForm({
   const create = useCreatePagePath();
   const update = useUpdatePagePath(path?.id ?? "");
   const errorMessage = useApiErrorMessage();
+  const runAction = useActionLock();
   const schema = useMemo(() => pagePathSchema(t), [t]);
   const form = useForm<PagePathFormValues>({
     resolver: zodResolver(schema),
@@ -72,9 +77,16 @@ export function usePagePathForm({
   }, [form.formState.isSubmitting, onPendingChange]);
   return {
     form,
+    /**
+     * Khóa trọn lượt validate/lưu và chặn submit lan sang form cha.
+     *
+     * @param event - Sự kiện submit tùy chọn.
+     * @returns Promise validate, lưu và callback chọn bản ghi đã xác nhận.
+     */
     onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.preventDefault();
       event?.stopPropagation();
-      return onSubmit(event);
+      return runAction(() => onSubmit(event));
     },
     isSubmitting: form.formState.isSubmitting,
   };

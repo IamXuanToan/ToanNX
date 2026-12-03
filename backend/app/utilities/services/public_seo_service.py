@@ -8,7 +8,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from django.utils import timezone
 
 from app.core.cache.cache_service import CacheService
-from app.core.constants.defaults import SUPPORTED_LOCALES
+from app.core.constants.defaults import MAX_DEEP_PAGE_NUMBER, SUPPORTED_LOCALES
 from app.core.exceptions.not_found_error import NotFoundError
 from app.system.utils.frontend_url import get_frontend_origin
 from app.utilities.constants.public_cache import (
@@ -35,7 +35,19 @@ class PublicSeoService:
         self.cache_service = CacheService()
 
     def metadata(self, kind: str, slug: str, segment: str = "") -> dict[str, Any]:
-        """Lấy metadata an toàn; trang nháp/khóa/hết hạn đều 404 như không tồn tại."""
+        """Lấy metadata không tiết lộ trang nháp, khóa hoặc hết hạn.
+
+        Args:
+            kind: pages hoặc short-links.
+            slug: Slug công khai của tài nguyên.
+            segment: Đường dẫn giữa khi lấy metadata trang.
+
+        Returns:
+            Metadata chỉ có trường công khai và URL canonical tin cậy.
+
+        Raises:
+            NotFoundError: Tài nguyên không tồn tại hoặc không được phép công khai.
+        """
         key = self._cache_key(f"seo:{kind}:{segment.lower()}:{slug.lower()}")
         cached = self.cache_service.get_json(key) if key else None
         if isinstance(cached, dict):
@@ -81,8 +93,19 @@ class PublicSeoService:
         return data
 
     def sitemap(self, kind: str = "index", page: int = 1) -> str:
-        """Tạo XML index/phần tối đa 1000 URL, có cache và hạn hết hạn liên kết."""
-        if kind not in ("index", "static", "pages", "short-links") or page < 1:
+        """Tạo XML sitemap theo phần và loại phân trang quá sâu trước truy vấn.
+
+        Args:
+            kind: Loại index hoặc tập URL công khai cần xuất.
+            page: Trang từ 1 đến MAX_DEEP_PAGE_NUMBER.
+
+        Returns:
+            XML tối đa 1000 URL, có cache theo thời hạn công khai.
+
+        Raises:
+            NotFoundError: Loại/trang không hợp lệ hoặc không có URL phù hợp.
+        """
+        if kind not in ("index", "static", "pages", "short-links") or not 1 <= page <= MAX_DEEP_PAGE_NUMBER:
             raise NotFoundError()
         key = self._cache_key(f"sitemap:{kind}:{page}")
         cached = self.cache_service.get_json(key) if key else None
@@ -139,6 +162,13 @@ class PublicSeoService:
         return xml
 
     def _cache_key(self, suffix: str) -> str | None:
-        """Khóa có version, tự mất hiệu lực sau ghi dữ liệu qua service."""
+        """Tạo khóa có version để tự mất hiệu lực sau khi nội dung công khai thay đổi.
+
+        Args:
+            suffix: Phần phân biệt loại dữ liệu, slug và trang.
+
+        Returns:
+            Khóa Redis hoặc None khi không lấy được version.
+        """
         version = self.cache_service.namespace_version(PUBLIC_CACHE_NAMESPACE)
         return f"{PUBLIC_CACHE_NAMESPACE}:{version}:{suffix}" if version is not None else None

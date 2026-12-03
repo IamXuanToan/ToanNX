@@ -20,6 +20,12 @@ export type PageTypeValue = (typeof PAGE_TYPE)[keyof typeof PAGE_TYPE];
 /** Khớp giới hạn nhãn nút trong affiliate_config_validator của backend. */
 export const AFFILIATE_BUTTON_LABEL_MAX_LENGTH = 100;
 
+/** Chế độ mở hộp thêm nội dung Affiliate; form tự nhập là mặc định. */
+export const QUICK_ADD_MODE = { MANUAL: "manual", QUICK: "quick" } as const;
+
+/** Kiểu chế độ lấy từ cùng danh mục để component và hook không khai union riêng. */
+export type QuickAddMode = (typeof QUICK_ADD_MODE)[keyof typeof QUICK_ADD_MODE];
+
 /**
  * Danh mục các loại mẫu template hiển thị trên trang xem trước trực tiếp (Demo Studio).
  */

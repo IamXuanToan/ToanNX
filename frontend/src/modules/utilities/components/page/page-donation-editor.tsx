@@ -4,7 +4,7 @@ import { DonationContentFields } from "./donation-content-fields";
 
 import { AlertCircle, Heart, MessageSquare, Pencil, Plus, QrCode, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { cn } from "cn";
 
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
@@ -20,6 +20,7 @@ import { CURRENCY_SYMBOLS } from "@/shares/constants/currency";
 import { formatDisplayNumber, formatVndText } from "@/shares/lib/number-format";
 
 import type { DonationContentConfig, DonationQrItem } from "../../types/page.types";
+import { legacyDonationBankAccount, legacyDonationQrCodes } from "../../lib/donation-legacy";
 import { DonationAmountIcon } from "./donation-amount-icon";
 import { PageDonationAmountDialog, type SuggestedAmountItem } from "./page-donation-amount-dialog";
 import { PageDonationQrDialog } from "./page-donation-qr-dialog";
@@ -31,6 +32,9 @@ import { PageDonationQrItemCard } from "./page-donation-qr-item-card";
  * tùy biến màu sắc, logo, và các mốc số tiền ủng hộ gợi ý.
  *
  * @param props - Cấu hình Donation hiện tại, hàm cập nhật và cờ vô hiệu hóa.
+ * @param props.config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Giao diện chỉnh sửa Donation đã được nội địa hóa đa ngôn ngữ (i18n).
  */
 export function PageDonationEditor({
@@ -43,6 +47,7 @@ export function PageDonationEditor({
   disabled?: boolean;
 }) {
   const t = useTranslations("utilities.customPages.pages.donationEditor");
+  const fieldId = useId();
 
   const displayMode = config.displayMode ?? "multiple";
   const suggestedAmounts = config.suggestedAmounts ?? [
@@ -53,50 +58,9 @@ export function PageDonationEditor({
 
   // Khởi tạo danh sách mã QR (tự động migrate từ bankAccount cũ nếu cần)
   const qrCodes: DonationQrItem[] = useMemo(() => {
-    if (config.qrCodes && config.qrCodes.length > 0) {
-      return config.qrCodes;
-    }
-    const legacyBank = config.bankAccount;
-    if (legacyBank?.accountNumber) {
-      return [
-        {
-          id: "qr-default-bank",
-          type: "BANK_TRANSFER",
-          title: legacyBank.bankName || "MBBank",
-          bankName: legacyBank.bankName || "MBBank",
-          bankBin: "970422",
-          accountNumber: legacyBank.accountNumber,
-          accountHolder: legacyBank.accountHolder || "",
-          isDefault: true,
-          design: {
-            foreground: "#000000",
-            background: "#ffffff",
-            margin: 2,
-            size: 512,
-            errorCorrection: "M",
-          },
-        },
-      ];
-    }
-    return [
-      {
-        id: "qr-default-bank",
-        type: "BANK_TRANSFER",
-        title: "MBBank",
-        bankName: "MBBank",
-        bankBin: "970422",
-        accountNumber: "",
-        accountHolder: "",
-        isDefault: true,
-        design: {
-          foreground: "#000000",
-          background: "#ffffff",
-          margin: 2,
-          size: 512,
-          errorCorrection: "M",
-        },
-      },
-    ];
+    // Mảng rỗng là lựa chọn đã lưu, chỉ chuyển cấu hình cũ khi chưa có trường qrCodes.
+    if (config.qrCodes !== undefined) return Array.isArray(config.qrCodes) ? config.qrCodes : [];
+    return legacyDonationQrCodes(config.bankAccount);
   }, [config.qrCodes, config.bankAccount]);
 
   // Dialog State
@@ -120,6 +84,7 @@ export function PageDonationEditor({
 
   /**
    * Mở nháp sửa mức tiền.
+   *
    * @param index - Vị trí mức tiền trong danh sách.
    */
   const openEditAmountDialog = (index: number) => {
@@ -133,6 +98,7 @@ export function PageDonationEditor({
 
   /**
    * Thêm hoặc thay mức tiền đang sửa rồi đóng dialog.
+   *
    * @param item - Mức tiền, nhãn và biểu tượng đã kiểm tra.
    */
   const handleSaveAmount = (item: SuggestedAmountItem) => {
@@ -155,6 +121,7 @@ export function PageDonationEditor({
 
   /**
    * Đổi danh sách QR và đồng bộ tài khoản cũ để giữ tương thích.
+   *
    * @param newQrCodes - Danh sách phương thức sau thay đổi.
    */
   const updateQrCodes = (newQrCodes: DonationQrItem[]) => {
@@ -163,18 +130,13 @@ export function PageDonationEditor({
       ...config,
       qrCodes: newQrCodes,
       // Luôn đồng bộ ngược về bankAccount để tương thích ngược 100%
-      bankAccount: defaultItem
-        ? {
-            bankName: defaultItem.bankName ?? defaultItem.title,
-            accountNumber: defaultItem.accountNumber,
-            accountHolder: defaultItem.accountHolder,
-          }
-        : config.bankAccount,
+      bankAccount: legacyDonationBankAccount(defaultItem),
     });
   };
 
   /**
    * Thêm hoặc thay phương thức đang sửa.
+   *
    * @param item - Cấu hình QR đã kiểm tra trong dialog.
    */
   const handleSaveQrItem = (item: DonationQrItem) => {
@@ -193,6 +155,7 @@ export function PageDonationEditor({
 
   /**
    * Xóa phương thức khỏi nháp.
+   *
    * @param id - ID phương thức cần xóa.
    */
   const handleDeleteQrItem = (id: string) => {
@@ -205,6 +168,7 @@ export function PageDonationEditor({
 
   /**
    * Đặt duy nhất một phương thức mặc định.
+   *
    * @param id - ID phương thức được chọn.
    */
   const handleSetDefault = (id: string) => {
@@ -217,6 +181,7 @@ export function PageDonationEditor({
 
   /**
    * Bỏ mức tiền khỏi nháp.
+   *
    * @param amount - Giá trị mức tiền cần xóa.
    */
   const handleRemoveAmount = (amount: number) => {
@@ -228,6 +193,7 @@ export function PageDonationEditor({
 
   /**
    * Lưu thứ tự mức tiền sau kéo thả.
+   *
    * @param newAmounts - Danh sách theo thứ tự mới.
    */
   const handleReorderAmounts = (newAmounts: typeof suggestedAmounts) => {
@@ -239,6 +205,7 @@ export function PageDonationEditor({
 
   /**
    * Chuyển chế độ một hoặc nhiều QR, bảo đảm có QR mặc định.
+   *
    * @param val - Chế độ được chọn từ nhóm radio.
    */
   const handleDisplayModeChange = (val: string) => {
@@ -256,13 +223,7 @@ export function PageDonationEditor({
         ...config,
         displayMode: "single",
         qrCodes: updatedQrCodes,
-        bankAccount: defaultItem
-          ? {
-              bankName: defaultItem.bankName ?? defaultItem.title,
-              accountNumber: defaultItem.accountNumber,
-              accountHolder: defaultItem.accountHolder,
-            }
-          : config.bankAccount,
+        bankAccount: legacyDonationBankAccount(defaultItem),
       });
     } else {
       onChange({
@@ -294,7 +255,7 @@ export function PageDonationEditor({
                 setIsDialogOpen(true);
               }}
               disabled={disabled}
-              className="h-8 gap-1.5 px-3 text-xs"
+              className="h-10 gap-1.5 px-3 text-xs"
             >
               <Plus className="size-3.5" />
               <span>{t("addQrMethod")}</span>
@@ -377,7 +338,7 @@ export function PageDonationEditor({
                   setIsDialogOpen(true);
                 }}
                 disabled={disabled}
-                className="mt-3 h-8 gap-1.5 px-3 text-xs"
+                className="mt-3 h-10 gap-1.5 px-3 text-xs"
               >
                 <Plus className="size-3.5" />
                 <span>{t("addQrMethod")}</span>
@@ -450,7 +411,7 @@ export function PageDonationEditor({
             size="sm"
             onClick={openAddAmountDialog}
             disabled={disabled}
-            className="h-8 gap-1.5 text-xs font-medium"
+            className="h-10 gap-1.5 text-xs font-medium"
           >
             <Plus className="size-3.5" />
             <span>{t("addAmount")}</span>
@@ -466,7 +427,7 @@ export function PageDonationEditor({
                 size="sm"
                 onClick={openAddAmountDialog}
                 disabled={disabled}
-                className="text-primary hover:text-primary mt-2 h-8 gap-1 text-xs"
+                className="text-primary hover:text-primary mt-2 h-10 gap-1 text-xs"
               >
                 <Plus className="size-3.5" />
                 <span>{t("addAmount")}</span>
@@ -508,7 +469,7 @@ export function PageDonationEditor({
                           size="icon-xs"
                           onClick={() => openEditAmountDialog(index)}
                           disabled={disabled}
-                          className="text-muted-foreground hover:bg-muted hover:text-foreground size-7.5 rounded-lg transition-colors"
+                          className="text-muted-foreground hover:bg-muted hover:text-foreground size-10 rounded-lg transition-colors"
                           aria-label={t("editAmount")}
                         >
                           <Pencil className="size-3.5" />
@@ -523,7 +484,7 @@ export function PageDonationEditor({
                           size="icon-xs"
                           onClick={() => handleRemoveAmount(opt.amount)}
                           disabled={disabled}
-                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive size-7.5 rounded-lg transition-colors"
+                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive size-10 rounded-lg transition-colors"
                           aria-label={t("removeAmount")}
                         >
                           <Trash2 className="size-3.5" />
@@ -554,9 +515,12 @@ export function PageDonationEditor({
 
             {(config.allowCustomAmount ?? true) ? (
               <div className="space-y-1">
-                <Label className="text-xs font-medium">{t("minAmountLabel")}</Label>
+                <Label htmlFor={`${fieldId}-min-amount`} className="text-xs font-medium">
+                  {t("minAmountLabel")}
+                </Label>
                 <div className="relative flex max-w-xs items-center">
                   <Input
+                    id={`${fieldId}-min-amount`}
                     inputMode="numeric"
                     value={
                       config.minAmount
@@ -569,7 +533,7 @@ export function PageDonationEditor({
                     }}
                     placeholder={t("minAmountPlaceholder")}
                     disabled={disabled}
-                    className="h-8 pr-8 text-xs font-medium"
+                    className="h-10 pr-8 text-xs font-medium"
                   />
                   <span className="text-muted-foreground pointer-events-none absolute right-2.5 text-xs font-semibold">
                     {CURRENCY_SYMBOLS.VND}
@@ -581,9 +545,12 @@ export function PageDonationEditor({
 
             {/* Cấu hình thời hạn Bảng Vinh danh đếm ngược */}
             <div className="space-y-1 pt-2">
-              <Label className="text-xs font-medium">{t("leaderboardDaysLabel")}</Label>
+              <Label htmlFor={`${fieldId}-leaderboard-days`} className="text-xs font-medium">
+                {t("leaderboardDaysLabel")}
+              </Label>
               <div className="relative flex max-w-xs items-center">
                 <Input
+                  id={`${fieldId}-leaderboard-days`}
                   type="number"
                   min={1}
                   max={30}
@@ -593,7 +560,7 @@ export function PageDonationEditor({
                     onChange({ ...config, leaderboardDays: days });
                   }}
                   disabled={disabled}
-                  className="h-8 pr-12 text-xs font-medium"
+                  className="h-10 pr-12 text-xs font-medium"
                 />
                 <span className="text-muted-foreground pointer-events-none absolute right-2.5 text-xs font-semibold">
                   {t("leaderboardDaysUnit")}

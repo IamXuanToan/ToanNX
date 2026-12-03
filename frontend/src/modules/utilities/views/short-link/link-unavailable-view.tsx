@@ -6,19 +6,20 @@ import type { ReactNode } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/shares/components/ui/button";
-
-const REASONS = ["not-found", "expired", "busy"] as const;
+import { SHORT_LINK_UNAVAILABLE_REASONS } from "../../constants/short-link-unavailable";
 
 /**
  * Thông báo khi link rút gọn không chuyển hướng được (đã tắt/xóa, hết hạn, quá nhiều lượt).
  * Sử dụng 100% semantic tokens của theme (primary, card, warning, destructive), chuẩn shadcn UI.
  *
  * @param props - Lý do (`?reason=`) và lối ra (page ghép, ví dụ về trang chủ).
+ * @param props.reason - Lý do lỗi hoặc không thể tiếp tục cần hiển thị.
+ * @param props.action - Mã thao tác cần thực hiện hoặc hiển thị.
  * @returns Trang thông báo.
  */
 export function LinkUnavailableView({ reason, action }: { reason?: string; action?: ReactNode }) {
   const t = useTranslations("utilities.shortLinks.unavailable");
-  const key = REASONS.find((item) => item === reason) ?? "not-found";
+  const key = SHORT_LINK_UNAVAILABLE_REASONS.find((item) => item === reason) ?? "not-found";
 
   const isExpired = key === "expired";
   const isBusy = key === "busy";
@@ -28,7 +29,7 @@ export function LinkUnavailableView({ reason, action }: { reason?: string; actio
       {/* Vệt hào quang phát sáng phía sau dùng token semantic */}
       <div
         aria-hidden="true"
-        className={`absolute -inset-1 rounded-[36px] opacity-40 blur-xl ${
+        className={`absolute inset-0 rounded-[36px] opacity-40 blur-xl ${
           isExpired || isBusy ? "bg-warning/20" : "bg-destructive/20"
         }`}
       />

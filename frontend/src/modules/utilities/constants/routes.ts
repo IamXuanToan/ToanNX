@@ -1,4 +1,8 @@
-/** @file Đường dẫn nội bộ, bản dịch URL và segment dành riêng của module Tiện ích. */
+/**
+ * @file Đường dẫn nội bộ, bản dịch URL và segment dành riêng của module Tiện ích.
+ */
+import { NOVEL_PATHNAMES, NOVEL_ROUTES } from "@/modules/novel/constants/routes";
+
 import type { DemoTemplateTypeValue } from "./page-constants";
 
 /** Segment demo dùng chung cho route và danh sách cấm dùng làm segment trang cá nhân. */
@@ -23,6 +27,7 @@ export const UTILITIES_ROUTES = {
   shortLinkCreate: "/admin/short-links/new",
   /**
    * Tạo route chi tiết link rút gọn để bộ định tuyến xử lý tham số động.
+   *
    * @param id - UUID của link cần mở.
    * @returns Pathname nội bộ và tham số id, chưa gắn locale.
    */
@@ -36,6 +41,7 @@ export const UTILITIES_ROUTES = {
   qrCodeCreate: "/admin/qr-codes/new",
   /**
    * Tạo route chi tiết mã QR.
+   *
    * @param id - UUID của mã QR cần mở.
    * @returns Pathname nội bộ và tham số id, chưa gắn locale.
    */
@@ -44,6 +50,7 @@ export const UTILITIES_ROUTES = {
   pageCreate: "/admin/pages/new",
   /**
    * Tạo route chi tiết trang tùy chỉnh.
+   *
    * @param id - UUID của trang cần mở.
    * @returns Pathname nội bộ và tham số id, chưa gắn locale.
    */
@@ -52,6 +59,7 @@ export const UTILITIES_ROUTES = {
   pagePathCreate: "/admin/page-paths/new",
   /**
    * Tạo route chi tiết đường dẫn giữa.
+   *
    * @param id - UUID của đường dẫn giữa cần mở.
    * @returns Pathname nội bộ và tham số id, chưa gắn locale.
    */
@@ -62,6 +70,7 @@ export const UTILITIES_ROUTES = {
   pageFeedbacks: "/admin/feedbacks",
   /**
    * Tạo route chi tiết phản hồi trang.
+   *
    * @param id - UUID của phản hồi cần mở.
    * @returns Pathname nội bộ và tham số id, chưa gắn locale.
    */
@@ -77,6 +86,7 @@ export const UTILITIES_ROUTES = {
   pagePreview: PAGE_PREVIEW_PATH,
   /**
    * Tạo route xem mẫu theo loại template.
+   *
    * @param type - Loại template thuộc danh mục demo được hỗ trợ.
    * @returns Pathname động và tham số type, dùng chung gốc demo.
    */
@@ -169,6 +179,8 @@ export const RESERVED_SEGMENTS = new Set([
   "icon",
   "media",
   "static",
+  NOVEL_ROUTES.catalog.slice(1),
+  NOVEL_PATHNAMES[NOVEL_ROUTES.catalog].vi.slice(1),
   "favicon",
   "lien-ket-khong-kha-dung",
   "link-unavailable",

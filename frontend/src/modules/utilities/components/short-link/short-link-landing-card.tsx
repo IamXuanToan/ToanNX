@@ -10,6 +10,7 @@ import {
   Home,
   KeyRound,
   Loader2,
+  Link2Off,
   LockKeyhole,
   Pause,
   Play,
@@ -34,6 +35,12 @@ import { useShortLinkLanding } from "./hooks/use-short-link-landing";
 
 /**
  * Thẻ chuyển hướng liên kết cao cấp chuẩn shadcn UI và semantic tokens của Tailwind CSS (primary, canvas, card, warning, success).
+ *
+ * @param props - Slug, dữ liệu đã có và cờ xem trước không gọi API công khai.
+ * @param props.slug - Slug công khai dùng để tra cứu tài nguyên.
+ * @param props.link - Link rút gọn hoặc liên kết đang được hiển thị.
+ * @param props.preview - Dữ liệu xem trước đã được API hoặc caller dựng. Mặc định `false`.
+ * @returns Thẻ chuyển hướng hoặc trạng thái tải/không khả dụng tương ứng.
  */
 export function ShortLinkLandingCard({
   slug,
@@ -97,16 +104,18 @@ export function ShortLinkLandingCard({
           >
             {isExpired ? (
               <Clock aria-hidden="true" className="size-7" />
+            ) : state.unavailable === "not-found" ? (
+              <Link2Off aria-hidden="true" className="size-7" />
             ) : (
               <RefreshCw aria-hidden="true" className="size-7" />
             )}
           </div>
 
           <h1 className="text-foreground text-xl font-extrabold tracking-tight text-balance break-words sm:text-2xl">
-            {isExpired ? tUnavailable("expired.title") : tUnavailable("busy.title")}
+            {tUnavailable(`${state.unavailable}.title`)}
           </h1>
           <p className="text-muted-foreground mt-2 text-xs leading-relaxed break-words sm:text-sm">
-            {isExpired ? tUnavailable("expired.description") : tUnavailable("busy.description")}
+            {tUnavailable(`${state.unavailable}.description`)}
           </p>
 
           <div className="border-border/60 mt-6 flex justify-center border-t pt-4">

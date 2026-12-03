@@ -16,6 +16,61 @@ URL = "/api/v1/utilities/pages/fetch-metadata"
 class TestPageFetchMetadataApi(BaseApiTestCase):
     """Kiểm thử bảo mật, phân quyền và dữ liệu trích xuất từ URL."""
 
+    @pytest.mark.parametrize("price", ["NaN", "Infinity", "-Infinity", "-2"])
+    def test_invalid_external_price_does_not_break_response(self, user: Any, login: Any, price: str) -> None:
+        """Giá từ website không hữu hạn hoặc âm phải bỏ qua, không làm JSON renderer trả 500."""
+        grant(user, P.CREATE)
+        html = '<title>Product</title><meta name="description" content="Description">'
+        html += f'<meta property="og:price:amount" content="{price}">'
+        with patch(
+            "app.core.utils.safe_http_client.SafeHttpClient.fetch_html",
+            return_value=(html, "https://example.com/product"),
+        ):
+            response = login(user).post(URL, {"url": "https://example.com/product"}, format="json")
+        assert self.assert_success(response, 200)["price"] is None
+
+    @pytest.mark.parametrize("price", [None, {}, [], True, "NaN", "Infinity", -2])
+    def test_invalid_json_ld_price_is_ignored(self, user: Any, login: Any, price: Any) -> None:
+        """JSON-LD không đáng tin cậy không được gây TypeError hoặc trả số không hữu hạn."""
+        import json
+
+        grant(user, P.CREATE)
+        html = '<title>Product</title><meta name="description" content="Description">'
+        html += '<script type="application/ld+json">' + json.dumps({"offers": {"price": price}}) + "</script>"
+        with patch(
+            "app.core.utils.safe_http_client.SafeHttpClient.fetch_html",
+            return_value=(html, "https://example.com/product"),
+        ):
+            response = login(user).post(URL, {"url": "https://example.com/product"}, format="json")
+        assert self.assert_success(response, 200)["price"] is None
+
+    def test_free_product_zero_price_is_kept(self, user: Any, login: Any) -> None:
+        """Giá 0 hợp lệ không bị thay bằng lowPrice hoặc giá của sản phẩm khác."""
+        grant(user, P.CREATE)
+        html = '<title>Product</title><meta name="description" content="Description">'
+        html += (
+            '<script type="application/ld+json">'
+            '{"offers":{"price":0,"lowPrice":10,"priceCurrency":"USD"}}</script>'
+        )
+        with patch(
+            "app.core.utils.safe_http_client.SafeHttpClient.fetch_html",
+            return_value=(html, "https://example.com/free"),
+        ):
+            response = login(user).post(URL, {"url": "https://example.com/free"}, format="json")
+        assert self.assert_success(response, 200)["price"] == 0
+
+    def test_deep_untrusted_json_ld_does_not_crash_metadata(self, user: Any, login: Any) -> None:
+        """JSON-LD lồng sâu bị bỏ qua thay vì vượt giới hạn ngăn xếp và làm endpoint 500."""
+        grant(user, P.CREATE)
+        html = '<title>Product</title><meta name="description" content="Description">'
+        html += '<script type="application/ld+json">' + "[" * 2000 + "1" + "]" * 2000 + "</script>"
+        with patch(
+            "app.core.utils.safe_http_client.SafeHttpClient.fetch_html",
+            return_value=(html, "https://example.com/deep"),
+        ):
+            response = login(user).post(URL, {"url": "https://example.com/deep"}, format="json")
+        assert self.assert_success(response, 200)["price"] is None
+
     def test_unauthenticated_returns_401(self, client: Any) -> None:
         """Chưa đăng nhập trả về 401."""
         res = client.post(URL, {"url": "https://shopee.vn/product-1"}, format="json")
@@ -67,6 +122,21 @@ class TestPageFetchMetadataApi(BaseApiTestCase):
 
         res = api.post(URL, {"url": "http://127.0.0.1:8000/api"}, format="json")
         self.assert_error(res, 400)
+
+    def test_unicode_destination_is_checked_using_transport_hostname(self, user: Any, login: Any) -> None:
+        """Endpoint nhận URL Unicode nhưng chặn IP riêng theo hostname IDNA trước HTTP."""
+        grant(user, P.CREATE)
+        api = login(user)
+        with (
+            patch(
+                "app.core.utils.safe_http_client.socket.getaddrinfo",
+                return_value=[(2, 1, 6, "", ("127.0.0.1", 0))],
+            ) as dns,
+            patch("requests.Session.get") as network,
+        ):
+            self.assert_error(api.post(URL, {"url": "https://bücher.example/product"}, format="json"), 400)
+        assert dns.call_args.args[0] == "xn--bcher-kva.example"
+        network.assert_not_called()
 
     def test_fetch_metadata_shopee_image_ids_and_ai_enrichment(
         self, user: Any, login: Any, settings: Any

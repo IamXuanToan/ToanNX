@@ -49,7 +49,7 @@ Ngoài ra, phần thống kê Quyên góp được gộp trực tiếp vào Dash
 
 ## Trang công khai
 
-- `/s/{slug}`: chuyển hướng link rút gọn (link khóa thì hỏi mật khẩu, hết hạn thì trang báo không còn).
+- `/s/{slug}`: chuyển hướng link rút gọn; link khóa hỏi mật khẩu. API 404 hiển thị không tìm thấy, 410 hiển thị hết hạn, 429 hiển thị quá nhiều yêu cầu; mỗi lý do có tiêu đề, mô tả và biểu tượng tương ứng.
   URL rút gọn hiển thị trong quản trị được dựng theo origin của Frontend (`get_frontend_origin(request)` / `https://www.toannx.com/s/...`) thay vì domain Backend.
   - **Thống kê lượt người vào và an toàn đồng thời (concurrency):**
     + Khi 2 người (hoặc nhiều người) cùng truy cập tại cùng một thời điểm: ghi nhận bằng `F("clicks_count") + 1`
@@ -74,6 +74,7 @@ Ngoài ra, phần thống kê Quyên góp được gộp trực tiếp vào Dash
     + Thống kê Dashboard quyên góp (`GET /api/v1/utilities/donations/stats`): tổng tiền, lượt ủng hộ, kiểm duyệt, bình luận ẩn, cơ cấu quà tặng `by_gift` và biến động theo ngày `daily_trend` phục vụ biểu đồ trực quan phía client/portal.
   - Ảnh động từ R2/CDN ngoài trong trang và bảng QR (`qr-code-table`, `qr-code-picker`, `DestinationFavicon`) dùng `<Image unoptimized />` để không tiêu tốn hạn mức Next.js Image Optimization.
 - `POST /api/v1/utilities/pages/fetch-metadata`: trích xuất metadata sản phẩm/liên kết từ URL (OpenGraph, Twitter Card, JSON-LD, platform detector) phục vụ chức năng Quick Add trong quản trị. Được bảo vệ bởi bộ lọc an toàn 7 lớp chống SSRF (`SafeHttpClient` từ `app/core/utils/safe_http_client.py`) và cache Redis 7 ngày.
+  URL/cổng và `Location` sai cú pháp hoặc lỗi mạng khi đọc stream được chuẩn hóa thành lỗi dữ liệu trường `url`, không để ngoại lệ parser/transport gây 500; response nguồn luôn được đóng.
 - Cache Redis (`constants/public_cache.py`, namespace `utilities:public`): link công khai và trang **đã xuất bản**
   được cache 10 phút (slug không tồn tại: 60 giây), nên lượt khách lặp lại không chạm Neon. `ShortLinkService`,
   `PageService`, `PagePathService`, `QrCodeService` khai `public_cache_namespace`: mọi ghi tăng version sau commit
@@ -136,3 +137,27 @@ Nền tảng vẫn là JSON riêng của Page, không phải danh mục Workspac
 `AffiliateProductLabel` và `PRODUCT_BADGE_EFFECT_CLASSES` dùng sáu hiệu ứng enum `PageBadgeEffect`: `none`, `pulse`, `wiggle`, `color_cycle`, `blink`, `shine`. Nhãn mặc định `pulse`, chọn chung qua `style_config.badge_effect`, ghi đè riêng qua `items[].badge.effect`. Nền tảng mặc định `shine`, chọn riêng qua `style_config.platform_badge_effect`; JSON nhập/xuất giữ giá trị. Validator kiểm enum và boolean `show_original_price`; không nhận CSS tùy ý. Chuyển đổi tương thích `highlightEffect` cũ; chỉ nhãn/nền tảng chuyển động (ba chu kỳ dưới 5 giây), tôn trọng giảm chuyển động. Form thêm/sửa thu gọn tùy chỉnh màu nhãn.
 
 `AffiliatePlatformBadge` dùng bảng nhận diện `constants/affiliate-platform-brands.ts` và bộ phân giải `lib/affiliate-platform-appearance.ts`: Shopee, TikTok Shop, Lazada, Tiki, Amazon có logo local ở `public/platforms/`. Card dùng dòng nền tảng `caption`; màn biên tập vẫn dùng badge nền pha màu 5%. Màu/icon riêng được ưu tiên, mã sàn hoặc hostname chính xác bổ sung nhận diện khi thiếu. Icon riêng lỗi dự phòng về logo local. `AffiliateProductAction` lấy màu nền tảng, không logo, giữ mũi tên chéo; giữ nhãn/URL/tab, cao 40px, tooltip cho nhãn dài, URL sai bị khóa. `getAffiliateButtonLabel` dùng chung cho card và `useQuickAddModal`: form hiện gợi ý theo sàn/loại nội dung, không ghi đè chữ tự nhập; **Dùng gợi ý** bật lại tự động. Nhãn lưu khớp mặc định được nhận lại là nhãn tự động khi sửa. Các lựa chọn mới dùng JSON config hiện có, không đổi schema OpenAPI.
+
+### Giới hạn phân trang công khai
+
+Feed Donate chặn `page > 10000` bằng 400 `VALIDATION_ERROR` trước truy vấn; limit vẫn giới hạn 100. Sitemap phần có trang vượt 10000 trả 404. Hai luồng dùng `MAX_DEEP_PAGE_NUMBER` để tránh truy vấn OFFSET quá sâu hoặc vượt bigint PostgreSQL.
+
+### Dữ liệu mẫu local
+
+Các lệnh `seed_short_links`, `seed_pages`, `seed_donations` chỉ chạy khi DEBUG=True. Service dùng transaction cho cả lượt seed, tra user qua UserService và ghi qua repository có audit. Chạy lại giữ ID bản ghi; URL trang hoặc SePay ID mẫu trùng của người khác trả lỗi và hoàn tác, không chuyển owner. Seed không gọi API SePay thật.
+
+### Thống kê link cá nhân trong Portal
+
+`GET /utilities/short-links/stats` yêu cầu `utilities.short_link.read`, trả một object trong envelope gồm `total`, `total_clicks`, `top_links`. Phạm vi luôn cố định vào chính người gọi, kể cả superuser/`manage_all`; query owner không mở phạm vi. Chỉ tính link chưa xóa, gồm mọi trạng thái; top tối đa 5 dòng theo click giảm dần, rồi thời điểm tạo/ID để ổn định thứ tự. Repository dùng hai truy vấn: COUNT/SUM và top có nạp owner, không tải tất cả link. Response `private, no-store`, không dùng Redis cache cho số liệu cá nhân.
+
+Bộ đếm truy cập dùng `CacheService.set_if_absent` (Redis SET NX) để hai request cùng fingerprint không cùng vượt cửa chống double click 3 giây hoặc cùng ghi visitor trong cửa sổ 24 giờ. Mỗi lượt mới thường dùng hai thao tác NX, thay cho hai cặp đọc/ghi riêng rẽ. Redis tắt/lỗi vẫn tiếp tục cập nhật F() trong PostgreSQL; đếm visitor khi thiếu cache chỉ là ước lượng, không phải căn cứ xác thực hay thanh toán.
+
+### Metadata nguồn ngoài
+
+`POST /utilities/pages/fetch-metadata` dùng validate_request cho URL/danh sách nơi bán; HTTP client chuẩn hóa hostname IDNA bằng cùng cơ chế requests trước DNS và ghim IP, kiểm lại từng redirect. Giá từ meta, JSON-LD và cache cũ chỉ nhận số hữu hạn không âm, giữ giá 0; boolean, giá âm/NaN/Infinity và script JSON-LD lồng quá sâu bị bỏ qua thay vì làm lỗi response. Không gọi website/AI thật trong test.
+
+Cấu hình Donation phân biệt danh sách chưa có với danh sách đã lưu rỗng: qrCodes/suggestedAmounts rỗng không khôi phục dữ liệu cũ/mặc định. Xóa phương thức cuối gỡ bankAccount tương thích; QR mới không mượn số tài khoản của legacy. Trang công khai không dựng người nhận mẫu. Legacy chỉ tạo QR khi nhận diện đúng ngân hàng; tên chưa nhận diện giữ thông tin đã nhập và không đoán BIN MBBank.
+
+Dialog phương thức QR giữ thiết kế/logo khi chỉ sửa thông tin. Preview/lưu dùng cùng kiểm định dạng tài khoản; dữ liệu trống/sai không được đổi thành tài khoản mẫu. URL webhook dựng từ API backend cấu hình, path token được mã hóa qua constants/api-endpoints.ts, không lấy origin FE.
+
+Dialog QR có Form riêng: Enter gửi nháp, submit chặn lan sang form Page và bỏ lượt gửi trùng. Control dùng 40px, nhãn nhập gắn ID; card có tên truy cập cho thao tác xóa/đặt mặc định. Kiểm browser dùng Page QA với response chỉ thay ở client, không ghi Page hoặc bật webhook.

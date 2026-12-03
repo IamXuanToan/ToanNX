@@ -20,6 +20,8 @@ import { toSafeImageSrc } from "@/shares/lib/safe-url";
 
 import { useResolvedPageTheme } from "../../hooks/use-resolved-page-theme";
 import { parsePresetAmount } from "../../lib/parse-preset-amount";
+import { legacyDonationQrCodes } from "../../lib/donation-legacy";
+import { DONATION_QR_DEFAULT_DESIGN } from "../../constants/donation-qr";
 import type { DonationQrItem, PublicPage } from "../../types/page.types";
 import { DEFAULT_DONATION_PREFIX, DONATION_TEXT_KEYS } from "../../constants/donation-content";
 import { useDonationPageRenderer } from "./hooks/use-donation-page-renderer";
@@ -33,10 +35,12 @@ import { PresetAmountIcon } from "./preset-amount-icon";
  * hỗ trợ tùy chọn một mã hoặc nhiều mã phương thức, giao diện Fintech sang trọng và tối ưu UX.
  *
  * @param props - Dữ liệu trang công khai.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
  * @returns Giao diện trang Donation.
  */
 export function DonationPageRenderer({ page }: { page: PublicPage }) {
   const noteInputId = useId();
+  const amountInputId = useId();
   const t = useTranslations("utilities.customPages.donation");
   const locale = useLocale();
   const numberLocale = getNumberLocale(locale);
@@ -58,21 +62,14 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
       (creatorConfig.cover_url as string),
   );
 
-  const fallbackBank = useMemo(() => {
-    const rawBank = (config?.bankAccount ?? config?.bank_account ?? {}) as Record<string, unknown>;
-    return {
-      bankName: String(rawBank.bankName ?? rawBank.bank_name ?? "MBBank"),
-      accountNumber: String(rawBank.accountNumber ?? rawBank.account_number ?? "9999999999"),
-      accountHolder: String(rawBank.accountHolder ?? rawBank.account_holder ?? "NGUYEN XUAN TOAN"),
-    };
-  }, [config]);
+  const legacyBank = config?.bankAccount ?? config?.bank_account;
 
   const displayMode = (config?.displayMode as string) ?? "multiple";
   const rawQrCodes = (config?.qrCodes ?? config?.qr_codes) as unknown[];
 
   // Chuẩn hóa danh sách mã QR
   const qrCodes: DonationQrItem[] = useMemo(() => {
-    if (Array.isArray(rawQrCodes) && rawQrCodes.length > 0) {
+    if (Array.isArray(rawQrCodes)) {
       return rawQrCodes.map((item, idx) => {
         const q = (item ?? {}) as Record<string, unknown>;
         const rawDesign = (q.design ?? {}) as Record<string, unknown>;
@@ -87,11 +84,13 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
           note: q.note ? String(q.note) : undefined,
           isDefault: Boolean(q.isDefault ?? q.is_default),
           design: {
-            foreground: String(rawDesign.foreground ?? "#000000"),
-            background: String(rawDesign.background ?? "#ffffff"),
-            margin: Number(rawDesign.margin ?? 2),
-            size: Number(rawDesign.size ?? 512),
-            errorCorrection: (rawDesign.errorCorrection as "L" | "M" | "Q" | "H") ?? "M",
+            foreground: String(rawDesign.foreground ?? DONATION_QR_DEFAULT_DESIGN.foreground),
+            background: String(rawDesign.background ?? DONATION_QR_DEFAULT_DESIGN.background),
+            margin: Number(rawDesign.margin ?? DONATION_QR_DEFAULT_DESIGN.margin),
+            size: Number(rawDesign.size ?? DONATION_QR_DEFAULT_DESIGN.size),
+            errorCorrection:
+              (rawDesign.errorCorrection as "L" | "M" | "Q" | "H") ??
+              DONATION_QR_DEFAULT_DESIGN.errorCorrection,
           },
           logoId: q.logoId ? String(q.logoId) : null,
           logoUrl: q.logoUrl ? String(q.logoUrl) : undefined,
@@ -114,24 +113,13 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
       });
     }
 
-    // Fallback sang cấu hình mặc định
-    return [
-      {
-        id: "qr-default-legacy",
-        type: "BANK_TRANSFER",
-        title: fallbackBank.bankName,
-        bankName: fallbackBank.bankName,
-        bankBin: "970422",
-        accountNumber: fallbackBank.accountNumber,
-        accountHolder: fallbackBank.accountHolder,
-        isDefault: true,
-      },
-    ];
-  }, [rawQrCodes, fallbackBank, t]);
+    // Chỉ đọc tài khoản cũ khi chưa có danh sách QR mới; không dựng người nhận mẫu.
+    return legacyDonationQrCodes(legacyBank);
+  }, [rawQrCodes, legacyBank, t]);
 
   const rawSuggested = config?.suggestedAmounts ?? config?.suggested_amounts;
   const suggestedAmounts: { amount: number; label: string; icon?: string }[] = useMemo(() => {
-    if (!rawSuggested || !Array.isArray(rawSuggested) || rawSuggested.length === 0) {
+    if (!Array.isArray(rawSuggested)) {
       return [
         { amount: 30000, label: formatVndText(30000, numberLocale), icon: "coffee" },
         { amount: 50000, label: formatVndText(50000, numberLocale), icon: "coffee" },
@@ -197,7 +185,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
     handleCopyNote,
   } = useDonationPageRenderer(
     qrCodes,
-    fallbackBank.accountNumber,
+    "",
     minAmount,
     displayMode,
     typeof config?.transferNotePrefix === "string"
@@ -243,15 +231,10 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
     if (!activeQr) return null;
 
     // Chuẩn hóa toàn bộ mã QR chuyển tiền ngân hàng sang chuẩn VietQR img.vietqr.io compact2.svg
-    if (
-      activeQr.type === "BANK_TRANSFER" &&
-      (activeQr.accountNumber || fallbackBank.accountNumber)
-    ) {
-      const bankId = activeQr.bankBin || "970422";
-      const acc = activeQr.accountNumber || fallbackBank.accountNumber;
-      const holder = encodeURIComponent(
-        (activeQr.accountHolder || fallbackBank.accountHolder || "").toUpperCase(),
-      );
+    if (activeQr.type === "BANK_TRANSFER" && activeQr.accountNumber && activeQr.bankBin) {
+      const bankId = activeQr.bankBin;
+      const acc = activeQr.accountNumber;
+      const holder = encodeURIComponent((activeQr.accountHolder || "").toUpperCase());
       const note = encodeURIComponent(vietQrNote);
 
       if (selectedAmount && selectedAmount > 0) {
@@ -271,12 +254,13 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
     }
 
     return null;
-  }, [activeQr, fallbackBank, selectedAmount, vietQrNote]);
+  }, [activeQr, selectedAmount, vietQrNote]);
 
   const showMultipleTabs = displayMode === "multiple" && qrCodes.length > 1;
 
   /**
    * Dịch nhãn phương thức nhận đóng góp để hiển thị trên thẻ tài khoản.
+   *
    * @param type - Mã loại phương thức nhận đóng góp cần dịch nhãn.
    * @returns Tên phương thức đã dịch để hiển thị.
    */
@@ -429,7 +413,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                       size="sm"
                       onClick={() => setActiveQrId(item.id)}
                       className={cn(
-                        "h-8 gap-1.5 px-3 text-xs font-semibold shadow-2xs transition-all",
+                        "h-10 gap-1.5 px-3 text-xs font-semibold shadow-2xs transition-all",
                         buttonRadiusClass,
                       )}
                     >
@@ -471,92 +455,96 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
               ) : (
                 <div className="z-10 flex flex-col items-center justify-center gap-2 text-neutral-500">
                   <QrCode className="size-28 opacity-80" />
-                  <span className="text-xs font-medium">{copy.vietQrHint}</span>
+                  <span role={!activeQr ? "status" : undefined} className="text-xs font-medium">
+                    {activeQr ? copy.vietQrHint : t("noPaymentMethods")}
+                  </span>
                 </div>
               )}
             </div>
 
             {/* Thẻ Ngân hàng Số (Fintech Digital Card) */}
-            <div className="border-border/80 from-card via-muted/30 to-muted/60 w-full space-y-2.5 rounded-2xl border bg-gradient-to-br p-3.5 shadow-2xs sm:p-4">
-              <div className="flex items-center justify-between gap-3 text-xs">
-                <div className="text-muted-foreground flex shrink-0 items-center gap-1.5">
-                  <CreditCard className="text-primary size-3.5" />
-                  <span>{activeQr?.type === "CUSTOM" ? t("methodLabel") : t("bank")}</span>
-                </div>
-                <span className="text-foreground min-w-0 text-right font-bold break-words">
-                  {activeQr?.title || activeQr?.bankName || fallbackBank.bankName}
-                </span>
-              </div>
-
-              {activeQr?.accountHolder && (
+            {activeQr ? (
+              <div className="border-border/80 from-card via-muted/30 to-muted/60 w-full space-y-2.5 rounded-2xl border bg-gradient-to-br p-3.5 shadow-2xs sm:p-4">
                 <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="text-muted-foreground shrink-0">{t("accountHolder")}</span>
-                  <span className="text-foreground min-w-0 text-right font-bold tracking-wider break-words uppercase">
-                    {activeQr.accountHolder}
+                  <div className="text-muted-foreground flex shrink-0 items-center gap-1.5">
+                    <CreditCard className="text-primary size-3.5" />
+                    <span>{activeQr?.type === "CUSTOM" ? t("methodLabel") : t("bank")}</span>
+                  </div>
+                  <span className="text-foreground min-w-0 text-right font-bold break-words">
+                    {activeQr.title || activeQr.bankName || t("accountFallback")}
                   </span>
                 </div>
-              )}
 
-              {currentAccountNumber ? (
-                <div className="border-border/60 flex items-center justify-between gap-3 border-t pt-2.5 text-xs">
-                  <span className="text-muted-foreground shrink-0">{t("accountNumber")}</span>
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="text-primary font-mono text-sm font-extrabold tracking-wider break-all sm:text-base">
-                      {currentAccountNumber}
+                {activeQr?.accountHolder && (
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="text-muted-foreground shrink-0">{t("accountHolder")}</span>
+                    <span className="text-foreground min-w-0 text-right font-bold tracking-wider break-words uppercase">
+                      {activeQr.accountHolder}
                     </span>
-                    <AppTooltip content={t("copyAccount")}>
-                      <Button
-                        type="button"
-                        size="icon-xs"
-                        variant="outline"
-                        onClick={handleCopyAccount}
-                        aria-label={t("copyAccount")}
-                        className="border-border/80 bg-background/80 hover:bg-muted size-7 shrink-0 rounded-lg shadow-2xs transition-all"
-                      >
-                        {copied ? (
-                          <Check className="size-3.5 text-emerald-500" />
-                        ) : (
-                          <Copy className="size-3.5" />
-                        )}
-                      </Button>
-                    </AppTooltip>
                   </div>
-                </div>
-              ) : null}
+                )}
 
-              {activeQr?.type === "BANK_TRANSFER" && (
-                <div className="border-border/60 flex items-center justify-between gap-3 border-t pt-2.5 text-xs">
-                  <span className="text-muted-foreground shrink-0">{t("transferNote")}</span>
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="text-primary truncate font-mono text-xs font-bold">
-                      {transferNote}
-                    </span>
-                    <AppTooltip content={t("copyNote")}>
-                      <Button
-                        type="button"
-                        size="icon-xs"
-                        variant="outline"
-                        onClick={handleCopyNote}
-                        aria-label={t("copyNote")}
-                        className="border-border/80 bg-background/80 hover:bg-muted size-7 shrink-0 rounded-lg shadow-2xs transition-all"
-                      >
-                        {copiedNote ? (
-                          <Check className="size-3.5 text-emerald-500" />
-                        ) : (
-                          <Copy className="size-3.5" />
-                        )}
-                      </Button>
-                    </AppTooltip>
+                {currentAccountNumber ? (
+                  <div className="border-border/60 flex items-center justify-between gap-3 border-t pt-2.5 text-xs">
+                    <span className="text-muted-foreground shrink-0">{t("accountNumber")}</span>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="text-primary font-mono text-sm font-extrabold tracking-wider break-all sm:text-base">
+                        {currentAccountNumber}
+                      </span>
+                      <AppTooltip content={t("copyAccount")}>
+                        <Button
+                          type="button"
+                          size="icon-xs"
+                          variant="outline"
+                          onClick={handleCopyAccount}
+                          aria-label={t("copyAccount")}
+                          className="border-border/80 bg-background/80 hover:bg-muted size-10 shrink-0 rounded-lg shadow-2xs transition-all"
+                        >
+                          {copied ? (
+                            <Check className="size-3.5 text-emerald-500" />
+                          ) : (
+                            <Copy className="size-3.5" />
+                          )}
+                        </Button>
+                      </AppTooltip>
+                    </div>
                   </div>
-                </div>
-              )}
+                ) : null}
 
-              {activeQr?.type !== "BANK_TRANSFER" && activeQr?.note && (
-                <div className="border-border/60 text-muted-foreground border-t pt-2 text-[11px] italic">
-                  {t("notePrefix")} &ldquo;{activeQr.note}&rdquo;
-                </div>
-              )}
-            </div>
+                {activeQr?.type === "BANK_TRANSFER" && (
+                  <div className="border-border/60 flex items-center justify-between gap-3 border-t pt-2.5 text-xs">
+                    <span className="text-muted-foreground shrink-0">{t("transferNote")}</span>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="text-primary truncate font-mono text-xs font-bold">
+                        {transferNote}
+                      </span>
+                      <AppTooltip content={t("copyNote")}>
+                        <Button
+                          type="button"
+                          size="icon-xs"
+                          variant="outline"
+                          onClick={handleCopyNote}
+                          aria-label={t("copyNote")}
+                          className="border-border/80 bg-background/80 hover:bg-muted size-10 shrink-0 rounded-lg shadow-2xs transition-all"
+                        >
+                          {copiedNote ? (
+                            <Check className="size-3.5 text-emerald-500" />
+                          ) : (
+                            <Copy className="size-3.5" />
+                          )}
+                        </Button>
+                      </AppTooltip>
+                    </div>
+                  </div>
+                )}
+
+                {activeQr?.type !== "BANK_TRANSFER" && activeQr?.note && (
+                  <div className="border-border/60 text-muted-foreground border-t pt-2 text-[11px] italic">
+                    {t("notePrefix")} &ldquo;{activeQr.note}&rdquo;
+                  </div>
+                )}
+              </div>
+            ) : null}
 
             {/* 4. Cấu hình số tiền & Lời nhắn chuyển khoản (với VietQR) */}
             {activeQr?.type === "BANK_TRANSFER" && (
@@ -573,7 +561,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleCustomNoteChange("")}
-                        className="text-muted-foreground hover:text-foreground h-6 px-1.5 text-[11px]"
+                        className="text-muted-foreground hover:text-foreground h-10 px-1.5 text-[11px]"
                       >
                         {t("clearAmount")}
                       </Button>
@@ -593,7 +581,7 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                         onChange={(e) => handleCustomNoteChange(e.target.value)}
                         placeholder={copy.transferNotePlaceholder}
                         maxLength={60}
-                        className="h-9 flex-1 text-xs font-semibold shadow-2xs"
+                        className="h-10 flex-1 text-xs font-semibold shadow-2xs"
                       />
                     </div>
                     <p className="text-muted-foreground text-[10px] leading-tight">
@@ -606,16 +594,16 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                 {allowCustomAmount && (
                   <div className="border-border/80 bg-muted/25 space-y-2 rounded-2xl border p-3.5 shadow-2xs">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-foreground font-semibold">
+                      <Label htmlFor={amountInputId} className="text-foreground font-semibold">
                         {copy.customAmountLabel}
-                      </span>
+                      </Label>
                       {selectedAmount ? (
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
                           onClick={handleClearAmount}
-                          className="text-muted-foreground hover:text-foreground h-6 px-1.5 text-[11px]"
+                          className="text-muted-foreground hover:text-foreground h-10 px-1.5 text-[11px]"
                         >
                           {t("clearAmount")}
                         </Button>
@@ -624,11 +612,12 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
 
                     <div className="relative flex items-center">
                       <Input
+                        id={amountInputId}
                         inputMode="numeric"
                         value={customAmountText}
                         onChange={(e) => handleCustomAmountChange(e.target.value)}
                         placeholder={t("customAmountPlaceholder")}
-                        className="h-9 pr-8 text-xs font-semibold shadow-2xs"
+                        className="h-10 pr-8 text-xs font-semibold shadow-2xs"
                       />
                       <span className="text-muted-foreground pointer-events-none absolute right-3 text-xs font-bold">
                         {CURRENCY_SYMBOLS.VND}
@@ -703,9 +692,11 @@ export function DonationPageRenderer({ page }: { page: PublicPage }) {
                   {rawCreator.thankYouMessage}
                 </p>
               )}
-            <p className="text-muted-foreground mt-5 text-center text-[11px] leading-tight">
-              {activeQr?.type === "CUSTOM" ? copy.scanToPayCustom : copy.scanToPay}
-            </p>
+            {activeQr ? (
+              <p className="text-muted-foreground mt-5 text-center text-[11px] leading-tight">
+                {activeQr?.type === "CUSTOM" ? copy.scanToPayCustom : copy.scanToPay}
+              </p>
+            ) : null}
           </div>
         </div>
 

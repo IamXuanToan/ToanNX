@@ -14,6 +14,13 @@ from app.utilities.tests.helpers.page_test_helper import get_seeded_path
 pytestmark = pytest.mark.django_db
 
 
+@pytest.mark.parametrize("kind", ["pages", "short-links"])
+def test_sitemap_rejects_oversized_page(client: Any, kind: str) -> None:
+    """Đường dẫn công khai không được tạo OFFSET vượt bigint của PostgreSQL."""
+    response = client.get(f"/api/v1/utilities/public/sitemap/{kind}/{2**63}.xml")
+    assert response.status_code == 404
+
+
 def test_sitemap_only_public_urls(user: Any, client: Any) -> None:
     """Không có trang nháp, khóa, xóa mềm hoặc hết hạn trong XML."""
     Page.objects.create(
