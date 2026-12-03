@@ -59,3 +59,19 @@ Không dùng SDK Firebase trong service worker (không `importScripts` từ CDN,
 - `frontend/src/shares/lib/firebase-messaging.ts`
 - `frontend/src/modules/system/components/notification/hooks/use-notification-realtime.ts`, `use-push-registration.ts`
 - `backend/app/system/services/fcm_client.py`, `push_device_service.py`
+
+## Đồng bộ chủ thiết bị và đăng xuất
+
+Mốc 24 giờ có `ownerId` riêng và digest token/nhãn, không lưu token FCM thô. Đổi tài khoản, mốc cũ không có chủ hoặc mốc ở tương lai đều phải đồng bộ lại. Chuông và thẻ cài đặt cùng tải chỉ gộp một API và một lần làm mới danh sách; các lần đăng ký khác chủ được gửi tuần tự trong cùng tab. Công việc của phiên cũ bị bỏ trước/sau API, không ghi mốc của tài khoản mới. Mỗi tab trình duyệt có hàng đợi riêng; backend dùng upsert có khóa/unique theo token để hai lượt tạo cùng thành công trên một ID. Gỡ thiết bị lọc chủ ngay ở DELETE để không xóa thiết bị vừa chuyển chủ. Upsert tường minh khôi phục token legacy đã xóa mềm, giữ người tạo và cập nhật người sửa.
+
+Bật/đồng bộ lỗi hiển thị thông báo có nút thử lại, không để Promise reject thoát từ thao tác bấm. Lỗi đọc danh sách có nút tải lại riêng. Quyền đăng ký được tải muộn hoặc đổi tài khoản thì trạng thái không giữ unsupported/lỗi của ngữ cảnh trước.
+
+Đăng xuất cố gỡ thiết bị ở backend trước, rồi luôn cố hủy subscription trình duyệt kể cả bước đầu lỗi, quyền bị thu hồi hoặc cấu hình Firebase đã bỏ. Sau F5 chưa có instance SDK, cleanup dùng API service worker của trình duyệt và không tạo app/token/worker mới. Nếu instance SDK đã lấy token với worker của repo trong lượt chạy hiện tại, tiếp tục dọn token qua SDK. Mọi lỗi cleanup vẫn cho request thu hồi phiên chạy; không khẳng định xóa thành công khi cả trình duyệt/nhà cung cấp đều lỗi.
+
+Quyền tạo thiết bị tách khỏi khả năng Notification/Push của trình duyệt. Tài khoản chỉ đọc vẫn thấy trạng thái trình duyệt thật và danh sách thiết bị; nút Bật bị khóa kèm tooltip thiếu quyền, không hỏi quyền hệ điều hành hoặc tự đăng ký. Tooltip dùng được bằng bàn phím.
+
+Lấy token và cleanup giới hạn mỗi lần chờ ở 5 giây. SDK không nhận AbortSignal nên tác vụ nền có thể còn chờ nhà cung cấp; thử lại dùng cùng promise, không mở thêm request SDK. Hàng đợi giữ cleanup trước lượt lấy token mới và loại kết quả token thuộc vòng đời đã đăng xuất. Đăng xuất vẫn tiếp tục thu hồi phiên sau khi cleanup hết thời gian; toàn bộ luồng có thể gồm hai lần chờ 5 giây (đọc token rồi cleanup), ngoài request API nội bộ. Nếu SDK không bao giờ hoàn tất, đăng ký mới sẽ tiếp tục timeout thay vì vượt qua cleanup cũ.
+
+Tùy chọn theo chức năng hiển thị tên/mô tả sự kiện bằng ngôn ngữ giao diện; nhãn checkbox dùng cùng bản dịch. Metadata mới cần đủ vi/en trong module và được test parity registry kiểm tra. Mã chưa được frontend biết vẫn hiển thị nhãn do server cung cấp.
+
+FCM chỉ làm thiết bị ngừng hoạt động khi provider xác nhận UNREGISTERED hoặc SENDER_ID_MISMATCH. INVALID_ARGUMENT có thể do nội dung/giới hạn payload; lỗi cấu hình, 400/403 hoặc thiếu kênh chỉ làm lần gửi thất bại, không tắt thiết bị. HTTP 200 cần message ID chuỗi hợp lệ mới ghi SENT; phản hồi JSON hỏng được coi là lỗi tạm. Trước gửi, dispatcher kiểm lại thiết bị còn thuộc người nhận; thiết bị chuyển chủ không nhận thông báo chờ của chủ cũ.

@@ -4,7 +4,14 @@ from django.db import models
 
 from app.core.models.core_model import CoreModel
 from app.core.tracking.journal_tracker import JournalTracker
-from app.system.models.role_auto_grant import RoleAutoGrant
+
+
+class RoleAutoGrant(models.TextChoices):
+    """Chính sách tự cấp quyền riêng của Role, giữ cạnh model theo quy ước enum field."""
+
+    NONE = "none", "Không tự cấp (quyền gán thủ công)"
+    ALL = "all", "Mọi quyền đang hoạt động"
+    READ_ONLY = "read_only", "Mọi quyền đọc (*.read)"
 
 
 class Role(JournalTracker, CoreModel):
@@ -51,10 +58,16 @@ class Role(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai bảng IAM và nhãn của tài nguyên vai trò."""
+
         db_table = "system_role"
         verbose_name = "Vai trò"
         verbose_name_plural = "Vai trò"
 
     def __str__(self) -> str:
-        """Biểu diễn bằng mã."""
+        """Tạo nhãn của vai trò để hiển thị và ghi lịch sử.
+
+        Returns:
+            Mã vai trò đang lưu trên bản ghi.
+        """
         return self.code

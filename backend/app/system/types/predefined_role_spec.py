@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from app.system.models.role_auto_grant import RoleAutoGrant
+from app.system.models.role import RoleAutoGrant
 
 
 @dataclass(frozen=True)

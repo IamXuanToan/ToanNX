@@ -54,11 +54,11 @@ class UserRepository(CoreRepository[User]):
         """
         return self.find_one(username=username)
 
-    def create_user(self, *, password: str, actor: Any | None = None, **fields: Any) -> User:
-        """Tạo người dùng với mật khẩu đã băm.
+    def create_user(self, *, password: str | None, actor: Any | None = None, **fields: Any) -> User:
+        """Tạo người dùng với mật khẩu đã băm hoặc mật khẩu không thể đăng nhập.
 
         Args:
-            password: Mật khẩu thô (đã kiểm tra độ mạnh).
+            password: Mật khẩu thô đã kiểm độ mạnh; None tạo mật khẩu không dùng được cho luồng mời.
             actor: Người thực hiện.
             **fields: Field khác.
 
@@ -127,7 +127,14 @@ class UserRepository(CoreRepository[User]):
         ).distinct()
 
     def active_in_roles(self, role_ids: list[Any]) -> QuerySet[User]:
-        """Người dùng đang hoạt động thuộc một trong các vai trò."""
+        """Lọc người dùng đang hoạt động thuộc một trong các vai trò được chỉ định.
+
+        Args:
+            role_ids: Khóa các vai trò cần tìm thành viên; không tự kiểm trạng thái vai trò.
+
+        Returns:
+            Queryset không trùng user, đã bỏ tài khoản xóa mềm qua queryset gốc.
+        """
         return self.get_queryset().filter(is_active=True, user_roles__role_id__in=role_ids).distinct()
 
     def lock_active_superusers(self) -> list[User]:

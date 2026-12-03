@@ -11,9 +11,9 @@ from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from app.system.services.account_seed_service import AccountSeedService
 
-DEFAULT_PASSWORD = "Toannx@123"  # noqa: S105 - mật khẩu seed local, chặn khi DEBUG=False.
+_DEFAULT_PASSWORD = "Toannx@123"  # noqa: S105 - mật khẩu seed local, chặn khi DEBUG=False.
 
-TEST_ACCOUNTS: list[dict[str, Any]] = [
+_TEST_ACCOUNTS: list[dict[str, Any]] = [
     {
         "email": "admin@toannx.local",
         "username": "admin_test",
@@ -57,12 +57,34 @@ class Command(BaseCommand):
 
     help = "Chuẩn hóa vai trò và tạo bộ tài khoản mẫu theo vai trò (chỉ chạy khi DEBUG=True)."
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Khai báo service seed một lần cho vòng đời lệnh.
+
+        Args:
+            *args: Tham số vị trí chuyển cho BaseCommand.
+            **kwargs: Cấu hình stdout, stderr và màu của BaseCommand.
+        """
+        super().__init__(*args, **kwargs)
+        self.account_seed_service = AccountSeedService()
+
     def add_arguments(self, parser: CommandParser) -> None:
-        """Tham số mật khẩu chung cho các tài khoản mẫu."""
-        parser.add_argument("--password", default=DEFAULT_PASSWORD, help="Mật khẩu chung cho tài khoản mẫu.")
+        """Tham số mật khẩu chung cho các tài khoản mẫu.
+
+        Args:
+            parser: Parser Django nhận tùy chọn --password.
+        """
+        parser.add_argument("--password", default=_DEFAULT_PASSWORD, help="Mật khẩu chung cho tài khoản mẫu.")
 
     def handle(self, *args: Any, **options: Any) -> None:
-        """Đồng bộ vai trò, tạo các tài khoản mẫu và seed dữ liệu tài chính cho tài khoản thành viên."""
+        """Đồng bộ vai trò, tạo tài khoản mẫu và seed tài chính, không in mật khẩu ra đầu ra.
+
+        Args:
+            *args: Tham số vị trí của Django, không dùng.
+            **options: Tùy chọn lệnh; password là mật khẩu chung cho tài khoản mẫu.
+
+        Raises:
+            CommandError: Môi trường không bật DEBUG nên không được seed tài khoản mẫu.
+        """
         if not settings.DEBUG:
             raise CommandError("seed_test_accounts chỉ được phép chạy khi DEBUG=True.")
 
@@ -70,9 +92,8 @@ class Command(BaseCommand):
         call_command("sync_iam", stdout=self.stdout)
         call_command("seed_roles", stdout=self.stdout)
 
-        seed_service = AccountSeedService()
-        for spec in TEST_ACCOUNTS:
-            user, created = seed_service.ensure_user_with_roles(
+        for spec in _TEST_ACCOUNTS:
+            user, created = self.account_seed_service.ensure_user_with_roles(
                 email=spec["email"],
                 username=spec["username"],
                 password=password,
@@ -85,4 +106,4 @@ class Command(BaseCommand):
             self.stdout.write(f"✓ {action}: {user.email} | is_staff={user.is_staff} | {roles_label}")
 
         call_command("seed_finance", email="finance.member@toannx.local", stdout=self.stdout)
-        self.stdout.write(self.style.SUCCESS(f"Hoàn tất seed tài khoản mẫu (mật khẩu: {password})."))
+        self.stdout.write(self.style.SUCCESS("Hoàn tất seed tài khoản mẫu."))

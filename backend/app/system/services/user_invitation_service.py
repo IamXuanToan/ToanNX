@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 from typing import TYPE_CHECKING
+from urllib.parse import urlencode
 
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.db import transaction
@@ -12,6 +13,7 @@ from django.http import HttpRequest
 from django.utils import timezone
 
 from app.core.constants.defaults import DEFAULT_LOCALE
+from app.core.exceptions.not_found_error import NotFoundError
 from app.core.exceptions.validation_error import ValidationError
 from app.system.constants.account_error_code import AccountErrorCode
 from app.system.constants.auth_frontend_routes import AUTH_INVITATION_PATH_SEGMENT, resolve_auth_locale
@@ -80,7 +82,8 @@ class UserInvitationService:
         lang = resolve_auth_locale(locale)
         frontend_origin = get_frontend_origin(request)
         path = f"/{lang}/{AUTH_INVITATION_PATH_SEGMENT}"
-        return f"{frontend_origin}{path}?token={token}"
+        query = urlencode({"token": token})
+        return f"{frontend_origin}{path}?{query}"
 
     def send_invitation_email(
         self,
@@ -113,11 +116,13 @@ class UserInvitationService:
 
         return "Thư mời đã được gửi thành công đến người dùng."
 
-    def validate_invitation_token(self, token: str) -> User:
+    def validate_invitation_token(self, token: str, *, lock: bool = False) -> User:
         """Kiểm tra token lời mời có hợp lệ và chưa được sử dụng hay không.
 
         Args:
             token: Chuỗi token mời.
+            lock: True trong transaction hoàn tất để khóa user trước kiểm token;
+                mặc định False cho endpoint chỉ xem trạng thái lời mời.
 
         Returns:
             User đối ứng nếu token hợp lệ.
@@ -127,10 +132,9 @@ class UserInvitationService:
         """
         try:
             raw_payload = self.signer.unsign(token, max_age=INVITATION_MAX_AGE_SECONDS)
-            parts = raw_payload.split(":")
-            if len(parts) != 3:
-                raise BadSignature("Payload sai định dạng")
-            user_id, email, was_usable_str = parts
+            # Không tách mọi dấu : vì địa chỉ email được quote có thể chứa dấu phân cách này.
+            user_id, email_and_flag = raw_payload.split(":", 1)
+            email, was_usable_str = email_and_flag.rsplit(":", 1)
         except SignatureExpired as exc:
             logger.warning("Token lời mời tham gia đã hết hạn")
             raise ValidationError(
@@ -144,7 +148,14 @@ class UserInvitationService:
                 code=AccountErrorCode.ACCOUNT_INVITATION_TOKEN_INVALID,
             ) from exc
 
-        user = self.user_repository.find_by_id(user_id)
+        try:
+            user = (
+                self.user_repository.get_for_update(user_id)
+                if lock
+                else self.user_repository.find_by_id(user_id)
+            )
+        except NotFoundError:
+            user = None
         if not user or not user.is_active or user.email.lower() != email.strip().lower():
             raise ValidationError(
                 "Lời mời tham gia không hợp lệ hoặc đã được sử dụng.",
@@ -160,8 +171,10 @@ class UserInvitationService:
 
         return user
 
+    @transaction.atomic
     def accept_invitation(
         self,
+        *,
         token: str,
         full_name: str,
         username: str | None,
@@ -183,7 +196,8 @@ class UserInvitationService:
         Raises:
             ValidationError: Dữ liệu không hợp lệ hoặc token sai.
         """
-        user = self.validate_invitation_token(token)
+        # Giữ khóa đến khi tạo xong mật khẩu và phiên, không cho hai request cùng dùng lời mời.
+        user = self.validate_invitation_token(token, lock=True)
 
         # Validate họ tên
         clean_full_name = full_name.strip()
@@ -226,7 +240,8 @@ class UserInvitationService:
             user.set_password(password)
             user.is_verified = True
             user.email_verified_at = timezone.now()
-            user.save(
+            self.user_repository.save(
+                user,
                 update_fields=[
                     "full_name",
                     "username",
@@ -234,17 +249,16 @@ class UserInvitationService:
                     "is_verified",
                     "email_verified_at",
                     "updated_at",
-                ]
+                ],
             )
 
             # Tự động tạo phiên đăng nhập luôn cho người dùng
-            if self._auth_service is not None:
-                auth_service = self._auth_service
-            else:
+            if self._auth_service is None:
+                # AuthService phụ thuộc UserService/InvitationService: khởi tạo lười tránh vòng constructor.
                 from app.system.services.auth_service import AuthService  # noqa: PLC0415
 
-                auth_service = AuthService()
-            auth_result = auth_service.create_session_for_user(request=request, user=user)
+                self._auth_service = AuthService()
+            auth_result = self._auth_service.create_session_for_user(request=request, user=user)
 
         logger.info("Người dùng %s đã kích hoạt tài khoản thành công qua lời mời", user.email)
         return auth_result

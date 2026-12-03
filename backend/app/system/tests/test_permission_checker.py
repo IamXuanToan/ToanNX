@@ -3,11 +3,13 @@
 from typing import Any
 
 import pytest
+from django.utils import timezone
 
 from app.system.models.permission import Permission
-from app.system.models.role import Role
-from app.system.models.role_auto_grant import RoleAutoGrant
+from app.system.models.role import Role, RoleAutoGrant
+from app.system.models.role_permission import RolePermission
 from app.system.models.user import User
+from app.system.models.user_role import UserRole
 from app.system.permissions.iam_permission import IamPermission as P
 from app.system.permissions.user_permission import UserPermission as A
 from app.system.services.iam_sync_service import IamSyncService
@@ -20,6 +22,13 @@ pytestmark = pytest.mark.django_db
 
 class TestPermissionChecker:
     """Đánh giá quyền."""
+
+    @pytest.mark.parametrize("deleted_model", [UserRole, RolePermission])
+    def test_soft_deleted_assignment_grants_nothing(self, user: User, deleted_model: Any) -> None:
+        """Một request mới không nhận quyền qua quan hệ gán role/permission đã xóa mềm."""
+        role = grant(user, A.USER_READ)
+        deleted_model.objects.filter(role=role).update(deleted_at=timezone.now())
+        assert not PermissionChecker().has_permission(user, A.USER_READ)
 
     def test_sync_creates_permissions_with_description(self) -> None:
         permission = Permission.objects.get(code=A.USER_READ.code, is_active=True)

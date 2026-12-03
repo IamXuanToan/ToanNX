@@ -34,6 +34,13 @@ class TestMe(BaseApiTestCase):
     def test_invalid_jwt(self, client: APIClient) -> None:
         self.assert_unauthorized(client.get(ME, HTTP_AUTHORIZATION="Bearer not-a-jwt"), "AUTH_TOKEN_INVALID")
 
+    def test_unsigned_jwt_is_rejected(self, client: APIClient, user: Any) -> None:
+        """Header alg=none không được bỏ qua chữ ký JWT dù payload có ID người dùng hợp lệ."""
+        forged = jwt.encode(
+            {"sub": str(user.pk), "sid": "audit-session", "typ": "access"}, key="", algorithm="none"
+        )
+        self.assert_unauthorized(client.get(ME, HTTP_AUTHORIZATION=f"Bearer {forged}"), "AUTH_TOKEN_INVALID")
+
     def test_jwt_with_wrong_signature(self, client: APIClient, user: Any) -> None:
         forged = jwt.encode(
             {"sub": str(user.pk), "sid": "x", "typ": "access"},

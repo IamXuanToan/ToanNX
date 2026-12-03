@@ -97,6 +97,26 @@ class TestPasswordResetRequestApi(BaseApiTestCase):
 
         assert get_frontend_origin(None) == "http://localhost:3000"
 
+    @pytest.mark.parametrize(
+        "origin", ["https://toannx-frontend-attacker.vercel.app", "https://[", "https://site.test:99999"]
+    )
+    def test_auth_link_ignores_preview_lookalike_or_malformed_origin(
+        self, settings: Any, origin: str
+    ) -> None:
+        """Header lạ hoặc URL hỏng không đổi origin của liên kết chứa token xác thực."""
+        settings.FRONTEND_URL = "https://toannx.com"
+        settings.CORS_ALLOWED_ORIGINS = []
+        settings.CSRF_TRUSTED_ORIGINS = []
+        request = RequestFactory().post(URL, HTTP_ORIGIN=origin, HTTP_REFERER=origin)
+        assert get_frontend_origin(request, prefer_configured=True) == "https://toannx.com"
+
+    def test_explicit_preview_origin_still_allowed(self, settings: Any) -> None:
+        """Preview do người vận hành khai báo URL cụ thể vẫn dùng được cho xác thực."""
+        origin = "https://toannx-frontend-reviewed.vercel.app"
+        settings.CORS_ALLOWED_ORIGINS = [origin]
+        request = RequestFactory().post(URL, HTTP_ORIGIN=origin)
+        assert get_frontend_origin(request, prefer_configured=True) == origin
+
     def test_request_reset_anti_enumeration(self, client: APIClient) -> None:
         """Email không tồn tại -> trả 200 thông báo tương tự, không gửi email (chống dò tài khoản)."""
         mail.outbox.clear()

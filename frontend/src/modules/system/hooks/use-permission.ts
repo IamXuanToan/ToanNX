@@ -13,14 +13,3 @@ export function usePermission(permission: string): boolean {
   const { data } = useCurrentUser();
   return hasPermission(data, permission);
 }
-
-/**
- * Người dùng hiện tại có vai trò hay không.
- *
- * @param roleCode - Mã vai trò.
- * @returns True nếu có vai trò.
- */
-export function useHasRole(roleCode: string): boolean {
-  const { data } = useCurrentUser();
-  return Boolean(data?.roles.some((role) => role.code === roleCode));
-}

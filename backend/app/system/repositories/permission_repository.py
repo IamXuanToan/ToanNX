@@ -37,7 +37,9 @@ class PermissionRepository(CoreRepository[Permission]):
             .filter(
                 role_permissions__role__is_active=True,
                 role_permissions__role__deleted_at__isnull=True,
+                role_permissions__deleted_at__isnull=True,
                 role_permissions__role__user_roles__user_id=user_id,
+                role_permissions__role__user_roles__deleted_at__isnull=True,
             )
             .values_list("code", flat=True)
             .distinct()
@@ -52,7 +54,11 @@ class PermissionRepository(CoreRepository[Permission]):
         Returns:
             Tập mã quyền.
         """
-        return set(self.values_list("code", role_permissions__role_id=role_id))
+        return set(
+            self.values_list(
+                "code", role_permissions__role_id=role_id, role_permissions__deleted_at__isnull=True
+            )
+        )
 
     def get_codes_for_roles(self, role_ids: Iterable[Any]) -> set[str]:
         """Mã quyền đang hoạt động của nhiều vai trò (một query).
@@ -63,7 +69,13 @@ class PermissionRepository(CoreRepository[Permission]):
         Returns:
             Tập mã quyền.
         """
-        return set(self.values_list("code", role_permissions__role_id__in=list(role_ids)))
+        return set(
+            self.values_list(
+                "code",
+                role_permissions__role_id__in=list(role_ids),
+                role_permissions__deleted_at__isnull=True,
+            )
+        )
 
     def upsert_definition(self, definition: PermissionDefinition) -> bool:
         """Tạo/cập nhật quyền theo khai báo của module.

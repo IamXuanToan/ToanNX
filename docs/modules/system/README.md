@@ -11,7 +11,7 @@ lịch sử thay đổi, danh mục webhook/callback.
 | Nhóm | Model |
 | --- | --- |
 | Tài khoản | `User`, `UserSocialAccount`, `AuthSession`, `RefreshToken` |
-| Phân quyền | `Role`, `Permission`, `RolePermission`, `UserRole`, `RoleAutoGrant` |
+| Phân quyền | `Role` (enum field `RoleAutoGrant` khai cạnh model), `Permission`, `RolePermission`, `UserRole` |
 | Thư viện | `Attachment`, `AttachmentFolder` |
 | Thông báo | `Notification`, `NotificationDelivery`, `NotificationPreference`, `PushDevice`, `TelegramChat`, `SystemAnnouncement` |
 | Danh mục | `Currency`, `ExchangeRate`, `Setting` |
@@ -55,6 +55,11 @@ Cơ chế "của mình / của mọi người": [../../features/permission-scope
 
 Trang công khai/đăng nhập: đăng nhập (mọi tài khoản mặc định vào Client Portal `/portal`; Admin tự chuyển sang `/admin` qua `UserMenu`), quên/đặt lại mật khẩu, xác thực email, lời mời, callback OAuth, trang mở
 file riêng tư `/tep/{id}`. Chuông thông báo chuẩn hóa link cũ `/admin/finance/...` và `/admin/sessions` về `/portal/...`.
+
+Làm mới phiên phân biệt 401 thật với lỗi mạng/5xx; lỗi tạm giữ người dùng trên trang để thử lại, không xóa
+cache và báo hết phiên. Trang mở tệp riêng tư kiểm quyền qua React Query/service/apiClient, có deadline,
+không theo redirect hoặc giữ URL storage riêng tư trong dữ liệu client. Lệnh `seed_test_accounts` không in
+mật khẩu, kể cả mật khẩu tùy chỉnh từ `--password`.
 
 ## Sự kiện thông báo
 
@@ -104,6 +109,7 @@ file riêng tư `/tep/{id}`. Chuông thông báo chuẩn hóa link cũ `/admin/f
 - Endpoint: `/api/v1/system/email-templates` (CRUD + `POST /{id}/duplicate` nhân bản mẫu hệ thống/cá nhân thành bản `PERSONAL` + `POST /{id}/preview` trộn biến mẫu + `bulk-delete`).
 - `EmailTemplateSeedService` tự động nạp 4 mẫu mặc định (`feedback_thank_you`, `email_verification`, `password_reset`, `invitation`) qua `post_migrate`. `EmailService.send_template` ưu tiên đọc bản `SYSTEM` đang `ACTIVE` trong DB, dự phòng về file tĩnh `templates/system/email/`.
 - Giao diện quản trị `/quan-tri/he-thong/mau-email` và Client Portal `/ca-nhan/mau-email` tích hợp `TiptapEditor` kèm trường trộn `{{...}}`.
+- Portal gửi `portal_only=true` khi đọc danh sách và chi tiết qua ID; chỉ nhận nhóm `FEEDBACK_THANKS`/`CUSTOM`, gồm mẫu `PERSONAL` của mình và mẫu `SYSTEM ACTIVE` được phép. Mẫu `AUTH`/`NOTIFICATION` và mẫu cá nhân người khác trả 404 trong ngữ cảnh này, kể cả Admin. Cache chi tiết Portal tách khỏi cache Admin; API quản trị giữ phạm vi IAM thông thường.
 - Form tạo/sửa dùng `FormLayout` và hai `FormSection` (Thông tin chung, Nội dung email); `FormActions` đưa nút Tạo/Lưu và Xem trước lên header dính của `FormPage`. Tab ngôn ngữ đồng bộ `?language=...`, độc lập với `?tab=history` của trang chi tiết; đổi tab giữ nháp từng ngôn ngữ, F5 giữ ngôn ngữ được chọn.
 
 ## Chức năng liên quan
@@ -132,3 +138,43 @@ Avatar FAB lưu bằng attachment UUID trong `public_feedback_config` nội bộ
 - Danh sách Hồ sơ gọi `GET /system/telegram-chats?mine=true`, chỉ trả liên kết của chính tài khoản kể cả Admin; không truyền bộ lọc này vẫn giữ phạm vi `manage_all` cho vận hành. API tùy chọn thông báo chỉ nhận nơi nhận của chính người lưu.
 - Quyền bot nhóm lấy qua getMe/getChatMember/getChat: cần quyền gửi; chế độ mọi tin còn cần quyền đọc mọi tin (admin hoặc tắt Privacy Mode). Không bắt buộc admin chỉ để gửi/sửa tin của bot. Nút Kiểm quyền bot cập nhật lại trạng thái.
 - Tùy chọn thông báo chia theo cụm chức năng mở/đóng độc lập, không phân trang/tìm kiếm/bộ lọc. Hiển thị đầy đủ sự kiện được API cấp quyền, gồm kỹ thuật có nhãn riêng; giữ nháp khi đóng cụm và lưu toàn bộ lựa chọn. Mỗi dòng có nhãn kênh bấm được, mobile xuống hàng không cuộn bảng ngang. Kênh trình duyệt có trạng thái bật/chặn, nhóm Telegram có nút Thêm nhóm ở tiêu đề và xác nhận trước khi gỡ.
+
+### Bản vá bảo mật 01/12/2026
+
+Origin cho OAuth và liên kết xác thực phải khớp allowlist URL tường minh, không suy quyền sở hữu từ regex preview. HTML mẫu email được dựng lại bằng `EmailHtmlSanitizer`: chỉ giữ thẻ/thuộc tính/CSS trình bày được phép, kiểm URL sau giải entity, bỏ sự kiện và phần tử nhúng; preview vẫn giữ iframe sandbox. Parser riêng cho mỗi lượt để không trộn email chạy song song.
+
+### Chuẩn hóa khi cập nhật tài khoản
+
+Email được chuẩn hóa trước khi so sánh với bản ghi hiện tại: gửi lại cùng email ở dạng chữ hoa không gây xung đột, còn email thuộc tài khoản khác vẫn trả ACCOUNT_EMAIL_EXISTS. Tài khoản tạo bằng lời mời được repository lưu ngay với mật khẩu không dùng được; không có bước ghi mật khẩu trực tiếp từ service. CurrencyService.find_by_code tra tiền tệ chưa xóa kể cả đang tắt cho luồng quản trị/seed; form chọn tiền tệ tiếp tục dùng get_active/get_active_by_code.
+
+Token đặt lại mật khẩu và lời mời được kiểm lại trên user đã khóa trong transaction hoàn tất. Hai request dùng cùng token chỉ có một thành công; request sau bị từ chối sau khi đọc trạng thái/mật khẩu đã đổi. Endpoint chỉ kiểm token không lấy khóa. Xác minh email cũng khóa user trước so địa chỉ và ghi kết quả; vẫn giữ phản hồi idempotent khi email đã xác minh.
+
+### Dò quyền mở tệp
+
+GET `/system/attachments/{id}/content?check_access=true` kiểm cùng quyền với mở nội dung nhưng trả 204 không body, không truy cập storage hoặc sinh URL ký. Hai cờ boolean `stream`/`check_access` được kiểm bằng serializer. Trang chia sẻ dùng chế độ này trước khi điều hướng tải nội dung; lỗi mạng/máy chủ có nút thử lại, 403/404 cùng che quyền/tồn tại; đăng nhập giữ nguyên query quay lại.
+
+### Tính nhất quán vai trò và cache hồ sơ
+
+Mã quyền và vai trò của người dùng bỏ mọi liên kết đã xóa mềm. Bộ đếm vai trò bỏ user/quyền đã xóa và liên kết đã xóa; quyền ngừng hoạt động còn gán vẫn thuộc bộ đếm nhưng không xuất trong chi tiết đang dùng. Chi tiết vai trò và quyền được prefetch trong hai truy vấn.
+
+Cập nhật hồ sơ kiểm chủ cache trước và sau request; kết quả thuộc phiên/tài khoản cũ bị bỏ, không ghi đè auth/me hoặc phát toast thành công cho tài khoản mới. Lỗi API được dịch theo locale bằng mã lỗi chung; nháp form giữ nguyên khi lưu thất bại. Bố cục hồ sơ co trong một cột trên mobile, thời gian tương đối được xuống dòng.
+
+Trang và dialog dùng chung thẻ OAuth cùng hook module cho tải/gỡ liên kết, lấy URL OAuth và gửi thư xác minh. Danh sách lỗi hiện thông báo đã dịch cùng nút thử lại; không hiện Chưa cấu hình khi request thất bại. Gửi xác minh thành công mới bắt đầu cooldown 60 giây. Trang đồng bộ `?tab=...`; link `profileTab` cũ vẫn đọc được, khi chọn tab sẽ chuẩn hóa. Dialog giữ `profileTab` riêng để không đổi tab của trang nền.
+
+### Chủ thiết bị push và cập nhật đồng thời
+
+API thiết bị trong Hồ sơ chỉ đọc/gỡ dữ liệu của tài khoản hiện tại; response không trả token. Đăng ký có khóa/unique theo token, hai lượt tạo đồng thời đều nhận cùng thiết bị. Đổi chủ giữ người tạo, ghi người sửa; token legacy đã xóa mềm được phục hồi tường minh. Gỡ có điều kiện token + user_id tại DELETE, HTTP 204 kể cả không tồn tại/khác chủ; thiếu quyền vẫn 403 và ẩn danh 401.
+
+Frontend gộp lấy token SDK, gộp API/refetch cùng owner/token/nhãn và tuần tự request giữa chủ trong cùng tab. Mốc 24 giờ có ownerId riêng, không chứa token thô. Lỗi đăng ký/danh sách có thao tác thử lại; cleanup đăng xuất luôn cố hủy subscription local dù đọc token/gỡ API lỗi, không tạo app/token/worker mới sau F5.
+
+Tên và mô tả sự kiện trong tùy chọn thông báo được dịch ở Client theo `<module>.notificationEvents.<resource>.<action>`, gồm nhãn truy cập checkbox. Registry giữ metadata gốc; mã chưa có bản dịch dùng nhãn server. Test parity đối chiếu mọi sự kiện registry với vi/en của từng module, không cần đổi API.
+
+Dispatcher chỉ vô hiệu hóa thiết bị với mã token hỏng rõ ràng của FCM, giữ thiết bị hoạt động khi lỗi payload/quyền cấu hình của lần gửi. Response thành công thiếu message ID hoặc JSON sai kiểu được phân loại retry thay vì ghi SENT. Nhãn NotificationDelivery chỉ dùng kênh/UUID, không chứa email đích. Gốc route System và các suffix/template có một nguồn, toàn bộ 35 route và pathname vi/en giữ nguyên.
+
+Quản lý thư mục trong thư viện giữ nút Sửa/Xóa khi thiếu quyền, khóa kèm tooltip. Khóa thao tác bao trọn validate/lưu/xóa; request lỗi giữ nháp hoặc hộp xác nhận để thử lại. Xóa tệp trong thư viện cũng bỏ lần xác nhận trùng trước khi mutation cập nhật giao diện.
+
+Thư viện tệp giữ sự kiện checkbox/nút Xem độc lập thẻ cha: Space chọn/bỏ chọn không mở panel; nhấp đúp nút Xem không gọi thêm Sửa. Nút con bị khóa khi thư viện đang bận. Nút Xem/Sửa và đổi chế độ có vùng bấm 40px; nút Xem hiện trên mobile và khi nhận focus, toolbar xuống dòng khi thiếu chỗ.
+
+Bộ lọc thư mục chỉ lấy danh sách cache khi quyền đọc thư mục hiện tại còn hiệu lực. Tắt query không tự xóa cache React Query; khi mất quyền chỉ giữ tùy chọn Chưa phân loại và không hiển thị tên thư mục cũ.
+
+Dialog chuyển thư mục khóa lô gửi tới khi request và callback hoàn tất, giữ đích để thử lại khi API từ chối. Cây cache chỉ hiển thị khi còn quyền đọc; đích phải còn trong các thư mục cùng chủ sở hữu. Đích đã mất quyền/không còn hợp lệ và lô rỗng không được gửi; nhiều chủ chỉ có thể bỏ phân loại. Tùy chọn Chưa phân loại dùng hằng UNFILED_FOLDER chung.

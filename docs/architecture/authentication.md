@@ -79,10 +79,22 @@ IP lấy phần tử **cuối** của `X-Forwarded-For` (do proxy gần nhất t
 `apiClient`: 401 với mã `AUTH_TOKEN_EXPIRED|AUTH_TOKEN_INVALID|AUTH_NOT_AUTHENTICATED|AUTH_SESSION_INVALID`
 (không phải endpoint auth) → một promise refresh dùng chung cho mọi request (single-flight) → thử lại request
 gốc **một lần**. Thử lại POST/PATCH là an toàn vì 401 xác thực xảy ra trước khi view chạy nghiệp vụ.
-Refresh thất bại → Zustand `sessionExpired` → khung admin xóa cache React Query, toast, chuyển tới đăng nhập kèm `next`.
+Chỉ khi refresh trả 401 → Zustand `sessionExpired` → khung admin/Portal xóa cache React Query, toast,
+chuyển tới đăng nhập kèm `next`. Lỗi mạng, timeout, CSRF không phục hồi được hoặc 5xx được trả về caller để
+hiện lỗi và thử lại, không coi là mất phiên. Refresh cũng lấy CSRF mới và thử lại đúng một lần khi nhận
+`AUTH_CSRF_FAILED`; query đã hủy không được phát cảnh báo hết phiên muộn.
 Không có spinner toàn màn hình; không thông báo khi refresh thành công; không lặp refresh.
+
+Lấy CSRF qua `safeFetch`, dùng deadline API và single-flight; hết thời gian phải giải phóng promise dùng
+chung để lần sau thử lại. Hủy chờ `safeFetch` không hủy fetch ngay; request nền vẫn có deadline tới khi hoàn tất.
 
 ## Logout
 
 Backend thu hồi phiên + xóa 3 cookie; frontend `queryClient.clear()` và chuyển tới trang đăng nhập.
 Đổi mật khẩu hoặc khóa tài khoản (qua IAM) phát signal `user_credentials_changed` → thu hồi mọi phiên.
+
+### Origin cho liên kết xác thực
+
+Liên kết đặt lại mật khẩu/xác minh email và OAuth redirect chỉ tin URL khai báo tường minh trong `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`. Regex CORS cho preview không chứng minh quyền sở hữu domain và không được dùng làm allowlist xác thực; preview cần thêm URL cụ thể. Header có URL hỏng bị bỏ qua để dùng origin dự phòng.
+
+API client và CSRF dùng safeFetchWithResponse để deadline bao gồm cả đọc body JSON/Blob, không chỉ nhận headers. waitWithSignal cho caller hủy ngay cả lúc chờ CSRF/refresh dùng chung; tác vụ chung tiếp tục phục vụ caller khác, kết quả muộn không phát cảnh báo hết phiên cho query đã bỏ.

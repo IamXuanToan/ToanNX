@@ -1,4 +1,5 @@
 import type { AttachmentSummary } from "@/shares/types/attachment.types";
+import type { ApiModel } from "@/shares/types/api-schema";
 
 /**
  * Người dùng đang đăng nhập (`/system/auth/me`). Khai riêng với `User` của danh sách người dùng vì
@@ -49,10 +50,6 @@ export type UpdateProfilePayload = {
   email?: string;
   /** Họ và tên đầy đủ. */
   fullName?: string;
-  /** Tên (tương thích cũ). */
-  firstName?: string;
-  /** Họ (tương thích cũ). */
-  lastName?: string;
   /** Tên người dùng. */
   username?: string;
   /** Id attachment ảnh đại diện; null để gỡ ảnh. */
@@ -111,15 +108,7 @@ export type AcceptInvitationPayload = {
 };
 
 /** Thông tin tóm tắt trạng thái liên kết mạng xã hội của người dùng. */
-export type UserSocialAccountSummary = {
-  provider: string;
-  isConfigured: boolean;
-  isConnected: boolean;
-  email: string;
-  displayName: string;
-  avatarUrl: string;
-  connectedAt: string | null;
-};
+export type UserSocialAccountSummary = ApiModel<"UserSocialAccountSummaryResponse">;
 
 /** URL chuyển hướng OAuth do backend sinh. */
 export type SocialAuthUrlResponse = {

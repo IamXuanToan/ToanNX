@@ -16,6 +16,27 @@ URL = "/api/v1/system/users"
 class TestUserUpdateApi(BaseApiTestCase):
     """Kiểm thử chi tiết endpoint PATCH /api/v1/system/users/{id}."""
 
+    def test_same_email_with_different_case_is_not_a_conflict(
+        self, superuser: User, user: User, login: Any
+    ) -> None:
+        """Giữ email hiện tại dạng chữ hoa vẫn lưu được field khác trên hồ sơ."""
+        res = login(superuser).patch(
+            f"{URL}/{user.pk}",
+            {"email": user.email.upper(), "full_name": "Tên đã cập nhật"},
+            format="json",
+        )
+        data = self.assert_success(res, 200)
+        assert data["email"] == user.email.lower()
+        assert data["full_name"] == "Tên đã cập nhật"
+
+    def test_another_users_email_is_rejected_after_normalization(
+        self, superuser: User, user: User, login: Any
+    ) -> None:
+        """Chuẩn hóa email không được cho phép chiếm email của tài khoản khác."""
+        other = UserFactory()
+        res = login(superuser).patch(f"{URL}/{user.pk}", {"email": other.email.upper()}, format="json")
+        self.assert_error(res, 409, "ACCOUNT_EMAIL_EXISTS")
+
     def test_update_user_success(self, superuser: User, user: User, login: Any) -> None:
         """Cập nhật thông tin người dùng thành công."""
         res = login(superuser).patch(f"{URL}/{user.pk}", {"full_name": "Bình"}, format="json")

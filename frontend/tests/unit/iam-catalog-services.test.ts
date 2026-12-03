@@ -8,6 +8,12 @@ import type { ApiResult } from "@/shares/types/api.types";
 
 vi.mock("@/shares/lib/api/api-client", () => ({ apiClient: { get: vi.fn(), post: vi.fn() } }));
 
+/**
+ * Dựng response danh mục không phân trang theo envelope API dùng trong test.
+ *
+ * @param items - Các bản ghi cần đặt vào data.
+ * @returns Response gồm data và metadata request rỗng.
+ */
 function allResult<T>(items: T[]): ApiResult<T[]> {
   return { data: items, meta: { requestId: null, timestamp: "" } };
 }
@@ -68,10 +74,14 @@ describe("danh mục IAM tải đủ trong một request", () => {
       meta: { requestId: null, timestamp: "" },
     });
     expect(await roleService.bulkSetActive(["1", "2"], false)).toBe(2);
-    expect(apiClient.post).toHaveBeenCalledWith("/system/roles/bulk-update", {
-      ids: ["1", "2"],
-      isActive: false,
-    });
+    expect(apiClient.post).toHaveBeenCalledWith(
+      "/system/roles/bulk-update",
+      {
+        ids: ["1", "2"],
+        isActive: false,
+      },
+      { opaqueKeys: undefined },
+    );
   });
 
   it("lỗi mạng được ném ra, không trả danh mục rỗng", async () => {

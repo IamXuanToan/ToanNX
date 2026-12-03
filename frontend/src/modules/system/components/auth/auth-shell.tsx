@@ -13,6 +13,7 @@ import { ThemeSwitcher } from "@/shares/components/layout/theme-switcher";
 import { Button } from "@/shares/components/ui/button";
 import { BRAND_PATHS } from "@/shares/lib/asset-paths";
 
+/** Tiêu đề, nội dung banner, liên kết về trang chủ và form được ghép vào khung xác thực. */
 interface AuthShellProps {
   homeHref: AppPathname;
   title: string;
@@ -31,6 +32,13 @@ interface AuthShellProps {
  * - Giữ vững tiêu chuẩn truy cập, tương thích hoàn hảo giữa Light Mode và Dark Mode.
  *
  * @param props - Cấu hình tiêu đề, banner thương hiệu, liên kết trang chủ và form nội dung.
+ * @param props.homeHref - Đường dẫn trang đích dùng cho thao tác về trang chủ.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.description - Giá trị giới thiệu / Tóm tắt của phần giao diện hiện tại.
+ * @param props.heroTitle - Tiêu đề chính của phần giới thiệu đầu trang.
+ * @param props.heroSubtitle - Phụ đề của phần giới thiệu đầu trang.
+ * @param props.heroDescription - Nội dung mô tả trong phần giới thiệu đầu trang.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
  * @returns Khung trang xác thực chuẩn UX.
  */
 export function AuthShell({
@@ -89,7 +97,7 @@ export function AuthShell({
             {/* Ảnh minh họa 3D Clover chất lượng cao phủ toàn bộ background */}
             <Image
               src={BRAND_PATHS.authBanner}
-              alt="ToanNX Brand Visual"
+              alt=""
               fill
               priority
               sizes="(max-width: 768px) 100vw, 42vw"

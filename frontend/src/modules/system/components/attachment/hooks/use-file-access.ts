@@ -1,62 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { useRouter } from "@/i18n/navigation";
-import { env } from "@/shares/config/env";
-import { refreshSession } from "@/shares/lib/api/api-client";
 
-import { SYSTEM_API_ENDPOINTS } from "../../../constants/api-endpoints";
 import { SYSTEM_ROUTES } from "../../../constants/routes";
-
-export type FileAccessStatus = "checking" | "opening" | "forbidden";
+import { useAttachmentAccess } from "../../../hooks/use-attachment-access";
+import type { FileAccessStatus } from "../../../types/attachment.types";
 
 /**
  * Hỏi API nội dung file (không theo redirect) để biết có quyền mở không.
  *
- * - 200 hoặc redirect (link ký R2 / URL công khai): chuyển trình duyệt tới API, trình duyệt tự theo redirect.
+ * - 204 (hoặc 200/redirect từ backend cũ): chuyển trình duyệt tới API để đọc nội dung.
  * - 401: làm mới phiên một lần; vẫn 401 thì sang trang đăng nhập với `next` là trang này.
- * - Còn lại (404 cho cả không quyền lẫn không tồn tại): báo không có quyền.
+ * - 403/404: báo không có quyền; lỗi mạng/máy chủ giữ riêng để thử lại.
  *
  * @param id - Id file.
- * @returns Trạng thái kiểm quyền.
+ * @returns Trạng thái kiểm quyền, lỗi truy vấn và thao tác thử lại.
  */
-export function useFileAccess(id: string): FileAccessStatus {
+export function useFileAccess(id: string) {
   const router = useRouter();
-  const [status, setStatus] = useState<FileAccessStatus>("checking");
+  const access = useAttachmentAccess(id);
 
   useEffect(() => {
-    let cancelled = false;
-    const contentUrl = `${env.apiBaseUrl}${SYSTEM_API_ENDPOINTS.attachmentContent(id)}`;
-    const probe = () =>
-      fetch(contentUrl, { method: "GET", credentials: "include", redirect: "manual" });
+    if (access.data?.status === "opening") {
+      window.location.replace(access.data.contentUrl);
+    } else if (access.data?.status === "unauthenticated") {
+      router.replace({
+        pathname: SYSTEM_ROUTES.login,
+        query: { next: window.location.pathname + window.location.search },
+      });
+    }
+  }, [access.data, router]);
 
-    void (async () => {
-      try {
-        let response = await probe();
-        if (response.status === 401 && (await refreshSession())) response = await probe();
-        if (cancelled) return;
-        if (response.type === "opaqueredirect" || response.ok) {
-          setStatus("opening");
-          window.location.replace(contentUrl);
-          return;
-        }
-        if (response.status === 401) {
-          router.replace({
-            pathname: SYSTEM_ROUTES.login,
-            query: { next: window.location.pathname },
-          });
-          return;
-        }
-        setStatus("forbidden");
-      } catch {
-        if (!cancelled) setStatus("forbidden");
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [id, router]);
+  const status: FileAccessStatus =
+    access.isPending || access.data?.status === "unauthenticated"
+      ? "checking"
+      : access.isError
+        ? "error"
+        : access.data?.status === "opening"
+          ? "opening"
+          : "forbidden";
 
-  return status;
+  return { status, error: access.error, onRetry: access.refetch };
 }

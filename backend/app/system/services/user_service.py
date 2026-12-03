@@ -32,12 +32,24 @@ _PRIVILEGED_FLAGS = ("is_active", "is_staff", "is_superuser")
 
 
 class UserService(CoreCrudService[User, UserRepository]):
-    """Nghiệp vụ người dùng (không hỗ trợ xóa: khóa tài khoản thay vì xóa)."""
+    """Quản lý người dùng, đặc quyền, khóa/xóa mềm và thu hồi thông tin xác thực."""
 
     repository_class = UserRepository
 
     def resolve_owner(self, actor: Any, owner_id: Any, manage_all_permission: str) -> User:
-        """Owner đích cho thao tác quản trị: chỉ mở sang người khác khi có manage_all."""
+        """Chọn owner đích, chỉ mở sang tài khoản khác khi actor có manage_all.
+
+        Args:
+            actor: Người thực hiện; dùng làm owner khi owner_id trống hoặc là chính actor.
+            owner_id: Khóa owner được yêu cầu, có thể trống.
+            manage_all_permission: Mã quyền cho phép thao tác tài nguyên của người khác.
+
+        Returns:
+            Actor hoặc tài khoản owner đang tồn tại.
+
+        Raises:
+            AuthorizationError: Actor thiếu quyền mở phạm vi sang người khác.
+        """
         if not owner_id or str(owner_id) == str(actor.pk):
             return actor
         if not actor.has_perm(manage_all_permission):
@@ -76,7 +88,11 @@ class UserService(CoreCrudService[User, UserRepository]):
         return self.repository.find_by_id(user_id)
 
     def list_active(self) -> list[User]:
-        """Danh sách người dùng đang hoạt động."""
+        """Liệt kê người dùng còn hoạt động và chưa bị xóa mềm.
+
+        Returns:
+            Danh sách người dùng kèm quan hệ do repository nạp sẵn.
+        """
         return list(self.repository.active_with_permission(None))
 
     def username_exists(self, username: str) -> bool:
@@ -185,9 +201,7 @@ class UserService(CoreCrudService[User, UserRepository]):
             return self.repository.create_user(password=password, actor=actor, **payload)
 
         payload["is_verified"] = False
-        user = self.repository.create(actor=actor, **payload)
-        user.set_unusable_password()
-        user.save(update_fields=["password"])
+        user = self.repository.create_user(password=None, actor=actor, **payload)
 
         if send_invitation and request is not None:
             locale = getattr(request, "headers", {}).get("Accept-Language", DEFAULT_LOCALE)[:2]
@@ -209,6 +223,10 @@ class UserService(CoreCrudService[User, UserRepository]):
 
         Returns:
             Người dùng sau cập nhật.
+
+        Raises:
+            BusinessRuleError: Thay đổi làm mất superuser đang hoạt động cuối cùng.
+            ConflictError: Email mới đã thuộc tài khoản khác.
         """
         # ============================================================
         # BƯỚC 1: Khóa bản ghi và kiểm tra quyền trên đối tượng
@@ -216,6 +234,9 @@ class UserService(CoreCrudService[User, UserRepository]):
         target = self.get_manageable_user(actor, pk)
         payload = dict(data)
         password = payload.pop("password", None)
+        # So sánh sau chuẩn hóa để gửi lại cùng email ở dạng chữ hoa không tự xung đột.
+        if "email" in payload:
+            payload["email"] = payload["email"].strip().lower()
         changes = {key: value for key, value in payload.items() if getattr(target, key) != value}
 
         # ============================================================
@@ -247,10 +268,8 @@ class UserService(CoreCrudService[User, UserRepository]):
         # ============================================================
         # BƯỚC 4: Kiểm tra dữ liệu liên quan
         # ============================================================
-        if "email" in changes:
-            changes["email"] = changes["email"].strip().lower()
-            if self.repository.exists(email=changes["email"]):
-                raise ConflictError("Email đã được sử dụng.", code=AccountErrorCode.ACCOUNT_EMAIL_EXISTS)
+        if "email" in changes and self.repository.exists(email=changes["email"]):
+            raise ConflictError("Email đã được sử dụng.", code=AccountErrorCode.ACCOUNT_EMAIL_EXISTS)
         if changes.get("avatar_id"):
             self.attachment_service.get_image(changes["avatar_id"], actor=actor)
 
@@ -325,5 +344,10 @@ class UserService(CoreCrudService[User, UserRepository]):
 
     @staticmethod
     def _notify_credentials_changed(user: User, reason: str) -> None:
-        """Phát signal sau khi transaction commit để module khác thu hồi phiên."""
+        """Phát signal sau khi transaction commit để module khác thu hồi phiên.
+
+        Args:
+            user: Tài khoản có thông tin xác thực thay đổi.
+            reason: Lý do như password_changed, deactivated hoặc deleted.
+        """
         transaction.on_commit(lambda: user_credentials_changed.send(sender=User, user=user, reason=reason))

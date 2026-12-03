@@ -102,7 +102,7 @@ vai trò nghiệp vụ tự đặt (tiếp thị, tác giả...): quản trị v
 1. **`ADMIN` (vai trò hệ thống duy nhất):** mọi quyền đang hoạt động (`auto_grant="all"`, module cài sau tự
    được thêm). `RoleSeedService.seed(system_only=True)` tạo/chuẩn hóa sau mỗi `migrate` (post_migrate, kể cả sau
    `flush`) rồi gọi `sync_iam` cấp quyền. Không seed vai trò bằng data migration.
-2. **Hai vai trò cho mỗi module có khai quyền**, tạo bằng lệnh (chạy lại được, chạy lại khi cài module hoặc thêm
+2. **Ba vai trò cho mỗi module có khai quyền**, tạo bằng lệnh (chạy lại được, chạy lại khi cài module hoặc thêm
    quyền mới):
    ```bash
    uv run python manage.py seed_roles
@@ -111,9 +111,9 @@ vai trò nghiệp vụ tự đặt (tiếp thị, tác giả...): quản trị v
    | --- | --- | --- |
    | `<MÃ_MODULE>_MANAGER` | Quản lý `<tên module>` | mọi quyền của module (`<module>.*`) |
    | `<MÃ_MODULE>_VIEWER` | Xem `<tên module>` | chỉ quyền đọc của module (`<module>.*.read`) |
-   | `<MÃ_MODULE>_MEMBER` | Thành viên `<tên module>` | `MEMBER` của từng class quyền, gom ở `ModuleDescriptor.member_permissions`: xem/tạo/sửa/xóa bản ghi **do mình tạo** (không có `manage_all`), danh mục dùng chung chỉ xem; xem [features/permission-scope.md](../features/permission-scope.md) |
+   | `<MÃ_MODULE>_MEMBER` | Thành viên `<tên module>` | `MEMBER` của từng class quyền, gom ở `ModuleDescriptor.member_permissions`: thao tác bản ghi **do mình tạo** khi có quyền tương ứng (không có `manage_all`); danh mục dùng chung áp quyền CRUD tương ứng và không lọc owner. Xem [features/permission-scope.md](../features/permission-scope.md) |
 
-   Hiện có: `SYSTEM_*`, `NOVEL_*`, `UTILITIES_*`, `FINANCE_*` (mỗi module ba vai trò). Dữ liệu "của mình" dựa trên
+   Hiện có: `SYSTEM_*`, `NOVEL_*`, `UTILITIES_*`, `FINANCE_*`, `WORKSPACE_*` (mỗi module ba vai trò). Dữ liệu "của mình" dựa trên
    `owner_field` + `manage_all_permission` của service (`CoreCrudService`); người có `manage_all` thấy của mọi người.
    Đây là vai trò thường (không phải hệ thống): sửa/xóa được; chạy lại `seed_roles` đưa tên/mô tả về mặc định và
    bổ sung quyền còn thiếu, không gỡ quyền quản trị viên đã thêm.

@@ -4,7 +4,13 @@ import { afterEach, expect, it, vi } from "vitest";
 import { NotificationPreferenceRow } from "@/modules/system/components/notification-preference/notification-preference-row";
 import type { NotificationPreferenceItem } from "@/modules/system/types/notification.types";
 
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next-intl")>();
+  return {
+    ...actual,
+    useTranslations: () => Object.assign((key: string) => key, { has: () => false }),
+  };
+});
 afterEach(cleanup);
 const item: NotificationPreferenceItem = {
   event: {

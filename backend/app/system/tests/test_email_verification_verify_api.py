@@ -1,6 +1,10 @@
 """Kiểm thử endpoint POST /api/v1/system/auth/verify-email."""
 
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
+from django.core.validators import validate_email
+from django.test import RequestFactory
 from rest_framework.test import APIClient
 
 from app.core.tests.base.base_api_test_case import BaseApiTestCase
@@ -13,6 +17,21 @@ URL = "/api/v1/system/auth/verify-email"
 
 class TestEmailVerificationVerifyApi(BaseApiTestCase):
     """Kiểm thử API xác minh email qua token."""
+
+    @pytest.mark.parametrize("email", ["review+tag@toannx.test", '"review:tag"@toannx.test'])
+    def test_verification_link_roundtrips_special_email(self, client: APIClient, email: str) -> None:
+        """Email hợp lệ chứa dấu + hoặc dấu : không làm hỏng token trong liên kết xác minh."""
+        validate_email(email)
+        user = UserFactory(email=email, is_verified=False, email_verified_at=None)
+        service = EmailVerificationService()
+        token = service.generate_token(user)
+        url = service.build_verification_url(RequestFactory().get("/"), token)
+        received = parse_qs(urlsplit(url).query)["token"][0]
+        assert received == token
+        res = client.post(URL, {"token": received}, format="json")
+        self.assert_success(res, 200)
+        user.refresh_from_db()
+        assert user.is_verified
 
     def test_verify_email_success(self, client: APIClient) -> None:
         """Xác minh email thành công với token hợp lệ."""

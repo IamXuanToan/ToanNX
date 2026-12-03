@@ -1,17 +1,13 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import { Pencil } from "lucide-react";
-import { useTranslations } from "next-intl";
 
 import { Link, useRouter } from "@/i18n/navigation";
-import { FormBackButton } from "@/shares/components/common/form-back-button";
+import { EditModeProvider } from "@/shares/components/common/edit-mode-provider";
 import { FormPage } from "@/shares/components/common/form-page";
 import { RecordDetailTabs } from "@/shares/components/common/record-detail-tabs";
 import { QueryErrorState } from "@/shares/components/errors/query-error-state";
-import { Button } from "@/shares/components/ui/button";
 import { Skeleton } from "@/shares/components/ui/skeleton";
-import { withEditMode } from "@/shares/lib/edit-mode";
 
 import { SYSTEM_ROUTES } from "../../constants/routes";
 import { useCurrentUser } from "../../hooks/use-current-user";
@@ -23,6 +19,12 @@ import { EmailTemplateForm } from "./email-template-form";
  * nút chuyển sang chế độ chỉnh sửa và tab lịch sử thay đổi (`?tab=history`).
  *
  * @param props - ID bản ghi, quyền quản lý toàn hệ thống, slot lịch sử và ngữ cảnh điều hướng.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.isEditing - Cờ đang chỉnh sửa một bản ghi hiện có.
+ * @param props.canManageAll - Cờ quyền `canManageAll` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @param props.routeContext - Ngữ cảnh Admin hoặc Client Portal để chọn đường dẫn và cách hiển thị. Mặc định `"admin"`.
  * @returns Giao diện chi tiết mẫu email.
  */
 export function EmailTemplateProfile({
@@ -40,10 +42,9 @@ export function EmailTemplateProfile({
   history?: ReactNode;
   routeContext?: "admin" | "portal";
 }) {
-  const tCommon = useTranslations("common");
   const router = useRouter();
   const { data: currentUser } = useCurrentUser();
-  const query = useEmailTemplate(id);
+  const query = useEmailTemplate(id, true, routeContext === "portal");
 
   const resolvedBackHref = (
     routeContext === "portal" ? "/portal/email-templates" : SYSTEM_ROUTES.emailTemplates
@@ -75,37 +76,23 @@ export function EmailTemplateProfile({
       : SYSTEM_ROUTES.emailTemplateDetail(id);
 
   return (
-    <FormPage
-      title={template.name}
-      backHref={resolvedBackHref}
-      actions={
-        <div className="flex items-center gap-2">
-          <FormBackButton href={resolvedBackHref} />
-          {canModify && !isEditing ? (
-            <Button asChild size="sm">
-              <Link href={withEditMode(targetRoute) as ComponentProps<typeof Link>["href"]}>
-                <Pencil className="mr-2 size-4" />
-                {tCommon("actions.edit")}
-              </Link>
-            </Button>
-          ) : null}
-        </div>
-      }
-    >
-      <RecordDetailTabs
-        general={
-          <EmailTemplateForm
-            initial={template}
-            canManageAll={canManageAll}
-            canEdit={isEditing && canModify}
-            routeContext={routeContext}
-            onSuccess={() => {
-              router.replace(targetRoute as Parameters<typeof router.replace>[0]);
-            }}
-          />
-        }
-        history={history}
-      />
-    </FormPage>
+    <EditModeProvider canEdit={canModify}>
+      <FormPage title={template.name} backHref={resolvedBackHref}>
+        <RecordDetailTabs
+          general={
+            <EmailTemplateForm
+              initial={template}
+              canManageAll={canManageAll}
+              canEdit={isEditing && canModify}
+              routeContext={routeContext}
+              onSuccess={() => {
+                router.replace(targetRoute as Parameters<typeof router.replace>[0]);
+              }}
+            />
+          }
+          history={history}
+        />
+      </FormPage>
+    </EditModeProvider>
   );
 }

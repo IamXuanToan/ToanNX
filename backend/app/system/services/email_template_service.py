@@ -19,13 +19,8 @@ from app.system.repositories.email_template_translation_repository import (
     EmailTemplateTranslationRepository,
 )
 from app.system.repositories.language_repository import LanguageRepository
+from app.system.utils.email_html_sanitizer import EmailHtmlSanitizer
 
-_DANGEROUS_TAG_RE = re.compile(
-    r"<\s*(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?<\s*/\s*\1\s*>",
-    re.I,
-)
-_EVENT_ATTR_RE = re.compile(r"\s+on[a-z]+\s*=\s*(['\"]).*?\1", re.I)
-_JS_HREF_RE = re.compile(r"""href\s*=\s*(['"])\s*javascript:[^'"]*\1""", re.I)
 _VAR_PLACEHOLDER_RE = re.compile(r"\{\{\s*([a-zA-Z0-9_]+)\s*\}\}")
 _TAG_STRIP_RE = re.compile(r"<[^>]+>")
 
@@ -43,19 +38,60 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         translation_repository: EmailTemplateTranslationRepository | None = None,
         language_repository: LanguageRepository | None = None,
     ) -> None:
-        """Khởi tạo các repository cho EmailTemplate, bảng mapping bản dịch và Language."""
+        """Khởi tạo các repository mẫu, bản dịch và ngôn ngữ.
+
+        Args:
+            repository: Repository mẫu; mặc định tạo mới.
+            translation_repository: Repository bản dịch; mặc định tạo mới.
+            language_repository: Repository ngôn ngữ; mặc định tạo mới.
+        """
         super().__init__(repository=repository)
         self.translation_repository = translation_repository or EmailTemplateTranslationRepository()
         self.language_repository = language_repository or LanguageRepository()
 
     def get_queryset_for(self, actor: Any) -> QuerySet[EmailTemplate]:
-        """Admin `manage_all` thấy tất cả; thành viên thấy mẫu `SYSTEM ACTIVE` + mẫu `PERSONAL` của mình."""
+        """Lấy tập mẫu đọc được trong ngữ cảnh API thông thường.
+
+        Args:
+            actor: Người đọc; manage_all mở phạm vi quản trị.
+
+        Returns:
+            Mọi mẫu cho Admin hoặc tập mẫu Portal cho thành viên.
+        """
         if self.can_manage_all(actor):
             return self.get_queryset().select_related("owner")
         return self.repository.accessible_queryset(actor)
 
-    def get_by_id_for(self, actor: Any, pk: Any) -> EmailTemplate:
-        """Trả chi tiết mẫu nếu có quyền đọc; bản `AUTH`/`NOTIFICATION` hệ thống chỉ dành cho `manage_all`."""
+    def get_queryset_for_portal(self, actor: Any) -> QuerySet[EmailTemplate]:
+        """Trả tập mẫu Portal không mở rộng theo quyền Admin.
+
+        Args:
+            actor: Người đang xem Portal.
+
+        Returns:
+            Queryset đã khóa nhóm mẫu và chủ sở hữu.
+        """
+        return self.repository.accessible_queryset(actor)
+
+    def get_by_id_for(self, actor: Any, pk: Any, *, portal_only: bool = False) -> EmailTemplate:
+        """Trả chi tiết theo ngữ cảnh quản trị hoặc Portal.
+
+        Args:
+            actor: Người đọc mẫu.
+            pk: Khóa chính của mẫu.
+            portal_only: Giữ phạm vi Portal kể cả actor có manage_all hoặc là superuser.
+
+        Returns:
+            Mẫu nằm trong phạm vi cho phép.
+
+        Raises:
+            NotFoundError: Mẫu không tồn tại hoặc nằm ngoài phạm vi.
+        """
+        if portal_only:
+            template = self.repository.get_portal_by_id(actor, pk)
+            if template is None:
+                raise NotFoundError()
+            return template
         instance = self.get_by_id(pk)
         if self.can_manage_all(actor) or instance.owner_id == actor.pk:
             return instance
@@ -68,7 +104,19 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         raise NotFoundError()
 
     def create(self, actor: Any, data: dict[str, Any]) -> EmailTemplate:
-        """Tạo mẫu email mới; chỉ `manage_all` được tạo `scope=SYSTEM`."""
+        """Tạo mẫu email và đồng bộ bản dịch; SYSTEM chỉ dành cho manage_all.
+
+        Args:
+            actor: Người tạo mẫu.
+            data: Payload đã validate.
+
+        Returns:
+            Mẫu đã tạo cùng các hàng bản dịch.
+
+        Raises:
+            AuthorizationError: Người dùng không được tạo mẫu SYSTEM.
+            ConflictError: Mã mẫu đã tồn tại trong phạm vi.
+        """
         payload = dict(data)
         scope = str(payload.get("scope") or EmailTemplate.Scope.PERSONAL)
         if scope == EmailTemplate.Scope.SYSTEM:
@@ -99,7 +147,21 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         return instance
 
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> EmailTemplate:
-        """Cập nhật mẫu email; không cho người dùng thường sửa mẫu `SYSTEM`."""
+        """Cập nhật nội dung mẫu và bản dịch trong phạm vi được sửa.
+
+        Args:
+            actor: Người sửa mẫu.
+            pk: ID mẫu cần sửa.
+            data: Payload đã validate.
+
+        Returns:
+            Mẫu sau cập nhật và đồng bộ bản dịch.
+
+        Raises:
+            AuthorizationError: Không có quyền sửa hoặc chuyển sang SYSTEM.
+            NotFoundError: Mẫu thuộc người khác khi không có manage_all.
+            ConflictError: Mã mẫu trùng trong phạm vi đích.
+        """
         instance = self.get_by_id(pk)
         is_manager = self.can_manage_all(actor)
         if not is_manager:
@@ -141,7 +203,17 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         return updated
 
     def delete(self, actor: Any, pk: Any) -> None:
-        """Xóa mềm mẫu email; bảo vệ mẫu mặc định hệ thống và chặn xóa mẫu người khác."""
+        """Xóa mềm mẫu email và giữ chốt bảo vệ mẫu mặc định.
+
+        Args:
+            actor: Người xóa mẫu.
+            pk: ID mẫu cần xóa.
+
+        Raises:
+            AuthorizationError: Người thường xóa mẫu SYSTEM.
+            NotFoundError: Mẫu cá nhân thuộc người khác.
+            BusinessRuleError: Mẫu mặc định phải lưu trữ thay vì xóa.
+        """
         instance = self.get_by_id(pk)
         is_manager = self.can_manage_all(actor)
         if not is_manager:
@@ -157,7 +229,18 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         self.repository.delete(instance)
 
     def duplicate(self, actor: Any, pk: Any) -> EmailTemplate:
-        """Nhân bản một mẫu `SYSTEM` hoặc `PERSONAL` thành bản `PERSONAL` riêng của `actor`."""
+        """Nhân bản mẫu được đọc thành mẫu PERSONAL của actor.
+
+        Args:
+            actor: Chủ sở hữu bản sao.
+            pk: ID mẫu nguồn.
+
+        Returns:
+            Mẫu mới có mã không trùng và bản dịch được đồng bộ.
+
+        Raises:
+            NotFoundError: Mẫu nguồn nằm ngoài phạm vi được đọc.
+        """
         source = self.get_by_id_for(actor, pk)
         base_code = f"{source.code}_copy"[:70]
         candidate = base_code
@@ -198,12 +281,33 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         *,
         locale: str = "vi",
     ) -> dict[str, str]:
-        """Trộn biến dữ liệu mẫu theo ngôn ngữ và trả về `subject`, `html_body`, `text_body` đã làm sạch."""
+        """Trộn dữ liệu mẫu theo ngôn ngữ để xem trước, không gửi email.
+
+        Args:
+            actor: Người xem trước.
+            pk: ID mẫu email.
+            context: Giá trị biến trộn thử nghiệm.
+            locale: Ngôn ngữ nội dung.
+
+        Returns:
+            subject, html_body và text_body sau làm sạch.
+
+        Raises:
+            NotFoundError: Mẫu nằm ngoài phạm vi được đọc.
+        """
         template = self.get_by_id_for(actor, pk)
         return self.render_template(template, context, locale=locale)
 
     def find_active_thank_you_template(self, actor: Any, locale: str = "vi") -> EmailTemplate | None:
-        """Tìm mẫu cảm ơn góp ý ưu tiên bản `PERSONAL` của `actor`, sau đó đến `SYSTEM`."""
+        """Tìm mẫu cảm ơn cá nhân, dự phòng về mẫu SYSTEM đang ACTIVE.
+
+        Args:
+            actor: Người gửi lời cảm ơn.
+            locale: Ngôn ngữ ưu tiên khi tìm mẫu SYSTEM.
+
+        Returns:
+            Mẫu phù hợp hoặc None nếu chưa có.
+        """
         personal = (
             self.repository.get_queryset()
             .filter(
@@ -225,7 +329,15 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         return qs.filter(locale=locale).first() or qs.first()
 
     def find_active_system_template(self, code: str, locale: str) -> EmailTemplate | None:
-        """Tìm mẫu `SYSTEM` đang `ACTIVE` theo mã và ngôn ngữ (dùng trong `EmailService`)."""
+        """Tìm mẫu hệ thống cho EmailService.
+
+        Args:
+            code: Mã mẫu hệ thống.
+            locale: Ngôn ngữ ưu tiên.
+
+        Returns:
+            Mẫu SYSTEM ACTIVE theo mã hoặc None.
+        """
         return self.repository.find_active_system_template(code, locale)
 
     def render_template(
@@ -235,7 +347,16 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         *,
         locale: str = "vi",
     ) -> dict[str, str]:
-        """Trộn biến `{{key}}` theo ngôn ngữ an toàn: escape HTML chống XSS trên mọi giá trị."""
+        """Trộn biến theo locale, escape dữ liệu và làm sạch HTML kết quả.
+
+        Args:
+            template: Mẫu đã kiểm phạm vi truy cập.
+            context: Giá trị thay vào biến; giá trị HTML được escape.
+            locale: Ngôn ngữ ưu tiên trước ngôn ngữ gốc của mẫu.
+
+        Returns:
+            subject giới hạn 200 ký tự, html_body và text_body.
+        """
         safe_str_map = {str(k): str(v if v is not None else "") for k, v in context.items()}
         safe_html_map = {k: html.escape(v, quote=True) for k, v in safe_str_map.items()}
 
@@ -279,7 +400,13 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
         primary_locale: str = "vi",
         existing: EmailTemplate | None = None,
     ) -> None:
-        """Chuẩn hóa `translations`, làm sạch HTML từng ngôn ngữ và đồng bộ các trường top-level."""
+        """Chuẩn hóa bản dịch và sửa payload tại chỗ để đồng bộ trường top-level.
+
+        Args:
+            payload: Payload sẽ nhận translations đã làm sạch và trường dự phòng.
+            primary_locale: Ngôn ngữ gốc được ưu tiên.
+            existing: Mẫu hiện tại dùng để giữ dữ liệu chưa thay đổi.
+        """
         raw_map = payload.get("translations")
         if raw_map is None and existing is not None:
             raw_map = dict(existing.translations or {})
@@ -324,7 +451,11 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
             payload["html_body"] = primary.get("html_body") or (existing.html_body if existing else "") or ""
 
     def _persist_translation_rows(self, template: EmailTemplate) -> None:
-        """Đồng bộ từ điển `translations` của mẫu email xuống bảng mapping `EmailTemplateTranslation`."""
+        """Đồng bộ bản dịch vào DB và bỏ mapping ngôn ngữ không còn trong mẫu.
+
+        Args:
+            template: Mẫu đã lưu, có translations cần đồng bộ.
+        """
         translations = template.translations if isinstance(template.translations, dict) else {}
         keep_language_ids: list[Any] = []
         for lang_code, entry in translations.items():
@@ -347,8 +478,13 @@ class EmailTemplateService(CoreCrudService[EmailTemplate, EmailTemplateRepositor
             self.translation_repository.remove_missing_languages(template, keep_language_ids)
 
     def sanitize_html(self, raw_html: str) -> str:
-        """Loại bỏ thẻ `<script>`, `<style>`, `<iframe>`, `on*` và `javascript:` khỏi HTML email."""
-        cleaned = _DANGEROUS_TAG_RE.sub("", raw_html or "")
-        cleaned = _EVENT_ATTR_RE.sub("", cleaned)
-        cleaned = _JS_HREF_RE.sub('href="#"', cleaned)
-        return cleaned.strip()
+        """Dựng lại HTML bằng allowlist sau khi giải entity và kiểm scheme của URL.
+
+        Args:
+            raw_html: HTML đầu vào cần làm sạch.
+
+        Returns:
+            Chuỗi HTML sau lọc và bỏ khoảng trắng hai đầu.
+        """
+        # Parser có trạng thái; mỗi lượt dùng một instance để không trộn nội dung giữa email chạy song song.
+        return EmailHtmlSanitizer().sanitize(raw_html or "")

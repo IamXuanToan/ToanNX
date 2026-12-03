@@ -416,7 +416,8 @@
     "session": {
       "expired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
       "logoutSuccess": "Đăng xuất thành công.",
-      "logoutAllSuccess": "Đã đăng xuất khỏi mọi thiết bị."
+      "logoutAllSuccess": "Đã đăng xuất khỏi mọi thiết bị.",
+      "logoutFailed": "Chưa thể đăng xuất trên máy chủ. Vui lòng kết nối lại và thử đăng xuất lần nữa."
     },
     "verifyEmail": {
       "pageTitle": "Xác minh email",
@@ -1189,6 +1190,56 @@
       "isDefault": "Mặc định",
       "isActive": "Kích hoạt",
       "updatedAt": "Cập nhật"
+    }
+  },
+  "notificationEvents": {
+    "telegram_chat": {
+      "linked": {
+        "name": "Kết nối Telegram",
+        "description": "Xác nhận vào đúng chat vừa liên kết."
+      },
+      "test_requested": {
+        "name": "Kiểm tra Telegram",
+        "description": "Tin thử vào đúng nơi nhận đã chọn."
+      }
+    },
+    "auth": {
+      "login": {
+        "name": "Có lượt đăng nhập",
+        "description": "Đăng nhập thành công bằng mật khẩu hoặc Google/GitHub."
+      },
+      "new_device": {
+        "name": "Đăng nhập từ thiết bị mới",
+        "description": "Đăng nhập từ trình duyệt/IP chưa thấy trong 30 ngày."
+      },
+      "password_changed": {
+        "name": "Đổi mật khẩu",
+        "description": "Mật khẩu vừa được đổi hoặc đặt lại."
+      }
+    },
+    "announcement": {
+      "published": {
+        "name": "Thông báo hệ thống",
+        "description": "Quản trị viên gửi thông báo tới mọi người hoặc theo vai trò."
+      }
+    },
+    "notification": {
+      "delivery_failed": {
+        "name": "Gửi thông báo thất bại",
+        "description": "Một lần gửi thông báo thất bại hẳn (gom theo giờ)."
+      }
+    },
+    "database": {
+      "quota_warning": {
+        "name": "Dung lượng database sắp đầy",
+        "description": "Database vượt ngưỡng cảnh báo của DATABASE_MAX_BYTES (Neon free 1 GB)."
+      }
+    },
+    "storage": {
+      "quota_warning": {
+        "name": "Dung lượng lưu trữ sắp đầy",
+        "description": "Dung lượng R2 vượt ngưỡng cảnh báo."
+      }
     }
   }
 }

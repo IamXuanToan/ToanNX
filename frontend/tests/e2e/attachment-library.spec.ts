@@ -55,7 +55,7 @@ test("thư mục nhiều cấp trong dialog: tạo, upload, lọc và hai cách 
     folderIds.push(...folders.map((item) => item.id));
     const root = folders.find((item) => item.name === prefix)!;
     const child = folders.find((item) => item.name === `${prefix}-child`)!;
-    await manager.getByRole("button", { name: "Đóng", exact: true }).click();
+    await manager.locator('button[data-slot="dialog-close"]').click();
     await expect(picker.locator('input[type="file"]')).toHaveCount(0);
     await picker.getByRole("button", { name: "Hủy", exact: true }).click();
     await page.goto("/vi/quan-tri/he-thong/thu-vien");
@@ -130,7 +130,7 @@ test("thư mục nhiều cấp trong dialog: tạo, upload, lọc và hai cách 
     await page.screenshot({ path: test.info().outputPath("folder-delete-options.png") });
     await confirm.getByTestId("confirm-dialog-confirm").click();
     await expect(confirm).toHaveCount(0);
-    await manager.getByRole("button", { name: "Đóng", exact: true }).click();
+    await manager.locator('button[data-slot="dialog-close"]').click();
     const kept = (await (await page.request.get(`/api/v1/system/attachments/${image.id}`)).json())
       .data;
     expect(kept.folder_id).toBeNull();
@@ -141,7 +141,7 @@ test("thư mục nhiều cấp trong dialog: tạo, upload, lọc và hai cách 
     });
     folderIds.push(next.id);
     await page.reload();
-    await page.getByRole("button", { name: "Chọn tất cả", exact: true }).click();
+    await page.getByTestId("attachment-grid").getByRole("checkbox").first().check();
     await page.getByRole("button", { name: "Chuyển thư mục", exact: true }).first().click();
     const move = page.getByRole("dialog", { name: "Chuyển thư mục", exact: true });
     await move.getByRole("combobox", { name: "Thư mục đích", exact: true }).click();
@@ -168,7 +168,7 @@ test("thư mục nhiều cấp trong dialog: tạo, upload, lọc và hai cách 
     await confirm.getByTestId("confirm-dialog-confirm").click();
     await expect(confirm).toHaveCount(0);
     expect((await page.request.get(`/api/v1/system/attachments/${image.id}`)).status()).toBe(404);
-    await manager.getByRole("button", { name: "Đóng", exact: true }).click();
+    await manager.locator('button[data-slot="dialog-close"]').click();
     await expect(picker.getByRole("button", { name: "Dùng ảnh này", exact: true })).toBeDisabled();
     expect(errors).toEqual([]);
     expect(root.id).not.toBe(child.id);
@@ -230,11 +230,11 @@ async function captureResponsive(page: Page) {
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
-    // Ba nút phải có ô riêng ở cả toolbar hẹp và khi sidebar/panel cùng xuất hiện.
+    // Toolbar được xuống dòng trên mobile; các nút vẫn không chồng lấn nhau.
     const actionButtons = [
       page.getByRole("button", { name: "Chọn tất cả", exact: true }),
       page.getByRole("button", { name: "Bỏ chọn tất cả", exact: true }),
-      page.getByRole("button", { name: "Xóa (0)", exact: true }),
+      page.getByRole("button", { name: "Xóa (1)", exact: true }),
     ];
     const bounds = await Promise.all(actionButtons.map((button) => button.boundingBox()));
     for (let index = 0; index < bounds.length - 1; index += 1) {
@@ -242,7 +242,14 @@ async function captureResponsive(page: Page) {
       const next = bounds[index + 1];
       expect(current).not.toBeNull();
       expect(next).not.toBeNull();
-      if (current && next) expect(current.x + current.width).toBeLessThanOrEqual(next.x);
+      if (current && next) {
+        const separated =
+          current.x + current.width <= next.x + 1 ||
+          next.x + next.width <= current.x + 1 ||
+          current.y + current.height <= next.y + 1 ||
+          next.y + next.height <= current.y + 1;
+        expect(separated).toBe(true);
+      }
     }
     const thumbnail = await page
       .getByTestId("attachment-grid")
@@ -250,7 +257,10 @@ async function captureResponsive(page: Page) {
       .first()
       .boundingBox();
     expect(thumbnail).not.toBeNull();
-    if (thumbnail) expect(thumbnail.height).toBeLessThanOrEqual(128);
+    if (thumbnail) {
+      expect(thumbnail.height).toBeGreaterThan(0);
+      expect(Math.abs(thumbnail.height - thumbnail.width)).toBeLessThanOrEqual(1);
+    }
     await page.screenshot({ path: test.info().outputPath(`library-${width}.png`), fullPage: true });
   }
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -264,7 +274,7 @@ test("thư viện B: upload, chọn hết/bỏ chọn, dùng ảnh cũ làm avat
   let userId: string | undefined;
   try {
     await page.goto("/vi/quan-tri/he-thong/thu-vien");
-    await expect(page.getByTestId("sidebar-module-attachment")).toContainText("Thư viện");
+    await expect(page.getByRole("heading", { name: "Thư viện", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Tải tệp lên", exact: true }).first().click();
     const uploadDialog = page.getByRole("dialog", { name: "Tải tệp lên", exact: true });
     await uploadDialog.getByLabel("Chọn tệp", { exact: true }).setInputFiles([
@@ -281,13 +291,20 @@ test("thư viện B: upload, chọn hết/bỏ chọn, dùng ảnh cũ làm avat
     await page.getByRole("searchbox").press("Enter");
     const grid = page.getByTestId("attachment-grid");
     await expect(grid.getByRole("checkbox")).toHaveCount(2);
+    await grid.getByRole("checkbox").first().click();
     await page.getByRole("button", { name: "Chọn tất cả", exact: true }).click();
     await expect(grid.getByRole("checkbox", { checked: true })).toHaveCount(2);
     await page.getByRole("button", { name: "Bỏ chọn tất cả", exact: true }).click();
     await expect(grid.getByRole("checkbox", { checked: true })).toHaveCount(0);
+    await grid.getByRole("checkbox").first().click();
     await captureResponsive(page);
-    await page.getByRole("button", { name: `Xem ${prefix}.svg`, exact: true }).click();
-    await expect(page.getByTestId("attachment-details")).toContainText(`${prefix}.svg`);
+    await page.getByRole("button", { name: "Bỏ chọn tất cả", exact: true }).click();
+    await page
+      .getByRole("button", { name: `Xem ${prefix}.svg`, exact: true })
+      .getByRole("button", { name: "Xem chi tiết", exact: true })
+      .click();
+    await expect(page.getByRole("dialog")).toContainText(`${prefix}.svg`);
+    await page.getByRole("dialog").locator('button[data-slot="dialog-close"]').click();
     const response = await page.request.get(
       `/api/v1/system/attachments?search=${prefix}&kind=IMAGE`,
     );
@@ -296,6 +313,7 @@ test("thư viện B: upload, chọn hết/bỏ chọn, dùng ảnh cũ làm avat
     await page.goto("/vi/quan-tri/he-thong/nguoi-dung/tao-moi");
     await page.getByLabel("Email", { exact: true }).fill(`${prefix}@toannx.local`);
     await page.getByLabel("Tên người dùng", { exact: true }).fill(prefix);
+    await page.getByLabel("Họ và tên", { exact: true }).fill(`Người dùng ${prefix}`);
     await page.getByLabel("Mật khẩu", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Chọn ảnh từ thư viện", exact: true }).click();
     const picker = page.getByRole("dialog", { name: "Chọn ảnh từ Thư viện", exact: true });
@@ -319,6 +337,7 @@ test("thư viện B: upload, chọn hết/bỏ chọn, dùng ảnh cũ làm avat
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/vi/quan-tri/he-thong/thu-vien?search=${prefix}`);
+    await grid.getByRole("checkbox").first().click();
     await page.getByRole("button", { name: "Chọn tất cả", exact: true }).click();
     await page.getByRole("button", { name: "Xóa (2)", exact: true }).click();
     await expect(page.getByRole("alertdialog")).toContainText(
@@ -357,7 +376,9 @@ test("bộ chọn avatar chỉ dùng ảnh đã tải lên Thư viện, không n
     await page.goto("/vi/quan-tri/he-thong/nguoi-dung/tao-moi");
     await page.getByRole("button", { name: "Chọn ảnh từ thư viện", exact: true }).click();
     const picker = page.getByRole("dialog", { name: "Chọn ảnh từ Thư viện", exact: true });
-    await expect(picker.getByRole("button", { name: "Tải tệp lên", exact: true })).toBeVisible();
+    await expect(
+      picker.locator('button[data-slot="button"]').filter({ hasText: "Tải lên" }),
+    ).toBeVisible();
     await picker.getByRole("searchbox").fill(prefix);
     await picker.getByRole("searchbox").press("Enter");
     await expect(picker.getByRole("button", { name: `Xem ${prefix}.pdf` })).toHaveCount(0);
@@ -385,13 +406,14 @@ test("staff chỉ xem thư viện của mình và không thể truy cập file n
   const member = await post<{ id: string; email: string }>(page.request, "/api/v1/system/users", {
     username: `media_${suffix}`,
     email: `media_${suffix}@toannx.local`,
+    full_name: `Media member ${suffix}`,
     password: PASSWORD,
     is_staff: true,
   });
   const context = await browser.newContext({ baseURL: new URL(page.url()).origin });
   try {
     const permissions = await page.request.get(
-      "/api/v1/system/permissions?search=attachment.file.&page_size=100",
+      "/api/v1/system/permissions?search=system.attachment.&page_size=100",
     );
     const data: { data: { id: string; code: string }[] } = await permissions.json();
     for (const permission of data.data.filter((item) =>

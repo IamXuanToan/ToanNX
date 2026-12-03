@@ -416,7 +416,8 @@
     "session": {
       "expired": "Your session has expired, please sign in again.",
       "logoutSuccess": "Signed out successfully.",
-      "logoutAllSuccess": "Signed out of all devices."
+      "logoutAllSuccess": "Signed out of all devices.",
+      "logoutFailed": "Could not sign out on the server. Reconnect and try signing out again."
     },
     "verifyEmail": {
       "pageTitle": "Verify email",
@@ -1189,6 +1190,56 @@
       "isDefault": "Default",
       "isActive": "Active",
       "updatedAt": "Updated"
+    }
+  },
+  "notificationEvents": {
+    "telegram_chat": {
+      "linked": {
+        "name": "Telegram connected",
+        "description": "Confirmation sent to the chat you just linked."
+      },
+      "test_requested": {
+        "name": "Telegram test",
+        "description": "A test message sent to the selected destination."
+      }
+    },
+    "auth": {
+      "login": {
+        "name": "Account sign-in",
+        "description": "A successful sign-in with a password, Google or GitHub."
+      },
+      "new_device": {
+        "name": "Sign-in from a new device",
+        "description": "A sign-in from a browser or IP address not seen in the last 30 days."
+      },
+      "password_changed": {
+        "name": "Password changed",
+        "description": "Your password was changed or reset."
+      }
+    },
+    "announcement": {
+      "published": {
+        "name": "System announcement",
+        "description": "An administrator sends an announcement to everyone or selected roles."
+      }
+    },
+    "notification": {
+      "delivery_failed": {
+        "name": "Notification delivery failed",
+        "description": "A notification delivery permanently failed; alerts are grouped by hour."
+      }
+    },
+    "database": {
+      "quota_warning": {
+        "name": "Database storage almost full",
+        "description": "Database usage exceeds the DATABASE_MAX_BYTES warning threshold (1 GB on the Neon free plan)."
+      }
+    },
+    "storage": {
+      "quota_warning": {
+        "name": "File storage almost full",
+        "description": "R2 storage usage exceeds the warning threshold."
+      }
     }
   }
 }

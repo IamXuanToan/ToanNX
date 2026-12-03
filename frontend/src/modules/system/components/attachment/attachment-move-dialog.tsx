@@ -18,7 +18,16 @@ import { folderPath } from "../../utils/folder-path";
 import type { Attachment } from "../../types/attachment.types";
 import { useAttachmentMoveDialog } from "./hooks/use-attachment-move-dialog";
 
-/** @param props - File cần gom nhóm và quyền danh mục. @returns Chuyển nhóm một hoặc nhiều file, không đổi URL. */
+/**
+ * Chọn đích và xác nhận chuyển nhóm tệp cùng chủ sở hữu.
+ *
+ * @param props - Tệp cần chuyển, quyền đọc cây và callback đóng/hoàn tất.
+ * @param props.files - Các file người dùng vừa chọn để upload.
+ * @param props.canReadFolders - Cờ quyền `canReadFolders` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
+ * @param props.onDone - Callback cho tương tác `onDone`, do component cha cung cấp.
+ * @returns Dialog chọn nhóm hoặc chưa phân loại, khóa khi đang gửi.
+ */
 export function AttachmentMoveDialog({
   files,
   canReadFolders,
@@ -58,12 +67,15 @@ export function AttachmentMoveDialog({
           />
         )}
         <div className="flex justify-end gap-2">
-          <Button variant="outline" disabled={state.busy} onClick={onClose}>
+          <Button type="button" variant="outline" disabled={state.busy} onClick={onClose}>
             {t("cancel")}
           </Button>
           <Button
+            type="button"
             disabled={
-              state.busy || (canReadFolders && (state.query.isPending || state.query.isError))
+              state.busy ||
+              !state.canMove ||
+              (canReadFolders && (state.query.isPending || state.query.isError))
             }
             onClick={state.move}
           >

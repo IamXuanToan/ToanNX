@@ -19,22 +19,44 @@ class PushDeviceView(CoreApiView):
     """Trình duyệt của mình đã bật thông báo; đăng ký/gia hạn token."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service thiết bị của tài khoản hiện tại.
+
+        Args:
+            **kwargs: Cấu hình chuẩn của APIView.
+        """
         super().__init__(**kwargs)
         self.push_device_service = PushDeviceService()
 
     @extend_schema(responses=PushDeviceResponseSerializer(many=True))
     @require_permission(PushDevicePermission.READ)
     def get(self, request: Request) -> CoreResponse:
-        """Thiết bị đang dùng."""
+        """Đọc thiết bị đang hoạt động của chính tài khoản đã xác thực.
+
+        Args:
+            request: Request đã qua kiểm quyền đọc thiết bị.
+
+        Returns:
+            Danh sách thiết bị trong envelope chuẩn, không trả token FCM.
+        """
         devices = self.push_device_service.list_for(self.get_actor(request))
         return CoreResponse(PushDeviceResponseSerializer(devices, many=True).data)
 
-    @extend_schema(request=PushDeviceValidateSerializer, responses=PushDeviceResponseSerializer)
+    @extend_schema(responses=PushDeviceResponseSerializer)
     @require_permission(PushDevicePermission.CREATE)
     @validate_request(PushDeviceValidateSerializer)
     def post(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Upsert theo token."""
+        """Đăng ký hoặc chuyển chủ token sang tài khoản hiện tại bằng upsert có khóa.
+
+        Args:
+            request: Request đã qua kiểm quyền đăng ký thiết bị.
+            validated_data: Token và nhãn đã được serializer kiểm tra.
+
+        Returns:
+            Thiết bị sau upsert với HTTP 201, không trả token trong dữ liệu.
+
+        Raises:
+            BusinessRuleError: Hệ thống chưa cấu hình Firebase để gửi push.
+        """
         device = self.push_device_service.register(
             self.get_actor(request),
             validated_data["fcm_token"],
@@ -48,13 +70,25 @@ class PushDeviceObjectView(CoreApiView):
     """Gỡ một token của mình (đăng xuất, tắt thông báo)."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service gỡ thiết bị.
+
+        Args:
+            **kwargs: Cấu hình chuẩn của APIView.
+        """
         super().__init__(**kwargs)
         self.push_device_service = PushDeviceService()
 
     @extend_schema(responses={204: None})
     @require_permission(PushDevicePermission.DELETE)
     def delete(self, request: Request, token: str) -> CoreResponse:
-        """Xóa cứng thiết bị."""
+        """Gỡ token nếu vẫn thuộc tài khoản hiện tại, giữ thiết bị đã chuyển chủ.
+
+        Args:
+            request: Request đã qua kiểm quyền gỡ thiết bị.
+            token: Định danh FCM từ URL nội bộ, không ghi log.
+
+        Returns:
+            HTTP 204 kể cả token không tồn tại hoặc đã thuộc tài khoản khác.
+        """
         self.push_device_service.unregister(self.get_actor(request), token)
         return CoreResponse(None, status=204)

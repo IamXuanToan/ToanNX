@@ -4,7 +4,7 @@ Không khai vai trò nghiệp vụ tự đặt (tiếp thị, tác giả...); qu
 do `RoleSeedService.predefined_roles()` dựng từ module registry, nên module mới cài tự có vai trò của mình.
 """
 
-from app.system.models.role_auto_grant import RoleAutoGrant
+from app.system.models.role import RoleAutoGrant
 from app.system.types.predefined_role_spec import PredefinedRoleSpec
 
 # Vai trò hệ thống duy nhất: mọi quyền của mọi module (kể cả module cài sau, qua `auto_grant`).
