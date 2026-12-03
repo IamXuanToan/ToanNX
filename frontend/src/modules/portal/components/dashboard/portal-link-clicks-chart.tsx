@@ -21,8 +21,9 @@ import {
 import { Skeleton } from "@/shares/components/ui/skeleton";
 import { formatDisplayNumber } from "@/shares/lib/number-format";
 
+/** Dữ liệu biểu đồ từ nhóm top của API thống kê; không cần field quản lý/bảo vệ của link. */
 export type PortalLinkClicksChartProps = {
-  links?: ShortLink[];
+  links?: Pick<ShortLink, "name" | "slug" | "clicksCount">[];
   isLoading?: boolean;
 };
 
@@ -30,6 +31,8 @@ export type PortalLinkClicksChartProps = {
  * Biểu đồ cột so sánh lượt click giữa các link rút gọn của người dùng.
  *
  * @param props - Danh sách link rút gọn.
+ * @param props.links - Các liên kết nguồn cần hiển thị hoặc cập nhật. Mặc định `[]`.
+ * @param props.isLoading - Cờ truy vấn dữ liệu đang tải.
  * @returns Thẻ biểu đồ cột click link.
  */
 export function PortalLinkClicksChart({ links = [], isLoading }: PortalLinkClicksChartProps) {
@@ -42,11 +45,11 @@ export function PortalLinkClicksChart({ links = [], isLoading }: PortalLinkClick
     },
   } satisfies ChartConfig;
 
-  // Lấy top 5 link có nhiều click nhất
+  // API thống kê đã chọn nhóm top trên toàn bộ link cá nhân, không lấy từ danh sách gần đây.
   const chartData = useMemo(() => {
     return [...links]
       .sort((a, b) => (b.clicksCount ?? 0) - (a.clicksCount ?? 0))
-      .slice(0, 6)
+      .slice(0, 5)
       .map((item) => ({
         name: item.name || item.slug,
         slug: item.slug,

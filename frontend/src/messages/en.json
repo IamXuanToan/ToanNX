@@ -1,5 +1,12 @@
 {
   "common": {
+    "accessibility": {
+      "breadcrumb": "Breadcrumb",
+      "more": "More",
+      "sidebar": "Sidebar",
+      "mobileSidebar": "Mobile navigation sidebar.",
+      "toggleSidebar": "Toggle sidebar"
+    },
     "markdownTable": {
       "dimensions": "{rows} rows · {cols} cols",
       "copyTooltip": "Copy table",
@@ -800,7 +807,9 @@
       "WORKSPACE_AI_NOT_CONFIGURED": "AI assistant endpoint is not configured; using Slash commands.",
       "WORKSPACE_AI_UNAVAILABLE": "The AI system is temporarily overloaded or unresponsive. Please try again.",
       "WORKSPACE_AI_DAILY_LIMIT_EXCEEDED": "Daily AI token quota exceeded.",
-      "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "System default topics cannot be modified or deleted."
+      "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "System default topics cannot be modified or deleted.",
+      "DECIMAL_PRECISION_EXCEEDED": "The calculated value exceeds the storage limit. Reduce the amount or exchange rate.",
+      "WORKSPACE_CLAIM_RETURN_BEFORE_SUBMISSION": "The returned date must be on or after the submitted date."
     },
     "generic": {
       "title": "Could not load data",

@@ -17,7 +17,12 @@ const ANALYTICS_EXCLUDED_SEGMENTS = [
   "/verify",
 ] as const;
 
-/** Kiểm tra xem đường dẫn có thuộc khu vực quản trị, portal cá nhân hoặc xác thực không. */
+/**
+ * Kiểm tra đường dẫn có thuộc khu vực nội bộ hoặc xác thực.
+ *
+ * @param pathname - Đường dẫn hiện tại; null khi router chưa sẵn sàng.
+ * @returns True nếu không được theo dõi phân tích.
+ */
 function isExcludedPath(pathname: string | null): boolean {
   if (!pathname) return false;
   return ANALYTICS_EXCLUDED_SEGMENTS.some((segment) => pathname.includes(segment));
@@ -77,7 +82,9 @@ export function AppAnalytics() {
       ) : null}
       {env.umamiWebsiteId && !isExcluded ? (
         <>
-          <script dangerouslySetInnerHTML={{ __html: BEFORE_SEND_SCRIPT }} />
+          <Script id="umami-before-send" strategy="afterInteractive">
+            {BEFORE_SEND_SCRIPT}
+          </Script>
           <Script
             defer
             src="https://cloud.umami.is/script.js"

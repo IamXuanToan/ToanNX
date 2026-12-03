@@ -25,6 +25,7 @@ export function getNumberLocale(locale: string): string {
   return locale === ENGLISH_LOCALE_CODE ? NUMBER_LOCALE_BY_LOCALE.en : NUMBER_LOCALE_BY_LOCALE.vi;
 }
 
+/** Dấu phân nhóm hàng nghìn và dấu thập phân theo locale Intl. */
 export type NumberSeparators = {
   group: string;
   decimal: string;
@@ -56,11 +57,41 @@ export function getNumberSeparators(locale = APP_NUMBER_LOCALE): NumberSeparator
   return separators;
 }
 
+/** Tùy chọn locale và giới hạn số lẻ; bỏ trống dùng chuẩn số của ứng dụng/Intl. */
 export type FormatDisplayNumberOptions = {
   locale?: string;
   minimumFractionDigits?: number;
   maximumFractionDigits?: number;
 };
+
+/** Đầu vào số Intl hỗ trợ chính xác, gồm Decimal dạng chuỗi và BigInt. */
+type DisplayNumericValue = number | bigint | Intl.StringNumericLiteral;
+
+/**
+ * Thu hẹp chuỗi số hợp lệ mà không dùng kết quả Number đã bị làm tròn để hiển thị.
+ *
+ * @param value - Chuỗi đã trim, có thể là thập phân hoặc ký pháp số Intl hỗ trợ.
+ * @returns True khi Number nhận chuỗi hữu hạn; chuỗi rỗng giữ quy tắc ép kiểu cũ ở caller.
+ */
+function isFiniteNumericString(value: string): value is Intl.StringNumericLiteral {
+  return value !== "" && Number.isFinite(Number(value));
+}
+
+/**
+ * Giữ Decimal/BigInt nguyên vẹn cho Intl, giữ cách ép kiểu cũ với đầu vào khác.
+ *
+ * @param value - Dữ liệu hiển thị từ API hoặc giá trị số của caller.
+ * @returns Giá trị số có thể format; null để caller trả lại chuỗi gốc khi không hữu hạn.
+ */
+function toDisplayNumericValue(value: unknown): DisplayNumericValue | null {
+  if (typeof value === "bigint") return value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (isFiniteNumericString(trimmed)) return trimmed;
+  }
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+}
 
 /**
  * Định dạng số để hiển thị chỉ đọc (bảng, chi tiết) theo vi-VN.
@@ -70,8 +101,8 @@ export type FormatDisplayNumberOptions = {
  * @returns Chuỗi hiển thị.
  */
 export function formatDisplayNumber(value: unknown, options?: FormatDisplayNumberOptions): string {
-  const number = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(number)) return String(value ?? "");
+  const number = toDisplayNumericValue(value);
+  if (number === null) return String(value ?? "");
 
   const locale = options?.locale ?? APP_NUMBER_LOCALE;
   return new Intl.NumberFormat(locale, {
@@ -80,6 +111,7 @@ export function formatDisplayNumber(value: unknown, options?: FormatDisplayNumbe
   }).format(number);
 }
 
+/** Tùy chọn tiền tệ/locale; VND mặc định, USD mặc định tối đa hai số lẻ. */
 export type FormatDisplayMoneyOptions = {
   locale?: string;
   currency?: string;
@@ -95,8 +127,8 @@ export type FormatDisplayMoneyOptions = {
  * @returns Chuỗi hiển thị.
  */
 export function formatDisplayMoney(value: unknown, options?: FormatDisplayMoneyOptions): string {
-  const number = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(number)) return String(value ?? "");
+  const number = toDisplayNumericValue(value);
+  if (number === null) return String(value ?? "");
 
   const locale = options?.locale ?? APP_NUMBER_LOCALE;
   return new Intl.NumberFormat(locale, {
@@ -127,8 +159,8 @@ export function formatVndText(value: unknown, locale = APP_NUMBER_LOCALE): strin
  * @returns Chuỗi ngắn gọn.
  */
 export function formatCompactDisplayNumber(value: unknown, locale = APP_NUMBER_LOCALE): string {
-  const number = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(number)) return String(value ?? "");
+  const number = toDisplayNumericValue(value);
+  if (number === null) return String(value ?? "");
 
   return new Intl.NumberFormat(locale, {
     notation: "compact",

@@ -20,7 +20,17 @@ import type { ChoiceControl, ChoiceItem, ChoiceLayout } from "./choice-list.type
  * bấm cả dòng/card để đổi. `control="none"` là chỉ xem. Từ `CHOICE_SEARCHABLE_THRESHOLD` mục trở lên
  * có ô tìm (lọc ngay, bỏ dấu, theo nhãn/mã/mô tả) — chuẩn cho danh sách dài (nhiều vai trò…).
  *
+ * Thuộc tính `props["aria-label"]`: Nhãn trợ năng của phần tử khi nội dung trực quan chưa đủ mô tả.
+ *
  * @param props - Mục, giá trị đã chọn, callback, kiểu control, bố cục và trạng thái khoá.
+ * @param props.items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onToggle - Callback cho tương tác `onToggle`, do component cha cung cấp.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường. Mặc định `"checkbox"`.
+ * @param props.layout - Dữ liệu bố cục trang được cung cấp cho phần hiển thị. Mặc định `"list"`.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.searchable - Ép có/không ô tìm; mặc định tự bật khi có từ `CHOICE_SEARCHABLE_THRESHOLD` mục.
+ * @param props.className - Class thêm cho khung (ví dụ `max-h-[28rem] overflow-y-auto` khi danh sách dài).
  * @returns Danh sách chọn.
  */
 export function ChoiceList({
@@ -56,7 +66,7 @@ export function ChoiceList({
   }
 
   const list = (
-    <div
+    <ul
       role="list"
       aria-label={ariaLabel}
       className={cn(
@@ -130,9 +140,29 @@ export function ChoiceList({
 
         if (layout === "grid") {
           return (
-            <Card
-              key={item.value}
-              className={cn("relative min-w-0 overflow-hidden", itemClass)}
+            <li key={item.value} className="min-w-0">
+              <Card
+                className={cn("relative min-w-0 overflow-hidden", itemClass)}
+                role={interactive ? "button" : undefined}
+                tabIndex={interactive && !locked ? 0 : undefined}
+                onClick={() => interactive && !locked && onToggle?.(item.value, !selected)}
+                onKeyDown={(event) => {
+                  if (!interactive || locked) return;
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onToggle?.(item.value, !selected);
+                  }
+                }}
+              >
+                {content}
+              </Card>
+            </li>
+          );
+        }
+
+        return (
+          <li key={item.value} className="min-w-0">
+            <div
               role={interactive ? "button" : undefined}
               tabIndex={interactive && !locked ? 0 : undefined}
               onClick={() => interactive && !locked && onToggle?.(item.value, !selected)}
@@ -143,32 +173,14 @@ export function ChoiceList({
                   onToggle?.(item.value, !selected);
                 }
               }}
+              className={cn("relative min-w-0", itemClass)}
             >
               {content}
-            </Card>
-          );
-        }
-
-        return (
-          <div
-            key={item.value}
-            role={interactive ? "button" : undefined}
-            tabIndex={interactive && !locked ? 0 : undefined}
-            onClick={() => interactive && !locked && onToggle?.(item.value, !selected)}
-            onKeyDown={(event) => {
-              if (!interactive || locked) return;
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onToggle?.(item.value, !selected);
-              }
-            }}
-            className={cn("relative min-w-0", itemClass)}
-          >
-            {content}
-          </div>
+            </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 
   if (!showSearch) return list;

@@ -17,7 +17,6 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { AttachmentPicker } from "@/modules/system/components/attachment/attachment-picker";
@@ -41,9 +40,8 @@ import { Button } from "@/shares/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/shares/components/ui/card";
 import { Input } from "@/shares/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shares/components/ui/tabs";
-import { ICON_PATHS } from "@/shares/lib/asset-paths";
 
-import { SOCIAL_PROVIDERS } from "../../constants/social-providers";
+import { ProfileSocialAccounts } from "@/modules/system/components/current-user/profile-social-accounts";
 
 import { usePortalProfile } from "./hooks/use-portal-profile";
 
@@ -79,6 +77,9 @@ export function PortalProfile() {
     isSendingVerification,
     handleSendVerificationEmail,
     socialAccounts,
+    isLoadingSocials,
+    socialAccountsError,
+    refetchSocialAccounts,
     unlinkProvider,
     isUnlinking,
     connectingProvider,
@@ -96,7 +97,7 @@ export function PortalProfile() {
   if (isLoading || !user) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="text-primary size-8 animate-spin" />
+        <Loader2 className="text-primary size-8 animate-spin motion-reduce:animate-none" />
       </div>
     );
   }
@@ -105,7 +106,7 @@ export function PortalProfile() {
   const passwordErrors = passwordForm.formState.errors;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
+    <div className="mx-auto w-full max-w-5xl min-w-0 space-y-6">
       {/* Tiêu đề trang */}
       <div className="space-y-1">
         <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
@@ -114,9 +115,9 @@ export function PortalProfile() {
         <p className="text-muted-foreground text-sm">{t("description")}</p>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* CỘT TRÁI: Thẻ định danh, ảnh đại diện, vai trò và hoạt động */}
-        <div className="lg:sticky lg:top-20">
+        <div className="min-w-0 lg:sticky lg:top-20">
           <Card className="border-border bg-card shadow-2xs">
             <CardContent className="space-y-5 pt-6">
               {/* Avatar + nút chọn/gỡ ảnh */}
@@ -129,7 +130,10 @@ export function PortalProfile() {
                   />
                   {isSaving ? (
                     <div className="bg-background/70 absolute inset-0 flex items-center justify-center rounded-full backdrop-blur-xs">
-                      <Loader2 className="text-primary size-6 animate-spin" aria-hidden />
+                      <Loader2
+                        className="text-primary size-6 animate-spin motion-reduce:animate-none"
+                        aria-hidden
+                      />
                     </div>
                   ) : null}
                 </div>
@@ -208,12 +212,15 @@ export function PortalProfile() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="mt-2.5 h-8 text-xs font-medium"
+                    className="mt-2.5 h-10 text-xs font-medium"
                     onClick={() => void handleSendVerificationEmail()}
                     disabled={isSendingVerification || verificationCooldown > 0}
                   >
                     {isSendingVerification ? (
-                      <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden />
+                      <Loader2
+                        className="mr-1.5 size-3.5 animate-spin motion-reduce:animate-none"
+                        aria-hidden
+                      />
                     ) : null}
                     {verificationCooldown > 0
                       ? `${t("resendVerification")} (${verificationCooldown}s)`
@@ -257,7 +264,7 @@ export function PortalProfile() {
                   <span className="text-muted-foreground shrink-0">
                     {tPortal("usernameLabel")}:
                   </span>
-                  <span className="text-foreground truncate font-mono font-medium">
+                  <span className="text-foreground min-w-0 flex-1 truncate text-right font-mono font-medium">
                     {user.username}
                   </span>
                 </div>
@@ -269,7 +276,7 @@ export function PortalProfile() {
                   </span>
                   <span className="text-foreground pl-[18px] font-medium">
                     {user.lastLogin ? (
-                      <TimestampText value={user.lastLogin} className="whitespace-nowrap" />
+                      <TimestampText value={user.lastLogin} />
                     ) : (
                       t("activity.never")
                     )}
@@ -282,11 +289,7 @@ export function PortalProfile() {
                     <span>{t("activity.dateJoined")}</span>
                   </span>
                   <span className="text-foreground pl-[18px] font-medium">
-                    {user.dateJoined ? (
-                      <TimestampText value={user.dateJoined} className="whitespace-nowrap" />
-                    ) : (
-                      "—"
-                    )}
+                    {user.dateJoined ? <TimestampText value={user.dateJoined} /> : "—"}
                   </span>
                 </div>
               </div>
@@ -399,7 +402,10 @@ export function PortalProfile() {
                         data-testid="portal-profile-save-info-button"
                       >
                         {isSaving ? (
-                          <Loader2 className="size-4 animate-spin" aria-hidden />
+                          <Loader2
+                            className="size-4 animate-spin motion-reduce:animate-none"
+                            aria-hidden
+                          />
                         ) : (
                           <Check className="size-4" aria-hidden />
                         )}
@@ -480,7 +486,10 @@ export function PortalProfile() {
                         data-testid="portal-profile-save-password-button"
                       >
                         {isSaving ? (
-                          <Loader2 className="size-4 animate-spin" aria-hidden />
+                          <Loader2
+                            className="size-4 animate-spin motion-reduce:animate-none"
+                            aria-hidden
+                          />
                         ) : (
                           <Shield className="size-4" aria-hidden />
                         )}
@@ -502,106 +511,16 @@ export function PortalProfile() {
                   </div>
 
                   <div className="space-y-3">
-                    {SOCIAL_PROVIDERS.map((provider) => {
-                      const account = socialAccounts.find((item) => item.provider === provider.id);
-                      const isConnected = account?.isConnected ?? false;
-                      const isConfigured = account?.isConfigured ?? false;
-                      const isEnabled = (account as { isEnabled?: boolean })?.isEnabled ?? true;
-                      const isConnecting = connectingProvider === provider.id;
-
-                      return (
-                        <div
-                          key={provider.id}
-                          className="border-border/60 bg-background flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5"
-                        >
-                          <div className="flex min-w-0 items-center gap-3">
-                            <div className="bg-muted/40 border-border/50 flex size-10 shrink-0 items-center justify-center rounded-lg border">
-                              <Image
-                                src={ICON_PATHS[provider.id]}
-                                alt={provider.label}
-                                width={20}
-                                height={20}
-                                className={provider.id === "github" ? "dark:invert" : undefined}
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="text-foreground text-sm font-semibold">
-                                  {provider.label}
-                                </span>
-                                {isConnected ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="border-emerald-500/30 bg-emerald-500/10 text-[10px] font-medium text-emerald-700 dark:text-emerald-400"
-                                  >
-                                    {t("connected")}
-                                  </Badge>
-                                ) : !isEnabled ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="border-amber-500/30 bg-amber-500/10 text-[10px] font-medium text-amber-700 dark:text-amber-400"
-                                  >
-                                    {t("temporarilyDisabled")}
-                                  </Badge>
-                                ) : isConfigured ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="text-muted-foreground text-[10px]"
-                                  >
-                                    {t("notConnected")}
-                                  </Badge>
-                                ) : (
-                                  <Badge
-                                    variant="secondary"
-                                    className="text-muted-foreground text-[10px]"
-                                  >
-                                    {t("notConfigured")}
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-muted-foreground truncate text-xs">
-                                {isConnected
-                                  ? account?.email || account?.displayName || t("connected")
-                                  : !isEnabled
-                                    ? t("disabledByAdminDesc")
-                                    : isConfigured
-                                      ? t("socialProviderHint", { provider: provider.label })
-                                      : t("notConfigured")}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="shrink-0">
-                            {isConnected ? (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 text-xs"
-                                onClick={() => handleRequestUnlink(provider.id)}
-                                disabled={isUnlinking}
-                              >
-                                {t("disconnect")}
-                              </Button>
-                            ) : (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="text-xs font-medium"
-                                onClick={() => void handleLink(provider.id)}
-                                disabled={!isConfigured || isConnecting || !isEnabled}
-                              >
-                                {isConnecting ? (
-                                  <Loader2 className="mr-1.5 size-3.5 animate-spin" aria-hidden />
-                                ) : null}
-                                {isConnecting ? t("connecting") : t("connect")}
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
+                    <ProfileSocialAccounts
+                      accounts={socialAccounts}
+                      isLoading={isLoadingSocials}
+                      error={socialAccountsError}
+                      onRetry={() => void refetchSocialAccounts()}
+                      isUnlinking={isUnlinking}
+                      connectingProvider={connectingProvider}
+                      onRequestUnlink={handleRequestUnlink}
+                      onLink={handleLink}
+                    />
                     <TelegramAccountCard />
                   </div>
                 </TabsContent>

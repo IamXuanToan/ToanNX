@@ -7,7 +7,7 @@
   "moreItemsTrigger": "+{count} more items",
   "allFeatures": "All features",
   "systemOnline": "All systems operational",
-  "lastLogin": "Last login: {time}",
+  "lastLogin": "Last login: <time></time>",
   "empty": {
     "title": "No modules available",
     "description": "Your account has no permission for any module yet. Contact an administrator."

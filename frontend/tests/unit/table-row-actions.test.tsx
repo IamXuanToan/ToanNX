@@ -5,9 +5,11 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import messages from "@/messages/vi.json";
+import { Trash2 } from "lucide-react";
 import { TableRowActions } from "@/shares/components/common/table-row-actions";
 import { TooltipProvider } from "@/shares/components/ui/tooltip";
 
+/** Cấp i18n và tooltip. @param props - Nội dung cần bọc. @returns Provider riêng của ca kiểm. */
 function Provider({ children }: { children: ReactNode }) {
   return (
     <NextIntlClientProvider locale="vi" messages={messages}>
@@ -16,12 +18,34 @@ function Provider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Tìm nút theo thao tác. @param key - Mã thao tác. @returns Nút hoặc null nếu không có. */
 const button = (key: string) =>
   document.querySelector<HTMLButtonElement>(`button[data-action="${key}"]`);
 
 afterEach(cleanup);
 
 describe("TableRowActions", () => {
+  it("thao tác riêng giữ nút và lý do khóa, không gọi handler khi thiếu quyền", () => {
+    const onClick = vi.fn();
+    render(
+      <TableRowActions
+        row={{ id: 1 }}
+        rowActions={[
+          {
+            key: "qa-custom",
+            label: "QA remove",
+            icon: Trash2,
+            onClick,
+            disabledReason: "QA missing permission",
+          },
+        ]}
+      />,
+      { wrapper: Provider },
+    );
+    expect(button("qa-custom")?.disabled).toBe(true);
+    fireEvent.click(button("qa-custom")!);
+    expect(onClick).not.toHaveBeenCalled();
+  });
   it("luôn hiện Xem → Sửa → Xoá theo đúng thứ tự", () => {
     render(
       <TableRowActions row={{ id: 1 }} onView={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} />,

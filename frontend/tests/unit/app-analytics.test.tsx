@@ -53,7 +53,10 @@ describe("AppAnalytics (Umami v2 beforeSend)", () => {
     expect(scriptTag?.getAttribute("data-website-id")).toBe("11111111-1111-1111-1111-111111111111");
     expect(scriptTag?.getAttribute("data-before-send")).toBe("umamiBeforeSend");
 
-    const inlineScript = container.querySelector("script:not([data-testid])")?.innerHTML ?? "";
+    const initializer = container.querySelector('script[id="umami-before-send"]');
+    expect(initializer?.getAttribute("data-testid")).toBe("next-script");
+    expect(initializer?.getAttribute("strategy")).toBe("afterInteractive");
+    const inlineScript = initializer?.textContent ?? "";
     // Thực thi hàm inline để kiểm tra chữ ký 2 tham số (type, payload) của Umami v2
     new Function(inlineScript)();
     const handler = (window as unknown as { umamiBeforeSend: (t: string, p: unknown) => unknown })

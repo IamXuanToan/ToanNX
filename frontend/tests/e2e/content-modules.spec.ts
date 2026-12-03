@@ -32,10 +32,10 @@ test.describe("Nhóm Tiện ích", () => {
     expect(response.status()).toBe(200);
     expect(response.headers()["location"]).toBeUndefined();
     await page.goto(`/s/${slug}`);
-    await expect(page.getByRole("heading", { name: "Chuyển hướng liên kết" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `Link ${slug}`, exact: true })).toBeVisible();
     await expect(page.getByText("https://example.com/e2e")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Mở URL đích" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Về trang chủ" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mở liên kết ngay" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Powered by ToanNX" })).toBeVisible();
     await page.setViewportSize({ width: 375, height: 812 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       375,
@@ -43,9 +43,9 @@ test.describe("Nhóm Tiện ích", () => {
     await page.getByTestId("language-switcher").click();
     await page.getByTestId("locale-en").click();
     await expect(page).toHaveURL(`/s/${slug}`);
-    await expect(page.getByRole("heading", { name: "Link Redirection" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open destination" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Back to home" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: `Link ${slug}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open Link Now", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Powered by ToanNX" })).toBeVisible();
 
     await page.goto(`/s/${slug}-missing`);
     await expect(page.getByText("Link not found")).toBeVisible();
@@ -71,7 +71,7 @@ test.describe("Nhóm Tiện ích", () => {
     await page.getByLabel("Nhập mật khẩu để tiếp tục").fill("easy-pass");
     await page.getByRole("button", { name: "Mở khóa" }).click();
     await expect(page.getByText("https://example.com/protected")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Mở URL đích" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mở liên kết ngay" })).toBeVisible();
   });
 
   test("tự mở URL đích sau số giây đã đặt", async ({ page }) => {
@@ -89,7 +89,7 @@ test.describe("Nhóm Tiện ích", () => {
 
     await page.route(destination, (route) => route.fulfill({ status: 200, body: "Đã tới đích" }));
     await page.goto(`/s/${slug}`);
-    await expect(page.getByRole("button", { name: "Mở URL đích" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mở liên kết ngay" })).toBeVisible();
     await expect(page).toHaveURL(destination, { timeout: 10_000 });
   });
 
@@ -136,7 +136,7 @@ test.describe("Nhóm Tiện ích", () => {
     const row = page.getByRole("row").filter({ hasText: "Tên cũ" }).filter({ hasText: "Tên mới" });
     await expect(row).toContainText("Tên cũ");
     await expect(row).toContainText("Tên mới");
-    await row.getByRole("button", { name: "Xem chi tiết" }).click();
+    await row.getByRole("button", { name: "Xem", exact: true }).click();
 
     await expect(page).toHaveURL(/\/vi\/quan-tri\/he-thong\/nhat-ky\/[0-9a-f-]{36}$/);
     await expect(page.getByRole("heading", { level: 1, name: "Chi tiết thay đổi" })).toBeVisible();

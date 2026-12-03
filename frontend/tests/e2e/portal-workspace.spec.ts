@@ -4,13 +4,23 @@ import { loginViaUi } from "./helpers";
 
 const API_BASE_URL = process.env.E2E_API_URL ?? "http://localhost:8002";
 
+/** @param path - URL tuyệt đối hoặc đường dẫn API. @returns URL của backend E2E. */
 function apiUrl(path: string): string {
   return path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
 }
 
+/**
+ * Ghi fixture qua API thật và xác nhận envelope thành công.
+ * @param request - Phiên HTTP đã đăng nhập.
+ * @param method - Phương thức tạo/cập nhật.
+ * @param path - Endpoint cần gọi.
+ * @param data - Payload fixture.
+ * @param origin - Origin frontend phục vụ kiểm CSRF.
+ * @returns Dữ liệu bản ghi trong envelope.
+ */
 async function apiMutate<T = unknown>(
   request: APIRequestContext,
-  method: "POST" | "PUT",
+  method: "POST" | "PUT" | "PATCH",
   path: string,
   data: Record<string, unknown>,
   origin: string,
@@ -19,26 +29,39 @@ async function apiMutate<T = unknown>(
   const token = (await csrf.json()).data.csrf_token as string;
   const headers = { "X-CSRFToken": token, Origin: origin };
   const response =
-    method === "PUT"
-      ? await request.put(apiUrl(path), { data, headers })
-      : await request.post(apiUrl(path), { data, headers });
+    method === "PATCH"
+      ? await request.patch(apiUrl(path), { data, headers })
+      : method === "PUT"
+        ? await request.put(apiUrl(path), { data, headers })
+        : await request.post(apiUrl(path), { data, headers });
   expect(response.ok(), await response.text()).toBe(true);
   const body: { data: T } = await response.json();
   return body.data;
 }
 
+/**
+ * Dọn đúng bản ghi fixture qua API có CSRF.
+ * @param request - Phiên HTTP đã đăng nhập.
+ * @param path - Endpoint bản ghi kiểm thử.
+ * @param origin - Origin frontend.
+ */
 async function apiDelete(request: APIRequestContext, path: string, origin: string) {
   const csrf = await request.get(apiUrl("/api/v1/system/auth/csrf"));
   const token = (await csrf.json()).data.csrf_token as string;
   await request.delete(apiUrl(path), { headers: { "X-CSRFToken": token, Origin: origin } });
 }
 
+/**
+ * Đăng nhập thành viên và đợi Portal mở thành công.
+ * @param page - Trang thuộc context của thành viên.
+ * @param credentials - Email và mật khẩu fixture.
+ */
 async function loginPortalMember(page: Page, credentials: { email: string; password: string }) {
   await page.goto("/vi/dang-nhap");
   await page.getByLabel("Email hoặc tên đăng nhập").fill(credentials.email);
   await page.getByLabel("Mật khẩu", { exact: true }).fill(credentials.password);
   await page.getByRole("button", { name: "Đăng nhập" }).click();
-  await expect(page).toHaveURL(/\/vi\/ca-nhan$/);
+  await expect(page).toHaveURL(/\/vi\/ca-nhan$/, { timeout: 30_000 });
 }
 
 test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
@@ -46,7 +69,8 @@ test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
     page,
     browser,
   }) => {
-    test.setTimeout(90_000);
+    // Luồng gồm nhiều trang và ba phiên thật; dành đủ thời gian biên dịch dev và dọn fixture.
+    test.setTimeout(180_000);
     await loginViaUi(page);
     const suffix = Date.now();
     const baseURL = new URL(page.url()).origin;
@@ -55,6 +79,7 @@ test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
     let memberRoleId: string | null = null;
     let memberUserId: string | null = null;
     let restrictedUserId: string | null = null;
+    let assistantConfigRestore: Record<string, unknown> | null = null;
 
     const memberContext = await browser.newContext({ baseURL });
     const deniedContext = await browser.newContext({ baseURL });
@@ -167,7 +192,9 @@ test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
       ).toBeVisible();
       await memberPage.getByLabel("Tên thiết bị").fill(`MacBook E2E ${suffix}`);
       await memberPage.getByRole("button", { name: "Lưu", exact: true }).click();
-      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/thiet-bi\/[0-9a-f-]{36}$/);
+      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/thiet-bi\/[0-9a-f-]{36}$/, {
+        timeout: 30_000,
+      });
       const assetId = memberPage.url().split("/").pop() as string;
 
       await memberPage.getByRole("tab", { name: /Bảo hành & Sửa chữa/ }).click();
@@ -181,7 +208,9 @@ test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
       await memberPage.getByLabel("Trung tâm bảo hành").fill("Apple Care E2E");
       await memberPage.getByLabel("Mô tả lỗi / Vấn đề").fill(`Màn hình sọc ngang E2E ${suffix}`);
       await memberPage.getByRole("button", { name: "Lưu", exact: true }).click();
-      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/bao-hanh\/[0-9a-f-]{36}$/);
+      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/bao-hanh\/[0-9a-f-]{36}$/, {
+        timeout: 30_000,
+      });
 
       // Quay về thẳng tab Bảo hành của thiết bị và xác nhận phiếu hiển thị trong bảng theo thiết bị
       await memberPage.getByRole("link", { name: "Quay lại", exact: true }).click();
@@ -198,7 +227,9 @@ test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
       await memberPage.getByLabel("Tên dịch vụ").fill(`VPS E2E ${suffix}`);
       await memberPage.getByLabel("Phí định kỳ (nguyên tệ)").fill("250000");
       await memberPage.getByRole("button", { name: "Lưu", exact: true }).click();
-      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/dich-vu\/[0-9a-f-]{36}$/);
+      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/dich-vu\/[0-9a-f-]{36}$/, {
+        timeout: 30_000,
+      });
 
       await memberPage.getByRole("button", { name: "Gia hạn", exact: true }).click();
       const renewDialog = memberPage.getByRole("dialog");
@@ -211,23 +242,27 @@ test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
       await memberPage.getByLabel("Tiêu đề").fill(`Vault E2E ${suffix}`);
       await memberPage.getByLabel("Giá trị bí mật").fill(secretPlaintext);
       await memberPage.getByRole("button", { name: "Lưu", exact: true }).click();
-      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/ket-sat\/[0-9a-f-]{36}$/);
+      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/ket-sat\/[0-9a-f-]{36}$/, {
+        timeout: 30_000,
+      });
 
       await expect(memberPage.getByText(secretPlaintext)).toHaveCount(0);
       await memberPage.getByRole("button", { name: "Giải mã xem bí mật" }).click();
       await expect(memberPage.getByRole("dialog").getByText(secretPlaintext)).toBeVisible();
-      await memberPage.getByRole("dialog").getByRole("button", { name: "Đóng" }).click();
+      await memberPage.getByRole("dialog").locator('button[data-slot="dialog-close"]').click();
 
       await memberPage.goto("/vi/ca-nhan/ket-sat");
       await expect(memberPage.getByRole("table")).toContainText("9876");
 
-      // 5. Nhắc việc + DateTimePicker gọn 1 khung + Tooltip Nhãn + nút Quay lại thống nhất (kênh thông báo cấu hình tại Hồ sơ → Thông báo)
+      // 5. Nhắc việc: hướng dẫn nhập mốc nhắc và nút Quay lại (kênh cấu hình tại Hồ sơ → Thông báo).
       await memberPage.goto("/vi/ca-nhan/nhac-viec/tao-moi");
       await expect(memberPage.getByRole("link", { name: "Quay lại" })).toBeVisible();
-      await expect(memberPage.getByRole("button", { name: "Hướng dẫn nhập thẻ" })).toBeVisible();
+      await expect(memberPage.getByRole("button", { name: "Hướng dẫn thêm mục" })).toBeVisible();
       await memberPage.getByLabel("Tiêu đề việc").fill(`Reminder E2E ${suffix}`);
       await memberPage.getByRole("button", { name: "Lưu", exact: true }).click();
-      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/nhac-viec\/[0-9a-f-]{36}$/);
+      await expect(memberPage).toHaveURL(/\/vi\/ca-nhan\/nhac-viec\/[0-9a-f-]{36}$/, {
+        timeout: 30_000,
+      });
       await expect(memberPage.getByRole("link", { name: "Quay lại" })).toBeVisible();
 
       // 6. Nút tròn Trợ lý AI kéo-thả hít 4 cạnh & Popup 1 luồng chat (badge trường trộn + gõ / + xóa lịch sử ở header)
@@ -249,13 +284,27 @@ test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
       await expect(aiPopup).toHaveCount(0);
 
       // 7. Admin cấu hình Chatbot AI theo form chuẩn (kích thước nút tròn, policy, lệnh Telegram) & có nút Quay lại
+      const configEndpoint = "/api/v1/workspace/assistant/config";
+      const configResponse = await page.request.get(apiUrl(configEndpoint));
+      expect(configResponse.ok()).toBe(true);
+      const originalConfig = (await configResponse.json()).data as Record<string, unknown>;
       await page.goto("/vi/quan-tri/he-thong/tro-ly-ai");
       await expect(page.getByRole("heading", { name: "Cấu hình Chatbot AI" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Quay lại" })).toBeVisible();
       await expect(page.getByTestId("admin-command-list")).toBeVisible();
       await page.getByLabel(/Lớn \(60px\)/i).click();
       await page.getByRole("button", { name: "Ngắn gọn · Tiếng Việt" }).click();
+      const savingConfig = page.waitForRequest(
+        (request) => request.method() === "PATCH" && request.url().endsWith(configEndpoint),
+      );
       await page.getByRole("button", { name: "Lưu", exact: true }).click();
+      const configRequest = await savingConfig;
+      assistantConfigRestore = Object.fromEntries(
+        Object.keys(configRequest.postDataJSON() as Record<string, unknown>).map((key) => [
+          key,
+          originalConfig[key],
+        ]),
+      );
 
       expect(pageErrors, `Page errors: ${pageErrors.join("; ")}`).toEqual([]);
       expect(consoleErrors, `Console errors: ${consoleErrors.join("; ")}`).toEqual([]);
@@ -272,6 +321,15 @@ test.describe("Client Portal — Không gian cá nhân & Trợ lý AI", () => {
       const apiRes = await deniedPage.request.get(apiUrl("/api/v1/workspace/vault-items"));
       expect(apiRes.status()).toBe(403);
     } finally {
+      if (assistantConfigRestore) {
+        await apiMutate(
+          page.request,
+          "PATCH",
+          "/api/v1/workspace/assistant/config",
+          assistantConfigRestore,
+          baseURL,
+        );
+      }
       await memberContext.close();
       await deniedContext.close();
       if (memberUserId) {

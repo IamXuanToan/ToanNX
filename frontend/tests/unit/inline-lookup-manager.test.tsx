@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { InlineLookupSelect } from "@/shares/components/common/inline-lookup-select";
 import { InlineLookupManager } from "@/shares/components/common/inline-lookup-manager";
@@ -45,6 +45,16 @@ function props(): InlineLookupSelectProps {
 }
 
 describe("Popup danh mục chung", () => {
+  it("lỗi tải danh mục có nút thử lại cả bên cạnh ô chọn và trong popup", () => {
+    const onRetry = vi.fn();
+    const input = { ...props(), loadError: true, onRetry };
+    render(<InlineLookupSelect {...input} />);
+    fireEvent.click(screen.getByRole("button", { name: "retry" }));
+    expect(onRetry).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "manage · Nhà cung cấp" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "retry" }));
+    expect(onRetry).toHaveBeenCalledTimes(2);
+  });
   it("Enter trong form sửa hai ô nhập gửi form, bỏ qua IME và khóa khi đang lưu", async () => {
     const input = props();
     let finish!: (entry: InlineLookupSelectProps["entries"][number]) => void;

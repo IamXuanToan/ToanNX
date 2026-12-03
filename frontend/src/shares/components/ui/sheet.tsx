@@ -1,28 +1,60 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "cn";
 import { Dialog as SheetPrimitive } from "radix-ui";
 
 import { Button } from "@/shares/components/ui/button";
 import { XIcon } from "lucide-react";
 
+/**
+ * Quản lý trạng thái mở/đóng và focus cho drawer Radix.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
 
+/**
+ * Tạo phần tử mở drawer và chuyển thuộc tính trigger từ caller.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
 }
 
+/**
+ * Tạo phần tử đóng drawer; hỗ trợ asChild để tái sử dụng primitive.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetClose({ ...props }: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
 }
 
+/**
+ * Đưa drawer vào portal để tách khỏi bố cục của caller.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetPortal({ ...props }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
 }
 
+/**
+ * Hiển thị nền phủ và hiệu ứng khi drawer mở hoặc đóng.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetOverlay({
   className,
   ...props
@@ -39,6 +71,16 @@ function SheetOverlay({
   );
 }
 
+/**
+ * Dựng drawer theo cạnh chỉ định; showCloseButton mặc định true, nhãn đóng theo locale.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.side - Cạnh hiển thị của popover, tooltip hoặc panel. Mặc định `"right"`.
+ * @param props.showCloseButton - Cờ hiển thị nút đóng của dialog hoặc panel. Mặc định `true`.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetContent({
   className,
   children,
@@ -49,6 +91,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
 }) {
+  const t = useTranslations("common.actions");
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -66,7 +109,7 @@ function SheetContent({
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button variant="ghost" className="absolute top-3 right-3" size="icon-sm">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("close")}</span>
             </Button>
           </SheetPrimitive.Close>
         )}
@@ -75,6 +118,13 @@ function SheetContent({
   );
 }
 
+/**
+ * Dàn tiêu đề và mô tả drawer theo chiều dọc.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -85,6 +135,13 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Đẩy vùng thao tác về cuối drawer bằng margin tự động.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -95,6 +152,13 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Liên kết tiêu đề với tên hỗ trợ truy cập của dialog.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
   return (
     <SheetPrimitive.Title
@@ -105,6 +169,13 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPr
   );
 }
 
+/**
+ * Liên kết mô tả với drawer để trình đọc màn hình công bố.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SheetDescription({
   className,
   ...props

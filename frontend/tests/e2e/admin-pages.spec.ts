@@ -164,6 +164,8 @@ test.describe("Trang quản trị", () => {
     const id = page.url().split("/").pop() ?? "";
     try {
       // Chi tiết dùng đúng form tạo: accordion theo module, card có checkbox, đầu module đã chọn / tổng.
+      // Mặc định chỉ xem; mở chế độ sửa để kiểm checkbox của các quyền vừa lưu.
+      await page.getByRole("button", { name: "Sửa", exact: true }).click();
       await expect(
         page.getByRole("checkbox", { name: "Xem người dùng", exact: true }),
       ).toBeChecked();
@@ -171,9 +173,7 @@ test.describe("Trang quản trị", () => {
       await expect(
         page.getByRole("checkbox", { name: "Tạo vai trò", exact: true }),
       ).not.toBeChecked();
-      const systemModule = page
-        .getByTestId("admin-content")
-        .getByRole("button", { name: /^Hệ thống 2\// });
+      const systemModule = page.locator("main").getByRole("button", { name: /^Hệ thống 2\// });
       await expect(systemModule).toHaveAttribute("aria-expanded", "true");
     } finally {
       const csrf = await page.request.get("/api/v1/system/auth/csrf");

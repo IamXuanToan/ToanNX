@@ -7,7 +7,7 @@
   "moreItemsTrigger": "+{count} mục khác",
   "allFeatures": "Toàn bộ tính năng",
   "systemOnline": "Tất cả dịch vụ hoạt động bình thường",
-  "lastLogin": "Đăng nhập gần nhất: {time}",
+  "lastLogin": "Đăng nhập gần nhất: <time></time>",
   "empty": {
     "title": "Chưa có module nào cho bạn",
     "description": "Tài khoản chưa được cấp quyền với module nào. Liên hệ quản trị viên."

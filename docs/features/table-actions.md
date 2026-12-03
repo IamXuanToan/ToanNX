@@ -86,3 +86,5 @@ Thêm ngoại lệ mới phải ghi vào bảng này và rule frontend §3.1.
 - Test: `frontend/tests/unit/table-row-actions.test.tsx`
 
 Liên quan: [permission-ui.md](permission-ui.md).
+
+Quản lý thư mục tệp luôn giữ nút Sửa/Xóa và khóa theo quyền; Xóa dùng `rowActions.disabledReason` để giữ bước chọn giữ hay xóa tệp. Cả lưu thư mục, xóa thư mục và xóa tệp có khóa đồng bộ trước request để bỏ thao tác lặp trong cùng lượt UI; lỗi giữ nháp/lựa chọn để thử lại.

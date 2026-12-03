@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { Slot } from "radix-ui";
@@ -27,6 +28,7 @@ const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "4rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
+/** Trạng thái desktop/mobile và hàm điều khiển được SidebarProvider cung cấp cho các primitive con. */
 type SidebarContextProps = {
   state: "expanded" | "collapsed";
   open: boolean;
@@ -39,6 +41,12 @@ type SidebarContextProps = {
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
 
+/**
+ * Đọc trạng thái SidebarProvider gần nhất.
+ *
+ * @returns Trạng thái và hàm điều khiển sidebar.
+ * @throws Error khi không nằm trong SidebarProvider.
+ */
 function useSidebar() {
   const context = React.useContext(SidebarContext);
   if (!context) {
@@ -48,6 +56,18 @@ function useSidebar() {
   return context;
 }
 
+/**
+ * Giữ trạng thái desktop/mobile, đồng bộ cookie bảy ngày và phím tắt Ctrl hoặc Meta+B.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.defaultOpen - Trạng thái mở mặc định khi component chưa được điều khiển từ cha. Mặc định `true`.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.style - Style CSS bổ sung cần chuyển tới phần tử hiển thị.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -68,6 +88,10 @@ function SidebarProvider({
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen);
   const open = openProp ?? _open;
+  /**
+   * Cập nhật trạng thái sidebar desktop qua callback controlled hoặc state nội bộ và lưu cookie.
+   * @param value - Trạng thái mở mới hoặc hàm tính trạng thái từ giá trị open hiện tại.
+   */
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value;
@@ -84,12 +108,20 @@ function SidebarProvider({
   );
 
   // Helper to toggle the sidebar.
+  /**
+   * Đảo trạng thái sidebar mobile hoặc desktop theo breakpoint hiện tại.
+   */
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
   }, [isMobile, setOpen, setOpenMobile]);
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
+    /**
+     * Đổi trạng thái sidebar khi bấm phím tắt Ctrl hoặc Meta+B.
+     *
+     * @param event - Sự kiện bàn phím; chặn mặc định khi khớp phím tắt.
+     */
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
@@ -141,6 +173,18 @@ function SidebarProvider({
   );
 }
 
+/**
+ * Dựng sidebar desktop hoặc drawer mobile theo cạnh và kiểu thu gọn được chọn.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.side - Cạnh hiển thị của popover, tooltip hoặc panel. Mặc định `"left"`.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"sidebar"`.
+ * @param props.collapsible - Cách thu gọn sidebar, gồm giữ nguyên, chỉ icon hoặc ẩn khỏi khung. Mặc định `"offcanvas"`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.dir - Hướng kéo cạnh hoặc thay đổi kích thước.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -155,6 +199,7 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const t = useTranslations("common.accessibility");
 
   if (collapsible === "none") {
     return (
@@ -188,8 +233,8 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{t("sidebar")}</SheetTitle>
+            <SheetDescription>{t("mobileSidebar")}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -243,13 +288,23 @@ function Sidebar({
   );
 }
 
+/**
+ * Đóng/mở sidebar sau callback onClick của caller; nhãn mặc định được dịch.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.onClick - Callback: xử lý thao tác bấm và chuyển tiếp các cập nhật cần thiết cho giao diện.
+ * @param props.toggleLabel - Nhãn trợ năng cho thao tác mở/thu gọn.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarTrigger({
   className,
   onClick,
-  toggleLabel = "Toggle Sidebar",
+  toggleLabel,
   ...props
 }: React.ComponentProps<typeof Button> & { toggleLabel?: string }) {
   const { toggleSidebar } = useSidebar();
+  const t = useTranslations("common.accessibility");
 
   return (
     <Button
@@ -265,17 +320,27 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">{toggleLabel}</span>
+      <span className="sr-only">{toggleLabel ?? t("toggleSidebar")}</span>
     </Button>
   );
 }
 
+/**
+ * Tạo vùng đóng/mở cạnh sidebar và tooltip theo locale hoặc nhãn caller truyền.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.toggleLabel - Nhãn trợ năng cho thao tác mở/thu gọn.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarRail({
   className,
-  toggleLabel = "Toggle Sidebar",
+  toggleLabel,
   ...props
 }: React.ComponentProps<"button"> & { toggleLabel?: string }) {
   const { toggleSidebar } = useSidebar();
+  const t = useTranslations("common.accessibility");
+  const label = toggleLabel ?? t("toggleSidebar");
 
   return (
     <Tooltip>
@@ -283,7 +348,7 @@ function SidebarRail({
         <button
           data-sidebar="rail"
           data-slot="sidebar-rail"
-          aria-label={toggleLabel}
+          aria-label={label}
           tabIndex={-1}
           onClick={toggleSidebar}
           className={cn(
@@ -298,11 +363,18 @@ function SidebarRail({
           {...props}
         />
       </TooltipTrigger>
-      <TooltipContent side="right">{toggleLabel}</TooltipContent>
+      <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
   );
 }
 
+/**
+ * Dàn vùng nội dung chính tương ứng trạng thái sidebar và biến thể inset.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   return (
     <main
@@ -316,6 +388,13 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   );
 }
 
+/**
+ * Định kiểu Input dùng trong sidebar và chuyển toàn bộ thuộc tính nhập liệu.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarInput({ className, ...props }: React.ComponentProps<typeof Input>) {
   return (
     <Input
@@ -327,6 +406,13 @@ function SidebarInput({ className, ...props }: React.ComponentProps<typeof Input
   );
 }
 
+/**
+ * Dàn các phần tử đầu sidebar theo chiều dọc.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -338,6 +424,13 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Dàn các phần tử cuối sidebar theo chiều dọc.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -349,6 +442,13 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Chèn Separator phân chia các nhóm trong sidebar.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
   return (
     <Separator
@@ -360,6 +460,13 @@ function SidebarSeparator({ className, ...props }: React.ComponentProps<typeof S
   );
 }
 
+/**
+ * Dàn phần thân sidebar có vùng cuộn và ẩn tràn khi thu gọn thành icon.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -374,6 +481,13 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Tạo một nhóm sidebar có khoảng đệm và định vị nội dung con.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -385,6 +499,14 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị nhãn nhóm; asChild tái sử dụng phần tử con, nhãn thu lại ở chế độ icon.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.asChild - Cờ chuyển props tới phần tử con qua Slot thay vì tạo phần tử bọc của primitive. Mặc định `false`.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarGroupLabel({
   className,
   asChild = false,
@@ -405,6 +527,14 @@ function SidebarGroupLabel({
   );
 }
 
+/**
+ * Định vị thao tác nhóm ở góc phải và ẩn khi sidebar thu gọn thành icon.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.asChild - Cờ chuyển props tới phần tử con qua Slot thay vì tạo phần tử bọc của primitive. Mặc định `false`.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarGroupAction({
   className,
   asChild = false,
@@ -425,6 +555,13 @@ function SidebarGroupAction({
   );
 }
 
+/**
+ * Bao nội dung nhóm với chiều rộng đầy đủ.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarGroupContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -436,6 +573,13 @@ function SidebarGroupContent({ className, ...props }: React.ComponentProps<"div"
   );
 }
 
+/**
+ * Tạo danh sách mục menu theo chiều dọc.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
@@ -447,6 +591,13 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
   );
 }
 
+/**
+ * Bọc một mục menu để hỗ trợ trạng thái hover và thao tác riêng.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
@@ -480,6 +631,18 @@ const sidebarMenuButtonVariants = cva(
   },
 );
 
+/**
+ * Hiển thị mục menu theo variant/size; tooltip hiện khi thu gọn trên desktop.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.asChild - Cờ chuyển props tới phần tử con qua Slot thay vì tạo phần tử bọc của primitive. Mặc định `false`.
+ * @param props.isActive - Trạng thái kích hoạt mới cần áp dụng. Mặc định `false`.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"default"`.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"default"`.
+ * @param props.tooltip - Dữ liệu chú giải được cung cấp cho phần hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenuButton({
   asChild = false,
   isActive = false,
@@ -530,6 +693,15 @@ function SidebarMenuButton({
   );
 }
 
+/**
+ * Định vị thao tác của mục; showOnHover mặc định false, asChild tái sử dụng phần tử con.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.asChild - Cờ chuyển props tới phần tử con qua Slot thay vì tạo phần tử bọc của primitive. Mặc định `false`.
+ * @param props.showOnHover - Cờ chỉ hiển thị thao tác khi người dùng trỏ vào phần tử. Mặc định `false`.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenuAction({
   className,
   asChild = false,
@@ -556,6 +728,13 @@ function SidebarMenuAction({
   );
 }
 
+/**
+ * Đặt badge số liệu cạnh mục menu và ẩn khi sidebar thu gọn.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -570,6 +749,14 @@ function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
+/**
+ * Dựng trạng thái tải với chiều rộng ổn định mỗi lần mount; showIcon mặc định false.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.showIcon - Cờ hiển thị biểu tượng của phần tử. Mặc định `false`.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenuSkeleton({
   className,
   showIcon = false,
@@ -603,6 +790,13 @@ function SidebarMenuSkeleton({
   );
 }
 
+/**
+ * Dàn danh sách menu con có đường viền phân cấp.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
@@ -617,6 +811,13 @@ function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
   );
 }
 
+/**
+ * Bọc một mục menu con để hỗ trợ trạng thái tương tác.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenuSubItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
@@ -628,6 +829,16 @@ function SidebarMenuSubItem({ className, ...props }: React.ComponentProps<"li">)
   );
 }
 
+/**
+ * Hiển thị liên kết menu con; size mặc định md và trạng thái active do caller quyết định.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.asChild - Cờ chuyển props tới phần tử con qua Slot thay vì tạo phần tử bọc của primitive. Mặc định `false`.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"md"`.
+ * @param props.isActive - Trạng thái kích hoạt mới cần áp dụng. Mặc định `false`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function SidebarMenuSubButton({
   asChild = false,
   size = "md",

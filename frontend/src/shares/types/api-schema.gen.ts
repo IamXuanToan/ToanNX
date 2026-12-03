@@ -11,10 +11,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["finance_incomes_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["finance_incomes_create"];
     delete?: never;
     options?: never;
@@ -29,15 +49,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["finance_incomes_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["finance_incomes_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["finance_incomes_partial_update"];
     trace?: never;
   };
@@ -48,7 +98,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["finance_incomes_history_list"];
     put?: never;
     post?: never;
@@ -67,7 +126,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Giao dịch sau khi cập nhật. */
+    /**
+     * @description Giao dịch sau khi cập nhật.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua IncomeResponseSerializer.
+     */
     post: operations["finance_incomes_refresh_rate_create"];
     delete?: never;
     options?: never;
@@ -84,7 +152,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["finance_incomes_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -99,7 +175,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description File `thu-nhap.csv`. */
+    /**
+     * @description Xuất thu-nhap.csv sau khi kiểm quyền và validate bộ lọc trong phạm vi owner.
+     *
+     *     Args:
+     *         request: Request chứa bộ lọc của danh sách thu nhập.
+     *
+     *     Returns:
+     *         Response CSV có BOM UTF-8 và header riêng tư, không cache.
+     */
     get: operations["finance_incomes_export_retrieve"];
     put?: never;
     post?: never;
@@ -118,7 +202,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Số giao dịch đã tính lại. */
+    /**
+     * @description Số giao dịch đã tính lại.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua IncomeBulkResultResponseSerializer.
+     */
     post: operations["finance_incomes_recalculate_tax_create"];
     delete?: never;
     options?: never;
@@ -135,7 +228,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Số giao dịch đổi nền tảng. */
+    /**
+     * @description Số giao dịch đổi nền tảng.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua IncomeBulkResultResponseSerializer.
+     */
     post: operations["finance_incomes_reclassify_create"];
     delete?: never;
     options?: never;
@@ -150,10 +252,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["finance_invoice_types_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["finance_invoice_types_create"];
     delete?: never;
     options?: never;
@@ -168,15 +290,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["finance_invoice_types_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["finance_invoice_types_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["finance_invoice_types_partial_update"];
     trace?: never;
   };
@@ -187,7 +339,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["finance_invoice_types_history_list"];
     put?: never;
     post?: never;
@@ -206,7 +367,17 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi. */
+    /**
+     * @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *         pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+     *
+     *     Returns:
+     *         Phản hồi HTTP chứa kết quả thay thế các tham chiếu sang danh mục mới.
+     */
     post: operations["finance_invoice_types_replace_create"];
     delete?: never;
     options?: never;
@@ -223,7 +394,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["finance_invoice_types_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -240,7 +419,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["finance_invoice_types_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -255,10 +442,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["finance_invoices_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["finance_invoices_create"];
     delete?: never;
     options?: never;
@@ -273,15 +480,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["finance_invoices_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["finance_invoices_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["finance_invoices_partial_update"];
     trace?: never;
   };
@@ -292,7 +529,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["finance_invoices_history_list"];
     put?: never;
     post?: never;
@@ -311,7 +557,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["finance_invoices_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -326,10 +580,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["finance_platforms_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["finance_platforms_create"];
     delete?: never;
     options?: never;
@@ -344,15 +618,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["finance_platforms_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["finance_platforms_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["finance_platforms_partial_update"];
     trace?: never;
   };
@@ -363,7 +667,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["finance_platforms_history_list"];
     put?: never;
     post?: never;
@@ -380,7 +693,17 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Mốc áp dụng. */
+    /**
+     * @description Mốc áp dụng.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PlatformTaxRateResponseSerializer.
+     */
     get: operations["finance_platforms_tax_rate_retrieve"];
     put?: never;
     post?: never;
@@ -397,10 +720,29 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Mới nhất trước. */
+    /**
+     * @description Mới nhất trước.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PlatformTaxRateResponseSerializer.
+     */
     get: operations["finance_platforms_tax_rates_list"];
     put?: never;
-    /** @description Thêm mốc; trả giao dịch bị ảnh hưởng. */
+    /**
+     * @description Thêm mốc; trả giao dịch bị ảnh hưởng.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PlatformTaxRateMutationResponseSerializer.
+     */
     post: operations["finance_platforms_tax_rates_create"];
     delete?: never;
     options?: never;
@@ -418,11 +760,32 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** @description Xóa mốc. */
+    /**
+     * @description Xóa mốc.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *         rate_id: Khóa chính mốc tỷ lệ khấu trừ cần xử lý.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PlatformTaxRateMutationResponseSerializer.
+     */
     delete: operations["finance_platforms_tax_rates_destroy"];
     options?: never;
     head?: never;
-    /** @description Sửa mốc. */
+    /**
+     * @description Sửa mốc.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *         rate_id: Khóa chính mốc tỷ lệ khấu trừ cần xử lý.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PlatformTaxRateMutationResponseSerializer.
+     */
     patch: operations["finance_platforms_tax_rates_partial_update"];
     trace?: never;
   };
@@ -435,7 +798,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["finance_platforms_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -452,7 +823,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["finance_platforms_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -469,7 +848,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Số nền tảng mới tạo. */
+    /**
+     * @description Số nền tảng mới tạo.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PlatformSeedResponseSerializer.
+     */
     post: operations["finance_platforms_seed_defaults_create"];
     delete?: never;
     options?: never;
@@ -484,7 +871,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Tối đa 10.000 dòng Excel/1.000 dòng Word và 10 MB. */
+    /**
+     * @description Xuất báo cáo riêng tư, tối đa 10.000 dòng Excel/1.000 dòng Word và 10 MB.
+     *
+     *     Args:
+     *         request: Request đã qua xác thực và kiểm cả quyền báo cáo/đọc thu nhập.
+     *         validated_data: Bộ lọc và định dạng đã qua ReportExportValidateSerializer.
+     *
+     *     Returns:
+     *         Response Excel hoặc Word, có filename tải xuống và chính sách private/no-store.
+     */
     get: operations["finance_reports_export_retrieve"];
     put?: never;
     post?: never;
@@ -501,7 +897,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Số liệu VNĐ. */
+    /**
+     * @description Số liệu VNĐ.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua ReportMonthlyResponseSerializer.
+     */
     get: operations["finance_reports_monthly_retrieve"];
     put?: never;
     post?: never;
@@ -518,7 +923,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Số liệu VNĐ. */
+    /**
+     * @description Số liệu VNĐ.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua ReportSummaryResponseSerializer.
+     */
     get: operations["finance_reports_summary_retrieve"];
     put?: never;
     post?: never;
@@ -535,10 +949,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["finance_rules_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["finance_rules_create"];
     delete?: never;
     options?: never;
@@ -553,15 +987,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["finance_rules_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["finance_rules_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["finance_rules_partial_update"];
     trace?: never;
   };
@@ -572,7 +1036,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["finance_rules_history_list"];
     put?: never;
     post?: never;
@@ -591,7 +1064,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["finance_rules_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -608,7 +1089,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["finance_rules_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -625,7 +1114,19 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Kết quả thử. */
+    /**
+     * @description Thử nội dung với regex đang soạn hoặc danh mục quy tắc chung đang bật.
+     *
+     *     Args:
+     *         request: Request đã xác thực và có quyền đọc quy tắc.
+     *         validated_data: Nội dung và pattern tùy chọn đã qua serializer.
+     *
+     *     Returns:
+     *         Response nội dung chuẩn hóa, quy tắc khớp và đoạn khớp, không ghi giao dịch.
+     *
+     *     Raises:
+     *         BusinessRuleError: Regex riêng không hợp lệ.
+     */
     post: operations["finance_rules_test_create"];
     delete?: never;
     options?: never;
@@ -640,12 +1141,37 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Trạng thái. */
+    /**
+     * @description Trạng thái.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua SepayStatusResponseSerializer.
+     */
     get: operations["finance_sepay_connection_retrieve"];
-    /** @description Lưu token (kiểm trước) / bật tắt. */
+    /**
+     * @description Lưu token (kiểm trước) / bật tắt.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua SepayStatusResponseSerializer.
+     */
     put: operations["finance_sepay_connection_update"];
     post?: never;
-    /** @description Xóa kết nối. */
+    /**
+     * @description Xóa kết nối.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     delete: operations["finance_sepay_connection_destroy"];
     options?: never;
     head?: never;
@@ -661,7 +1187,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Trạng thái với secret mới. */
+    /**
+     * @description Trạng thái với secret mới.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua SepayStatusResponseSerializer.
+     */
     post: operations["finance_sepay_connection_rotate_secret_create"];
     delete?: never;
     options?: never;
@@ -678,7 +1212,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Số tài khoản liên kết. */
+    /**
+     * @description Số tài khoản liên kết.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua SepayTestResponseSerializer.
+     */
     post: operations["finance_sepay_connection_test_create"];
     delete?: never;
     options?: never;
@@ -695,7 +1237,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Số tạo/cập nhật/bỏ qua. */
+    /**
+     * @description Số tạo/cập nhật/bỏ qua.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua SepayImportResponseSerializer.
+     */
     post: operations["finance_sepay_import_create"];
     delete?: never;
     options?: never;
@@ -712,7 +1263,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Danh sách dòng. */
+    /**
+     * @description Danh sách dòng.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua SepayPreviewRowResponseSerializer.
+     */
     post: operations["finance_sepay_preview_create"];
     delete?: never;
     options?: never;
@@ -729,7 +1289,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Kiểm chữ ký rồi ghi tiền vào. */
+    /**
+     * @description Kiểm chữ ký rồi ghi tiền vào.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         public_id: Mã công khai để định vị tài nguyên trong URL tích hợp.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     post: operations["finance_sepay_webhook_create"];
     delete?: never;
     options?: never;
@@ -744,10 +1313,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["novel_authors_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["novel_authors_create"];
     delete?: never;
     options?: never;
@@ -762,16 +1351,72 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["novel_authors_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["novel_authors_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["novel_authors_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/novel/authors/{id}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
+    get: operations["novel_authors_history_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/novel/authors/bulk-delete": {
@@ -783,7 +1428,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["novel_authors_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -798,10 +1451,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["novel_chapters_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["novel_chapters_create"];
     delete?: never;
     options?: never;
@@ -816,16 +1489,72 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["novel_chapters_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["novel_chapters_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["novel_chapters_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/novel/chapters/{id}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
+    get: operations["novel_chapters_history_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/novel/chapters/bulk-delete": {
@@ -837,7 +1566,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["novel_chapters_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -854,7 +1591,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["novel_chapters_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -998,10 +1743,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["novel_genres_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["novel_genres_create"];
     delete?: never;
     options?: never;
@@ -1016,16 +1781,72 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["novel_genres_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["novel_genres_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["novel_genres_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/novel/genres/{id}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
+    get: operations["novel_genres_history_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/novel/genres/bulk-delete": {
@@ -1037,7 +1858,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["novel_genres_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -1052,10 +1881,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["novel_novels_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["novel_novels_create"];
     delete?: never;
     options?: never;
@@ -1070,15 +1919,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["novel_novels_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["novel_novels_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["novel_novels_partial_update"];
     trace?: never;
   };
@@ -1089,7 +1968,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["novel_novels_history_list"];
     put?: never;
     post?: never;
@@ -1108,7 +1996,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["novel_novels_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -1125,7 +2021,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["novel_novels_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -1283,10 +2187,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["novel_tags_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["novel_tags_create"];
     delete?: never;
     options?: never;
@@ -1301,16 +2225,72 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["novel_tags_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["novel_tags_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["novel_tags_partial_update"];
+    trace?: never;
+  };
+  "/api/v1/novel/tags/{id}/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
+    get: operations["novel_tags_history_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/novel/tags/bulk-delete": {
@@ -1322,7 +2302,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["novel_tags_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -1337,10 +2325,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_announcements_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_announcements_create"];
     delete?: never;
     options?: never;
@@ -1355,11 +2363,31 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_announcements_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_announcements_destroy"];
     options?: never;
     head?: never;
@@ -1375,7 +2403,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_announcements_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -1390,10 +2426,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_attachments_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_attachments_create"];
     delete?: never;
     options?: never;
@@ -1408,15 +2464,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_attachments_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_attachments_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_attachments_partial_update"];
     trace?: never;
   };
@@ -1428,14 +2514,15 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * @description Mở nội dung file.
+     * @description Kiểm quyền rồi mở nội dung hoặc trả kết quả dò quyền không có body.
      *
      *     Args:
      *         request: Request.
      *         pk: Id file.
+     *         validated_data: Cờ stream và check_access đã kiểm tra.
      *
      *     Returns:
-     *         Redirect hoặc nội dung file.
+     *         204 khi chỉ dò quyền; redirect hoặc nội dung file ở chế độ đọc.
      */
     get: operations["system_attachments_content_retrieve"];
     put?: never;
@@ -1453,7 +2540,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["system_attachments_history_list"];
     put?: never;
     post?: never;
@@ -1472,7 +2568,17 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Đổi chế độ xem và trả thông tin file mới. */
+    /**
+     * @description Đổi chế độ xem và trả thông tin file mới.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AttachmentDetailResponseSerializer.
+     */
     post: operations["system_attachments_visibility_create"];
     delete?: never;
     options?: never;
@@ -1489,7 +2595,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_attachments_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -1506,7 +2620,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_attachments_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -1521,10 +2643,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_attachments_folders_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_attachments_folders_create"];
     delete?: never;
     options?: never;
@@ -1539,15 +2681,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_attachments_folders_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_attachments_folders_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_attachments_folders_partial_update"];
     trace?: never;
   };
@@ -1560,7 +2732,20 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhánh và trả số thư mục đã xóa mềm. */
+    /**
+     * @description Xóa mềm nhánh và áp dụng lựa chọn giữ hoặc xóa mềm tệp.
+     *
+     *     Args:
+     *         request: Request đã xác thực và có quyền xóa thư mục.
+     *         pk: ID thư mục gốc trong phạm vi của actor.
+     *         validated_data: Lựa chọn delete_files đã được kiểm tra.
+     *
+     *     Returns:
+     *         Envelope chứa số thư mục đã xóa mềm.
+     *
+     *     Raises:
+     *         AuthorizationError: Thiếu quyền xóa tệp khi chọn xóa cả tệp.
+     */
     post: operations["system_attachments_folders_delete_create"];
     delete?: never;
     options?: never;
@@ -1595,10 +2780,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_auth_admin_sessions_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_auth_admin_sessions_create"];
     delete?: never;
     options?: never;
@@ -1613,11 +2818,31 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_auth_admin_sessions_retrieve"];
     put?: never;
     post?: never;
-    /** @description Thu hồi phiên và xóa cookie khi quản trị viên thu hồi chính phiên đang dùng. */
+    /**
+     * @description Thu hồi phiên và xóa cookie khi quản trị viên thu hồi chính phiên đang dùng.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+     *         **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+     *
+     *     Returns:
+     *         Phản hồi HTTP của thao tác xóa bản ghi theo contract endpoint.
+     */
     delete: operations["system_auth_admin_sessions_destroy"];
     options?: never;
     head?: never;
@@ -1633,7 +2858,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_auth_admin_sessions_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -1650,7 +2883,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Thu hồi nhiều phiên; thu hồi cả phiên đang dùng thì xóa cookie của request này. */
+    /**
+     * @description Thu hồi nhiều phiên; thu hồi cả phiên đang dùng thì xóa cookie của request này.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP cho biết kết quả thu hồi các phiên được chọn.
+     */
     post: operations["system_auth_admin_sessions_bulk_revoke_create"];
     delete?: never;
     options?: never;
@@ -1665,7 +2906,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Mỗi chủ phiên một lần, mới nhất trước (bộ lọc theo người dùng). */
+    /**
+     * @description Mỗi chủ phiên một lần, mới nhất trước (bộ lọc theo người dùng).
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP danh sách người có phiên, dùng quyền đọc phiên thay cho quyền đọc tài khoản.
+     */
     get: operations["system_auth_admin_sessions_users_list"];
     put?: never;
     post?: never;
@@ -2166,7 +3415,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách callback. */
+    /**
+     * @description Danh sách callback.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua CallbackResponseSerializer.
+     */
     get: operations["system_callbacks_list"];
     put?: never;
     post?: never;
@@ -2183,10 +3440,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_currencies_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_currencies_create"];
     delete?: never;
     options?: never;
@@ -2201,15 +3478,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_currencies_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_currencies_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_currencies_partial_update"];
     trace?: never;
   };
@@ -2220,7 +3527,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["system_currencies_history_list"];
     put?: never;
     post?: never;
@@ -2239,7 +3555,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_currencies_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -2256,7 +3580,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_currencies_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -2271,10 +3603,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_email_templates_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_email_templates_create"];
     delete?: never;
     options?: never;
@@ -2289,15 +3641,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_email_templates_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_email_templates_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_email_templates_partial_update"];
     trace?: never;
   };
@@ -2310,7 +3692,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Nhân bản mẫu hệ thống hoặc cá nhân thành mẫu cá nhân riêng. */
+    /**
+     * @description Nhân bản mẫu được đọc thành mẫu cá nhân của người thực hiện.
+     *
+     *     Args:
+     *         request: Request đã xác thực và có quyền tạo mẫu.
+     *         pk: ID mẫu nguồn.
+     *
+     *     Returns:
+     *         Response 201 chứa chi tiết bản sao.
+     */
     post: operations["system_email_templates_duplicate_create"];
     delete?: never;
     options?: never;
@@ -2325,7 +3716,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["system_email_templates_history_list"];
     put?: never;
     post?: never;
@@ -2344,7 +3744,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xem trước nội dung email sau khi trộn biến dữ liệu mẫu. */
+    /**
+     * @description Xem trước nội dung email sau khi validate biến trộn.
+     *
+     *     Args:
+     *         request: Request chứa sample_data và locale.
+     *         pk: ID mẫu cần xem trước.
+     *
+     *     Returns:
+     *         Response chứa subject, html_body và text_body.
+     */
     post: operations["system_email_templates_preview_create"];
     delete?: never;
     options?: never;
@@ -2361,7 +3770,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_email_templates_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -2378,7 +3795,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_email_templates_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -2393,10 +3818,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_exchange_rates_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_exchange_rates_create"];
     delete?: never;
     options?: never;
@@ -2411,15 +3856,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_exchange_rates_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_exchange_rates_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_exchange_rates_partial_update"];
     trace?: never;
   };
@@ -2430,7 +3905,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["system_exchange_rates_history_list"];
     put?: never;
     post?: never;
@@ -2449,7 +3933,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_exchange_rates_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -2466,7 +3958,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Dòng tỷ giá sau khi lấy. */
+    /**
+     * @description Dòng tỷ giá sau khi lấy.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua ExchangeRateResponseSerializer.
+     */
     post: operations["system_exchange_rates_fetch_create"];
     delete?: never;
     options?: never;
@@ -2506,7 +4007,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Tỷ giá + ngày thật của tỷ giá. */
+    /**
+     * @description Tỷ giá + ngày thật của tỷ giá.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua ExchangeRateResolveResponseSerializer.
+     */
     get: operations["system_exchange_rates_resolve_retrieve"];
     put?: never;
     post?: never;
@@ -2627,10 +4137,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_journal_entries_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_journal_entries_create"];
     delete?: never;
     options?: never;
@@ -2645,11 +4175,31 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_journal_entries_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_journal_entries_destroy"];
     options?: never;
     head?: never;
@@ -2665,7 +4215,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_journal_entries_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -2705,10 +4263,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_languages_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_languages_create"];
     delete?: never;
     options?: never;
@@ -2723,15 +4301,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_languages_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_languages_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_languages_partial_update"];
     trace?: never;
   };
@@ -2742,7 +4350,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["system_languages_history_list"];
     put?: never;
     post?: never;
@@ -2759,7 +4376,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Trả danh sách ngôn ngữ đang kích hoạt theo thứ tự `sort_order`. */
+    /**
+     * @description Trả danh sách ngôn ngữ đang kích hoạt theo thứ tự `sort_order`.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     get: operations["system_languages_active_list"];
     put?: never;
     post?: never;
@@ -2778,7 +4403,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_languages_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -2795,7 +4428,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_languages_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -2810,10 +4451,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_notification_deliveries_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_notification_deliveries_create"];
     delete?: never;
     options?: never;
@@ -2828,11 +4489,31 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_notification_deliveries_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_notification_deliveries_destroy"];
     options?: never;
     head?: never;
@@ -2848,7 +4529,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Kết quả sau khi gửi lại. */
+    /**
+     * @description Kết quả sau khi gửi lại.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua NotificationDeliveryResponseSerializer.
+     */
     post: operations["system_notification_deliveries_retry_create"];
     delete?: never;
     options?: never;
@@ -2865,7 +4555,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_notification_deliveries_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -2880,7 +4578,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Thông báo mới nhất trước; không gửi `page` thì trả trang đầu. */
+    /**
+     * @description Thông báo mới nhất trước; không gửi `page` thì trả trang đầu.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua NotificationResponseSerializer.
+     */
     get: operations["system_notifications_list"];
     put?: never;
     post?: never;
@@ -2900,7 +4607,16 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** @description Xóa cứng thông báo của chính mình. */
+    /**
+     * @description Xóa cứng thông báo của chính mình.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     delete: operations["system_notifications_destroy"];
     options?: never;
     head?: never;
@@ -2916,7 +4632,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Thông báo sau khi đánh dấu. */
+    /**
+     * @description Thông báo sau khi đánh dấu.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua NotificationResponseSerializer.
+     */
     post: operations["system_notifications_read_create"];
     delete?: never;
     options?: never;
@@ -2931,10 +4656,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Thiết bị đang dùng. */
+    /**
+     * @description Đọc thiết bị đang hoạt động của chính tài khoản đã xác thực.
+     *
+     *     Args:
+     *         request: Request đã qua kiểm quyền đọc thiết bị.
+     *
+     *     Returns:
+     *         Danh sách thiết bị trong envelope chuẩn, không trả token FCM.
+     */
     get: operations["system_notifications_devices_list"];
     put?: never;
-    /** @description Upsert theo token. */
+    /**
+     * @description Đăng ký hoặc chuyển chủ token sang tài khoản hiện tại bằng upsert có khóa.
+     *
+     *     Args:
+     *         request: Request đã qua kiểm quyền đăng ký thiết bị.
+     *         validated_data: Token và nhãn đã được serializer kiểm tra.
+     *
+     *     Returns:
+     *         Thiết bị sau upsert với HTTP 201, không trả token trong dữ liệu.
+     *
+     *     Raises:
+     *         BusinessRuleError: Hệ thống chưa cấu hình Firebase để gửi push.
+     */
     post: operations["system_notifications_devices_create"];
     delete?: never;
     options?: never;
@@ -2952,7 +4697,16 @@ export interface paths {
     get?: never;
     put?: never;
     post?: never;
-    /** @description Xóa cứng thiết bị. */
+    /**
+     * @description Gỡ token nếu vẫn thuộc tài khoản hiện tại, giữ thiết bị đã chuyển chủ.
+     *
+     *     Args:
+     *         request: Request đã qua kiểm quyền gỡ thiết bị.
+     *         token: Định danh FCM từ URL nội bộ, không ghi log.
+     *
+     *     Returns:
+     *         HTTP 204 kể cả token không tồn tại hoặc đã thuộc tài khoản khác.
+     */
     delete: operations["system_notifications_devices_destroy"];
     options?: never;
     head?: never;
@@ -2971,6 +4725,12 @@ export interface paths {
     /**
      * @description Gửi một lô bản đến hạn.
      *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua NotificationDispatchResponseSerializer.
+     *
      *     Raises:
      *         NotFoundError: Không phải QStash, chưa cấu hình hoặc sai bí mật cron.
      */
@@ -2988,9 +4748,26 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Kênh dùng được + ma trận hiện tại. */
+    /**
+     * @description Kênh dùng được + ma trận hiện tại.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     get: operations["system_notifications_preferences_retrieve"];
-    /** @description Đồng bộ rồi trả ma trận mới. */
+    /**
+     * @description Đồng bộ rồi trả ma trận mới.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     put: operations["system_notifications_preferences_update"];
     post?: never;
     delete?: never;
@@ -3008,7 +4785,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Đánh dấu rồi trả số chưa đọc. */
+    /**
+     * @description Đánh dấu rồi trả số chưa đọc.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua NotificationUnreadCountResponseSerializer.
+     */
     post: operations["system_notifications_read_all_create"];
     delete?: never;
     options?: never;
@@ -3023,7 +4809,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description `{personal, system}`. */
+    /**
+     * @description Đọc số thông báo chưa đọc theo phạm vi cá nhân và hệ thống.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua NotificationUnreadCountResponseSerializer.
+     */
     get: operations["system_notifications_unread_count_retrieve"];
     put?: never;
     post?: never;
@@ -3040,7 +4834,17 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_permissions_list"];
     put?: never;
     post?: never;
@@ -3057,7 +4861,17 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_permissions_retrieve"];
     put?: never;
     post?: never;
@@ -3074,10 +4888,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_roles_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_roles_create"];
     delete?: never;
     options?: never;
@@ -3092,15 +4926,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_roles_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_roles_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_roles_partial_update"];
     trace?: never;
   };
@@ -3111,7 +4975,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["system_roles_history_list"];
     put?: never;
     post?: never;
@@ -3195,7 +5068,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_roles_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -3212,7 +5093,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_roles_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -3227,10 +5116,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_settings_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["system_settings_create"];
     delete?: never;
     options?: never;
@@ -3245,14 +5154,34 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_settings_retrieve"];
     put?: never;
     post?: never;
     delete?: never;
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_settings_partial_update"];
     trace?: never;
   };
@@ -3263,7 +5192,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["system_settings_history_list"];
     put?: never;
     post?: never;
@@ -3305,7 +5243,17 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_telegram_chats_list"];
     put?: never;
     post?: never;
@@ -3322,15 +5270,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_telegram_chats_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_telegram_chats_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_telegram_chats_partial_update"];
     trace?: never;
   };
@@ -3343,7 +5321,21 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description `verify` hoặc `test`. */
+    /**
+     * @description `verify` hoặc `test`.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *         action: Tên thao tác cần đối chiếu quyền hoặc gửi tới công cụ.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramChatResponseSerializer.
+     *
+     *     Raises:
+     *         NotFoundError: Không tìm thấy bản ghi trong phạm vi dữ liệu được phép.
+     */
     post: operations["system_telegram_chats_create"];
     delete?: never;
     options?: never;
@@ -3358,7 +5350,17 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Tìm delivery trong phạm vi nơi nhận đã được phép truy cập. */
+    /**
+     * @description Tìm delivery trong phạm vi nơi nhận đã được phép truy cập.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramTestStatusResponseSerializer.
+     */
     get: operations["system_telegram_chats_test_status_retrieve"];
     put?: never;
     post?: never;
@@ -3377,7 +5379,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Mã + link. */
+    /**
+     * @description Mã + link.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramRegistrationResponseSerializer.
+     */
     post: operations["system_telegram_chats_register_create"];
     delete?: never;
     options?: never;
@@ -3392,7 +5403,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Thông tin Bot Telegram chung của hệ thống. */
+    /**
+     * @description Thông tin Bot Telegram chung của hệ thống.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramBotResponseSerializer.
+     */
     get: operations["system_telegram_bot_retrieve"];
     put?: never;
     post?: never;
@@ -3411,7 +5430,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Kiểm tra token và đồng bộ webhook Bot Telegram chung. */
+    /**
+     * @description Kiểm tra token và đồng bộ webhook Bot Telegram chung.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramBotCheckResponseSerializer.
+     */
     post: operations["system_telegram_bot_check_create"];
     delete?: never;
     options?: never;
@@ -3428,7 +5455,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Nhận update Telegram, kích hoạt chat đăng ký và chuyển tiếp sang hook module. */
+    /**
+     * @description Nhận update Telegram, kích hoạt chat đăng ký và chuyển tiếp sang hook module.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     post: operations["system_telegram_webhook_create"];
     delete?: never;
     options?: never;
@@ -3443,10 +5478,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["system_users_list"];
     put?: never;
-    /** @description Tạo người dùng mới (201). Hỗ trợ gửi email mời kích hoạt tài khoản. */
+    /**
+     * @description Tạo người dùng mới (201). Hỗ trợ gửi email mời kích hoạt tài khoản.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+     *         **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+     *
+     *     Returns:
+     *         Bản ghi CoreResponse sau khi thao tác được lưu thành công.
+     */
     post: operations["system_users_create"];
     delete?: never;
     options?: never;
@@ -3461,15 +5516,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["system_users_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["system_users_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["system_users_partial_update"];
     trace?: never;
   };
@@ -3480,7 +5565,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["system_users_history_list"];
     put?: never;
     post?: never;
@@ -3574,7 +5668,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_users_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -3591,7 +5693,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["system_users_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -3606,7 +5716,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách webhook. */
+    /**
+     * @description Danh sách webhook.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua WebhookResponseSerializer.
+     */
     get: operations["system_webhooks_list"];
     put?: never;
     post?: never;
@@ -3623,10 +5741,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["utilities_donations_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["utilities_donations_create"];
     delete?: never;
     options?: never;
@@ -3641,15 +5779,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["utilities_donations_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["utilities_donations_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["utilities_donations_partial_update"];
     trace?: never;
   };
@@ -3665,6 +5833,14 @@ export interface paths {
     /**
      * Đổi trạng thái ẩn/hiện bình luận
      * @description Chủ trang hoặc Admin có quyền MANAGE_ALL ẩn hoặc hiện bình luận.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa. Mặc định None.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua DonationTransactionResponseSerializer.
      */
     post: operations["utilities_donations_toggle_hidden_create"];
     delete?: never;
@@ -3682,7 +5858,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_donations_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -3699,7 +5883,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_donations_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -3717,6 +5909,12 @@ export interface paths {
     /**
      * Xuất báo cáo quyên góp CSV
      * @description Xuất danh sách quyên góp đã lọc ra file CSV UTF-8 có dấu.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         HTTP response chứa nội dung xuất file, kèm Content-Type và header do endpoint thiết lập.
      */
     get: operations["utilities_donations_export_retrieve"];
     put?: never;
@@ -3737,6 +5935,12 @@ export interface paths {
     /**
      * Thống kê tổng hợp quyên góp
      * @description Lấy số liệu thống kê quyên góp (1 người vs tất cả).
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua DonationStatsResponseSerializer.
      */
     get: operations["utilities_donations_stats_retrieve"];
     put?: never;
@@ -3774,10 +5978,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["utilities_page_feedbacks_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["utilities_page_feedbacks_create"];
     delete?: never;
     options?: never;
@@ -3792,15 +6016,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["utilities_page_feedbacks_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["utilities_page_feedbacks_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["utilities_page_feedbacks_partial_update"];
     trace?: never;
   };
@@ -3811,7 +6065,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["utilities_page_feedbacks_history_list"];
     put?: never;
     post?: never;
@@ -3830,7 +6093,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Gửi email cảm ơn tới người đã góp ý theo mẫu hệ thống/cá nhân. */
+    /**
+     * @description Gửi email cảm ơn tới người đã góp ý theo mẫu hệ thống/cá nhân.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PageFeedbackThankResponseSerializer.
+     */
     post: operations["utilities_page_feedbacks_thank_create"];
     delete?: never;
     options?: never;
@@ -3847,7 +6119,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_page_feedbacks_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -3864,7 +6144,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_page_feedbacks_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -3879,10 +6167,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["utilities_page_paths_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["utilities_page_paths_create"];
     delete?: never;
     options?: never;
@@ -3897,15 +6205,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["utilities_page_paths_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["utilities_page_paths_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["utilities_page_paths_partial_update"];
     trace?: never;
   };
@@ -3916,7 +6254,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["utilities_page_paths_history_list"];
     put?: never;
     post?: never;
@@ -3935,7 +6282,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_page_paths_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -3952,7 +6307,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_page_paths_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -3967,10 +6330,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["utilities_pages_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["utilities_pages_create"];
     delete?: never;
     options?: never;
@@ -4025,15 +6408,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["utilities_pages_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["utilities_pages_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["utilities_pages_partial_update"];
     trace?: never;
   };
@@ -4046,7 +6459,19 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Nhân bản trang thành bản nháp của người thực hiện. */
+    /**
+     * @description Nhân bản trang được phép đọc thành bản nháp của người thực hiện.
+     *
+     *     Args:
+     *         request: Request có actor và quyền CREATE/READ được kiểm bởi ViewSet.
+     *         pk: ID trang nguồn từ URL.
+     *
+     *     Returns:
+     *         Response 201 chứa trang mới theo serializer chi tiết.
+     *
+     *     Raises:
+     *         NotFoundError: Trang không tồn tại hoặc ngoài phạm vi được đọc.
+     */
     post: operations["utilities_pages_duplicate_create"];
     delete?: never;
     options?: never;
@@ -4061,7 +6486,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["utilities_pages_history_list"];
     put?: never;
     post?: never;
@@ -4080,7 +6514,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_pages_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -4097,7 +6539,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_pages_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -4114,7 +6564,19 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Đọc thông tin metadata từ URL sản phẩm/liên kết (bảo vệ SSRF). */
+    /**
+     * @description Đọc metadata từ URL sau khi kiểm contract, quyền và ranh giới SSRF.
+     *
+     *     Args:
+     *         request: Request có actor được ViewSet kiểm quyền CREATE hoặc UPDATE.
+     *         validated_data: URL và danh sách nơi bán tùy chọn đã kiểm bằng serializer.
+     *
+     *     Returns:
+     *         Metadata gợi ý theo response serializer, không tạo hoặc sửa trang.
+     *
+     *     Raises:
+     *         ValidationError: URL không an toàn hoặc website không trả HTML hợp lệ.
+     */
     post: operations["utilities_pages_fetch_metadata_create"];
     delete?: never;
     options?: never;
@@ -4158,7 +6620,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Lưu góp ý và gửi thông báo tới chủ sở hữu trang/link. */
+    /**
+     * @description Lưu góp ý và gửi thông báo tới chủ sở hữu trang/link.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PageFeedbackPublicResponseSerializer.
+     */
     post: operations["utilities_public_feedbacks_create"];
     delete?: never;
     options?: never;
@@ -4173,7 +6644,18 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Đọc metadata không có nội dung trang, URL đích hoặc dữ liệu owner. */
+    /**
+     * @description Đọc metadata không có nội dung trang, URL đích hoặc dữ liệu owner.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         kind: Loại tài nguyên hoặc biến thể nội dung cần xử lý.
+     *         slug: Slug công khai của tài nguyên cần tra cứu.
+     *         segment: Đoạn đường dẫn giữa của URL trang tùy chỉnh. Mặc định ''.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PublicSeoResponseSerializer.
+     */
     get: operations["utilities_public_seo_pages_retrieve"];
     put?: never;
     post?: never;
@@ -4190,7 +6672,18 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Đọc metadata không có nội dung trang, URL đích hoặc dữ liệu owner. */
+    /**
+     * @description Đọc metadata không có nội dung trang, URL đích hoặc dữ liệu owner.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         kind: Loại tài nguyên hoặc biến thể nội dung cần xử lý.
+     *         slug: Slug công khai của tài nguyên cần tra cứu.
+     *         segment: Đoạn đường dẫn giữa của URL trang tùy chỉnh. Mặc định ''.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PublicSeoResponseSerializer.
+     */
     get: operations["utilities_public_seo_short_links_retrieve"];
     put?: never;
     post?: never;
@@ -4207,7 +6700,17 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description XML index hoặc phần URL, không chứa liên kết riêng tư/khóa/hết hạn. */
+    /**
+     * @description XML index hoặc phần URL, không chứa liên kết riêng tư/khóa/hết hạn.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         kind: Loại tài nguyên hoặc biến thể nội dung cần xử lý. Mặc định 'index'.
+     *         page: Trang dữ liệu hoặc bản ghi trang tùy chỉnh đang xử lý. Mặc định 1.
+     *
+     *     Returns:
+     *         HTTP response chứa nội dung xuất file, kèm Content-Type và header do endpoint thiết lập.
+     */
     get: operations["utilities_public_sitemap.xml_retrieve"];
     put?: never;
     post?: never;
@@ -4224,7 +6727,17 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description XML index hoặc phần URL, không chứa liên kết riêng tư/khóa/hết hạn. */
+    /**
+     * @description XML index hoặc phần URL, không chứa liên kết riêng tư/khóa/hết hạn.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         kind: Loại tài nguyên hoặc biến thể nội dung cần xử lý. Mặc định 'index'.
+     *         page: Trang dữ liệu hoặc bản ghi trang tùy chỉnh đang xử lý. Mặc định 1.
+     *
+     *     Returns:
+     *         HTTP response chứa nội dung xuất file, kèm Content-Type và header do endpoint thiết lập.
+     */
     get: operations["utilities_public_sitemap_.xml_retrieve"];
     put?: never;
     post?: never;
@@ -4241,10 +6754,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["utilities_qr_codes_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["utilities_qr_codes_create"];
     delete?: never;
     options?: never;
@@ -4259,15 +6792,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["utilities_qr_codes_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["utilities_qr_codes_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["utilities_qr_codes_partial_update"];
     trace?: never;
   };
@@ -4278,7 +6841,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["utilities_qr_codes_history_list"];
     put?: never;
     post?: never;
@@ -4322,7 +6894,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_qr_codes_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -4363,10 +6943,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["utilities_short_links_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["utilities_short_links_create"];
     delete?: never;
     options?: never;
@@ -4381,15 +6981,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["utilities_short_links_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["utilities_short_links_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["utilities_short_links_partial_update"];
     trace?: never;
   };
@@ -4400,7 +7030,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["utilities_short_links_history_list"];
     put?: never;
     post?: never;
@@ -4419,7 +7058,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_short_links_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -4436,7 +7083,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["utilities_short_links_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -4481,6 +7136,31 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/utilities/short-links/stats": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Trả tổng và top link của chính người gọi, không nhận phạm vi owner từ query.
+     *
+     *     Args:
+     *         request: Request đã được kiểm quyền đọc link; manage_all không mở rộng thống kê Portal.
+     *
+     *     Returns:
+     *         Envelope thống kê cá nhân không phân trang, không cache riêng tư ở trình duyệt/proxy.
+     */
+    get: operations["utilities_short_links_stats_retrieve"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/workspace/assets": {
     parameters: {
       query?: never;
@@ -4488,10 +7168,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_assets_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_assets_create"];
     delete?: never;
     options?: never;
@@ -4506,15 +7206,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_assets_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_assets_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["workspace_assets_partial_update"];
     trace?: never;
   };
@@ -4525,7 +7255,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["workspace_assets_history_list"];
     put?: never;
     post?: never;
@@ -4544,7 +7283,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_assets_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -4559,7 +7306,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lấy thông tin chỉ đọc của Chatbot AI (không lộ Policy hay quyền sửa). */
+    /**
+     * @description Lấy thông tin chỉ đọc của Chatbot AI (không lộ Policy hay quyền sửa).
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantBotProfileResponseSerializer.
+     */
     get: operations["workspace_assistant_bot_profile_retrieve"];
     put?: never;
     post?: never;
@@ -4578,7 +7333,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Thực thi một lượt chat trên giao diện Web Portal. */
+    /**
+     * @description Thực thi một lượt chat trên giao diện Web Portal.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantChatResponseSerializer.
+     */
     post: operations["workspace_assistant_chat_create"];
     delete?: never;
     options?: never;
@@ -4595,7 +7359,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Nhận yêu cầu viết/sửa nội dung Tiptap, trả HTML sạch + model + nguồn RAG. */
+    /**
+     * @description Nhận yêu cầu viết/sửa nội dung Tiptap, trả HTML sạch + model + nguồn RAG.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantComposeResponseSerializer.
+     */
     post: operations["workspace_assistant_compose_create"];
     delete?: never;
     options?: never;
@@ -4610,15 +7383,41 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lấy cấu hình Chatbot AI dùng chung cho màn Admin. */
+    /**
+     * @description Lấy cấu hình Chatbot AI dùng chung cho màn Admin.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantConfigResponseSerializer.
+     */
     get: operations["workspace_assistant_config_retrieve"];
-    /** @description Cập nhật cấu hình Chatbot AI (PUT). */
+    /**
+     * @description Cập nhật cấu hình Chatbot AI (PUT).
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     put: operations["workspace_assistant_config_update"];
     post?: never;
     delete?: never;
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần cấu hình Chatbot AI (PATCH). */
+    /**
+     * @description Cập nhật một phần cấu hình Chatbot AI (PATCH).
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+     */
     patch: operations["workspace_assistant_config_partial_update"];
     trace?: never;
   };
@@ -4631,7 +7430,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xác thực QStash/CRON_SECRET rồi chạy xKiro + gửi phản hồi về Telegram. */
+    /**
+     * @description Xác thực QStash/CRON_SECRET rồi chạy xKiro + gửi phản hồi về Telegram.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramAsyncProcessResponseSerializer.
+     */
     post: operations["workspace_assistant_telegram_process_create"];
     delete?: never;
     options?: never;
@@ -4646,11 +7453,27 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lấy tin nhắn gần nhất theo thứ tự thời gian trong luồng chat Web duy nhất. */
+    /**
+     * @description Lấy tin nhắn gần nhất theo thứ tự thời gian trong luồng chat Web duy nhất.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantThreadResponseSerializer.
+     */
     get: operations["workspace_assistant_thread_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa toàn bộ tin nhắn khỏi luồng chat Web duy nhất để bắt đầu lại từ đầu. */
+    /**
+     * @description Xóa toàn bộ tin nhắn khỏi luồng chat Web duy nhất để bắt đầu lại từ đầu.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantThreadClearResponseSerializer.
+     */
     delete: operations["workspace_assistant_thread_destroy"];
     options?: never;
     head?: never;
@@ -4664,7 +7487,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lấy toàn bộ sự kiện trong khoảng ngày theo múi giờ cài đặt của user. */
+    /**
+     * @description Lấy toàn bộ sự kiện trong khoảng ngày theo múi giờ cài đặt của user.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua WorkspaceCalendarResponseSerializer.
+     */
     get: operations["workspace_calendar_retrieve"];
     put?: never;
     post?: never;
@@ -4681,7 +7512,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Trả cặp ngày âm/dương; lịch âm luôn tính theo giờ Việt Nam. */
+    /**
+     * @description Trả cặp ngày âm/dương; lịch âm luôn tính theo giờ Việt Nam.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua CalendarConvertDateResponseSerializer.
+     */
     get: operations["workspace_calendar_convert_date_retrieve"];
     put?: never;
     post?: never;
@@ -4700,7 +7540,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Thực thi W4 kiểm tra & gửi thông báo tới hạn kèm chống gửi trùng. */
+    /**
+     * @description Thực thi W4 kiểm tra & gửi thông báo tới hạn kèm chống gửi trùng.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua WorkspaceCronTickResponseSerializer.
+     */
     post: operations["workspace_cron_dispatch_due_create"];
     delete?: never;
     options?: never;
@@ -4717,7 +7565,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Thực thi 1 nhịp W4. */
+    /**
+     * @description Thực thi 1 nhịp W4.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua WorkspaceCronTickResponseSerializer.
+     */
     post: operations["workspace_cron_tick_create"];
     delete?: never;
     options?: never;
@@ -4732,7 +7588,15 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Tổng hợp số liệu chi tiêu tháng, nhắc việc hôm nay, bảo hành & monitor. */
+    /**
+     * @description Tổng hợp số liệu chi tiêu tháng, nhắc việc hôm nay, bảo hành & monitor.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *
+     *     Returns:
+     *         Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua WorkspaceDashboardSummaryResponseSerializer.
+     */
     get: operations["workspace_dashboard_summary_retrieve"];
     put?: never;
     post?: never;
@@ -4749,10 +7613,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_reminder_topics_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_reminder_topics_create"];
     delete?: never;
     options?: never;
@@ -4767,15 +7651,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_reminder_topics_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_reminder_topics_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["workspace_reminder_topics_partial_update"];
     trace?: never;
   };
@@ -4788,7 +7702,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_reminder_topics_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -4803,10 +7725,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_reminders_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_reminders_create"];
     delete?: never;
     options?: never;
@@ -4821,15 +7763,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_reminders_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_reminders_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["workspace_reminders_partial_update"];
     trace?: never;
   };
@@ -4840,7 +7812,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["workspace_reminders_history_list"];
     put?: never;
     post?: never;
@@ -4859,7 +7840,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_reminders_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -4876,7 +7865,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_reminders_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -4891,10 +7888,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_subscription_payments_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_subscription_payments_create"];
     delete?: never;
     options?: never;
@@ -4909,11 +7926,31 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_subscription_payments_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_subscription_payments_destroy"];
     options?: never;
     head?: never;
@@ -4929,7 +7966,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_subscription_payments_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -4944,10 +7989,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_subscription_providers_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_subscription_providers_create"];
     delete?: never;
     options?: never;
@@ -4962,15 +8027,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_subscription_providers_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_subscription_providers_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["workspace_subscription_providers_partial_update"];
     trace?: never;
   };
@@ -4981,7 +8076,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["workspace_subscription_providers_history_list"];
     put?: never;
     post?: never;
@@ -5000,7 +8104,17 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi. */
+    /**
+     * @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *         pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+     *
+     *     Returns:
+     *         Phản hồi HTTP chứa kết quả thay thế các tham chiếu sang danh mục mới.
+     */
     post: operations["workspace_subscription_providers_replace_create"];
     delete?: never;
     options?: never;
@@ -5017,7 +8131,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_subscription_providers_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -5034,7 +8156,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_subscription_providers_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -5049,10 +8179,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_subscriptions_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_subscriptions_create"];
     delete?: never;
     options?: never;
@@ -5067,15 +8217,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_subscriptions_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_subscriptions_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["workspace_subscriptions_partial_update"];
     trace?: never;
   };
@@ -5086,7 +8266,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["workspace_subscriptions_history_list"];
     put?: never;
     post?: never;
@@ -5105,7 +8294,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Ghi nhận đã thanh toán gia hạn và đẩy `renew_date` sang chu kỳ tiếp theo. */
+    /**
+     * @description Ghi nhận đã thanh toán gia hạn và đẩy `renew_date` sang chu kỳ tiếp theo.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+     *
+     *     Returns:
+     *         Phản hồi HTTP của gói định kỳ sau khi gia hạn.
+     */
     post: operations["workspace_subscriptions_renew_create"];
     delete?: never;
     options?: never;
@@ -5122,7 +8320,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_subscriptions_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -5139,7 +8345,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_subscriptions_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -5154,10 +8368,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_vault_items_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_vault_items_create"];
     delete?: never;
     options?: never;
@@ -5172,15 +8406,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_vault_items_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_vault_items_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["workspace_vault_items_partial_update"];
     trace?: never;
   };
@@ -5191,7 +8455,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["workspace_vault_items_history_list"];
     put?: never;
     post?: never;
@@ -5210,7 +8483,16 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Giải mã bí mật một lần kèm ghi nhận dấu vết mở xem. */
+    /**
+     * @description Giải mã bí mật một lần kèm ghi nhận dấu vết mở xem.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+     *
+     *     Returns:
+     *         Phản hồi HTTP chứa giá trị bí mật đã giải mã cho người dùng được phép đọc.
+     */
     post: operations["workspace_vault_items_reveal_create"];
     delete?: never;
     options?: never;
@@ -5227,7 +8509,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_vault_items_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -5242,10 +8532,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_warranty_claims_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_warranty_claims_create"];
     delete?: never;
     options?: never;
@@ -5260,15 +8570,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_warranty_claims_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_warranty_claims_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["workspace_warranty_claims_partial_update"];
     trace?: never;
   };
@@ -5279,7 +8619,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["workspace_warranty_claims_history_list"];
     put?: never;
     post?: never;
@@ -5298,7 +8647,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_warranty_claims_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -5313,10 +8670,30 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`. */
+    /**
+     * @description Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền list.
+     *         *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+     *         **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+     */
     get: operations["workspace_workspace_options_list"];
     put?: never;
-    /** @description Tạo bản ghi (201). */
+    /**
+     * @description Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền create, body theo create_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL của router, không dùng trong action mặc định.
+     *
+     *     Returns:
+     *         Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+     */
     post: operations["workspace_workspace_options_create"];
     delete?: never;
     options?: never;
@@ -5331,15 +8708,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Chi tiết bản ghi. */
+    /**
+     * @description Trả chi tiết bản ghi trong phạm vi actor.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền retrieve.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+     *
+     *     Returns:
+     *         Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+     */
     get: operations["workspace_workspace_options_retrieve"];
     put?: never;
     post?: never;
-    /** @description Xóa bản ghi (204 không body). */
+    /**
+     * @description Xóa bản ghi qua service của tài nguyên.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền destroy.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần xóa.
+     *
+     *     Returns:
+     *         Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+     */
     delete: operations["workspace_workspace_options_destroy"];
     options?: never;
     head?: never;
-    /** @description Cập nhật một phần (PATCH). */
+    /**
+     * @description Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+     *
+     *     Args:
+     *         request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+     *         *args: Tham số vị trí của router, không dùng trong action mặc định.
+     *         **kwargs: Tham số URL có pk của bản ghi cần sửa.
+     *
+     *     Returns:
+     *         Response 200 có chi tiết đọc lại sau khi ghi thành công.
+     */
     patch: operations["workspace_workspace_options_partial_update"];
     trace?: never;
   };
@@ -5350,7 +8757,16 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`. */
+    /**
+     * @description Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+     *
+     *     Args:
+     *         request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+     *         pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+     *
+     *     Returns:
+     *         Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+     */
     get: operations["workspace_workspace_options_history_list"];
     put?: never;
     post?: never;
@@ -5369,7 +8785,17 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi. */
+    /**
+     * @description Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi.
+     *
+     *     Args:
+     *         request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+     *         validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+     *         pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+     *
+     *     Returns:
+     *         Phản hồi HTTP chứa kết quả thay thế các tham chiếu sang danh mục mới.
+     */
     post: operations["workspace_workspace_options_replace_create"];
     delete?: never;
     options?: never;
@@ -5386,7 +8812,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_workspace_options_bulk_delete_create"];
     delete?: never;
     options?: never;
@@ -5403,7 +8837,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả). */
+    /**
+     * @description Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+     *
+     *     Args:
+     *         request: Request có ids và các field cho phép trong bulk serializer.
+     *
+     *     Returns:
+     *         Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+     */
     post: operations["workspace_workspace_options_bulk_update_create"];
     delete?: never;
     options?: never;
@@ -7703,7 +11145,15 @@ export interface components {
        * @description Ngôn ngữ mẫu email (vi hoặc en).
        */
       locale?: string;
-      /** @description Trả danh sách mã ngôn ngữ đã có nội dung trong mẫu. */
+      /**
+       * @description Trả danh sách mã ngôn ngữ đã có nội dung trong mẫu.
+       *
+       *     Args:
+       *         obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+       *
+       *     Returns:
+       *         Các mã ngôn ngữ trong translations; nếu không có bản dịch, trả một mã obj.locale hoặc vi.
+       */
       readonly available_locales: string[];
       /**
        * Phạm vi
@@ -8571,7 +12021,7 @@ export interface components {
        */
       owner_id?: string | null;
     };
-    /** @description Thông tin danh mục cá nhân, không chứa dữ liệu nhạy cảm. */
+    /** @description Thông tin loại hóa đơn dùng chung; owner_id ghi nhận người tạo ban đầu. */
     InvoiceTypeResponse: {
       /**
        * Mã định danh
@@ -8580,9 +12030,9 @@ export interface components {
        */
       readonly id: string;
       /**
-       * Chủ sở hữu
+       * Người tạo ban đầu
        * Format: uuid
-       * @description Người sở hữu danh mục.
+       * @description Người tạo ban đầu; danh mục dùng chung theo quyền CRUD.
        */
       readonly owner_id: string;
       /**
@@ -8701,7 +12151,7 @@ export interface components {
       note: string;
       /**
        * Format: uuid
-       * @description ID loại hóa đơn của chủ sở hữu.
+       * @description ID loại hóa đơn trong danh mục dùng chung.
        */
       doc_type_ref_id?: string | null;
     };
@@ -9668,6 +13118,11 @@ export interface components {
        */
       readonly content_version: number;
     };
+    /** @description Mọi trường soạn được; `content` đã dựng URL ảnh/link rút gọn (service gắn `editor_content`). */
+    PageDetailResponseRequest: {
+      /** @description Chủ sở hữu. */
+      owner: components["schemas"]["PageOwnerResponseRequest"];
+    };
     /** @description Danh sách ID và trạng thái mới cho thao tác hàng loạt. */
     PageFeedbackBulkUpdateValidateRequest: {
       /** @description Id các bản ghi cần thao tác (tối đa 100). */
@@ -9970,31 +13425,6 @@ export interface components {
       html_body: string;
       resolution_note?: string;
     };
-    /** @description Một cấu hình nơi bán riêng của trang dùng để nhận diện URL khi lấy link nhanh. */
-    PageFetchMetadataPlatformRequest: {
-      /** @description Mã shortcode nơi bán (ví dụ: shopee, tiktok_shop, my_store). */
-      code: string;
-      /**
-       * @description Tên hiển thị của nơi bán.
-       * @default
-       */
-      name: string;
-      /**
-       * @description Biểu thức Regex hoặc domain để nhận diện URL thuộc nơi bán này.
-       * @default
-       */
-      url_pattern: string;
-    };
-    /** @description Input URL cần trích xuất metadata. */
-    PageFetchMetadataValidateRequest: {
-      /**
-       * Format: uri
-       * @description URL sản phẩm hoặc liên kết cần đọc metadata.
-       */
-      url: string;
-      /** @description Danh sách nơi bán và regex URL riêng của trang Affiliate. */
-      platforms?: components["schemas"]["PageFetchMetadataPlatformRequest"][];
-    };
     /** @description Tiêu đề, URL công khai, đường dẫn giữa, trạng thái, owner. */
     PageListResponse: {
       /**
@@ -10094,6 +13524,26 @@ export interface components {
     };
     /** @description Thông tin tối thiểu của owner, không lộ cờ quyền. */
     PageOwnerResponse: {
+      /**
+       * Format: uuid
+       * @description Id người dùng.
+       */
+      id: string;
+      /**
+       * Format: email
+       * @description Email.
+       */
+      email: string;
+      /**
+       * @description Tên đăng nhập.
+       * @default
+       */
+      username: string | null;
+      /** @description Họ tên đầy đủ. */
+      full_name: string;
+    };
+    /** @description Thông tin tối thiểu của owner, không lộ cờ quyền. */
+    PageOwnerResponseRequest: {
       /**
        * Format: uuid
        * @description Id người dùng.
@@ -13199,7 +16649,7 @@ export interface components {
        */
       sort_order: number;
     };
-    /** @description Chi tiết chủ đề nhắc việc (hệ thống và cá nhân). */
+    /** @description Chi tiết chủ đề dùng chung; owner/is_system là metadata nguồn tạo, không giới hạn truy cập. */
     ReminderTopicResponse: {
       /**
        * Mã định danh
@@ -13210,7 +16660,7 @@ export interface components {
       /**
        * Chủ sở hữu
        * Format: uuid
-       * @description Trống = chủ đề mặc định của hệ thống; có giá trị = chủ đề riêng của người dùng.
+       * @description Người tạo ban đầu; trống với mẫu seed cũ. Chủ đề dùng chung theo quyền, không lọc theo người tạo.
        */
       readonly owner_id: string | null;
       /**
@@ -13650,7 +17100,7 @@ export interface components {
       /** @description Đoạn khớp. */
       matched_text: string | null;
     };
-    /** @description Có `pattern` thì chỉ thử regex đó; không có thì chạy mọi quy tắc của mình. */
+    /** @description Có pattern thì chỉ thử regex đó; không có thì chạy bộ quy tắc dùng chung đang bật. */
     RuleTestValidateRequest: {
       /** @description Nội dung chuyển khoản. */
       content: string;
@@ -14158,6 +17608,15 @@ export interface components {
        * @description Số giây chờ trước khi trình duyệt mở URL đích; null là chờ người xem bấm.
        */
       readonly auto_redirect_seconds: number | null;
+    };
+    /** @description Số liệu không phân trang, luôn giới hạn owner hiện tại kể cả ADMIN. */
+    ShortLinkStatsResponse: {
+      /** @description Tổng link chưa xóa của tài khoản hiện tại. */
+      readonly total: number;
+      /** @description Tổng lượt truy cập mọi link chưa xóa. */
+      readonly total_clicks: number;
+      /** @description Tối đa năm link nhiều lượt truy cập nhất, thứ tự ổn định. */
+      readonly top_links: components["schemas"]["ShortLinkListResponse"][];
     };
     /**
      * @description * `ACTIVE` - Hoạt động
@@ -15844,7 +19303,7 @@ export interface components {
       | "ASSET_WARRANTY_TYPE"
       | "VAULT_CATEGORY"
       | "PAGE_BADGE";
-    /** @description Thông tin danh mục cá nhân, không chứa dữ liệu nhạy cảm. */
+    /** @description Thông tin danh mục dùng chung theo quyền, không giới hạn owner của caller. */
     WorkspaceOptionResponse: {
       /**
        * Mã định danh
@@ -15855,7 +19314,7 @@ export interface components {
       /**
        * Chủ sở hữu
        * Format: uuid
-       * @description Người sở hữu danh mục.
+       * @description Người tạo ban đầu; danh mục dùng chung theo quyền, không lọc theo người tạo.
        */
       readonly owner_id: string;
       /**
@@ -16328,7 +19787,10 @@ export interface operations {
   };
   finance_incomes_export_retrieve: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Từ khóa tìm kiếm giống danh sách thu nhập. */
+        search?: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -16341,21 +19803,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": {
-            /** @description Luôn true với response thành công. */
-            success: boolean;
-            /** Format: binary */
-            data: string;
-            meta: {
-              /** @description Id request (khớp header X-Request-ID). */
-              request_id: string;
-              /**
-               * Format: date-time
-               * @description Thời điểm phản hồi.
-               */
-              timestamp: string;
-            };
-          };
+          "text/csv": string;
         };
       };
     };
@@ -17501,36 +20949,8 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
-            /** @description Luôn true với response thành công. */
-            success: boolean;
-            /** Format: binary */
-            data: string;
-            meta: {
-              /** @description Id request (khớp header X-Request-ID). */
-              request_id: string;
-              /**
-               * Format: date-time
-               * @description Thời điểm phản hồi.
-               */
-              timestamp: string;
-            };
-          };
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
-            /** @description Luôn true với response thành công. */
-            success: boolean;
-            /** Format: binary */
-            data: string;
-            meta: {
-              /** @description Id request (khớp header X-Request-ID). */
-              request_id: string;
-              /**
-               * Format: date-time
-               * @description Thời điểm phản hồi.
-               */
-              timestamp: string;
-            };
-          };
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
         };
       };
     };
@@ -18372,6 +21792,36 @@ export interface operations {
       };
     };
   };
+  novel_authors_history_list: {
+    parameters: {
+      query?: {
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedCoreJournalEntryResponseList"];
+        };
+      };
+    };
+  };
   novel_authors_bulk_delete_create: {
     parameters: {
       query?: never;
@@ -18571,6 +22021,47 @@ export interface operations {
               timestamp: string;
             };
           };
+        };
+      };
+    };
+  };
+  novel_chapters_history_list: {
+    parameters: {
+      query?: {
+        /**
+         * @description Lọc theo cờ xuất bản (true, false).
+         *
+         *     * `true` - true
+         *     * `false` - false
+         */
+        is_published?: ("false" | "true")[];
+        /** @description Lọc theo ID truyện. */
+        novel_id?: string[];
+        /** @description Lọc theo slug truyện. */
+        novel_slug?: string[];
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedCoreJournalEntryResponseList"];
         };
       };
     };
@@ -19004,6 +22495,36 @@ export interface operations {
               timestamp: string;
             };
           };
+        };
+      };
+    };
+  };
+  novel_genres_history_list: {
+    parameters: {
+      query?: {
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedCoreJournalEntryResponseList"];
         };
       };
     };
@@ -19770,6 +23291,36 @@ export interface operations {
       };
     };
   };
+  novel_tags_history_list: {
+    parameters: {
+      query?: {
+        /** @description Which field to use when ordering the results. */
+        ordering?: string;
+        /** @description A page number within the paginated result set. */
+        page?: number;
+        /** @description Number of results to return per page. */
+        page_size?: number;
+        /** @description A search term. */
+        search?: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaginatedCoreJournalEntryResponseList"];
+        };
+      };
+    };
+  };
   novel_tags_bulk_delete_create: {
     parameters: {
       query?: never;
@@ -20148,7 +23699,12 @@ export interface operations {
   };
   system_attachments_content_retrieve: {
     parameters: {
-      query?: never;
+      query?: {
+        /** @description Chỉ kiểm quyền, trả 204 và không truy cập storage. */
+        check_access?: boolean;
+        /** @description Đọc bytes qua backend. */
+        stream?: boolean;
+      };
       header?: never;
       path: {
         id: string;
@@ -20163,22 +23719,15 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": {
-            /** @description Luôn true với response thành công. */
-            success: boolean;
-            /** Format: binary */
-            data: string;
-            meta: {
-              /** @description Id request (khớp header X-Request-ID). */
-              request_id: string;
-              /**
-               * Format: date-time
-               * @description Thời điểm phản hồi.
-               */
-              timestamp: string;
-            };
-          };
+          "application/octet-stream": string;
         };
+      };
+      /** @description Có quyền mở tệp; không truy cập storage hoặc trả nội dung. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Chuyển tới link ký hạn ngắn hoặc URL công khai. */
       302: {
@@ -26236,7 +29785,10 @@ export interface operations {
   };
   utilities_pages_donations_feed_list: {
     parameters: {
-      query?: never;
+      query?: {
+        limit?: number;
+        page?: number;
+      };
       header?: never;
       path: {
         page_id: string;
@@ -26571,7 +30123,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["PageFetchMetadataValidateRequest"];
+        "application/json": components["schemas"]["PageDetailResponseRequest"];
       };
     };
     responses: {
@@ -26752,20 +30304,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/xml": {
-            /** @description Luôn true với response thành công. */
-            success: boolean;
-            data: string;
-            meta: {
-              /** @description Id request (khớp header X-Request-ID). */
-              request_id: string;
-              /**
-               * Format: date-time
-               * @description Thời điểm phản hồi.
-               */
-              timestamp: string;
-            };
-          };
+          "application/xml": string;
         };
       };
     };
@@ -26787,20 +30326,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/xml": {
-            /** @description Luôn true với response thành công. */
-            success: boolean;
-            data: string;
-            meta: {
-              /** @description Id request (khớp header X-Request-ID). */
-              request_id: string;
-              /**
-               * Format: date-time
-               * @description Thời điểm phản hồi.
-               */
-              timestamp: string;
-            };
-          };
+          "application/xml": string;
         };
       };
     };
@@ -27451,6 +30977,38 @@ export interface operations {
             /** @description Luôn true với response thành công. */
             success: boolean;
             data: components["schemas"]["ShortLinkDestinationResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  utilities_short_links_stats_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["ShortLinkStatsResponse"];
             meta: {
               /** @description Id request (khớp header X-Request-ID). */
               request_id: string;

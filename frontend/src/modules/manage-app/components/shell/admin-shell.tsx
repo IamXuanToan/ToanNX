@@ -21,6 +21,7 @@ import { WorkspaceSkeleton } from "./workspace-skeleton";
  * Chỉ là lớp hiển thị; backend luôn kiểm tra quyền từng API.
  *
  * @param props - Nội dung trang.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
  * @returns Khung quản trị.
  */
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -40,20 +41,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (status === "loading") return isLauncher ? <LauncherSkeleton /> : <WorkspaceSkeleton />;
   if (status === "error") {
     return (
-      <div className="mx-auto max-w-md p-6 pt-24">
+      <main className="mx-auto max-w-md p-6 pt-24">
         <ErrorState onRetry={() => refetch()} />
-      </div>
+      </main>
     );
   }
   if (status === "forbidden") {
     return (
-      <ForbiddenView
-        action={
-          <Button variant="outline" onClick={() => logout.mutate(false)}>
-            {t("logout")}
-          </Button>
-        }
-      />
+      <main>
+        <ForbiddenView
+          action={
+            <Button variant="outline" onClick={() => logout.mutate(false)}>
+              {t("logout")}
+            </Button>
+          }
+        />
+      </main>
     );
   }
 

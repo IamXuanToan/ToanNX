@@ -9,7 +9,8 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/shares/components/ui/button";
 import { Card, CardContent } from "@/shares/components/ui/card";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
-import { CLIENT_ERROR_CODES, isApiError } from "@/shares/lib/api/api-error";
+import { isApiError } from "@/shares/lib/api/api-error";
+import { CLIENT_ERROR_CODES } from "@/shares/constants/client-error-codes";
 
 import { ErrorState } from "./error-state";
 
@@ -22,6 +23,10 @@ import { ErrorState } from "./error-state";
  * - Lỗi khác: Hiện thông báo lỗi đã dịch theo mã và nút Thử lại.
  *
  * @param props - Lỗi của truy vấn, hàm thử lại, đường dẫn quay về khi không tìm thấy, và className tùy biến.
+ * @param props.error - Lỗi nhận được từ request hoặc bước xử lý trước.
+ * @param props.onRetry - Callback: thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+ * @param props.backHref - Đường dẫn nội bộ của thao tác Quay lại.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Khối trạng thái lỗi thích ứng thông minh theo mã lỗi, chuẩn hóa Shadcn UI & i18n.
  */
 export function QueryErrorState({
@@ -46,6 +51,7 @@ export function QueryErrorState({
     return <ErrorState message={errorMessage(error)} onRetry={onRetry} className={className} />;
   }
 
+  /** Quay về lịch sử hiện có, hoặc về trang chủ khi người dùng mở URL trực tiếp. */
   const handleBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();

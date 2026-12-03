@@ -1,5 +1,12 @@
 {
   "common": {
+    "accessibility": {
+      "breadcrumb": "Đường dẫn điều hướng",
+      "more": "Xem thêm",
+      "sidebar": "Thanh điều hướng",
+      "mobileSidebar": "Thanh điều hướng trên thiết bị di động.",
+      "toggleSidebar": "Đóng hoặc mở thanh điều hướng"
+    },
     "markdownTable": {
       "dimensions": "{rows} dòng · {cols} cột",
       "copyTooltip": "Sao chép bảng",
@@ -800,7 +807,9 @@
       "WORKSPACE_AI_NOT_CONFIGURED": "Trợ lý AI chưa được cấu hình endpoint, đang dùng chế độ lệnh Slash.",
       "WORKSPACE_AI_UNAVAILABLE": "Hệ thống AI tạm thời quá tải hoặc không phản hồi, vui lòng thử lại.",
       "WORKSPACE_AI_DAILY_LIMIT_EXCEEDED": "Bạn đã dùng hết hạn mức token AI trong ngày hôm nay.",
-      "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "Chủ đề mặc định của hệ thống không thể chỉnh sửa hoặc xóa."
+      "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "Chủ đề mặc định của hệ thống không thể chỉnh sửa hoặc xóa.",
+      "DECIMAL_PRECISION_EXCEEDED": "Giá trị sau tính toán vượt giới hạn lưu trữ. Hãy giảm số tiền hoặc tỷ giá.",
+      "WORKSPACE_CLAIM_RETURN_BEFORE_SUBMISSION": "Ngày nhận lại phải lớn hơn hoặc bằng ngày gửi."
     },
     "generic": {
       "title": "Không tải được dữ liệu",

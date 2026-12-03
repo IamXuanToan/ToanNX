@@ -5,12 +5,15 @@ import { describe, expect, it, vi } from "vitest";
 import { useQuickAddModal } from "@/modules/utilities/components/page/hooks/use-quick-add-modal";
 import type { AffiliateItem, PageMetadataResult } from "@/modules/utilities/types/page.types";
 
-const { fetchMetadata } = vi.hoisted(() => ({ fetchMetadata: vi.fn() }));
+const { fetchMetadata, successToast } = vi.hoisted(() => ({
+  fetchMetadata: vi.fn(),
+  successToast: vi.fn(),
+}));
 vi.mock("next-intl", () => ({
   useTranslations: () => (key: string, values?: { platform: string }) =>
     key === "buyAt" ? `Mua tại ${values?.platform}` : key,
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { success: successToast, error: vi.fn() } }));
 vi.mock("@/modules/utilities/hooks/use-fetch-page-metadata", () => ({
   useFetchPageMetadata: () => ({ mutateAsync: fetchMetadata }),
 }));
@@ -40,6 +43,93 @@ const existing: AffiliateItem = {
 };
 
 describe("Biên tập sản phẩm", () => {
+  it("đóng rồi mở lại bỏ nháp thêm mới và khôi phục chế độ mở mặc định", () => {
+    const { result, rerender } = renderHook(
+      ({ open }) => useQuickAddModal({ open, initialMode: "quick", onClose: vi.fn() }),
+      { initialProps: { open: true } },
+    );
+    act(() => {
+      result.current.setUrl("https://example.com/cancelled");
+      result.current.setTitle("Nháp hủy");
+      result.current.setPrice("99");
+      result.current.setImageTab("upload");
+      result.current.setCurrentMode("manual");
+    });
+    rerender({ open: false });
+    rerender({ open: true });
+    expect(result.current.url).toBe("");
+    expect(result.current.title).toBe("");
+    expect(result.current.price).toBe("");
+    expect(result.current.imageTab).toBe("url");
+    expect(result.current.currentMode).toBe("quick");
+  });
+
+  it("metadata của lượt đã hủy không điền vào nháp mới dù nhập lại đúng URL cũ", async () => {
+    let resolve!: (data: PageMetadataResult) => void;
+    fetchMetadata.mockReturnValueOnce(
+      new Promise<PageMetadataResult>((done) => {
+        resolve = done;
+      }),
+    );
+    const { result, rerender } = renderHook(
+      ({ open }) => useQuickAddModal({ open, onClose: vi.fn() }),
+      { initialProps: { open: true } },
+    );
+    act(() => result.current.setUrl("https://example.com/same"));
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.handleFetch();
+    });
+    const toastCount = successToast.mock.calls.length;
+    rerender({ open: false });
+    rerender({ open: true });
+    act(() => result.current.setUrl("https://example.com/same"));
+    await act(async () => {
+      resolve({
+        title: "Lượt cũ",
+        description: "",
+        imageUrl: null,
+        platform: "custom",
+        siteName: "",
+        price: 10,
+        currency: "VND",
+        canonicalUrl: "https://example.com/same",
+        destinationUrl: "https://example.com/same",
+      });
+      await pending;
+    });
+    expect(result.current.title).toBe("");
+    expect(result.current.price).toBe("");
+    expect(result.current.metadata).toBeNull();
+    expect(result.current.loading).toBe(false);
+    expect(successToast.mock.calls).toHaveLength(toastCount);
+  });
+
+  it("giá 0 từ metadata vẫn được điền và lưu với tiền tệ của nguồn", async () => {
+    fetchMetadata.mockResolvedValueOnce({
+      title: "Sản phẩm miễn phí",
+      description: "",
+      imageUrl: null,
+      platform: "custom",
+      siteName: "Example",
+      price: 0,
+      currency: "USD",
+      canonicalUrl: "https://example.com/free",
+      destinationUrl: "https://example.com/free",
+    } satisfies PageMetadataResult);
+    const onAdd = vi.fn();
+    const { result } = renderHook(() => useQuickAddModal({ onAdd, onClose: vi.fn() }));
+    act(() => result.current.setUrl("https://example.com/free"));
+    await act(async () => result.current.handleFetch());
+    expect(result.current.price).toBe("0");
+    expect(result.current.currency).toBe("USD");
+    act(() => result.current.handleConfirm());
+    expect(onAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        priceConfig: expect.objectContaining({ mode: "fixed", amount: 0, currency: "USD" }),
+      }),
+    );
+  });
   it("gợi ý cho nơi bán tên dài không vượt giới hạn 100 ký tự của API", () => {
     const { result } = renderHook(() =>
       useQuickAddModal({

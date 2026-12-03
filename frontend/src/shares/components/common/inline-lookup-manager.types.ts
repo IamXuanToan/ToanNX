@@ -16,6 +16,8 @@ export type InlineLookupManagerProps = {
   pending?: boolean;
   isLoading?: boolean;
   loadError?: boolean;
+  /** Tải lại danh sách tại chỗ sau lỗi; giữ form và dòng đang sửa. */
+  onRetry?: () => void;
   onCreate: () => void;
   onEdit: (entry: InlineLookupEntry) => void;
   onDelete: (entry: InlineLookupEntry) => void;

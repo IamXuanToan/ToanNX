@@ -47,6 +47,20 @@ import { PortalLinkClicksChart } from "./portal-link-clicks-chart";
  * Gom toàn bộ Workspace, Tài chính (KPI, biểu đồ theo nền tảng/màu sắc, tỷ trọng), Ủng hộ VietQR và Tiện ích
  * vào cùng một màn hình Dashboard duy nhất.
  *
+ * @param props - Cờ quyền đọc/tạo/sửa từng tài nguyên, mặc định false; ẩn khối không được phép xem.
+ * @param props.canReadWorkspaceSummary - Đọc thẻ tổng hợp workspace; mặc định false. Mặc định `false`.
+ * @param props.canReadCalendar - Đọc Lịch tổng hợp; mặc định false. Mặc định `false`.
+ * @param props.canCreateReminder - Tạo nhanh nhắc việc trên lịch; mặc định false. Mặc định `false`.
+ * @param props.canUpdateReminder - Đổi trạng thái nhắc việc trên lịch; mặc định false. Mặc định `false`.
+ * @param props.canReadFinanceReports - Đọc KPI, biểu đồ và liên kết báo cáo tài chính; mặc định false. Mặc định `false`.
+ * @param props.canReadIncomes - Mở danh sách thu nhập; mặc định false. Mặc định `false`.
+ * @param props.canReadPages - Đọc thống kê và danh sách trang cá nhân; mặc định false. Mặc định `false`.
+ * @param props.canCreatePages - Hiện các lối tạo trang mới; mặc định false. Mặc định `false`.
+ * @param props.canUpdatePages - Mở trang gần đây ở chế độ sửa; mặc định false. Mặc định `false`.
+ * @param props.canReadShortLinks - Đọc tổng hợp, top và danh sách link cá nhân; mặc định false. Mặc định `false`.
+ * @param props.canCreateShortLinks - Hiện lối tạo link mới; mặc định false. Mặc định `false`.
+ * @param props.canUpdateShortLinks - Mở link gần đây ở chế độ sửa; mặc định false. Mặc định `false`.
+ * @param props.canReadDonations - Đọc thống kê, biểu đồ và liên kết giao dịch ủng hộ; mặc định false. Mặc định `false`.
  * @returns Giao diện Dashboard hợp nhất.
  */
 export function PortalDashboard({
@@ -64,18 +78,31 @@ export function PortalDashboard({
   canUpdateShortLinks = false,
   canReadDonations = false,
 }: {
+  /** Đọc thẻ tổng hợp workspace; mặc định false. */
   canReadWorkspaceSummary?: boolean;
+  /** Đọc Lịch tổng hợp; mặc định false. */
   canReadCalendar?: boolean;
+  /** Tạo nhanh nhắc việc trên lịch; mặc định false. */
   canCreateReminder?: boolean;
+  /** Đổi trạng thái nhắc việc trên lịch; mặc định false. */
   canUpdateReminder?: boolean;
+  /** Đọc KPI, biểu đồ và liên kết báo cáo tài chính; mặc định false. */
   canReadFinanceReports?: boolean;
+  /** Mở danh sách thu nhập; mặc định false. */
   canReadIncomes?: boolean;
+  /** Đọc thống kê và danh sách trang cá nhân; mặc định false. */
   canReadPages?: boolean;
+  /** Hiện các lối tạo trang mới; mặc định false. */
   canCreatePages?: boolean;
+  /** Mở trang gần đây ở chế độ sửa; mặc định false. */
   canUpdatePages?: boolean;
+  /** Đọc tổng hợp, top và danh sách link cá nhân; mặc định false. */
   canReadShortLinks?: boolean;
+  /** Hiện lối tạo link mới; mặc định false. */
   canCreateShortLinks?: boolean;
+  /** Mở link gần đây ở chế độ sửa; mặc định false. */
   canUpdateShortLinks?: boolean;
+  /** Đọc thống kê, biểu đồ và liên kết giao dịch ủng hộ; mặc định false. */
   canReadDonations?: boolean;
 } = {}) {
   const t = useTranslations("portal.dashboard");
@@ -89,8 +116,13 @@ export function PortalDashboard({
     finance,
     pages,
     links,
+    totalPages,
+    totalLinks,
     totalClicks,
+    topLinks,
+    pagesQuery,
     linksQuery,
+    shortLinkStatsQuery,
     donationStats,
     donationStatsQuery,
     handleCopy,
@@ -103,8 +135,6 @@ export function PortalDashboard({
     canReadFinanceReports,
   });
 
-  const totalPages = pages.length;
-  const totalLinks = links.length;
   const showMoneySection =
     canReadFinanceReports || canReadDonations || canReadPages || canReadShortLinks;
 
@@ -120,7 +150,7 @@ export function PortalDashboard({
             </div>
             <h1 className="text-foreground text-2xl font-extrabold tracking-tight sm:text-3xl">
               {t("welcome", {
-                name: formatUserDisplayName(currentUser?.user, { includeUsername: false }),
+                name: formatUserDisplayName(currentUser?.user),
               })}
             </h1>
             <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
@@ -153,7 +183,7 @@ export function PortalDashboard({
                 <YearSelect value={finance.year} years={finance.years} onChange={finance.setYear} />
               ) : null}
               {canReadIncomes ? (
-                <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
+                <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
                   <Link href={PORTAL_ROUTES.financeIncomes}>
                     <Landmark className="size-3.5" />
                     <span>{t("unified.viewIncomes")}</span>
@@ -161,7 +191,7 @@ export function PortalDashboard({
                 </Button>
               ) : null}
               {canReadDonations ? (
-                <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
+                <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
                   <Link href={PORTAL_ROUTES.donations}>
                     <HeartHandshake className="size-3.5" />
                     <span>{t("unified.viewDonations")}</span>
@@ -169,7 +199,7 @@ export function PortalDashboard({
                 </Button>
               ) : null}
               {canReadFinanceReports ? (
-                <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-xs">
+                <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
                   <Link href={PORTAL_ROUTES.financeReports}>
                     <BarChart3 className="size-3.5" />
                     <span>{t("unified.viewReports")}</span>
@@ -203,15 +233,19 @@ export function PortalDashboard({
                       <p className="text-muted-foreground truncate text-xs font-medium">
                         {t("stats.totalDonations")}
                       </p>
-                      <h3 className="text-foreground text-xl font-extrabold sm:text-2xl">
-                        {donationStatsQuery.isLoading ? (
-                          <Skeleton className="h-7 w-24" />
-                        ) : (
-                          formatVndText(donationStats?.totalAmount ?? 0)
-                        )}
-                      </h3>
+                      {donationStatsQuery.isLoading ? (
+                        <Skeleton className="h-7 w-24" />
+                      ) : (
+                        <h3 className="text-foreground text-xl font-extrabold sm:text-2xl">
+                          {donationStatsQuery.isError
+                            ? "—"
+                            : formatVndText(donationStats?.totalAmount ?? 0)}
+                        </h3>
+                      )}
                       <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
-                        {t("stats.totalDonationsHint")}
+                        {donationStatsQuery.isError
+                          ? t("stats.loadFailed")
+                          : t("stats.totalDonationsHint")}
                       </p>
                     </div>
                   </CardContent>
@@ -228,11 +262,15 @@ export function PortalDashboard({
                       <p className="text-muted-foreground truncate text-xs font-medium">
                         {t("stats.totalPages")}
                       </p>
-                      <h3 className="text-foreground text-xl font-extrabold sm:text-2xl">
-                        {totalPages}
-                      </h3>
+                      {pagesQuery.isPending ? (
+                        <Skeleton className="h-7 w-16" />
+                      ) : (
+                        <h3 className="text-foreground text-xl font-extrabold sm:text-2xl">
+                          {pagesQuery.isError ? "—" : totalPages}
+                        </h3>
+                      )}
                       <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
-                        {t("stats.totalPagesHint")}
+                        {pagesQuery.isError ? t("stats.loadFailed") : t("stats.totalPagesHint")}
                       </p>
                     </div>
                   </CardContent>
@@ -249,11 +287,17 @@ export function PortalDashboard({
                       <p className="text-muted-foreground truncate text-xs font-medium">
                         {t("stats.totalShortLinks")}
                       </p>
-                      <h3 className="text-foreground text-xl font-extrabold sm:text-2xl">
-                        {totalLinks}
-                      </h3>
+                      {shortLinkStatsQuery.isPending ? (
+                        <Skeleton className="h-7 w-16" />
+                      ) : (
+                        <h3 className="text-foreground text-xl font-extrabold sm:text-2xl">
+                          {shortLinkStatsQuery.isError ? "—" : totalLinks}
+                        </h3>
+                      )}
                       <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
-                        {t("stats.totalShortLinksHint")}
+                        {shortLinkStatsQuery.isError
+                          ? t("stats.loadFailed")
+                          : t("stats.totalShortLinksHint")}
                       </p>
                     </div>
                   </CardContent>
@@ -270,11 +314,17 @@ export function PortalDashboard({
                       <p className="text-muted-foreground truncate text-xs font-medium">
                         {t("stats.totalClicks")}
                       </p>
-                      <h3 className="text-foreground text-xl font-extrabold sm:text-2xl">
-                        {totalClicks}
-                      </h3>
+                      {shortLinkStatsQuery.isPending ? (
+                        <Skeleton className="h-7 w-16" />
+                      ) : (
+                        <h3 className="text-foreground text-xl font-extrabold sm:text-2xl">
+                          {shortLinkStatsQuery.isError ? "—" : totalClicks}
+                        </h3>
+                      )}
                       <p className="text-muted-foreground mt-0.5 truncate text-[11px]">
-                        {t("stats.totalClicksHint")}
+                        {shortLinkStatsQuery.isError
+                          ? t("stats.loadFailed")
+                          : t("stats.totalClicksHint")}
                       </p>
                     </div>
                   </CardContent>
@@ -316,7 +366,9 @@ export function PortalDashboard({
           {/* Donation & Link Analytics */}
           {canReadDonations || canReadShortLinks ? (
             <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-              {canReadDonations ? (
+              {canReadDonations && donationStatsQuery.isError ? (
+                <ErrorState onRetry={() => void donationStatsQuery.refetch()} />
+              ) : canReadDonations ? (
                 <>
                   <PortalDonationTrendChart
                     data={donationStats?.dailyTrend}
@@ -328,8 +380,10 @@ export function PortalDashboard({
                   />
                 </>
               ) : null}
-              {canReadShortLinks ? (
-                <PortalLinkClicksChart links={links} isLoading={linksQuery.isLoading} />
+              {canReadShortLinks && shortLinkStatsQuery.isError ? (
+                <ErrorState onRetry={() => void shortLinkStatsQuery.refetch()} />
+              ) : canReadShortLinks ? (
+                <PortalLinkClicksChart links={topLinks} isLoading={shortLinkStatsQuery.isPending} />
               ) : null}
             </div>
           ) : null}
@@ -453,12 +507,7 @@ export function PortalDashboard({
                 <CardTitle className="text-foreground text-sm font-bold">
                   {t("recentPages")}
                 </CardTitle>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="text-primary h-7 gap-1 text-xs"
-                >
+                <Button asChild variant="ghost" size="sm" className="text-primary gap-1 text-xs">
                   <Link href={PORTAL_ROUTES.pages}>
                     <span>{t("viewAll")}</span>
                     <ArrowRight className="size-3" />
@@ -466,7 +515,11 @@ export function PortalDashboard({
                 </Button>
               </CardHeader>
               <CardContent>
-                {pages.length === 0 ? (
+                {pagesQuery.isPending ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : pagesQuery.isError ? (
+                  <ErrorState onRetry={() => void pagesQuery.refetch()} />
+                ) : pages.length === 0 ? (
                   <p className="text-muted-foreground py-6 text-center text-xs">
                     {t("emptyPages")}
                   </p>
@@ -487,25 +540,26 @@ export function PortalDashboard({
                             <Button
                               type="button"
                               variant="ghost"
-                              size="icon-xs"
+                              size="icon"
                               onClick={() => handleCopy(p.publicUrl)}
-                              className="size-7"
+                              aria-label={tPages("copyLink")}
                             >
                               <Link2 className="size-3.5" />
                             </Button>
                           </AppTooltip>
                           <AppTooltip content={tPages("view")}>
-                            <Button asChild variant="ghost" size="icon-xs" className="size-7">
+                            <Button asChild variant="ghost" size="icon">
                               <Link
                                 href={(toSafeHttpUrl(p.publicUrl) ?? "#") as never}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                aria-label={tPages("view")}
                               >
                                 <ExternalLink className="size-3.5" />
                               </Link>
                             </Button>
                           </AppTooltip>
-                          <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+                          <Button asChild variant="outline" size="sm" className="px-2 text-xs">
                             <Link
                               href={
                                 canUpdatePages
@@ -531,12 +585,7 @@ export function PortalDashboard({
                 <CardTitle className="text-foreground text-sm font-bold">
                   {t("recentLinks")}
                 </CardTitle>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="text-primary h-7 gap-1 text-xs"
-                >
+                <Button asChild variant="ghost" size="sm" className="text-primary gap-1 text-xs">
                   <Link href={PORTAL_ROUTES.shortLinks}>
                     <span>{t("viewAll")}</span>
                     <ArrowRight className="size-3" />
@@ -544,7 +593,11 @@ export function PortalDashboard({
                 </Button>
               </CardHeader>
               <CardContent>
-                {links.length === 0 ? (
+                {linksQuery.isPending ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : linksQuery.isError ? (
+                  <ErrorState onRetry={() => void linksQuery.refetch()} />
+                ) : links.length === 0 ? (
                   <p className="text-muted-foreground py-6 text-center text-xs">
                     {t("emptyLinks")}
                   </p>
@@ -566,7 +619,7 @@ export function PortalDashboard({
                             <MousePointerClick className="size-3" />
                             <span>{l.clicksCount ?? 0}</span>
                           </Badge>
-                          <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
+                          <Button asChild variant="outline" size="sm" className="px-2 text-xs">
                             <Link
                               href={
                                 canUpdateShortLinks

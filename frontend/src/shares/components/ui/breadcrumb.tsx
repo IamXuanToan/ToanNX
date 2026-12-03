@@ -1,14 +1,32 @@
+"use client";
+
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "cn";
 import { Slot } from "radix-ui";
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 
+/**
+ * Vùng điều hướng có nhãn mặc định theo locale, cho phép caller ghi đè aria-label.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
+  const t = useTranslations("common.accessibility");
   return (
-    <nav aria-label="breadcrumb" data-slot="breadcrumb" className={cn(className)} {...props} />
+    <nav aria-label={t("breadcrumb")} data-slot="breadcrumb" className={cn(className)} {...props} />
   );
 }
 
+/**
+ * Dàn danh sách các cấp đường dẫn và xuống dòng khi không đủ chỗ.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <ol
@@ -22,6 +40,13 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   );
 }
 
+/**
+ * Bọc một cấp trong danh sách đường dẫn.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
@@ -32,6 +57,14 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   );
 }
 
+/**
+ * Hiển thị liên kết đường dẫn; asChild chuyển thuộc tính sang Link của caller.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.asChild - Cờ chuyển props tới phần tử con qua Slot thay vì tạo phần tử bọc của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function BreadcrumbLink({
   asChild,
   className,
@@ -50,6 +83,13 @@ function BreadcrumbLink({
   );
 }
 
+/**
+ * Đánh dấu cấp hiện tại bằng aria-current và khóa hành vi liên kết.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -63,6 +103,14 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
+/**
+ * Hiển thị dấu phân cách trang trí; mặc định dùng mũi tên phải.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
@@ -77,7 +125,15 @@ function BreadcrumbSeparator({ children, className, ...props }: React.ComponentP
   );
 }
 
+/**
+ * Hiển thị dấu rút gọn với nhãn đã dịch.
+ *
+ * @param props - Thuộc tính hiển thị, nội dung và tùy chọn hành vi của primitive.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Phần tử giao diện được cấu hình theo props.
+ */
 function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span">) {
+  const t = useTranslations("common.accessibility");
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -87,7 +143,7 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
       {...props}
     >
       <MoreHorizontalIcon />
-      <span className="sr-only">More</span>
+      <span className="sr-only">{t("more")}</span>
     </span>
   );
 }
