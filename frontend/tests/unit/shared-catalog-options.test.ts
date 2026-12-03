@@ -46,6 +46,18 @@ describe.each([
   { name: "Nhà cung cấp", useSelect: useSubscriptionProviderSelect, data: providers },
   { name: "Loại hóa đơn", useSelect: useInvoiceTypeSelect, data: types },
 ])("Danh mục DB: $name", ({ useSelect, data }) => {
+  it("snapshot trùng tên DB vẫn chỉ là placeholder khi chưa có FK", () => {
+    const entry = { id: "saved", name: "Tên cũ", semanticCode: "OTHER", isActive: true };
+    data.push(entry);
+    const onSelectionChange = vi.fn();
+    const { result } = renderHook(() =>
+      useSelect({ label: "Danh mục", legacyValue: "Tên cũ", onSelectionChange }),
+    );
+    expect(result.current.value).toBe("");
+    expect(result.current.selected).toBeUndefined();
+    expect(result.current.placeholder).toBe("Tên cũ");
+    expect(onSelectionChange).not.toHaveBeenCalled();
+  });
   it("snapshot và enum chỉ là nhãn giữ chỗ khi DB trống", () => {
     const onSelectionChange = vi.fn();
     const { result } = renderHook(() =>

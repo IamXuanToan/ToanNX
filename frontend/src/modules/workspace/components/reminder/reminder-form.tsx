@@ -36,6 +36,11 @@ import { ReminderTopicSelect } from "./reminder-topic-select";
  * Form Tạo / Sửa Nhắc việc cá nhân (tái sử dụng cả trang riêng lẫn trong `FormDialog` trên Lịch).
  *
  * @param props - Nhắc việc (khi sửa), khóa form, ngày mặc định, callback lưu/hủy cho modal.
+ * @param props.reminder - Dữ liệu nhắc việc được cung cấp cho phần hiển thị.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.defaultDueDate - Ngày đến hạn được điền sẵn khi tạo nhắc việc.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
  * @returns Form Nhắc việc.
  */
 export function ReminderForm({
@@ -59,7 +64,7 @@ export function ReminderForm({
   const rootError = form.formState.errors.root?.message;
 
   return (
-    <Form onSubmit={state.onSubmit} className="space-y-6">
+    <Form onSubmit={state.onSubmit} aria-busy={state.isSubmitting} className="space-y-6">
       {rootError ? (
         <p role="alert" className="text-destructive text-sm">
           {rootError}
@@ -67,7 +72,7 @@ export function ReminderForm({
       ) : null}
 
       <FormSection title={reminder ? t("editTitle") : t("createTitle")}>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="lg:col-span-2">
             <FormField control={form.control} name="title" label={t("fields.title")} required>
               {(field) => <Input {...field} disabled={locked} className="h-10" />}
@@ -108,9 +113,9 @@ export function ReminderForm({
       </FormSection>
 
       <FormSection title={t("scheduleSectionTitle")}>
-        <div className="grid gap-6 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
           <div className="min-w-0 space-y-4 xl:col-span-3">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField control={form.control} name="calendarType" label={t("lunar.calendarType")}>
                 {(field) => (
                   <SelectField
@@ -321,7 +326,7 @@ export function ReminderForm({
 
       <FormActions>
         {onCancel ? (
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={onCancel} disabled={state.isSubmitting}>
             {tCommon("cancel")}
           </Button>
         ) : (

@@ -4,16 +4,17 @@ import type { InlineLookupEntry } from "@/shares/components/common/inline-lookup
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useMemo, type FormEvent } from "react";
+import { useWatch } from "react-hook-form";
 
 import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
 import type { ChipItemParseResult } from "@/shares/components/common/hooks/use-chip-list-input";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { formatIsoDate } from "@/shares/lib/date-time-input";
-import { isApiError } from "@/shares/lib/api/api-error";
-import { keysToCamel } from "@/shares/lib/api/case-conversion";
+import { useApiFieldErrors } from "@/shares/hooks/use-api-field-errors";
+import { useActionLock } from "@/shares/hooks/use-action-lock";
+import { useRecordForm } from "@/shares/hooks/use-record-form";
 
 import { WORKSPACE_ROUTES } from "../../../constants/routes";
 import { useSaveSubscription } from "../../../hooks/use-save-subscription";
@@ -24,6 +25,12 @@ import {
 } from "../../../schemas/subscription.schema";
 import type { Subscription, SubscriptionInput } from "../../../types/subscription.types";
 
+/**
+ * Ánh xạ bản ghi gói sang field form, tách FK danh mục khỏi snapshot tương thích.
+ *
+ * @param sub - Gói đã tải từ API.
+ * @returns Nháp form với chuỗi số/ngày và các lựa chọn hiện tại.
+ */
 function toFormValues(sub: Subscription): SubscriptionFormValues {
   return {
     paymentMethodRefId: sub.paymentMethodRef?.id ?? "",
@@ -37,7 +44,7 @@ function toFormValues(sub: Subscription): SubscriptionFormValues {
     anchorDay: sub.anchorDay ? String(sub.anchorDay) : "",
     amount: sub.amount ?? "",
     currencyId: sub.currencyId,
-    exchangeRate: sub.exchangeRate && Number(sub.exchangeRate) !== 1 ? sub.exchangeRate : "",
+    exchangeRate: sub.exchangeRate ?? "",
     renewDate: sub.renewDate,
     autoRenew: sub.autoRenew,
     paymentMethod: sub.paymentMethod,
@@ -48,12 +55,19 @@ function toFormValues(sub: Subscription): SubscriptionFormValues {
   };
 }
 
-/** @param subscription - Dịch vụ đang sửa. @returns State form Dịch vụ định kỳ. */
+/**
+ * Điều khiển form gói định kỳ, danh mục và lỗi API theo field đang hiển thị.
+ *
+ * @param subscription - Gói đang sửa; bỏ trống để tạo mới.
+ * @returns Form, submit, callback danh mục, trạng thái tiền tệ/chu kỳ và bộ phân tích ngày nhắc.
+ */
 export function useSubscriptionForm(subscription?: Subscription) {
   const tValidation = useTranslations("workspace.validation");
   const router = useRouter();
   const save = useSaveSubscription(subscription?.id);
   const errorMessage = useApiErrorMessage();
+  const fieldErrors = useApiFieldErrors();
+  const runAction = useActionLock();
   const currencies = useCurrencyOptions();
   const baseCurrency = currencies.data?.find((c) => c.isBase);
   const schema = useMemo(() => subscriptionSchema(tValidation), [tValidation]);
@@ -80,7 +94,8 @@ export function useSubscriptionForm(subscription?: Subscription) {
     notes: "",
   };
 
-  const form = useForm<SubscriptionFormValues>({
+  const form = useRecordForm<SubscriptionFormValues>({
+    recordId: subscription?.id,
     resolver: zodResolver(schema),
     defaultValues: empty,
     values: subscription ? toFormValues(subscription) : undefined,
@@ -104,6 +119,13 @@ export function useSubscriptionForm(subscription?: Subscription) {
     category: watchedReferences[1],
     paymentMethod: watchedReferences[2],
   };
+  /**
+   * Chọn đồng thời FK/snapshot; đổi nhà cung cấp cũng cập nhật URL quản lý của lựa chọn.
+   *
+   * @param field - Field danh mục trong form.
+   * @param entry - Bản ghi DB đã chọn, null để bỏ FK.
+   * @param legacyValue - Snapshot tương thích trường nghiệp vụ cũ.
+   */
   const selectLookup = (
     field: "provider" | "category" | "paymentMethod",
     entry: InlineLookupEntry | null,
@@ -151,13 +173,14 @@ export function useSubscriptionForm(subscription?: Subscription) {
     };
     try {
       const saved = await save.mutateAsync(input);
+      // Xác nhận snapshot server và bỏ dirty sau lưu, khác với refetch nền cần giữ nháp.
+      if (subscription)
+        form.reset(toFormValues(saved), { keepDirtyValues: false, keepDirty: false });
       if (!subscription) {
         router.push(WORKSPACE_ROUTES.subscriptionDetail(saved.id));
       }
     } catch (error) {
-      const fields = isApiError(error)
-        ? keysToCamel<Record<string, string>>(error.fieldErrors())
-        : {};
+      const fields = fieldErrors(error);
       const matched = SUBSCRIPTION_FORM_FIELDS.filter((name) => fields[name]);
       for (const name of matched) {
         const visible =
@@ -175,6 +198,12 @@ export function useSubscriptionForm(subscription?: Subscription) {
   });
 
   return {
+    /**
+     * Kiểm chip số ngày nhắc trong giới hạn 0–365.
+     *
+     * @param raw - Chuỗi nhập chưa chuẩn hóa.
+     * @returns Giá trị chip số nguyên chuẩn hóa hoặc thông báo lỗi theo locale.
+     */
     parseReminderDay: (raw: string): ChipItemParseResult => {
       const day = Number(raw);
       return /^\d+$/.test(raw) && day >= 0 && day <= 365
@@ -184,8 +213,18 @@ export function useSubscriptionForm(subscription?: Subscription) {
     lookupRefIds,
     selectLookup,
     form,
-    onSubmit,
-    isSubmitting: save.isPending,
+    /**
+     * Hủy submit HTML/lan form và khóa từ trước validate đến khi lưu/callback xong.
+     *
+     * @param event - Sự kiện submit tùy chọn của form gói.
+     * @returns Promise hoàn tất lượt lưu, bỏ lần gửi trùng đang bận.
+     */
+    onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.preventDefault();
+      event?.stopPropagation();
+      return runAction(() => onSubmit(event));
+    },
+    isSubmitting: save.isPending || form.formState.isSubmitting,
     usesAnchorDay: !["WEEKLY", "CUSTOM_DAYS"].includes(billingCycle),
     isCustomCycle: billingCycle === "CUSTOM_DAYS",
     isForeign: Boolean(selectedCurrency && !selectedCurrency.isBase),

@@ -33,13 +33,23 @@ class XkiroClient:
         cache_service: CacheService | None = None,
         setting_service: SettingService | None = None,
     ) -> None:
-        """Khởi tạo HTTP session và Redis CacheService cho cooldown."""
+        """Khai báo transport, cache cooldown và service đọc cài đặt timeout.
+
+        Args:
+            session: Requests session, mặc định tạo mới; response luôn được đóng sau mỗi lượt.
+            cache_service: Cache trạng thái cooldown của model, lỗi Redis có dự phòng.
+            setting_service: Service lấy timeout riêng tư do quản trị cấu hình.
+        """
         self.session = session or requests.Session()
         self.cache_service = cache_service or CacheService()
         self.setting_service = setting_service or SettingService()
 
     def is_configured(self) -> bool:
-        """Đã cấu hình endpoint, key và ít nhất một model từ ENV hay chưa."""
+        """Kiểm cấu hình ENV trước khi gửi dữ liệu ra nhà cung cấp.
+
+        Returns:
+            True khi có endpoint, API key và ít nhất một model chính hoặc dự phòng.
+        """
         return bool(
             settings.XKIRO_API_BASE
             and settings.XKIRO_API_KEY
@@ -47,7 +57,14 @@ class XkiroClient:
         )
 
     def candidate_models(self, preferred_model: str = "") -> list[str]:
-        """Dựng danh sách ứng viên khử trùng lặp, ưu tiên non-cooldown trước."""
+        """Dựng model không trùng theo thứ tự ưu tiên và trạng thái cooldown.
+
+        Args:
+            preferred_model: Model ưu tiên cho tác vụ hiện tại, có thể rỗng.
+
+        Returns:
+            Các model sẵn sàng; tối đa hai model đầu nếu tất cả đang cooldown.
+        """
         raw = [preferred_model, settings.XKIRO_MODEL, *settings.XKIRO_FALLBACK_MODELS]
         ordered: list[str] = []
         for item in raw:
@@ -80,11 +97,32 @@ class XkiroClient:
         stream: bool = False,
         max_tokens: int | None = None,
     ) -> dict[str, Any]:
-        """Thực hiện 1 lượt gọi Chat Completions có Multi-Model Fallback và tùy chọn timeout/stream riêng."""
+        """Gửi hội thoại qua các model dự phòng, dừng khi thành công hoặc không còn ngân sách.
+
+        Args:
+            messages: Hội thoại theo contract OpenAI-compatible, đã giới hạn ngữ cảnh bởi caller.
+            tools: Định nghĩa tool tùy chọn; model cuối có thể thử lại không tool khi HTTP 400.
+            preferred_model: Model được ưu tiên trước cấu hình ENV.
+            deadline_monotonic: Ngân sách tuyệt đối theo monotonic; None dùng mặc định của module.
+            timeout_seconds: Timeout cho lượt gọi; None lấy từ cài đặt nội bộ rồi ENV.
+            stream: Đọc phản hồi SSE thay vì chờ JSON khi nhà cung cấp hỗ trợ.
+            max_tokens: Giới hạn token đầu ra; None dùng hằng module.
+
+        Returns:
+            Dict ok=True chứa message/model/tokens, hoặc ok=False cùng error_type và số lần fallback.
+            Mất mạng, response hỏng và HTTP lỗi không làm lộ API key vào kết quả hay log.
+
+        Side Effects:
+            Gọi nhà cung cấp khi được cấu hình, ghi cooldown Redis khi model thất bại.
+        """
         if not self.is_configured():
             return {"ok": False, "error_type": "not_configured", "fallback_attempts": 0}
 
-        deadline = deadline_monotonic or (time.monotonic() + AI_REQUEST_DEADLINE_SECONDS)
+        deadline = (
+            deadline_monotonic
+            if deadline_monotonic is not None
+            else time.monotonic() + AI_REQUEST_DEADLINE_SECONDS
+        )
         configured_timeout = (
             self.setting_service.get_setting_value(
                 SettingKey.WORKSPACE_AI_TIMEOUT_SECONDS,
@@ -105,11 +143,11 @@ class XkiroClient:
         attempts = 0
         for idx, model in enumerate(candidates):
             remaining = deadline - time.monotonic()
-            if attempts > 0 and remaining < AI_MIN_REMAINING_FOR_FALLBACK_SECONDS:
+            if remaining <= 0 or (attempts > 0 and remaining < AI_MIN_REMAINING_FOR_FALLBACK_SECONDS):
                 break
 
             attempts += 1
-            call_timeout = min(effective_timeout, max(1.0, remaining))
+            call_timeout = min(effective_timeout, remaining)
             result = self._post_once(
                 endpoint,
                 model,
@@ -152,6 +190,11 @@ class XkiroClient:
         return {"ok": False, "error_type": "all_models_failed", "fallback_attempts": attempts}
 
     def _endpoint_url(self) -> str:
+        """Lấy endpoint chat đầy đủ từ API base trong ENV.
+
+        Returns:
+            URL giữ endpoint đã đầy đủ hoặc thêm /chat/completions vào base.
+        """
         base = settings.XKIRO_API_BASE.rstrip("/")
         if base.endswith("/chat/completions"):
             return base
@@ -168,6 +211,20 @@ class XkiroClient:
         stream: bool = False,
         max_tokens: int | None = None,
     ) -> dict[str, Any]:
+        """Gọi một model và đóng response ở cả nhánh JSON, SSE và HTTP lỗi.
+
+        Args:
+            endpoint: URL API đầy đủ lấy từ cấu hình hệ thống.
+            model: Model cụ thể của lượt thử hiện tại.
+            messages: Nội dung hội thoại cần gửi.
+            tools: Định nghĩa tool, None nếu không dùng hoặc đang dự phòng không tool.
+            timeout: Ngân sách socket đã được giới hạn theo thời gian còn lại.
+            stream: Yêu cầu SSE và đọc từng dòng nếu response là event-stream.
+            max_tokens: Giới hạn đầu ra, None dùng hằng module.
+
+        Returns:
+            Kết quả chuẩn của lượt gọi; lỗi transport/HTTP được trả dưới dạng ok=False.
+        """
         payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
@@ -198,39 +255,53 @@ class XkiroClient:
             logger.warning("xkiro.request_failed model=%s error=%s", model, type(exc).__name__)
             return {"ok": False, "error_type": type(exc).__name__, "status_code": None}
 
-        if response.status_code != 200:
-            logger.warning("xkiro.http_error model=%s status=%s", model, response.status_code)
-            return {
-                "ok": False,
-                "error_type": f"http_{response.status_code}",
-                "status_code": response.status_code,
-            }
+        try:
+            if response.status_code != 200:
+                logger.warning("xkiro.http_error model=%s status=%s", model, response.status_code)
+                return {
+                    "ok": False,
+                    "error_type": f"http_{response.status_code}",
+                    "status_code": response.status_code,
+                }
 
-        if stream:
-            resp_headers = getattr(response, "headers", None)
-            content_type = str(resp_headers.get("content-type") or "").lower() if resp_headers else ""
-            if "text/event-stream" in content_type or not content_type:
-                return self._parse_stream_response(response, model)
+            if stream:
+                resp_headers = getattr(response, "headers", None)
+                content_type = str(resp_headers.get("content-type") or "").lower() if resp_headers else ""
+                if "text/event-stream" in content_type or not content_type:
+                    return self._parse_stream_response(response, model)
 
-        return self._parse_json_response(response, model)
+            return self._parse_json_response(response, model)
+        finally:
+            response.close()
 
     def _parse_json_response(self, response: Any, model: str) -> dict[str, Any]:
+        """Kiểm cấu trúc JSON của nhà cung cấp trước khi lấy câu trả lời hoặc thống kê.
+
+        Args:
+            response: Response HTTP 200 chưa giải mã JSON; caller chịu trách nhiệm đóng.
+            model: Model đang gọi, dùng khi response không có tên model.
+
+        Returns:
+            Message đã chuẩn hóa hoặc lỗi JSON/choices/message để caller chuyển model.
+        """
         try:
             body = response.json()
         except ValueError:
             return {"ok": False, "error_type": "invalid_json", "status_code": 200}
 
+        if not isinstance(body, dict):
+            return {"ok": False, "error_type": "invalid_response", "status_code": 200}
         choices = body.get("choices") or []
-        if not choices or not isinstance(choices[0], dict):
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
             return {"ok": False, "error_type": "empty_choices", "status_code": 200}
 
         raw_message = choices[0].get("message") or {}
         if not isinstance(raw_message, dict):
-            raw_message = {}
+            return {"ok": False, "error_type": "invalid_message", "status_code": 200}
         message = dict(raw_message)
         message["content"] = self._extract_message_content(message.get("content"))
-        usage = body.get("usage") or {}
-        tokens = int(usage.get("total_tokens") or 0)
+        usage = body.get("usage")
+        tokens = self._token_count(usage.get("total_tokens")) if isinstance(usage, dict) else 0
         return {
             "ok": True,
             "model": str(body.get("model") or model),
@@ -239,7 +310,15 @@ class XkiroClient:
         }
 
     def _parse_stream_response(self, response: Any, model: str) -> dict[str, Any]:
-        """Đọc SSE từng chunk (ép UTF-8): miễn AI còn sinh token thì không cắt ngang."""
+        """Ghép delta text SSE bằng UTF-8, bỏ packet hỏng và giữ nội dung đã nhận khi mất kết nối.
+
+        Args:
+            response: Stream HTTP 200 do caller đóng sau khi hàm kết thúc.
+            model: Model mặc định trước khi nhận tên model từ chunk hợp lệ.
+
+        Returns:
+            Message chứa phần text đã nhận hoặc lỗi khi stream không có nội dung.
+        """
         parts: list[str] = []
         resolved_model = model
         tokens = 0
@@ -266,9 +345,9 @@ class XkiroClient:
                         resolved_model = str(chunk["model"])
                     usage = chunk.get("usage")
                     if isinstance(usage, dict) and usage.get("total_tokens"):
-                        tokens = int(usage["total_tokens"])
+                        tokens = max(tokens, self._token_count(usage["total_tokens"]))
                     choices = chunk.get("choices") or []
-                    if choices and isinstance(choices[0], dict):
+                    if isinstance(choices, list) and choices and isinstance(choices[0], dict):
                         delta = choices[0].get("delta") or {}
                         if isinstance(delta, dict):
                             delta_text = self._extract_message_content(delta.get("content"))
@@ -291,7 +370,14 @@ class XkiroClient:
         }
 
     def _extract_message_content(self, raw_content: Any) -> str:
-        """Chuẩn hóa nội dung text từ string hoặc mảng multi-part OpenAI-compatible."""
+        """Chuẩn hóa text đơn hoặc mảng nội dung OpenAI-compatible.
+
+        Args:
+            raw_content: String, mảng các phần text hoặc giá trị chưa tin cậy khác.
+
+        Returns:
+            Text đơn hoặc các phần text nối bằng xuống dòng; rỗng nếu không có phần hợp lệ.
+        """
         if isinstance(raw_content, str):
             return raw_content
         if isinstance(raw_content, list):
@@ -306,7 +392,32 @@ class XkiroClient:
             return "\n".join(parts)
         return ""
 
+    def _token_count(self, value: Any) -> int:
+        """Đọc thống kê token tùy chọn mà không để số liệu hỏng làm mất câu trả lời.
+
+        Args:
+            value: Số token do nhà cung cấp trả về, có thể thiếu hoặc sai kiểu.
+
+        Returns:
+            Số nguyên không âm; 0 khi không chuyển đổi được hoặc nhận boolean.
+        """
+        if isinstance(value, bool):
+            return 0
+        try:
+            return max(0, int(value))
+        except (TypeError, ValueError, OverflowError):
+            return 0
+
     def _mark_cooldown(self, model: str, reason: str) -> None:
+        """Ghi trạng thái model vừa lỗi để các lượt sau ưu tiên model sẵn sàng.
+
+        Args:
+            model: Tên model cần tạm tránh.
+            reason: Mã lỗi kỹ thuật, không gồm request body hoặc API key.
+
+        Side Effects:
+            Ghi Redis với TTL cấu hình; bỏ qua khi cache không được bật.
+        """
         if not self.cache_service.enabled:
             return
         key = REDIS_AI_COOLDOWN_KEY.format(model=model)

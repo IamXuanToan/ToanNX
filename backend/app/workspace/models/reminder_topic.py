@@ -1,4 +1,4 @@
-"""Model Chủ đề nhắc việc (mặc định hệ thống dùng chung + chủ đề cá nhân theo owner)."""
+"""Chủ đề nhắc việc dùng chung; owner/is_system giữ nguồn tạo và nguồn seed cũ."""
 
 from django.conf import settings
 from django.db import models
@@ -10,7 +10,7 @@ from app.core.tracking.journal_tracker import JournalTracker
 
 
 class ReminderTopic(JournalTracker, CoreModel):
-    """Chủ đề phân loại nhắc việc (`owner=None` là mặc định hệ thống cho mọi người dùng)."""
+    """Danh mục chủ đề dùng chung theo quyền CRUD, không giới hạn theo owner/is_system."""
 
     journal_fields = ("name", "color", "sort_order", "is_system")
 
@@ -21,7 +21,10 @@ class ReminderTopic(JournalTracker, CoreModel):
         on_delete=models.CASCADE,
         related_name="reminder_topics",
         verbose_name="Chủ sở hữu",
-        help_text="Trống = chủ đề mặc định của hệ thống; có giá trị = chủ đề riêng của người dùng.",
+        help_text=(
+            "Người tạo ban đầu; trống với mẫu seed cũ. "
+            "Chủ đề dùng chung theo quyền, không lọc theo người tạo."
+        ),
         db_comment="Chủ sở hữu chủ đề nhắc việc",
     )
     code = models.CharField(
@@ -59,6 +62,8 @@ class ReminderTopic(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Giữ ràng buộc/index dữ liệu legacy, phân quyền và phạm vi dùng chung ở service/API."""
+
         db_table = "workspace_reminder_topic"
         constraints = (
             models.UniqueConstraint(
@@ -84,5 +89,9 @@ class ReminderTopic(JournalTracker, CoreModel):
         verbose_name_plural = "Chủ đề nhắc việc"
 
     def __str__(self) -> str:
-        """Tên chủ đề."""
+        """Dựng nhãn chủ đề để hiển thị và ghi lịch sử.
+
+        Returns:
+            Tên chủ đề hiện tại, không chứa thông tin tài khoản.
+        """
         return self.name

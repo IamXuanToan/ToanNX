@@ -56,7 +56,7 @@
   },
   "calendar": {
     "title": "Lịch việc & Gia hạn",
-    "subtitle": "Gom sự kiện từ nhắc việc, dịch vụ định kỳ, bảo hành thiết bị và phiếu sửa chữa.",
+    "subtitle": "Gom nhắc việc, gia hạn, bảo hành, phiếu sửa chữa, thu nhập và giao dịch ủng hộ.",
     "prevMonth": "Tháng trước",
     "nextMonth": "Tháng sau",
     "today": "Hôm nay",
@@ -666,6 +666,32 @@
       "ASSET_WARRANTY_TYPE": "Loại bảo hành",
       "VAULT_CATEGORY": "Phân loại két sắt",
       "PAGE_BADGE": "Nhãn sản phẩm"
+    }
+  },
+  "notificationEvents": {
+    "reminder": {
+      "due": {
+        "name": "Nhắc việc tới hạn",
+        "description": "Nhắc việc cá nhân đến giờ thực hiện."
+      }
+    },
+    "digest": {
+      "daily": {
+        "name": "Tóm tắt công việc hàng ngày",
+        "description": "Bản tin tổng hợp việc, gia hạn và bảo hành thiết bị theo khung giờ cấu hình."
+      }
+    },
+    "warranty": {
+      "expiring": {
+        "name": "Thiết bị sắp hết bảo hành",
+        "description": "Cảnh báo trước khi thiết bị cá nhân hết hạn bảo hành."
+      }
+    },
+    "subscription": {
+      "renewing": {
+        "name": "Dịch vụ sắp tới hạn gia hạn",
+        "description": "Nhắc thanh toán hoặc rà soát dịch vụ định kỳ trước ngày gia hạn."
+      }
     }
   }
 }

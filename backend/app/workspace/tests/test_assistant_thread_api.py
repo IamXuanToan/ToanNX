@@ -18,6 +18,12 @@ URL = "/api/v1/workspace/assistant/thread"
 class TestAssistantThreadApi(BaseApiTestCase):
     """Kiểm thử đọc/phân trang 1 luồng Web duy nhất, xóa sạch tin và cô lập theo `owner`."""
 
+    def test_oversized_page_rejected(self, user: Any, login: Any) -> None:
+        """Client không được đẩy OFFSET lịch sử chat vượt giới hạn PostgreSQL."""
+        grant(user, P.CHAT)
+        AssistantConversation.objects.create(owner=user, channel=AssistantConversation.Channel.WEB)
+        self.assert_error(login(user).get(URL, {"page": str(2**63)}), 400, "VALIDATION_ERROR")
+
     def test_get_pagination_and_clear_only_own_web_thread(self, user: Any, login: Any, client: Any) -> None:
         self.assert_unauthorized(client.get(URL))
         self.assert_forbidden(login(user).get(URL), "PERMISSION_DENIED")

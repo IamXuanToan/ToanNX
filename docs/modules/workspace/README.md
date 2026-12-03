@@ -11,6 +11,7 @@ Trợ lý cá nhân toàn diện trong Client Portal (`/ca-nhan` · `/en/portal`
 
 - BE: `backend/app/workspace/` · FE: `frontend/src/modules/workspace/`
 - URL Portal: `/ca-nhan/...`, `/en/portal/...`
+- Hook danh mục Thiết bị/Dịch vụ cho bộ lọc Phiếu bảo hành/Lịch sử gia hạn chỉ tải khi có quyền `asset.read`/`subscription.read` tương ứng và caller bật truy vấn; tránh request phụ 403 khi chỉ được đọc tài nguyên con.
 - URL Admin: `/quan-tri/he-thong/tro-ly-ai`, `/en/admin/system/assistant` (gắn chung trong menu Hệ thống → Vận hành, dùng chuẩn `FormPage`/`FormLayout` như các danh mục Hệ thống)
 - Phụ thuộc: `system`, `finance`, `utilities`, `novel`.
 
@@ -130,3 +131,35 @@ Form dùng `FormLayout`: Thông tin bí mật ở cột chính, Phân loại & G
 ### Hồi quy Telegram trước push (30/11/2026)
 
 `TelegramAssistantReplyService` giữ sửa tin đang xử lý cho phản hồi thường/inline keyboard. Với `ForceReply`, gửi tin mới rồi dọn tin trạng thái sau thành công vì Bot API không hỗ trợ gắn ForceReply khi edit. Test fake Bot API mô phỏng cả gửi/sửa và dùng callback_data thật (kèm ID người gửi trong nhóm); test âm vẫn chặn người khác bấm lựa chọn. Test timeout fallback cấu hình rõ timeout nội bộ, không dựa ENV khi Setting đã có giá trị.
+
+### Giới hạn phân trang lịch sử Trợ lý
+
+`GET /workspace/assistant/thread` chỉ nhận page 1–10000 qua serializer (400 khi vượt), dùng `MAX_DEEP_PAGE_NUMBER`; không để đầu vào client tạo OFFSET vượt bigint PostgreSQL.
+
+### Lịch tổng hợp: dữ liệu và trạng thái
+
+Lịch gom sáu loại sự kiện: gia hạn, nhắc việc, hết bảo hành, phiếu sửa, thu nhập và ủng hộ. Giờ thu nhập được chuyển sang Việt Nam cùng ngày received_date. Query ngày sai dùng ngày dự phòng; loại sự kiện trùng được khử và luôn giữ ít nhất một loại. Khi tải lỗi, lịch hiện trạng thái lỗi và nút thử lại thay vì báo không có sự kiện. Đổi trạng thái nhắc việc đi qua mutation module, khóa nút trong lúc lưu, báo lỗi và cho thử lại. Chỉ nhắc việc đã hoàn thành bị gạch ngang; khoản tiền đã nhận vẫn hiển thị tiêu đề bình thường. Bộ lọc/ngày/tháng tiếp tục được lưu vào URL. Đổi tháng chuyển ngày đang chọn sang tháng đích, kẹp theo ngày cuối tháng; tải lại giữ ô tháng liền kề nếu ô đó vẫn nằm trong lưới, còn ngày ngoài lưới được đưa về tháng đang xem. Nhãn nguồn đóng góp trong ô lịch dùng chung bản dịch với bộ lọc.
+
+### Ranh giới response AI
+
+XkiroClient kiểm cấu trúc JSON/choices/message và từng packet SSE trước khi đọc; thống kê token sai bị bỏ qua, nội dung/tool calls hợp lệ vẫn giữ nguyên. Response luôn đóng sau thành công, HTTP lỗi hoặc kết thúc SSE trước khi chuyển model. Deadline đã hết không gọi model đầu; ngân sách dưới một giây không bị nâng lên một giây. Các ca lỗi đều dùng transport giả lập, không gửi hội thoại ra nhà cung cấp thật trong test.
+
+Ô chọn danh mục chỉ liên kết theo FK; snapshot cũ không tự thành lựa chọn dù trùng tên/mã với DB. Lỗi tải có thao tác thử lại tại chỗ, giữ nháp form cha. Editor chủ đề khóa ngay thao tác lưu/xóa cùng lượt sự kiện; query tắt do thiếu read không báo loading vô hạn.
+
+Metadata ReminderTopic ghi rõ nguồn tạo thay vì phạm vi cá nhân. Migration `0023_reminder_topic_shared_metadata` chỉ cập nhật state help_text, SQL no-op. Phân giải tên chủ đề cho Trợ lý ưu tiên tên khớp chính xác trước khớp một phần; giữ danh mục dùng chung, một query, tên rỗng không truy vấn.
+
+Form Thiết bị giữ nguyên giá mua và tỷ giá dưới dạng chuỗi Decimal từ API đến payload, kể cả tỷ giá bằng 1, tránh làm tròn số lớn khi chỉ sửa ghi chú. Submit được khóa trước validate async và trạng thái đang gửi bao gồm RHF; caller vẫn dùng FK danh mục riêng với snapshot.
+
+Snapshot tiền/tỷ giá sau làm tròn hoặc quy đổi được kiểm bằng validator DecimalField của model đích trước ghi. Tràn precision trả lỗi 400 về ô giá/chi phí/số tiền, không để PostgreSQL trả 500; gia hạn kiểm cả payment và dự phóng gói trong một transaction. Quan hệ chứng từ thiết bị/phiếu bảo hành và truy vấn phiếu mở được thực hiện tại repository.
+
+`VALIDATION_FIELD_CODES_KEY` (`app/core/constants/validation_details.py`) và `API_VALIDATION_DETAILS.fieldCodes` (`shares/constants/api-validation.ts`) cùng khai khóa `_field_codes` trong error.details. Đây là metadata tùy chọn; root `VALIDATION_ERROR` và mảng message tại field vẫn giữ nguyên. `validate_model_decimal_fields` phát mã chi tiết `DECIMAL_PRECISION_EXCEEDED`; form dùng `useApiFieldErrors` để dịch thông báo, tránh phụ thuộc chuỗi Django.
+
+Form Dịch vụ và Phiếu bảo hành giữ tiền/tỷ giá dưới dạng chuỗi Decimal, kể cả tỷ giá bằng 1; ô số tiền phiếu phát chuỗi khi gõ. Hai form khóa submit trước validate bất đồng bộ và hủy submit HTML ngay cả lượt bị bỏ qua. Ngày gửi mặc định theo ngày trình duyệt qua formatIsoDate. Mọi ô ngày phiếu nhận trạng thái invalid của FormField; lỗi ngày trả trước ngày gửi giữ root VALIDATION_ERROR, bổ sung metadata WORKSPACE_CLAIM_RETURN_BEFORE_SUBMISSION để dịch đúng locale. Bảng route Workspace dùng chung gốc/suffix, giữ nguyên 17 route và 17 pathname theo ngôn ngữ.
+
+Danh mục WorkspaceOption dùng chung theo quyền CRUD; owner_id ghi nhận người tạo ban đầu, không giới hạn phạm vi đọc/sửa/xóa. Migration 0024 đồng bộ help_text và tên model hiển thị, SQL no-op; giữ unique/index legacy. Doc test mô tả đúng việc sửa/xóa mục người khác tạo.
+
+Form Thiết bị và Dịch vụ dùng useRecordForm để giữ nháp khi thay thế danh mục làm query chi tiết tải lại. Field chưa sửa nhận snapshot DB mới; đổi UUID hoặc về tạo mới bỏ nháp bản ghi trước. Lưu thành công nhận lại snapshot server và xóa dirty tường minh, tránh giữ nháp sau khi đã ghi.
+
+Nhắc việc và Két sắt dùng useRecordForm để giữ nháp khi danh mục/chủ đề làm query tải lại; field sạch nhận giá trị mới, lưu thành công nhận snapshot server và bỏ dirty. Bí mật mới của Két sắt được giữ trong nháp khi refetch và xóa khỏi ô sau lưu; list/retrieve vẫn không trả secret. Nhắc việc ánh xạ field lỗi snake_case về ô camelCase, khóa gửi trùng. Grid Nhắc việc khai một cột ở mobile để card không cắt ngang khi focus lỗi. Dialog Nhắc việc trên Lịch khóa Hủy, Escape, nút X và đóng bên ngoài trong lúc gửi, sau lưu thành công tự đóng.
+
+Asset và WarrantyClaim dùng common `useFormFiles` để metadata chứng từ theo đúng UUID bản ghi và ID đang chọn; chuyển bản ghi không giữ file của bản ghi trước. WarrantyClaim dùng `useRecordForm`, giữ nháp khi query tải lại cùng UUID và nhận snapshot sạch sau lưu.

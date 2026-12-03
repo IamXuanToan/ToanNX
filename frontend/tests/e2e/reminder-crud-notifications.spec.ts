@@ -287,7 +287,7 @@ test("CRUD chủ đề tại dòng giữ form cha và chỉ phát một toast m�
     .poll(() => page.evaluate(() => (Reflect.get(window, "reminderTestToasts") as string[]).length))
     .toBe(3);
   await expect(dialog.getByText(`${name}-updated`, { exact: true })).toHaveCount(0);
-  await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
+  await dialog.locator('button[data-slot="dialog-close"]').click();
   await expect(page.getByLabel("Tiêu đề việc", { exact: true })).toHaveValue("Form cha chưa lưu");
   expect(errors).toEqual([]);
 });

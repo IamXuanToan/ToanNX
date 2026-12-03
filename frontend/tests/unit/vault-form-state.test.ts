@@ -30,6 +30,71 @@ beforeEach(() => {
   save.mockResolvedValue({ id: "saved" });
 });
 
+/** Snapshot két sắt chỉ có metadata/mặt nạ, không mang giá trị bí mật thật. */
+const existing: VaultItem = {
+  id: "vault",
+  ownerId: "owner",
+  ownerEmail: "qa@example.test",
+  ownerName: "QA",
+  ownerUsername: "qa",
+  title: "QA vault",
+  category: "ACCOUNT",
+  categoryRef: null,
+  username: "",
+  secretLast4: "demo",
+  url: "",
+  notes: "",
+  tags: [],
+  lastRevealedAt: null,
+  lastRevealedById: null,
+  lastRevealedByEmail: "",
+  lastRevealedByName: "",
+  lastRevealedByUsername: null,
+  createdAt: "2026-12-03T00:00:00Z",
+  updatedAt: "2026-12-03T00:00:00Z",
+};
+
+it("refetch cùng UUID giữ title và bí mật nháp, field sạch nhận snapshot mới", async () => {
+  const { result, rerender } = renderHook(({ record }) => useVaultItemForm(record), {
+    initialProps: { record: existing },
+  });
+  act(() => {
+    result.current.form.setValue("title", "Nháp két sắt", { shouldDirty: true });
+    result.current.form.setValue("secret", "QA-only-dummy", { shouldDirty: true });
+  });
+  rerender({ record: { ...existing, notes: "Server note" } });
+  await waitFor(() => expect(result.current.form.getValues("notes")).toBe("Server note"));
+  expect(result.current.form.getValues("title")).toBe("Nháp két sắt");
+  expect(result.current.form.getValues("secret")).toBe("QA-only-dummy");
+});
+
+it("hai submit két sắt trước pending chỉ lưu và điều hướng một lần", async () => {
+  let finish!: (value: VaultItem) => void;
+  save.mockReturnValue(
+    new Promise<VaultItem>((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const { result } = renderHook(() => useVaultItemForm());
+  act(() => {
+    result.current.form.setValue("title", "QA once");
+    result.current.form.setValue("secret", "QA-only-dummy");
+  });
+  let first!: Promise<void>, second!: Promise<void>;
+  await act(async () => {
+    first = result.current.onSubmit();
+    second = result.current.onSubmit();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  const calls = save.mock.calls.length;
+  await act(async () => {
+    finish(existing);
+    await Promise.all([first, second]);
+  });
+  expect(calls).toBe(1);
+  expect(push).toHaveBeenCalledOnce();
+});
+
 it("tải danh mục chọn ID DB mặc định và giữ nội dung đang nhập", async () => {
   const { result, rerender } = renderHook(() => useVaultItemForm());
   act(() => {
@@ -74,7 +139,8 @@ it("lỗi FK hiện tại Phân loại, sửa lựa chọn sẽ xóa lỗi mà g
 });
 
 it("sửa không nhập bí mật thì không gửi secret lên API", async () => {
-  const item = {
+  const item: VaultItem = {
+    ...existing,
     id: "existing",
     title: "QA",
     category: "SERVER",
@@ -83,7 +149,8 @@ it("sửa không nhập bí mật thì không gửi secret lên API", async () =
     url: "",
     notes: "",
     tags: [],
-  } as unknown as VaultItem;
+  };
+  save.mockResolvedValue(item);
   const { result } = renderHook(() => useVaultItemForm(item));
   await act(async () => {
     await result.current.onSubmit();
@@ -91,6 +158,18 @@ it("sửa không nhập bí mật thì không gửi secret lên API", async () =
   expect(save).toHaveBeenCalledTimes(1);
   expect(save.mock.calls[0][0]).not.toHaveProperty("secret");
   expect(push).not.toHaveBeenCalled();
+});
+
+it("lưu bí mật mới thành công xóa ô nhập và dirty, không đưa mặt nạ trở lại ô bí mật", async () => {
+  save.mockResolvedValue({ ...existing, secretLast4: "demo" });
+  const { result } = renderHook(() => useVaultItemForm(existing));
+  act(() => result.current.form.setValue("secret", "QA-only-public-demo", { shouldDirty: true }));
+  await act(async () => {
+    await result.current.onSubmit();
+  });
+  expect(save.mock.calls[0][0].secret).toBe("QA-only-public-demo");
+  expect(result.current.form.getValues("secret")).toBe("");
+  expect(result.current.form.getFieldState("secret").isDirty).toBe(false);
 });
 
 it("schema bắt lỗi bắt buộc/URL và nhận bí mật 10000 ký tự khớp API", () => {

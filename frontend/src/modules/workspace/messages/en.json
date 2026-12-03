@@ -56,7 +56,7 @@
   },
   "calendar": {
     "title": "Personal Calendar",
-    "subtitle": "Unified schedule combining reminders, subscriptions, asset warranties, and repairs.",
+    "subtitle": "Combine reminders, renewals, warranties, repairs, income and donations.",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "today": "Today",
@@ -666,6 +666,32 @@
       "ASSET_WARRANTY_TYPE": "Warranty type",
       "VAULT_CATEGORY": "Vault category",
       "PAGE_BADGE": "Product labels"
+    }
+  },
+  "notificationEvents": {
+    "reminder": {
+      "due": {
+        "name": "Reminder due",
+        "description": "A personal reminder has reached its scheduled time."
+      }
+    },
+    "digest": {
+      "daily": {
+        "name": "Daily work summary",
+        "description": "A summary of tasks, renewals and device warranties at your configured time."
+      }
+    },
+    "warranty": {
+      "expiring": {
+        "name": "Device warranty expiring",
+        "description": "An alert before a personal device warranty expires."
+      }
+    },
+    "subscription": {
+      "renewing": {
+        "name": "Subscription renewal approaching",
+        "description": "A reminder to pay or review a recurring service before its renewal date."
+      }
     }
   }
 }

@@ -198,3 +198,5 @@ Admin cũng có thể bật/tắt AI Telegram toàn hệ thống và cấu hình
 ### Bổ sung Portal 2026-11-29
 
 Registry bản ghi cá nhân hỗ trợ WorkspaceOption, SubscriptionProvider, InvoiceType; kiểm owner/kind và serializer của API trước tạo/sửa. Nhắc việc có calendar_type và các trường lịch âm, chính sách lặp là tùy chọn thật trên form/draft. RAG mô tả nút CRUD cạnh selector, báo cáo Excel/Word và trạng thái Telegram theo outbox. Quy tắc Trợ lý chỉ dữ liệu cá nhân vẫn giữ nguyên cả với superuser.
+
+Lịch sử chat Web giới hạn `page` từ 1 đến 10000; vượt giới hạn trả 400 `VALIDATION_ERROR` trước truy vấn để tránh phân trang quá sâu và tràn OFFSET.

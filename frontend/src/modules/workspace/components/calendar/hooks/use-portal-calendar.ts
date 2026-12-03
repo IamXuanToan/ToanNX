@@ -1,14 +1,17 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import {
   addMonths,
   eachDayOfInterval,
   endOfMonth,
   endOfWeek,
   format,
+  getDate,
+  getDaysInMonth,
   isSameMonth,
+  isWithinInterval,
   parseISO,
+  setDate,
   startOfMonth,
   startOfWeek,
   subMonths,
@@ -17,14 +20,19 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 
 import { CALENDAR_EVENT_TYPES } from "../../../constants/defaults";
-import { workspaceKeys } from "../../../constants/query-keys";
 import { useWorkspaceCalendar } from "../../../hooks/use-workspace-calendar";
-import { reminderService } from "../../../services/reminder.service";
+import { useToggleReminderCompletion } from "../../../hooks/use-toggle-reminder-completion";
 import type {
   CalendarEventType,
   WorkspaceCalendarEvent,
 } from "../../../types/workspace-calendar.types";
 
+/**
+ * Chuẩn hóa tháng query.
+ *
+ * @param raw - yyyy-MM chưa tin cậy.
+ * @returns Đầu tháng hợp lệ hoặc tháng hiện tại.
+ */
 function parseMonthOrToday(raw: string | null): Date {
   if (raw && /^\d{4}-\d{2}$/.test(raw)) {
     const parsed = parseISO(`${raw}-01`);
@@ -33,11 +41,26 @@ function parseMonthOrToday(raw: string | null): Date {
   return startOfMonth(new Date());
 }
 
+/**
+ * Chuẩn hóa ngày query.
+ *
+ * @param raw - yyyy-MM-dd chưa tin cậy.
+ * @returns Ngày tồn tại hoặc ngày hiện tại.
+ */
 function parseDateOrToday(raw: string | null): string {
-  if (raw && /^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  if (raw && /^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const parsed = parseISO(raw);
+    if (!Number.isNaN(parsed.getTime()) && format(parsed, "yyyy-MM-dd") === raw) return raw;
+  }
   return format(new Date(), "yyyy-MM-dd");
 }
 
+/**
+ * Lọc loại sự kiện query.
+ *
+ * @param raw - Mã loại phân tách dấu phẩy.
+ * @returns Loại hợp lệ hoặc toàn bộ loại.
+ */
 function parseTypes(raw: string | null): CalendarEventType[] {
   if (!raw) return [...CALENDAR_EVENT_TYPES];
   const valid = raw
@@ -45,11 +68,25 @@ function parseTypes(raw: string | null): CalendarEventType[] {
     .filter((item): item is CalendarEventType =>
       (CALENDAR_EVENT_TYPES as readonly string[]).includes(item),
     );
-  return valid.length > 0 ? valid : [...CALENDAR_EVENT_TYPES];
+  return valid.length > 0 ? [...new Set(valid)] : [...CALENDAR_EVENT_TYPES];
 }
 
 /**
- * State Lịch tổng hợp 5 nguồn trên Dashboard Portal:
+ * Đưa số ngày đang chọn sang tháng đích, giới hạn theo ngày cuối tháng.
+ *
+ * @param selected - Ngày hợp lệ dạng yyyy-MM-dd.
+ * @param month - Đầu tháng cần hiển thị.
+ * @returns Ngày thuộc tháng đích, không tràn sang tháng tiếp theo.
+ */
+function dateInMonth(selected: string, month: Date): string {
+  return format(
+    setDate(month, Math.min(getDate(parseISO(selected)), getDaysInMonth(month))),
+    "yyyy-MM-dd",
+  );
+}
+
+/**
+ * State Lịch tổng hợp sáu loại sự kiện trên Dashboard Portal:
  * đồng bộ `?month=yyyy-MM&date=yyyy-MM-dd&types=...` qua `window.history.replaceState`
  * để F5 giữ nguyên tháng, ngày chọn và bộ lọc.
  *
@@ -57,20 +94,33 @@ function parseTypes(raw: string | null): CalendarEventType[] {
  * @returns Tháng đang xem, danh sách ô ngày, sự kiện theo ngày, bộ lọc loại & modal tạo nhanh nhắc việc.
  */
 export function usePortalCalendar(enabled = true) {
-  const queryClient = useQueryClient();
+  const completion = useToggleReminderCompletion();
   const searchParams = useSearchParams();
 
   const [monthDate, setMonthDate] = useState<Date>(() =>
     parseMonthOrToday(searchParams?.get("month") ?? null),
   );
-  const [selectedDate, setSelectedDate] = useState<string>(() =>
-    parseDateOrToday(searchParams?.get("date") ?? null),
-  );
+  const [selectedDate, setSelectedDate] = useState<string>(() => {
+    const selected = parseDateOrToday(searchParams?.get("date") ?? null);
+    // Ô tháng liền kề vẫn hợp lệ khi người dùng đã bấm trong lưới rồi tải lại trang.
+    const visible = isWithinInterval(parseISO(selected), {
+      start: startOfWeek(startOfMonth(monthDate), { weekStartsOn: 1 }),
+      end: endOfWeek(endOfMonth(monthDate), { weekStartsOn: 1 }),
+    });
+    return visible ? selected : dateInMonth(selected, monthDate);
+  });
   const [selectedTypes, setSelectedTypes] = useState<CalendarEventType[]>(() =>
     parseTypes(searchParams?.get("types") ?? null),
   );
   const [quickAddOpen, setQuickAddOpen] = useState(false);
 
+  /**
+   * Lưu bộ chọn lịch vào URL để tải lại giữ nguyên trạng thái và các query khác.
+   *
+   * @param nextMonth - Tháng cần hiển thị.
+   * @param nextSelectedDate - Ngày đang chọn dạng yyyy-MM-dd.
+   * @param nextTypes - Loại sự kiện đang bật, có ít nhất một loại.
+   */
   const syncUrl = useCallback(
     (nextMonth: Date, nextSelectedDate: string, nextTypes: CalendarEventType[]) => {
       if (typeof window === "undefined") return;
@@ -121,17 +171,31 @@ export function usePortalCalendar(enabled = true) {
     query,
     quickAddOpen,
     setQuickAddOpen,
+    isUpdatingReminder: completion.isPending,
+    /**
+     * Kiểm ngày thuộc tháng đang xem.
+     *
+     * @param d - Ngày của ô lịch.
+     * @returns True nếu cùng tháng.
+     */
     isCurrentMonth: (d: Date) => isSameMonth(d, monthDate),
+    /** Lùi tháng, chuyển ngày chọn vào tháng đích và lưu cả hai vào URL. */
     prevMonth: () => {
       const next = subMonths(monthDate, 1);
+      const nextDate = dateInMonth(selectedDate, next);
       setMonthDate(next);
-      syncUrl(next, selectedDate, selectedTypes);
+      setSelectedDate(nextDate);
+      syncUrl(next, nextDate, selectedTypes);
     },
+    /** Tiến tháng, chuyển ngày chọn vào tháng đích và lưu cả hai vào URL. */
     nextMonth: () => {
       const next = addMonths(monthDate, 1);
+      const nextDate = dateInMonth(selectedDate, next);
       setMonthDate(next);
-      syncUrl(next, selectedDate, selectedTypes);
+      setSelectedDate(nextDate);
+      syncUrl(next, nextDate, selectedTypes);
     },
+    /** Chọn hôm nay, chuyển về tháng hiện tại và đồng bộ URL. */
     goToday: () => {
       const today = new Date();
       const todayMonth = startOfMonth(today);
@@ -140,10 +204,20 @@ export function usePortalCalendar(enabled = true) {
       setSelectedDate(todayStr);
       syncUrl(todayMonth, todayStr, selectedTypes);
     },
+    /**
+     * Chọn ngày trong lưới.
+     *
+     * @param dateStr - Ngày hợp lệ dạng yyyy-MM-dd do ô lịch cung cấp.
+     */
     selectDate: (dateStr: string) => {
       setSelectedDate(dateStr);
       syncUrl(monthDate, dateStr, selectedTypes);
     },
+    /**
+     * Bật/tắt một loại, giữ ít nhất một loại.
+     *
+     * @param type - Loại sự kiện của chip vừa bấm.
+     */
     toggleType: (type: CalendarEventType) => {
       const exists = selectedTypes.includes(type);
       const next = exists
@@ -154,9 +228,14 @@ export function usePortalCalendar(enabled = true) {
       setSelectedTypes(next);
       syncUrl(monthDate, selectedDate, next);
     },
-    toggleReminderDone: async (sourceId: string, currentCompleted: boolean) => {
-      await reminderService.update(sourceId, { isCompleted: !currentCompleted });
-      await queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
+    /**
+     * Gửi mutation đổi trạng thái, lỗi được mutation chung thông báo.
+     *
+     * @param sourceId - ID nhắc việc được phép cập nhật.
+     * @param currentCompleted - Trạng thái đang hiển thị để đảo lại.
+     */
+    toggleReminderDone: (sourceId: string, currentCompleted: boolean) => {
+      completion.mutate({ id: sourceId, currentCompleted });
     },
   };
 }

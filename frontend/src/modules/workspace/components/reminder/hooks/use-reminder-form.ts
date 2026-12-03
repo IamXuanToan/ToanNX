@@ -2,13 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useMemo, type FormEvent } from "react";
+import { useWatch } from "react-hook-form";
 
 import { useRouter } from "@/i18n/navigation";
 import type { ChipItemParseResult } from "@/shares/components/common/hooks/use-chip-list-input";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
-import { isApiError } from "@/shares/lib/api/api-error";
+import { useApiFieldErrors } from "@/shares/hooks/use-api-field-errors";
+import { useActionLock } from "@/shares/hooks/use-action-lock";
+import { useRecordForm } from "@/shares/hooks/use-record-form";
 import { formatIsoDate } from "@/shares/lib/date-time-input";
 
 import { WORKSPACE_ROUTES } from "../../../constants/routes";
@@ -21,10 +23,22 @@ import {
 } from "../../../schemas/reminder.schema";
 import type { Reminder, ReminderInput } from "../../../types/reminder.types";
 
+/**
+ * Sắp mốc ngày giảm dần mà không đổi mảng của form.
+ *
+ * @param items - Các số ngày dạng chuỗi đã được schema kiểm.
+ * @returns Bản sao sắp từ mốc xa tới mốc gần hạn.
+ */
 function sortDaysDesc(items: string[]): string[] {
   return [...items].sort((a, b) => Number(b) - Number(a));
 }
 
+/**
+ * Đổi snapshot nhắc việc sang chuỗi nhập và UUID chủ đề.
+ *
+ * @param item - Bản ghi đã tải, gồm ngày âm nếu có.
+ * @returns Giá trị form; giờ rút về HH:mm và field ngày âm trống khi thiếu.
+ */
 function toFormValues(item: Reminder): ReminderFormValues {
   return {
     title: item.title,
@@ -48,6 +62,8 @@ function toFormValues(item: Reminder): ReminderFormValues {
  *
  * @param reminder - Nhắc việc đang sửa (trống khi tạo mới).
  * @param options - Ngày mặc định và callback sau khi lưu thành công trong dialog.
+ * @param options.defaultDueDate - Ngày đến hạn được điền sẵn khi tạo nhắc việc.
+ * @param options.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
  * @returns State form Nhắc việc.
  */
 export function useReminderForm(
@@ -58,9 +74,12 @@ export function useReminderForm(
   const router = useRouter();
   const save = useSaveReminder(reminder?.id);
   const errorMessage = useApiErrorMessage();
+  const fieldErrors = useApiFieldErrors();
+  const runAction = useActionLock();
   const schema = useMemo(() => reminderSchema(tValidation), [tValidation]);
 
-  const form = useForm<ReminderFormValues>({
+  const form = useRecordForm<ReminderFormValues>({
+    recordId: reminder?.id,
     resolver: zodResolver(schema),
     defaultValues: {
       title: "",
@@ -134,6 +153,7 @@ export function useReminderForm(
     };
     try {
       const saved = await save.mutateAsync(input);
+      if (reminder) form.reset(toFormValues(saved), { keepDirtyValues: false, keepDirty: false });
 
       if (options.onSaved) {
         options.onSaved(saved);
@@ -141,13 +161,19 @@ export function useReminderForm(
         router.push(WORKSPACE_ROUTES.reminderDetail(saved.id));
       }
     } catch (error) {
-      const fields = isApiError(error) ? error.fieldErrors() : {};
+      const fields = fieldErrors(error);
       const matched = REMINDER_FORM_FIELDS.filter((name) => fields[name]);
       for (const name of matched) form.setError(name, { message: fields[name] });
       if (!matched.length) form.setError("root", { message: errorMessage(error) });
     }
   });
 
+  /**
+   * Kiểm và chuẩn hóa mốc nhắc trước hạn trong khoảng 1–365 ngày.
+   *
+   * @param raw - Chuỗi vừa nhập ở chip mốc ngày.
+   * @returns Mốc số nguyên đã chuẩn hóa hoặc lỗi đúng locale, không tự ghi vào form.
+   */
   const parseReminderDay = (raw: string): ChipItemParseResult => {
     if (!/^\d+$/.test(raw)) {
       return { error: tValidation("reminderDays") };
@@ -161,8 +187,18 @@ export function useReminderForm(
 
   return {
     form,
-    onSubmit,
-    isSubmitting: save.isPending,
+    /**
+     * Chặn HTML/lan form rồi khóa một lượt validate/lưu/callback.
+     *
+     * @param event - Sự kiện submit tùy chọn.
+     * @returns Promise xử lý một lượt lưu, bỏ lần gọi trùng.
+     */
+    onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.preventDefault();
+      event?.stopPropagation();
+      return runAction(() => onSubmit(event));
+    },
+    isSubmitting: save.isPending || form.formState.isSubmitting,
     parseReminderDay,
     sortDaysDesc,
     isLunar: calendarType === "LUNAR",

@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { WarrantyClaimForm } from "@/modules/workspace/components/asset-warranty-claim/warranty-claim-form";
 import { AssetDetailView } from "@/modules/workspace/views/asset/asset-detail-view";
 import { TooltipProvider } from "@/shares/components/ui/tooltip";
+import { ApiError } from "@/shares/lib/api/api-error";
+
+const saveClaim = vi.hoisted(() => vi.fn().mockResolvedValue({ id: "claim-saved" }));
+vi.mock("@/modules/workspace/hooks/use-save-warranty-claim", () => ({
+  useSaveWarrantyClaim: () => ({ mutateAsync: saveClaim, isPending: false }),
+}));
 
 beforeAll(() => {
   globalThis.ResizeObserver = class {
@@ -155,5 +161,57 @@ describe("AssetDetailView & WarrantyClaimForm (?assetId / ?tab)", () => {
     );
 
     expect(screen.getAllByText("MacBook Pro M3 (Apple)").length).toBeGreaterThan(0);
+  });
+
+  it("gõ chi phí lớn trong UI giữ chính xác chuỗi Decimal khi submit", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <WarrantyClaimForm />
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+    fireEvent.change(screen.getByLabelText("fields.serviceCenter"), {
+      target: { value: "QA center" },
+    });
+    fireEvent.change(screen.getByLabelText("fields.issueDescription"), {
+      target: { value: "QA issue" },
+    });
+    fireEvent.change(screen.getByLabelText("fields.cost"), {
+      target: { value: "9007199254740993,00" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "save" }));
+    await waitFor(() => expect(saveClaim).toHaveBeenCalledOnce());
+    expect(saveClaim.mock.calls[0][0].cost).toBe("9007199254740993.00");
+  });
+  it("lỗi ngày nhận từ API đánh dấu control ngày không hợp lệ", async () => {
+    saveClaim.mockRejectedValueOnce(
+      new ApiError({
+        status: 400,
+        code: "VALIDATION_ERROR",
+        message: "QA",
+        details: { returned_date: ["QA returned date invalid"] },
+      }),
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <TooltipProvider>
+          <WarrantyClaimForm />
+        </TooltipProvider>
+      </QueryClientProvider>,
+    );
+    fireEvent.change(screen.getByLabelText("fields.serviceCenter"), {
+      target: { value: "QA center" },
+    });
+    fireEvent.change(screen.getByLabelText("fields.issueDescription"), {
+      target: { value: "QA issue" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "save" }));
+    await screen.findByText("QA returned date invalid");
+    expect(
+      screen.getByRole("combobox", { name: "fields.returnedDate" }).getAttribute("aria-invalid"),
+    ).toBe("true");
   });
 });

@@ -48,6 +48,10 @@ vi.mock("@/shares/components/common/chip-list-input", () => ({ ChipListInput: ()
 vi.mock("@/shares/components/common/form-back-button", () => ({ FormBackButton: () => null }));
 vi.mock("@/shares/components/common/date-time-picker", () => ({ DateTimePicker: () => null }));
 
+/**
+ * Mở form mới và chọn âm lịch theo chu kỳ, dùng kết quả chuyển đổi giả cố định.
+ * @param recurrence - Chu kỳ người dùng chọn trong form.
+ */
 function showLunarForm(recurrence: string) {
   convert.mockReturnValue({
     data: {
@@ -70,6 +74,27 @@ afterEach(() => {
 });
 
 describe("Lịch nhắc việc âm lịch", () => {
+  it("khóa Hủy khi form dialog đang lưu và mở lại sau hoàn tất", async () => {
+    convert.mockReturnValue({ data: undefined, isFetching: false });
+    let finish!: (value: { id: string }) => void;
+    save.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const onCancel = vi.fn();
+    render(<ReminderForm onCancel={onCancel} onSaved={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("fields.title"), { target: { value: "QA pending" } });
+    fireEvent.click(screen.getByRole("button", { name: "save" }));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+    const cancel = screen.getByRole("button", { name: "cancel" });
+    const disabledWhilePending = (cancel as HTMLButtonElement).disabled;
+    fireEvent.click(cancel);
+    finish({ id: "saved" });
+    await waitFor(() => expect((cancel as HTMLButtonElement).disabled).toBe(false));
+    expect(disabledWhilePending).toBe(true);
+    expect(onCancel).not.toHaveBeenCalled();
+  });
   it("sửa ngày của bản ghi tháng nhuận cũ vẫn giữ đúng tháng đã lưu mà không cần checkbox", () => {
     convert.mockReturnValue({ data: undefined, isFetching: false });
     const reminder: Reminder = {

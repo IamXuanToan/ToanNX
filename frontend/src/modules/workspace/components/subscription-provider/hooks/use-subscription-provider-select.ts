@@ -18,7 +18,18 @@ import type {
 
 /**
  * Chỉ đưa nhà cung cấp đã lưu DB vào danh sách, giữ snapshot cũ ở nhãn giữ chỗ.
+ *
  * @param props - Tham chiếu hiện tại, snapshot cũ, quyền hiển thị và callback chọn nhà cung cấp.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.ownerId - Khóa chính chủ sở hữu được dùng làm bộ lọc hoặc dữ liệu thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.onSelectionChange - Callback cho tương tác `onSelectionChange`, do component cha cung cấp.
+ * @param props.referenceId - Khóa chính mục danh mục đang được tham chiếu.
+ * @param props.legacyValue - Giá trị snapshot cũ cần giữ nhãn khi chưa có tham chiếu danh mục tương ứng.
+ * @param props.currentReference - Thông tin mục danh mục đang được bản ghi hiện tại tham chiếu.
+ * @param props.legacyOptions - Các lựa chọn dự phòng để vẫn hiển thị được dữ liệu cũ.
  * @returns Contract danh mục dùng chung, thao tác CRUD và nhãn giữ chỗ cho dữ liệu cũ.
  */
 export function useSubscriptionProviderSelect(
@@ -35,11 +46,7 @@ export function useSubscriptionProviderSelect(
   const entries = [...(query.data ?? [])];
   if (props.currentReference && !entries.some((entry) => entry.id === props.currentReference!.id))
     entries.push(props.currentReference);
-  const selected = entries.find((entry) =>
-    props.referenceId
-      ? entry.id === props.referenceId
-      : props.legacyValue !== "" && entry.name === props.legacyValue,
-  );
+  const selected = entries.find((entry) => entry.id === props.referenceId);
   const legacyOptions = props.legacyOptions ?? [];
   const options = entries.map((entry) => ({
     value: `ref:${entry.id}`,
@@ -49,6 +56,7 @@ export function useSubscriptionProviderSelect(
   }));
   /**
    * Chọn bản ghi DB còn hoạt động hoặc bản ghi đang được tham chiếu.
+   *
    * @param entry - Nhà cung cấp đã được API trả về.
    */
   const choose = (entry: InlineLookupEntry) => {
@@ -71,6 +79,8 @@ export function useSubscriptionProviderSelect(
     invalid: props.invalid,
     isLoading: query.isLoading && canRead,
     loadError: query.isError,
+    /** Tải lại danh mục mà không thay đổi nháp của form cha. */
+    onRetry: () => void query.refetch(),
     can: {
       read: canRead,
       create: canCreate,
@@ -84,6 +94,7 @@ export function useSubscriptionProviderSelect(
     showManageUrl: true,
     /**
      * Chỉ chấp nhận lựa chọn mang UUID của bản ghi đã tải từ DB.
+     *
      * @param value - Giá trị ref:UUID từ ô chọn; bỏ qua snapshot/enum cũ.
      */
     onValueChange: (value) => {
@@ -94,6 +105,7 @@ export function useSubscriptionProviderSelect(
     },
     /**
      * Lưu tên/URL nhà cung cấp qua mutation trước khi chọn ID trong form cha.
+     *
      * @param input - Nháp tên, trạng thái và URL quản lý đã nhập.
      * @param id - UUID khi sửa; bỏ trống để tạo nhà cung cấp mới.
      * @returns Nhà cung cấp đã được API xác nhận lưu thành công.
@@ -113,6 +125,7 @@ export function useSubscriptionProviderSelect(
       .map((entry) => ({ value: entry.id, label: entry.name })),
     /**
      * Thay thế tham chiếu rồi xóa nhà cung cấp nguồn trong transaction phía API.
+     *
      * @param sourceId - UUID nhà cung cấp đang được sử dụng cần thay thế.
      * @param replacementId - UUID nhà cung cấp đích còn hoạt động.
      */
@@ -121,6 +134,7 @@ export function useSubscriptionProviderSelect(
     },
     /**
      * Cập nhật form cha nếu mục vừa được thay thế là mục đang chọn.
+     *
      * @param sourceId - UUID nhà cung cấp đã được thay thế.
      * @param id - UUID nhà cung cấp đích đã lưu.
      */
@@ -131,11 +145,13 @@ export function useSubscriptionProviderSelect(
     },
     /**
      * Gửi yêu cầu xóa đúng dòng danh mục đang thao tác.
+     *
      * @param id - UUID nhà cung cấp cần xóa.
      */
     onDelete: (id) => remove.mutateAsync(id),
     /**
      * Chọn mục mới hoặc cập nhật mục đang chọn, giữ lựa chọn khi sửa dòng khác.
+     *
      * @param entry - Nhà cung cấp đã lưu thành công.
      * @param editedId - UUID dòng vừa sửa; bỏ trống khi tạo mới.
      */
@@ -144,6 +160,7 @@ export function useSubscriptionProviderSelect(
     },
     /**
      * Gỡ FK vừa xóa, giữ snapshot cũ để hiển thị nhãn giữ chỗ.
+     *
      * @param id - UUID nhà cung cấp đã được API xác nhận xóa.
      */
     onDeleted: (id) => {

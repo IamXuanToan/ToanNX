@@ -29,7 +29,7 @@ class WorkspaceOption(JournalTracker, CoreModel):
         on_delete=models.CASCADE,
         related_name="workspace_options",
         verbose_name="Chủ sở hữu",
-        help_text="Người sở hữu danh mục.",
+        help_text="Người tạo ban đầu; danh mục dùng chung theo quyền, không lọc theo người tạo.",
         db_comment="Chủ sở hữu danh mục",
     )
     name = models.CharField(
@@ -64,8 +64,10 @@ class WorkspaceOption(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Thứ tự và tên dùng chung; giữ unique/index legacy theo nguồn tạo để tương thích dữ liệu."""
+
         db_table = "workspace_option"
-        verbose_name = "Danh mục cá nhân"
+        verbose_name = "Danh mục dùng chung"
         verbose_name_plural = verbose_name
         ordering = ("sort_order", "name", "pk")
         constraints = [
@@ -86,5 +88,9 @@ class WorkspaceOption(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Tên hiển thị trong nhật ký."""
+        """Lấy tên hiển thị trong nhật ký.
+
+        Returns:
+            Tên danh mục, không truy vấn thêm dữ liệu.
+        """
         return self.name

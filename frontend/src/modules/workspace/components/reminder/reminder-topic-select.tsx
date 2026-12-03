@@ -10,12 +10,18 @@ import { SelectField } from "@/shares/components/common/select-field";
 import { Button } from "@/shares/components/ui/button";
 import { Input } from "@/shares/components/ui/input";
 import { Label } from "@/shares/components/ui/label";
-import { REMINDER_TOPIC_COLORS, useReminderTopicManager } from "./hooks/use-reminder-topic-manager";
+import { useReminderTopicManager } from "./hooks/use-reminder-topic-manager";
+import { REMINDER_TOPIC_COLORS } from "../../constants/reminder-topic";
 
 /**
- * Chọn chủ đề và quản lý bằng common một nút cộng, giữ đầy đủ màu và khóa chủ đề hệ thống.
+ * Chọn chủ đề dùng chung qua một nút cộng, giữ tên/màu và quyền CRUD danh mục.
  *
  * @param props - Giá trị chủ đề, callback và trạng thái khóa của form cha.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ. Mặc định `false`.
  * @returns Ô chọn và popup quản lý chủ đề theo quyền.
  */
 export function ReminderTopicSelect({
@@ -77,6 +83,7 @@ export function ReminderTopicSelect({
         pending={mgr.isSaving || mgr.isDeleting}
         isLoading={mgr.isLoading}
         loadError={mgr.isError}
+        onRetry={mgr.refetch}
         onCreate={mgr.resetEditor}
         onEdit={(entry) => {
           const topic = mgr.topics.find((topic) => topic.id === entry.id);

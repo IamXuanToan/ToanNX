@@ -3,14 +3,18 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useMemo, type FormEvent } from "react";
+import { useWatch } from "react-hook-form";
 
 import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
 import type { Attachment } from "@/modules/system/types/attachment.types";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
-import { isApiError } from "@/shares/lib/api/api-error";
+import { useApiFieldErrors } from "@/shares/hooks/use-api-field-errors";
+import { useActionLock } from "@/shares/hooks/use-action-lock";
+import { useRecordForm } from "@/shares/hooks/use-record-form";
+import { useFormFiles } from "@/shares/hooks/use-form-files";
+import { formatIsoDate } from "@/shares/lib/date-time-input";
 
 import { WORKSPACE_ROUTES } from "../../../constants/routes";
 import { useAssetOptions } from "../../../hooks/use-asset-options";
@@ -25,6 +29,12 @@ import type {
   AssetWarrantyClaimInput,
 } from "../../../types/asset-warranty-claim.types";
 
+/**
+ * Chuyển bản ghi phiếu sang các ô nhập chuỗi và UUID chứng từ.
+ *
+ * @param claim - Phiếu đã tải từ API.
+ * @returns Giá trị form, ngày trống và danh sách file hiện có.
+ */
 function toFormValues(claim: AssetWarrantyClaim): AssetWarrantyClaimFormValues {
   return {
     assetId: claim.assetId,
@@ -41,19 +51,21 @@ function toFormValues(claim: AssetWarrantyClaim): AssetWarrantyClaimFormValues {
     issueDescription: claim.issueDescription,
     resolutionNotes: claim.resolutionNotes,
     isCoveredByWarranty: claim.isCoveredByWarranty,
-    cost: claim.cost ? String(Number(claim.cost)) : "0",
+    cost: claim.cost ?? "0",
     currencyId: claim.currencyId,
-    exchangeRate:
-      claim.exchangeRate && Number(claim.exchangeRate) !== 1
-        ? String(Number(claim.exchangeRate))
-        : "",
+    exchangeRate: claim.exchangeRate ?? "",
     partWarrantyMonths: claim.partWarrantyMonths !== null ? String(claim.partWarrantyMonths) : "",
     partWarrantyEndDate: claim.partWarrantyEndDate ?? "",
     attachmentIds: claim.attachments.map((f) => f.id),
   };
 }
 
-/** @param claim - Phiếu đang sửa. @returns State form phiếu bảo hành (tự nhận `?assetId=`). */
+/**
+ * Điều khiển form phiếu bảo hành, liên kết thiết bị và lỗi API theo locale/field.
+ *
+ * @param claim - Phiếu đang sửa; tạo mới nhận thiết bị gợi ý từ query assetId.
+ * @returns Form, submit, URL quay lại, trạng thái tiền tệ và callback chứng từ.
+ */
 export function useWarrantyClaimForm(claim?: AssetWarrantyClaim) {
   const tValidation = useTranslations("workspace.validation");
   const searchParams = useSearchParams();
@@ -61,18 +73,19 @@ export function useWarrantyClaimForm(claim?: AssetWarrantyClaim) {
   const router = useRouter();
   const save = useSaveWarrantyClaim(claim?.id);
   const errorMessage = useApiErrorMessage();
+  const fieldErrors = useApiFieldErrors();
+  const runAction = useActionLock();
   const assets = useAssetOptions();
   const currencies = useCurrencyOptions();
   const baseCurrency = currencies.data?.find((c) => c.isBase);
   const schema = useMemo(() => assetWarrantyClaimSchema(tValidation), [tValidation]);
-  const [files, setFiles] = useState<Attachment[]>(claim?.attachments ?? []);
 
   const empty: AssetWarrantyClaimFormValues = {
     assetId: initialAssetId,
     claimCode: "",
     claimType: "WARRANTY",
     status: "SUBMITTED",
-    submittedDate: new Date().toISOString().slice(0, 10),
+    submittedDate: formatIsoDate(new Date()),
     estimatedReturnDate: "",
     returnedDate: "",
     serviceCenter: "",
@@ -90,10 +103,24 @@ export function useWarrantyClaimForm(claim?: AssetWarrantyClaim) {
     attachmentIds: [],
   };
 
-  const form = useForm<AssetWarrantyClaimFormValues>({
+  const form = useRecordForm<AssetWarrantyClaimFormValues>({
+    recordId: claim?.id,
     resolver: zodResolver(schema),
     defaultValues: empty,
     values: claim ? toFormValues(claim) : undefined,
+  });
+  const attachmentIds = useWatch({ control: form.control, name: "attachmentIds" });
+  const fileState = useFormFiles<Attachment>({
+    recordId: claim?.id,
+    selectedIds: attachmentIds,
+    sourceFiles: claim?.attachments,
+    /**
+     * Ghi liên kết chứng từ vào nháp.
+     *
+     * @param ids - UUID tệp theo thứ tự người dùng chọn.
+     */
+    onChange: (ids) =>
+      form.setValue("attachmentIds", ids, { shouldDirty: true, shouldValidate: true }),
   });
 
   useEffect(() => {
@@ -138,11 +165,12 @@ export function useWarrantyClaimForm(claim?: AssetWarrantyClaim) {
     };
     try {
       const saved = await save.mutateAsync(input);
+      if (claim) form.reset(toFormValues(saved), { keepDirtyValues: false, keepDirty: false });
       if (!claim) {
         router.push(WORKSPACE_ROUTES.warrantyClaimDetail(saved.id));
       }
     } catch (error) {
-      const fields = isApiError(error) ? error.fieldErrors() : {};
+      const fields = fieldErrors(error);
       const matched = ASSET_WARRANTY_CLAIM_FORM_FIELDS.filter((name) => fields[name]);
       for (const name of matched) form.setError(name, { message: fields[name] });
       if (!matched.length) form.setError("root", { message: errorMessage(error) });
@@ -151,29 +179,23 @@ export function useWarrantyClaimForm(claim?: AssetWarrantyClaim) {
 
   return {
     form,
-    onSubmit,
-    isSubmitting: save.isPending,
+    /**
+     * Hủy submit HTML/lan form và khóa trọn validate/lưu trước khi pending render lại.
+     *
+     * @param event - Sự kiện submit tùy chọn của form phiếu.
+     * @returns Promise hoàn tất hoặc bỏ lần gửi trùng đang bận.
+     */
+    onSubmit: (event?: FormEvent<HTMLFormElement>) => {
+      event?.preventDefault();
+      event?.stopPropagation();
+      return runAction(() => onSubmit(event));
+    },
+    isSubmitting: save.isPending || form.formState.isSubmitting,
     assetOptions: assets.options,
     cancelHref,
-    files,
-    addFiles: (selected: Attachment[]) => {
-      const merged = [...files, ...selected.filter((f) => !files.some((item) => item.id === f.id))];
-      setFiles(merged);
-      form.setValue(
-        "attachmentIds",
-        merged.map((f) => f.id),
-        { shouldDirty: true, shouldValidate: true },
-      );
-    },
-    removeFile: (id: string) => {
-      const next = files.filter((f) => f.id !== id);
-      setFiles(next);
-      form.setValue(
-        "attachmentIds",
-        next.map((f) => f.id),
-        { shouldDirty: true, shouldValidate: true },
-      );
-    },
+    files: fileState.files,
+    addFiles: fileState.addFiles,
+    removeFile: fileState.removeFile,
     isForeign: Boolean(selectedCurrency && !selectedCurrency.isBase),
     currencyOptions: (currencies.data ?? [])
       .filter((item) => item.isActive || item.id === claim?.currencyId)

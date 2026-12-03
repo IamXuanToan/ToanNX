@@ -41,6 +41,13 @@ it("DB trống không tự ghép enum hoặc snapshot vào danh sách", () => {
   expect(result.current.placeholder).toBe("Khác");
   expect(save).not.toHaveBeenCalled();
 });
+it("snapshot khớp semantic DB không trở thành lựa chọn khi thiếu FK", () => {
+  data.push({ id: "saved", name: "Khác", semanticCode: "OTHER", isActive: true });
+  const { result } = renderHook(() => useWorkspaceOptionSelect(props()));
+  expect(result.current.value).toBe("");
+  expect(result.current.selected).toBeUndefined();
+  expect(result.current.placeholder).toBe("Khác");
+});
 it("chỉ chọn ID bản ghi DB, mục ngoài không được tự tạo hoặc chọn", () => {
   const input = props();
   data.push({
