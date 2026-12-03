@@ -8,11 +8,12 @@ Quy ước:
   Xóa cứng chỉ khi thực sự cần, gọi tường minh `hard_delete` (token hết hạn, bảng nối gán quyền,
   dữ liệu quá hạn giữ).
 - Xóa mềm **giải phóng giá trị unique**: field text unique (`unique=True` hoặc nằm trong `UniqueConstraint`
-  không điều kiện, kể cả dạng `Lower("slug")`) được thêm hậu tố `_deleted_<timestamp ms>`, nên tạo lại cùng
-  email/mã/slug không vướng bản đã xóa. Ràng buộc có điều kiện `deleted_at IS NULL` thì không cần đổi.
+  không điều kiện, kể cả dạng `Lower("slug")`) được thêm hậu tố `_deleted_<UUID mã hóa URL-safe>`.
+  Tạo lại cùng email/mã/slug không vướng bản đã xóa; ràng buộc `deleted_at IS NULL` không cần đổi.
 """
 
 import uuid
+from base64 import urlsafe_b64encode
 from collections.abc import Generator
 from typing import Any
 
@@ -23,12 +24,19 @@ from django.utils import timezone
 
 from app.core.models.core_query_set import CoreQuerySet
 
-DELETED_SUFFIX = "_deleted_"
+_DELETED_SUFFIX = "_deleted_"
 _UNIQUE_TEXT_FIELDS: dict[type, tuple[str, ...]] = {}
 
 
 def _field_refs(expression: Any) -> Generator[str]:
-    """Tên field được tham chiếu trong biểu thức (`Lower("slug")` → `slug`)."""
+    """Duyệt các field được tham chiếu trong biểu thức ràng buộc unique.
+
+    Args:
+        expression: Biểu thức Django, ví dụ Lower("slug") hoặc F("slug").
+
+    Yields:
+        Tên field trong từng nhánh biểu thức, có thể lặp nếu được tham chiếu nhiều lần.
+    """
     if isinstance(expression, F):
         yield str(getattr(expression, "name", ""))
     for source in getattr(expression, "get_source_expressions", list)():
@@ -99,6 +107,8 @@ class CoreModel(models.Model):
     objects: Any = CoreQuerySet.as_manager()
 
     class Meta:
+        """Giữ lớp nền trừu tượng, không tạo bảng riêng cho CoreModel."""
+
         abstract = True
 
     @classmethod
@@ -126,7 +136,7 @@ class CoreModel(models.Model):
         return result
 
     def mark_deleted(self, actor: Any | None) -> list[str]:
-        """Đánh dấu xóa mềm (chưa lưu DB) và thêm hậu tố `_deleted_<timestamp>` cho field unique.
+        """Đánh dấu xóa mềm và giải phóng field unique bằng UUID riêng của bản ghi.
 
         Args:
             actor: Người thực hiện.
@@ -134,13 +144,19 @@ class CoreModel(models.Model):
         Returns:
             Field unique đã đổi (để đưa vào `update_fields`).
         """
+        was_deleted = self.deleted_at is not None
         self.deleted_at = timezone.now()
         self.deleted_by = actor
-        suffix = f"{DELETED_SUFFIX}{int(self.deleted_at.timestamp() * 1000)}"
+        if was_deleted:
+            return []
+        # Timestamp có thể trùng khi xóa hàng loạt và phần đầu mã dài bị cắt giống nhau.
+        # UUID được mã hóa 22 ký tự để hậu tố vẫn vừa field 32 ký tự như PagePath.segment.
+        identifier = urlsafe_b64encode(uuid.UUID(str(self.pk)).bytes).decode("ascii").rstrip("=")
+        suffix = f"{_DELETED_SUFFIX}{identifier}"
         changed: list[str] = []
         for name in self.unique_text_fields():
             value = getattr(self, name)
-            if not value or DELETED_SUFFIX in value:
+            if not value:
                 continue
             max_length = getattr(self._meta.get_field(name), "max_length", None)
             # Field quá ngắn để chứa hậu tố (mã ISO 3 ký tự...): giữ nguyên giá trị, nếu không lưu sẽ lỗi

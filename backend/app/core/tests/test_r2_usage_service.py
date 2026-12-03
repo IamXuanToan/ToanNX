@@ -81,6 +81,27 @@ class TestR2UsageService(SimpleTestCase):
         service = R2UsageService(account_id="acc_123", bucket_name="bucket_abc", api_token="token_xyz")
         assert service.get_bucket_usage_bytes() is None
 
+    @patch("urllib.request.urlopen")
+    def test_malformed_usage_payload_falls_back_without_invalid_totals(self, mock_urlopen: MagicMock) -> None:
+        """JSON sai cấu trúc/số byte không hợp lệ phải trả None để quota dùng nguồn DB dự phòng."""
+        response = MagicMock(status=200)
+        mock_urlopen.return_value.__enter__.return_value = response
+        service = R2UsageService(account_id="test-account", bucket_name="test-bucket", api_token="test-token")
+        payloads = [
+            None,
+            [],
+            {"success": True, "result": None},
+            {"success": True, "result": []},
+            *[
+                {"success": True, "result": {"payloadSize": value, "metadataSize": 0}}
+                for value in [None, {}, True, -1, 1.5, float("inf")]
+            ],
+        ]
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                response.read.return_value = json.dumps(payload).encode("utf-8")
+                assert service.get_bucket_usage_bytes() is None
+
     @override_settings(
         CLOUDFLARE_R2_ACCOUNT_ID="settings_acc",
         CLOUDFLARE_R2_BUCKET_NAME="settings_bucket",

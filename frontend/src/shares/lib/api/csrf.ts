@@ -1,6 +1,7 @@
 import { env } from "@/shares/config/env";
 
 import { SESSION_API_PATHS } from "./session-paths";
+import { safeFetchWithResponse } from "./safe-fetch";
 
 /** Tên cookie CSRF do Django đặt (khớp `CSRF_COOKIE_NAME`). */
 export const CSRF_COOKIE_NAME = "csrftoken";
@@ -32,12 +33,15 @@ let pending: Promise<string | null> | null = null;
  *
  * @param force - Bắt buộc lấy token mới (sau khi CSRF bị từ chối).
  * @returns CSRF token.
+ * @throws ApiError Khi endpoint lấy token lỗi mạng hoặc quá thời gian chờ API.
  */
 export async function ensureCsrfToken(force = false): Promise<string | null> {
   const existing = readCsrfToken();
   if (existing && !force) return existing;
-  pending ??= fetch(`${env.apiBaseUrl}${SESSION_API_PATHS.csrf}`, { credentials: "include" })
-    .then(async (res) => {
+  pending ??= safeFetchWithResponse(
+    `${env.apiBaseUrl}${SESSION_API_PATHS.csrf}`,
+    { init: { credentials: "include" }, timeoutMs: env.apiTimeoutMs },
+    async (res) => {
       if (res.ok) {
         const payload = (await res.json().catch(() => null)) as {
           data?: { csrf_token?: string; csrfToken?: string };
@@ -49,9 +53,9 @@ export async function ensureCsrfToken(force = false): Promise<string | null> {
         }
       }
       return readCsrfToken();
-    })
-    .finally(() => {
-      pending = null;
-    });
+    },
+  ).finally(() => {
+    pending = null;
+  });
   return pending;
 }

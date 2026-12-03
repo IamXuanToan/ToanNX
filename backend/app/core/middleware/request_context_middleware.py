@@ -41,7 +41,8 @@ class RequestContextMiddleware:
             HTTP response có header X-Request-ID.
         """
         raw = request.headers.get(REQUEST_ID_HEADER)
-        request_id = raw if raw and _REQUEST_ID_PATTERN.match(raw) else uuid.uuid4().hex
+        # `$` của regex còn khớp trước newline cuối chuỗi; phải kiểm toàn bộ giá trị trước khi echo header.
+        request_id = raw if raw and _REQUEST_ID_PATTERN.fullmatch(raw) else uuid.uuid4().hex
         started = time.perf_counter()
         with request_context(request_id, request):
             response = self.get_response(request)

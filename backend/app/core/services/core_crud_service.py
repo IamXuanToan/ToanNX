@@ -24,7 +24,6 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
 from typing import Any
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.db import models, transaction
 from django.db.models import QuerySet
 
@@ -71,11 +70,21 @@ class CoreCrudService[M: models.Model, R: CoreRepository[Any]]:
     # Đọc
     # ==================================================================
     def get_queryset(self) -> QuerySet[M]:
-        """Queryset gốc không lọc theo actor (dùng nội bộ giữa các service)."""
+        """Lấy queryset chưa lọc owner, chỉ dùng nội bộ giữa các service.
+
+        Returns:
+            Queryset đã loại bản ghi xóa mềm theo repository.
+        """
         return self.repository.get_queryset()
 
     def get_by_id(self, pk: Any) -> M:
         """Chi tiết không lọc theo actor (dùng nội bộ).
+
+        Args:
+            pk: Khóa chính cần tìm.
+
+        Returns:
+            Bản ghi đang tồn tại, chưa kiểm quyền owner.
 
         Raises:
             NotFoundError: Không tồn tại.
@@ -98,6 +107,13 @@ class CoreCrudService[M: models.Model, R: CoreRepository[Any]]:
 
     def get_by_id_for(self, actor: Any, pk: Any) -> M:
         """Chi tiết actor được thấy.
+
+        Args:
+            actor: Người dùng cần kiểm phạm vi owner hoặc manage_all.
+            pk: Khóa chính cần tìm.
+
+        Returns:
+            Bản ghi thuộc phạm vi truy cập của actor.
 
         Raises:
             NotFoundError: Không tồn tại hoặc thuộc người khác.
@@ -135,7 +151,14 @@ class CoreCrudService[M: models.Model, R: CoreRepository[Any]]:
         return getattr(instance, f"{self.owner_field}_id", None) == actor.pk or self.can_manage_all(actor)
 
     def get_owner_id(self, instance: M) -> Any:
-        """Id owner của bản ghi (None nếu tài nguyên chung)."""
+        """Lấy khóa chủ sở hữu từ field đã khai của service.
+
+        Args:
+            instance: Bản ghi cần xác định chủ sở hữu.
+
+        Returns:
+            Khóa owner, hoặc None khi tài nguyên chung hay thiếu giá trị owner.
+        """
         return getattr(instance, f"{self.owner_field}_id", None) if self.owner_field else None
 
     # ==================================================================
@@ -236,6 +259,13 @@ class CoreCrudService[M: models.Model, R: CoreRepository[Any]]:
     def get_for_write(self, actor: Any, pk: Any) -> M:
         """Khóa dòng để ghi và kiểm owner (phải gọi trong transaction).
 
+        Args:
+            actor: Người thực hiện thay đổi.
+            pk: Khóa bản ghi cần khóa để ghi.
+
+        Returns:
+            Bản ghi đang tồn tại mà actor được phép truy cập.
+
         Raises:
             NotFoundError: Không tồn tại, đã xóa mềm hoặc thuộc người khác.
         """
@@ -249,13 +279,16 @@ class CoreCrudService[M: models.Model, R: CoreRepository[Any]]:
 
         Khóa dòng user trước khi đếm để hai request đồng thời không cùng vượt.
 
+        Args:
+            owner: Chủ sở hữu dùng để khóa và đếm quota; phải có khóa chính.
+
         Raises:
             ConflictError: `QUOTA_EXCEEDED`.
         """
         if not (self.owner_field and self.owner_quota_setting):
             return
         limit = int(getattr(settings, self.owner_quota_setting))
-        get_user_model()._default_manager.select_for_update().filter(pk=owner.pk).first()
+        self.repository.lock_owner(owner.pk)
         if self.repository.count(**{f"{self.owner_field}_id": owner.pk}) >= limit:
             raise ConflictError(
                 "Bạn đã đạt số lượng tối đa cho phép.",

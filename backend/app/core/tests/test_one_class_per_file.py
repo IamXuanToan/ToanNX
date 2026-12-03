@@ -71,3 +71,40 @@ def test_entry_points_do_not_touch_orm_or_repositories() -> None:
             ):
                 offenders.append(f"{name}:{node.lineno} {node.func.id}()")
     assert not offenders, "Điểm vào gọi ORM/repository:\n" + "\n".join(offenders)
+
+
+def test_services_do_not_access_model_managers() -> None:
+    """Service, kể cả seed, giữ việc đọc/ghi manager trong repository."""
+    offenders = []
+    for name, tree in SOURCES:
+        if "/services/" not in f"/{name}":
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Attribute) and node.attr in {
+                "objects",
+                "_default_manager",
+                "_base_manager",
+            }:
+                offenders.append(f"{name}:{node.lineno} .{node.attr}")
+    assert not offenders, "Service truy cập manager trực tiếp:\n" + "\n".join(offenders)
+
+
+def test_services_do_not_import_other_modules_repositories() -> None:
+    """Module nghiệp vụ trao đổi qua service, không lấy repository của module khác."""
+    offenders = []
+    for name, tree in SOURCES:
+        if "/services/" not in f"/{name}":
+            continue
+        owner = name.split("/", 1)[0]
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ImportFrom) or not node.module:
+                continue
+            parts = node.module.split(".")
+            if (
+                len(parts) > 3
+                and parts[0] == "app"
+                and parts[2] == "repositories"
+                and parts[1] not in {owner, "core"}
+            ):
+                offenders.append(f"{name}:{node.lineno} {node.module}")
+    assert not offenders, "Service import repository ngoài module:\n" + "\n".join(offenders)

@@ -2,11 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "@/shares/constants/pagination";
 import { clampSearchQuery } from "@/shares/lib/search-text";
 
-/** Số dòng mỗi trang mặc định của mọi bảng. */
-export const DEFAULT_PAGE_SIZE = 20;
-
+/** State tìm kiếm, phân trang và thứ tự được chuẩn hóa từ URL của một danh sách. */
 type TableUrlState = { search: string; page: number; pageSize: number; ordering?: string };
 
 /**
@@ -14,6 +13,8 @@ type TableUrlState = { search: string; page: number; pageSize: number; ordering?
  *
  * @param params - Query string hiện tại.
  * @param defaults - Giá trị mặc định.
+ * @param defaults.pageSize - Số bản ghi trên một trang.
+ * @param defaults.ordering - Thứ tự sắp xếp của danh sách.
  * @returns State đã chuẩn hoá.
  */
 export function readTableUrlState(
@@ -26,7 +27,9 @@ export function readTableUrlState(
     search: clampSearchQuery(params.get("search") ?? ""),
     page: Number.isFinite(page) && page > 0 ? page : 1,
     pageSize:
-      Number.isFinite(pageSize) && pageSize > 0 && pageSize <= 100 ? pageSize : defaults.pageSize,
+      Number.isFinite(pageSize) && pageSize > 0 && pageSize <= MAX_PAGE_SIZE
+        ? pageSize
+        : defaults.pageSize,
     ordering: params.get("ordering") || defaults.ordering,
   };
 }
@@ -36,6 +39,9 @@ export function readTableUrlState(
  *
  * @param state - State bảng.
  * @param defaults - Giá trị mặc định.
+ * @param baseParams - Query hiện có để giữ các tham số ngoài state bảng, mặc định rỗng.
+ * @param defaults.pageSize - Số bản ghi trên một trang.
+ * @param defaults.ordering - Thứ tự sắp xếp của danh sách.
  * @returns Query string (không có `?`).
  */
 export function writeTableUrlState(
@@ -44,6 +50,12 @@ export function writeTableUrlState(
   baseParams = new URLSearchParams(),
 ): string {
   const params = new URLSearchParams(baseParams);
+  /**
+   * Ghi tham số có giá trị hoặc bỏ tham số khi trở về mặc định.
+   *
+   * @param key - Tên tham số query được quản lý.
+   * @param value - Giá trị cần ghi; undefined hoặc chuỗi rỗng thì xóa.
+   */
   const assign = (key: string, value: string | undefined) => {
     if (value) params.set(key, value);
     else params.delete(key);
@@ -88,7 +100,11 @@ export function pickAllowedValues<V extends string>(
  * (tải lại trang hay gửi link vẫn giữ trang, từ khóa, sắp xếp). Đổi từ khóa, sắp xếp hay số dòng
  * mỗi trang thì về trang 1. SearchInput chỉ đưa từ khóa đã `trim` vào state khi nhấn Enter.
  *
- * @param options - `pageSize` (mặc định 20) và `ordering` mặc định.
+ * @param options - pageSize/ordering mặc định, filterKeys bổ sung và paramPrefix khi có nhiều bảng.
+ * @param options.pageSize - Số bản ghi trên một trang. Mặc định `DEFAULT_PAGE_SIZE`.
+ * @param options.ordering - Thứ tự sắp xếp của danh sách.
+ * @param options.filterKeys - Các khóa bộ lọc cần đồng bộ với URL. Mặc định `[]`.
+ * @param options.paramPrefix - Tiền tố query param giúp phân biệt nhiều bảng hoặc bộ lọc trên cùng URL. Mặc định `""`.
  * @returns Bộ lọc gửi API (`filters`) và prop sẵn cho `DataTable`.
  */
 export function useTableState<K extends string = never>({
@@ -100,6 +116,12 @@ export function useTableState<K extends string = never>({
   const searchParams = useSearchParams();
   const defaults = { pageSize: defaultPageSize, ordering: defaultOrdering };
   const managedKeys = ["search", "page", "pageSize", "ordering", ...filterKeys];
+  /**
+   * Tách state của bảng hiện tại khi nhiều bảng dùng chung URL.
+   *
+   * @param params - Query hiện có, không bị sửa trực tiếp.
+   * @returns Query mới với key đã bỏ prefix; không có prefix thì sao chép toàn bộ.
+   */
   const scopedParams = (params: URLSearchParams) => {
     if (!paramPrefix) return new URLSearchParams(params);
     const scoped = new URLSearchParams();
@@ -117,6 +139,12 @@ export function useTableState<K extends string = never>({
   const keyword = state.search.trim();
 
   // Đọc URL mới nhất để các bộ lọc ghép qua slot không ghi đè state của nhau.
+  /**
+   * Ghép phần thay đổi vào URL mới nhất và dùng history để Next cập nhật useSearchParams.
+   *
+   * @param patch - Các field state bảng cần thay đổi.
+   * @param filters - Bộ lọc riêng cần ghi hoặc bỏ, mặc định không đổi bộ lọc riêng.
+   */
   const update = (
     patch: Partial<TableUrlState>,
     filters: Record<string, string | undefined> = {},
@@ -141,6 +169,12 @@ export function useTableState<K extends string = never>({
     window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   };
 
+  /**
+   * Đọc một bộ lọc chọn nhiều đã loại trống và trùng.
+   *
+   * @param key - Tên bộ lọc trong filterKeys.
+   * @returns Danh sách giá trị hiện tại trên URL.
+   */
   const getFilterValues = (key: K) => parseFilterValues(extraFilters[key]);
 
   return {
@@ -153,14 +187,26 @@ export function useTableState<K extends string = never>({
     },
     keyword,
     extraFilters,
+    /**
+     * Ghi một bộ lọc riêng và quay về trang đầu.
+     *
+     * @param key - Tên bộ lọc trong filterKeys.
+     * @param value - Giá trị trên URL, undefined để bỏ lọc.
+     */
     setFilter: (key: K, value: string | undefined) => update({ page: 1 }, { [key]: value }),
     /** Giá trị của bộ lọc chọn nhiều (URL lưu dạng `a,b`). */
     getFilterValues,
-    /** Ghi bộ lọc chọn nhiều; mảng rỗng là bỏ lọc. Về trang 1. */
+    /**
+     * Ghi bộ lọc chọn nhiều; mảng rỗng bỏ lọc và quay về trang đầu.
+     *
+     * @param key - Tên bộ lọc trong filterKeys.
+     * @param values - Các giá trị được chọn, nối bằng dấu phẩy trên URL.
+     */
     setFilterValues: (key: K, values: readonly string[]) =>
       update({ page: 1 }, { [key]: values.length ? values.join(",") : undefined }),
     /** Có bộ lọc riêng của module nào đang áp dụng không. */
     hasFilters: filterKeys.some((key) => Boolean(extraFilters[key])),
+    /** Xóa từ khóa/bộ lọc riêng và về trang đầu, giữ pageSize cùng thứ tự sắp xếp. */
     clearFilters: () =>
       update(
         { search: "", page: 1 },
@@ -168,11 +214,31 @@ export function useTableState<K extends string = never>({
       ),
     search: {
       value: state.search,
+      /**
+       * Áp từ khóa lên URL và quay về trang đầu.
+       *
+       * @param value - Từ khóa đã được SearchInput chốt.
+       */
       onValueChange: (value: string) => update({ search: value, page: 1 }),
     },
     ordering: state.ordering,
+    /**
+     * Đổi thứ tự và quay về trang đầu.
+     *
+     * @param ordering - Field sắp xếp hoặc undefined để dùng mặc định.
+     */
     onOrderingChange: (ordering: string | undefined) => update({ ordering, page: 1 }),
+    /**
+     * Đổi trang hiện tại, giữ nguyên các bộ lọc.
+     *
+     * @param page - Số trang dương được caller kiểm giới hạn.
+     */
     onPageChange: (page: number) => update({ page }),
+    /**
+     * Đổi số dòng mỗi trang và quay về trang đầu.
+     *
+     * @param pageSize - Số dòng hợp lệ do điều khiển phân trang cung cấp.
+     */
     onPageSizeChange: (pageSize: number) => update({ pageSize, page: 1 }),
   };
 }

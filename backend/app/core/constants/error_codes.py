@@ -11,6 +11,7 @@ class ErrorCode(StrEnum):
     """Danh sách mã lỗi chuẩn hóa trả về cho client."""
 
     VALIDATION_ERROR = "VALIDATION_ERROR"
+    DECIMAL_PRECISION_EXCEEDED = "DECIMAL_PRECISION_EXCEEDED"
     PARSE_ERROR = "PARSE_ERROR"
     NOT_FOUND = "NOT_FOUND"
     METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"

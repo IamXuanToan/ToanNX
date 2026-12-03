@@ -5,11 +5,12 @@ from typing import Any
 from drf_spectacular.openapi import AutoSchema
 from drf_spectacular.utils import OpenApiResponse
 
+from app.core.constants.defaults import CONTENT_TYPE_JSON
 from app.core.schemas.response_envelope import build_success_schema
 
 
 class CoreAutoSchema(AutoSchema):
-    """Bọc mọi response 2xx có body vào `{"success": true, "data": ..., "meta": ...}`.
+    """Bọc response JSON 2xx vào envelope, giữ nguyên response tệp/nhị phân.
 
     - Response danh sách có phân trang đã được bọc bởi
       `CorePageNumberPagination.get_paginated_response_schema` → bỏ qua.
@@ -63,7 +64,11 @@ class CoreAutoSchema(AutoSchema):
             return response
         if self._is_paginated(serializer):
             return response
-        for media in response["content"].values():
+        for media_type, media in response["content"].items():
+            if media_type != CONTENT_TYPE_JSON and not media_type.endswith("+json"):
+                continue
+            if media["schema"].get("format") == "binary":
+                continue
             media["schema"] = build_success_schema(media["schema"])
         return response
 

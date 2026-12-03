@@ -455,6 +455,8 @@ PUBLIC_RESERVED_SEGMENTS = frozenset(
         "static",
         "favicon",
         "demo",
+        "novels",
+        "truyen",
         "portal",
         "ca-nhan",
     }

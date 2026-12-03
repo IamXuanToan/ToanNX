@@ -27,7 +27,7 @@ class CoreValidator:
         Returns:
             True nếu hợp lệ.
         """
-        return bool(PERMISSION_CODE_PATTERN.match(value))
+        return bool(PERMISSION_CODE_PATTERN.fullmatch(value))
 
     @staticmethod
     def is_event_code(value: str) -> bool:
@@ -39,7 +39,7 @@ class CoreValidator:
         Returns:
             True nếu hợp lệ.
         """
-        return bool(PERMISSION_CODE_PATTERN.match(value))
+        return bool(PERMISSION_CODE_PATTERN.fullmatch(value))
 
     @staticmethod
     def is_module_code(value: str) -> bool:
@@ -51,4 +51,4 @@ class CoreValidator:
         Returns:
             True nếu hợp lệ.
         """
-        return bool(MODULE_CODE_PATTERN.match(value))
+        return bool(MODULE_CODE_PATTERN.fullmatch(value))

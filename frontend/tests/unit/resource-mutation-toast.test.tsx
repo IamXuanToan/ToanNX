@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import messages from "@/messages/vi.json";
 import { useResourceMutation } from "@/shares/hooks/use-resource-mutation";
+import { createCancelledError } from "@/shares/lib/api/safe-fetch";
 
 const notify = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast: notify }));
@@ -14,6 +15,7 @@ vi.mock("@/shares/hooks/use-api-error-message", () => ({
   useApiErrorMessage: () => (error: Error) => error.message,
 }));
 
+/** Cấp cache/i18n riêng. @param props - Nội dung hook. @returns Provider của ca kiểm thử. */
 function Wrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider
@@ -32,6 +34,43 @@ afterEach(() => {
 });
 
 describe("Toast của mutation chung", () => {
+  it("callback có thể tắt toast cho kết quả không có thay đổi, vẫn báo lần lưu tiếp theo", async () => {
+    const { result } = renderHook(
+      () =>
+        useResourceMutation({
+          mutationFn: async (count: number) => count,
+          invalidate: [],
+          success: (count) => (count > 0 ? `Đã lưu ${count}` : false),
+        }),
+      { wrapper: Wrapper },
+    );
+    await act(async () => {
+      await result.current.mutateAsync(0);
+    });
+    expect(notify.success).not.toHaveBeenCalled();
+    await act(async () => {
+      await result.current.mutateAsync(1);
+    });
+    expect(notify.success).toHaveBeenCalledExactlyOnceWith("Đã lưu 1");
+  });
+
+  it("bỏ kết quả đã hủy không phát toast lỗi cho phiên đang đăng nhập", async () => {
+    const { result } = renderHook(
+      () =>
+        useResourceMutation({
+          mutationFn: async () => {
+            throw createCancelledError();
+          },
+          invalidate: [],
+        }),
+      { wrapper: Wrapper },
+    );
+    await act(async () => {
+      await expect(result.current.mutateAsync()).rejects.toMatchObject({ status: 0 });
+    });
+    expect(notify.error).not.toHaveBeenCalled();
+    expect(notify.success).not.toHaveBeenCalled();
+  });
   it("hai thao tác độc lập vẫn nhận hai kết quả, không che bằng ID hoặc debounce chung", async () => {
     const { result } = renderHook(
       () =>

@@ -1,8 +1,11 @@
 """Hành vi mặc định của `CoreCrudService`: owner, manage_all, quota, xóa mềm, bulk."""
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from typing import Any
 
 import pytest
+from django.db import close_old_connections, connections
 
 from app.core.exceptions.conflict_error import ConflictError
 from app.core.exceptions.not_found_error import NotFoundError
@@ -61,6 +64,39 @@ def test_quota_per_owner(settings: Any) -> None:
         _link(service, owner, "second-link")
     assert error.value.code == "QUOTA_EXCEEDED"
     _link(service, UserFactory(), "other-owner")
+
+
+@pytest.mark.django_db(transaction=True)
+def test_quota_serializes_concurrent_creates(settings: Any) -> None:
+    """Hai kết nối cùng tạo vẫn chỉ lưu một bản ghi khi quota owner là một."""
+    settings.SHORT_LINK_MAX_PER_OWNER = 1
+    owner = UserFactory()
+    barrier = Barrier(2)
+
+    def create_link(index: int) -> str:
+        """Tạo link bằng kết nối riêng sau khi cả hai worker đã sẵn sàng.
+
+        Args:
+            index: Chỉ số để mỗi request có slug riêng.
+
+        Returns:
+            created hoặc mã lỗi quota của request.
+        """
+        close_old_connections()
+        try:
+            barrier.wait(timeout=10)
+            try:
+                _link(ShortLinkService(), owner, f"quota-race-{index}")
+            except ConflictError as error:
+                return str(error.code)
+            return "created"
+        finally:
+            connections.close_all()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(create_link, range(2)))
+    assert sorted(results) == ["QUOTA_EXCEEDED", "created"]
+    assert ShortLink.objects.alive().filter(owner=owner).count() == 1
 
 
 def test_bulk_is_all_or_nothing() -> None:

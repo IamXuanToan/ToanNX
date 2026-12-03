@@ -1,11 +1,4 @@
-/** Mã lỗi phía client (không đến từ backend). */
-export const CLIENT_ERROR_CODES = {
-  network: "NETWORK_ERROR",
-  timeout: "TIMEOUT",
-  invalidResponse: "INVALID_RESPONSE",
-  /** Người gọi hủy request (React Query hủy query khi unmount). */
-  cancelled: "REQUEST_CANCELLED",
-} as const;
+import { CLIENT_ERROR_CODES } from "@/shares/constants/client-error-codes";
 
 /** Lỗi API đã chuẩn hóa từ response `{ success: false, error: {...} }`. */
 export class ApiError extends Error {
@@ -18,6 +11,11 @@ export class ApiError extends Error {
    * Khởi tạo lỗi API.
    *
    * @param init - Thông tin lỗi.
+   * @param init.status - Trạng thái dùng để lọc hoặc cập nhật bản ghi.
+   * @param init.code - Mã định danh cần tra cứu hoặc đối chiếu.
+   * @param init.message - Nội dung thông báo hoặc văn bản cần hiển thị.
+   * @param init.details - Chi tiết lỗi hoặc metadata bổ sung theo contract của request.
+   * @param init.requestId - Mã request dùng để đối chiếu phản hồi lỗi với log backend.
    */
   constructor(init: {
     status: number;
@@ -56,4 +54,14 @@ export class ApiError extends Error {
  */
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
+}
+
+/**
+ * Nhận diện kết quả bị hủy để caller bỏ qua phản hồi đã hết vòng đời.
+ *
+ * @param error - Giá trị được bắt ở nhánh lỗi của request hoặc mutation.
+ * @returns True nếu lỗi API có mã hủy request chuẩn của client.
+ */
+export function isCancelledError(error: unknown): error is ApiError {
+  return isApiError(error) && error.code === CLIENT_ERROR_CODES.cancelled;
 }

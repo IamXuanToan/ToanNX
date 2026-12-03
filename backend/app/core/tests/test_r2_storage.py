@@ -2,12 +2,31 @@
 
 from django.test import SimpleTestCase, override_settings
 
+from app.core.constants.cache_control import PRIVATE_CACHE_CONTROL, PUBLIC_CACHE_CONTROL
 from app.core.storage.r2_private_storage import R2PrivateStorage
-from app.core.storage.r2_storage import PRIVATE_CACHE_CONTROL, PUBLIC_CACHE_CONTROL, R2Storage
+from app.core.storage.r2_storage import R2Storage
 
 
 class TestR2Storage(SimpleTestCase):
     """Kiểm tra R2Storage kế thừa S3Storage và áp dụng đúng cấu hình Cloudflare R2."""
+
+    @override_settings(
+        CLOUDFLARE_R2_ACCOUNT_ID="test-account",
+        CLOUDFLARE_R2_ACCESS_KEY_ID="test-key",
+        CLOUDFLARE_R2_SECRET_ACCESS_KEY="test-secret",
+        CLOUDFLARE_R2_BUCKET_NAME="test-public",
+        CLOUDFLARE_R2_PRIVATE_BUCKET_NAME="test-private",
+    )
+    def test_sdk_timeouts_are_bounded_without_hidden_retries(self) -> None:
+        """Client SDK public/private dùng timeout ngắn; khởi tạo client với key giả không gọi mạng."""
+        for storage in (R2Storage(), R2PrivateStorage()):
+            config = storage.connection.meta.client.meta.config
+            assert config.connect_timeout <= 5
+            assert config.read_timeout <= 5
+            assert config.retries["total_max_attempts"] == 1
+            assert config.signature_version == "s3v4"
+            assert config.s3["addressing_style"] == "path"
+            assert storage.transfer_config.num_download_attempts == 1
 
     @override_settings(
         CLOUDFLARE_R2_ACCOUNT_ID="test_account_123",
