@@ -156,3 +156,7 @@ curl -sI https://toannx.com/vi/quan-tri              # 307 → /vi/dang-nhap?nex
 - **CORS**: Backend cho phép origins qua `CORS_ALLOWED_ORIGINS` (production: `https://toannx.com,https://www.toannx.com`), preview deployments qua `CORS_ALLOWED_ORIGIN_REGEXES`.
 - **Content Security Policy (CSP)**: Khai báo trong `frontend/next.config.ts`, `connect-src` bao gồm origin của API (`NEXT_PUBLIC_API_URL`).
 - Lỗi trình duyệt đi qua `/api/v1/system/health/client-errors` để ghi log mức ERROR ở BE.
+
+### Preview và liên kết xác thực
+
+Khi cần thử OAuth/đặt lại mật khẩu trên preview, thêm origin HTTPS cụ thể của deployment vào `CORS_ALLOWED_ORIGINS` và `CSRF_TRUSTED_ORIGINS` theo phạm vi vận hành. Không dùng mẫu tên Vercel để cấp quyền redirect hoặc dựng liên kết chứa token. Regex CORS chỉ phục vụ chính sách đọc response, không thay allowlist xác thực.

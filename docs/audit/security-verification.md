@@ -1,8 +1,24 @@
 # Xác nhận bảo mật hệ thống — ToanNX
 
-- **Cập nhật gần nhất**: `2026-11-27 22:22`
+- **Cập nhật gần nhất**: `2026-12-01 21:24`
 - **Phạm vi đã kiểm**: Toàn hệ thống BE (`core`, `system`, `utilities`, `novel`, `finance`, `workspace`) và FE (`src/proxy.ts`, `next.config.ts`, `modules/home`, `modules/system`, `modules/utilities`, `modules/novel`, `modules/finance`, `modules/workspace`, `modules/portal`, `modules/manage-app`, `shares`), đồng bộ theo sổ theo dõi `docs/audit/code-audit-tracker.md` qua `/review-security`, `/review-code`, `/permission-audit`, `/i18n-audit`.
 - **Môi trường kiểm nghiệm**: PostgreSQL local (`--reuse-db`), `ruff format --check` / `ruff check` / `mypy` (`936` file nguồn BE), full Django `pytest --reuse-db` (`1.254 passed`), Next.js 16 `eslint --max-warnings 0` + `prettier --check` + `pnpm typecheck` + Vitest (đầy đủ 70 file) + `NEXT_DIST_DIR=.next-verify pnpm build` (199 route), kiểm tra giao diện thật trên `http://localhost:3001` bằng headless Chromium đa vai trò (`ADMIN`, `portal.member`) & `/vi` ↔ `/en`.
+
+## Tái kiểm 01/12/2026 — baseline hiện hành
+
+| Mã | Nhóm/vector | Test khóa hồi quy | Trạng thái | Lần kiểm |
+| --- | --- | --- | --- | --- |
+| SEC-G001 | Feed Donate: page vượt bigint/deep OFFSET | `app/utilities/tests/test_donation_public_feed_api.py` | FIXED & VERIFIED | 01/12/2026 |
+| SEC-G002 | Sitemap phần: page vượt bigint/deep OFFSET | `app/utilities/tests/test_public_sitemap_part_api.py` | FIXED & VERIFIED | 01/12/2026 |
+| SEC-G003 | Lịch sử chat: page vượt bigint/deep OFFSET | `app/workspace/tests/test_assistant_thread_api.py` | FIXED & VERIFIED | 01/12/2026 |
+| SEC-G004 | OAuth/auth origin: domain giống tên preview chưa được khai báo | `app/system/tests/test_social_auth_url_api.py`, `test_password_reset_request_api.py` | FIXED & VERIFIED | 01/12/2026 |
+| SEC-G005 | HTML email: handler không nháy, entity trong scheme, thẻ nhúng; URL placeholder sau trộn biến | `app/system/tests/test_email_template_api.py`, `test_email_template_retrieve_api.py`, `app/utilities/tests/test_page_feedback_thank_api.py` | FIXED & VERIFIED | 01/12/2026 |
+
+Xem [báo cáo global](security/global/2026-12-01-21-01-55.md) và ma trận/lệnh đi kèm. Đã sửa và tái kiểm SEC-G001–G005 (ba điểm OFFSET, allowlist origin xác thực, HTML email). Kết quả mới: 571 test BE, 19 test feed/schema sau chuyển serializer, 26 test email sau giữ placeholder URL, 56 test FE; Ruff/mypy/typecheck/api-types đạt. Có giao nhau giữa các lô, không cộng thành số test duy nhất.
+
+Lệnh chạy BE có tại `security/global/artifacts/2026-12-01-21-01-55/final-test-targets.txt`; chạy từ thư mục backend bằng `uv run pytest --reuse-db -q <từng mục trong file>`, DATABASE_URL bắt buộc PostgreSQL localhost. Tái kiểm thêm `app/utilities/tests/test_donation_public_feed_api.py app/core/tests/test_endpoint_access.py app/core/tests/test_openapi_schema.py` sau chuyển serializer. FE chạy đúng 10 file được ghi trong báo cáo. Không chạy lại các lệnh full suite cũ nếu chưa được cho phép.
+
+PASS/full suite/build/browser dưới đây là **lịch sử ngày 27/11**, không phải toàn bộ đã chạy lại lần này. Bằng chứng mới chỉ ở các log/case nêu trên; production và provider thật không nằm trong tấn công local. Không còn finding xác nhận được chưa sửa của lượt 01/12.
 
 ## 1. Bảng các case bảo mật & giả lập tấn công
 

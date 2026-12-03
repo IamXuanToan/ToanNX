@@ -1,5 +1,7 @@
 # Kho audit và tái kiểm ToanNX
 
+**Review code là rà tĩnh và sửa lỗi đơn giản**: `tnx-review-code` và `tnx-review-code-global` đối chiếu rule, tìm bug/lỗ hổng và tự sửa lỗi đơn giản đã rõ từ source: bản sửa cục bộ, ít rủi ro, giữ contract và kiến trúc. Lỗi phức tạp, liên quan quyết định nghiệp vụ, quyền/bảo mật nhạy cảm, migration hoặc phải kiểm chứng rộng thì báo finding/hướng sửa, không tự mở rộng xử lý. Sau sửa chạy kiểm tra tối thiểu đúng phần thay đổi; không mặc định dựng DB/server/tài khoản QA, tạo test hàng loạt, mở browser hay kiểm ma trận UI/quyền/locale/theme. Global quét inventory rồi đọc sâu phần rủi ro; phân biệt đã quét và đã đọc. Hoàn tất sau lượt rà, sửa lỗi đơn giản và báo lỗi phức tạp còn lại; không lặp kiểm–sửa vô hạn. Công việc sửa lớn hoặc kiểm thử chuyên sâu chỉ thực hiện khi được giao rõ.
+
 Mọi review (code, UI, bảo mật, i18n, phân quyền, plan và bộ skill/rule) phải lưu kết quả tại `docs/audit/`, kể cả không có phát hiện, không có diff hoặc môi trường bị chặn. Không chỉ trả kết quả trong chat. Các báo cáo cũ được giữ nguyên tên trong thư mục này; không diễn giải PASS cũ thành xác nhận hiện tại.
 
 ## Tên và phạm vi chuẩn
@@ -32,5 +34,18 @@ Mọi review (code, UI, bảo mật, i18n, phân quyền, plan và bộ skill/ru
 
 | Ngày | Trục/phạm vi | Báo cáo | Kết quả và giới hạn |
 | --- | --- | --- | --- |
+| 04/12/2026 | code/git-diff | [Kiểm CI trước commit/push](code/git-diff/2026-12-04-01-57-04.md) | Đủ 4 pha CI đạt: 1.939 test BE + 10 subtest, 1.511 test FE, OpenAPI/migration/API types, lint/typecheck/build; sửa lint/format và regression test registry; không chạy E2E, không đóng các audit đang chờ |
+| 03/12/2026 | code/global | [Docstring/JSDoc toàn project](code/global/2026-12-03-21-57-22.md) | Kiểm tĩnh 2.770 file; sửa tài liệu trong 1.728 file nguồn và sinh lại API types; checker cấu trúc còn 0, kiểm cả handler bọc useCallback; AST không đổi. Mypy mở rộng còn 6 lỗi có sẵn ở fixture/factory; không kiểm runtime/UI |
+| 03/12/2026 | code/global | [Review nhanh docstring và quy ước](code/global/2026-12-03-19-59-32.md) | Quét AST 2.726 file; sửa lỗi locale và tài liệu 18 khai báo/5 file; 35 test đạt. Lượt fix tiếp theo bổ sung 16 khai báo/6 file, AST giữ nguyên, lint/typecheck đạt; còn cảnh báo ngoài phạm vi sửa nhanh, chưa kiểm UI/runtime tích hợp |
+| 02/12/2026 | code/global | [Review code toàn hệ thống](code/global/2026-12-02-18-21-10.md) | Đang thực hiện; inventory 3477 file, đã sửa/tái kiểm các nhóm auth, HTTP, journal, R2, CSV, Portal, tệp, metadata/AI và dialog; chưa hoàn tất global |
+| 02/12/2026 | code/global | [Review code toàn hệ thống](code/global/2026-12-02-06-26-26.md) | Đang thực hiện; inventory ban đầu 3.295 file, không báo đạt cho phần chưa kiểm |
+| 01/12/2026 | security/global | [Bảo mật toàn hệ thống](security/global/2026-12-01-21-01-55.md) | 410 endpoint; sửa 5 finding, 571 BE + lô feed/schema 19, 56 FE; tích hợp ngoài dùng mock, không full suite |
+| 01/12/2026 | ui/global | [UI toàn hệ thống](ui/global/2026-12-01-20-39-18.md) | 134 route; 196 biến thể tĩnh, 7 chi tiết, 38 lượt bấm tab; sửa analytics initializer và overflow mobile; còn cảnh báo script và workflow chưa kiểm đủ |
+| 01/12/2026 | i18n/global | [i18n toàn hệ thống](i18n/global/2026-12-01-19-53-05.md) | Inventory 1.578 file, 4.232 khóa/locale; sửa 3 finding; có test/UI, còn phần chưa kiểm đầy đủ |
+| 01/12/2026 | permission/global | [Phân quyền toàn hệ thống](permission/global/2026-12-01-19-53-05.md) | Inventory 1.610 file, 50 catalog, 410 endpoint; sửa 4 finding quyền; chưa đủ ma trận UI mọi màn/vai trò |
 | 01/12/2026 | skills/git-diff | [Rút gọn tên skill và review plan](skills/git-diff/2026-12-01-simplify-skill-names.md) | 18 skill; xóa commit-demo, review mặc định bỏ hậu tố, review plan độc lập |
 | 01/12/2026 | skills/global | [Chuẩn hóa bộ skill và kho audit](skills/global/2026-12-01-review-skills.md) | Rà 20 entrypoint, 6 quy trình chuyên môn, scope, registry/mirror; xem báo cáo để biết cổng CI và giới hạn |
+
+- **Review chuyên trách tự sửa theo skill**: UI/security/i18n/permission và review plan giữ hợp đồng sửa/tái kiểm riêng. Hai skill review code là ngoại lệ: mặc định rà tĩnh, tự sửa lỗi đơn giản và báo lỗi phức tạp; không tự mở rộng kiểm thử.
+
+- Artifact `.json`/`.txt`/`.log`/`.csv` trong `docs/audit/` chỉ lưu local qua `.gitignore`, không đưa lên Git; giữ báo cáo Markdown. File đã tracked thì bỏ theo dõi đúng đường dẫn và giữ bản local.
