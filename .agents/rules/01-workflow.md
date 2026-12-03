@@ -5,6 +5,8 @@ description: Quy trình làm một việc trong repo và bảng "đổi gì thì
 
 # Quy trình làm việc
 
+**Review code là rà tĩnh và sửa lỗi đơn giản**: `tnx-review-code` và `tnx-review-code-global` đối chiếu rule, tìm bug/lỗ hổng và tự sửa lỗi đơn giản đã rõ từ source: bản sửa cục bộ, ít rủi ro, giữ contract và kiến trúc. Lỗi phức tạp, liên quan quyết định nghiệp vụ, quyền/bảo mật nhạy cảm, migration hoặc phải kiểm chứng rộng thì báo finding/hướng sửa, không tự mở rộng xử lý. Sau sửa chạy kiểm tra tối thiểu đúng phần thay đổi; không mặc định dựng DB/server/tài khoản QA, tạo test hàng loạt, mở browser hay kiểm ma trận UI/quyền/locale/theme. Global quét inventory rồi đọc sâu phần rủi ro; phân biệt đã quét và đã đọc. Hoàn tất sau lượt rà, sửa lỗi đơn giản và báo lỗi phức tạp còn lại; không lặp kiểm–sửa vô hạn. Công việc sửa lớn hoặc kiểm thử chuyên sâu chỉ thực hiện khi được giao rõ.
+
 Skill do repo tự tạo dùng tiền tố `tnx-` ở cả tên thư mục, frontmatter và lệnh gọi. Skill chuyên môn bên ngoài giữ tên gốc; quy tắc tạo/đổi skill ở `docs/rules/common.md` §4.
 
 Có thể gọi trực tiếp `/tnx-start-task`, `/tnx-fix`, `/tnx-review-code` trong Claude Code hoặc `$tnx-start-task`, `$tnx-fix`, `$tnx-review-code`
@@ -36,7 +38,7 @@ thông tin tối thiểu cần thiết và tiếp tục khảo sát phần độ
 | Review Plan | `tnx-review-plan`; đọc đầy đủ plan mục tiêu và kiểm hết case, không chia Git/global; lưu docs/audit/plan/ |
 | Bắt đầu và triển khai task/tính năng mới | `tnx-start-task`; đọc source, rule và `docs/` liên quan trước khi viết |
 | Sửa bug, regression, test fail hoặc hành vi sai | `tnx-fix`; tái hiện, tìm nguyên nhân gốc, sửa và kiểm hồi quy |
-| Review Code | `tnx-review-code-global` / `tnx-review-code`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
+| Review Code | `tnx-review-code-global` / `tnx-review-code`; phạm vi theo tên; rà tĩnh, tự sửa lỗi đơn giản; không tự mở rộng test/UI |
 | Tự tạo test FE/BE, chạy Playwright chụp ảnh sửa lỗi UI và monkey test | `tnx-test`; soi ảnh chụp, bóc bug bằng thao tác hỗn loạn, sửa và khóa regression test |
 | Tái cấu trúc code BE/FE sạch mà giữ nguyên contract | `tnx-refactor`; tách lớp, một đơn vị/file, tái sử dụng `docs/common-catalog.md` |
 | Review Bảo mật | `tnx-review-security-global` / `tnx-review-security`; phạm vi theo tên, báo cáo và tái kiểm tại `docs/audit/README.md` |
@@ -99,3 +101,5 @@ Không chạy toàn bộ E2E khi chưa được yêu cầu; nếu môi trường
 Review code/UI/security/i18n/permission dùng tên gốc `tnx-*` để kiểm Git diff và hậu tố `-global` để kiểm toàn hệ thống. Không có hậu tố `-git-diff`. Review plan chỉ có `tnx-review-plan`: kiểm đủ case của plan được giao, không phân loại Git/global và không tự mở rộng sang mọi plan. Git diff sạch ở review mặc định phải lưu Không có thay đổi và dừng; không tự chuyển global. Phạm vi người dùng chỉ định được ưu tiên.
 
 Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.
+
+- **Review chuyên trách tự sửa theo skill**: UI/security/i18n/permission và review plan giữ hợp đồng sửa/tái kiểm riêng. Hai skill review code là ngoại lệ: mặc định rà tĩnh, tự sửa lỗi đơn giản và báo lỗi phức tạp; không tự mở rộng kiểm thử.

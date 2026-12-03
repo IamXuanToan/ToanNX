@@ -1,5 +1,7 @@
 # Quy trình chuyên môn dùng chung
 
+Áp dụng **Điều kiện hoàn tất bắt buộc** trong SKILL.md: sửa hết lỗi đã xác nhận, tái kiểm và đi đủ inventory trước khi kết thúc; báo cáo tiến độ không thay cho hoàn tất.
+
 Đọc sau SKILL entrypoint và docs/audit/README.md. Kiểm đầy đủ plan được giao cùng mọi case liên quan, không phân loại Git/global. Lưu báo cáo và bằng chứng trong docs/audit/plan/.
 
 # Review và thẩm định Plan chuẩn ToanNX
@@ -8,7 +10,7 @@ Skill này tự đủ để thẩm định plan: `/tnx-review-plan` trong Claude
 
 > **Nguyên tắc sắt khi review:**
 >
-> - **Kiểm đủ inventory trong lượt audit**: lập ma trận bao phủ, ghi tiến độ và không đánh đạt phần chưa đọc/kiểm; lưu các điểm còn mở để tiếp tục ở vòng `/tnx-review-plan` sau. Trước khi xuất báo cáo, bắt buộc chạy đủ quét tác động (`Impact Grep`) và đọc đủ các cổng kiểm tra CI liên quan.
+> - **Kiểm đủ inventory trong lượt audit**: lập ma trận bao phủ, ghi tiến độ và không đánh đạt phần chưa đọc/kiểm; tự sửa và tái kiểm hết điểm lỗi trong cùng task, không để sang vòng review sau. Trước khi xuất báo cáo, bắt buộc chạy đủ quét tác động (`Impact Grep`) và đọc đủ các cổng kiểm tra CI liên quan.
 > - **Mọi phát hiện phải có bằng chứng 2 chiều**: chỉ rõ `Vị trí trong plan (mục/dòng)` ↔ `Rule / Tài liệu / File source thật (đường dẫn:dòng)`, nêu rõ tác động khi triển khai và hướng sửa cụ thể đúng chuẩn ToanNX.
 > - **Không biến chi tiết triển khai mặc định thành `Minor` vô tận**: Plan là đặc tả kiến trúc, hợp đồng API, dữ liệu, quyền, bảo mật và biên nghiệp vụ — **không phải code từng dòng**. Không bới các nhắc nhở code hiển nhiên đã có trong `docs/rules/` thành lỗi bắt sửa plan.
 
@@ -48,10 +50,10 @@ Rà một lượt qua toàn bộ 12 hạng mục trong [ma trận kiểm toán p
 
 Khi review lại cùng một file plan đã từng sửa sau review trước:
 
-- Chỉ kiểm: **(1)** mọi `Blocker`/`Major`/`Minor` của vòng trước đã được xử lý dứt điểm chưa, và **(2)** phần mới sửa có gây mâu thuẫn nội tại hay vi phạm mới với codebase không.
+- Ưu tiên tái kiểm mọi `Blocker`/`Major`/`Minor` của vòng trước và hồi quy do phần mới sửa, rồi đối chiếu đủ inventory của plan. Lỗi thực sự mới được xác nhận vẫn phải sửa, dù nằm ngoài phần vừa thay đổi.
 - **Không bới thêm tiểu tiết triển khai** ở các vòng sau. Nếu sạch lỗi thực sự → chốt ngay **`ĐẠT (Sẵn sàng triển khai)`**.
 
-## 3. Xuất báo cáo thẩm định & tùy chọn sửa plan
+## 3. Sửa hết lỗi, tái kiểm và xuất báo cáo thẩm định
 
 Trình bày báo cáo hoàn toàn bằng **tiếng Việt có dấu** (giữ nguyên tên file, mã, API và lệnh) theo cấu trúc:
 
@@ -62,9 +64,8 @@ Trình bày báo cáo hoàn toàn bằng **tiếng Việt có dấu** (giữ ngu
      - **Vị trí trong plan**: `<tên file plan>:<dòng / mục>`
      - **Đối chiếu chuẩn**: `<rule / doc / source file:dòng>`
      - **Vấn đề & tác động**: giải thích rõ bản chất lỗi, test/cổng CI nào sẽ fail hoặc rủi ro sản xuất nào sẽ xảy ra.
-     - **Đề xuất sửa cụ thể**: hướng chỉnh thẳng vào nội dung plan.
+     - **Sửa và tái kiểm**: thay đổi đã áp dụng trong plan và bằng chứng đối chiếu sau sửa.
 4. **Lưu ý khi triển khai (tùy chọn — không bắt sửa plan)** _(nếu có nhắc nhở code hữu ích ngoài ngưỡng `Minor`)_.
 5. **Quyết định / Câu hỏi còn mở cần người dùng chốt** _(nếu có)_.
 6. **Bước tiếp theo**:
-   - Nếu người dùng chỉ yêu cầu review và còn lỗi cần sửa: hỏi rõ có muốn AI cập nhật thẳng toàn bộ các điểm sửa này vào `docs/plans/<YYYY>/<MM>/<DD>/<ten>.md` ngay hay chốt các phương án mở trước.
-   - Nếu người dùng yêu cầu review **và sửa luôn plan**: cập nhật trực tiếp file plan, chạy `uv run --no-project python scripts/audit_tracker.py mark-changed --files <file_plan>  --note "<tóm tắt sửa plan>"`, rà lại một lượt theo phần sửa để chốt `ĐẠT (0/0/0)`. Nếu người dùng đặt ra rule/quy chuẩn mới chưa có trong `docs/rules/`, tự động cập nhật đồng bộ ngay vào `docs/rules/`, `.agents/rules/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md` và chạy `python scripts/sync-ai-rules.py` (`--check`) trong cùng lượt. Không tự thao tác Git và không tự gợi ý nội dung commit (chỉ xuất khối commit khi người dùng yêu cầu qua tuyệt đối không thêm `Co-Authored-By:` hay nguồn bên ngoài).
+   - Review plan bao gồm sửa hết lỗi đã xác nhận, không cần hỏi lại: cập nhật trực tiếp file plan, chạy `uv run --no-project python scripts/audit_tracker.py mark-changed --files <file_plan> --note "<tóm tắt sửa plan>"`, tái kiểm mọi bản sửa và đi đủ inventory trước khi chốt `ĐẠT (0/0/0)`. Nếu người dùng đặt ra rule/quy chuẩn mới chưa có trong `docs/rules/`, tự động cập nhật đồng bộ ngay vào `docs/rules/`, `.agents/rules/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md` và chạy `python scripts/sync-ai-rules.py` (`--check`) trong cùng lượt. Không tự thao tác Git và không tự gợi ý nội dung commit; chỉ soạn nội dung commit khi người dùng yêu cầu, tuyệt đối không thêm `Co-Authored-By:` hay nguồn bên ngoài.

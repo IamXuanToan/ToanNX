@@ -1,28 +1,27 @@
 ---
 name: tnx-review-code
-description: "Review theo Git diff về code cho ToanNX; kiểm đủ inventory, tự sửa lỗi xác nhận được theo quyền của workflow, lưu bằng chứng và tái kiểm case cũ trong docs/audit. Chỉ dùng phạm vi git-diff, không tự đổi chế độ; cập nhật skill không phải lệnh chạy audit."
+description: "Rà tĩnh code theo Git diff: đối chiếu rule, tìm bug và lỗ hổng có căn cứ, báo file:dòng và hướng sửa. Tự sửa lỗi đơn giản, cục bộ và ít rủi ro; báo lỗi phức tạp, không tự mở rộng test/UI."
 metadata:
   review-axis: code
   review-scope: git-diff
+  review-execution: static-with-small-fixes
+  review-completion: report-and-small-fixes
 ---
 
 # Review code — git-diff
 
-Gọi `$tnx-review-code` (Codex) hoặc `/tnx-review-code` (Claude). Biến thể **git-diff**, trục **code**; ưu tiên giới hạn tường minh của người dùng và không báo đạt toàn hệ thống khi chỉ kiểm phần được giới hạn.
+Nhiệm vụ là kiểm code có đúng rule, có bug hoặc lỗ hổng hay không và báo kết quả. Đọc [quy trình rà tĩnh](../tnx-review-code-global/references/review-workflow.md); tự sửa lỗi đơn giản theo tiêu chí trong quy trình, không tự chuyển thành refactor, audit UI hoặc chiến dịch kiểm thử.
 
 ## Phạm vi
 
-Đủ staged + unstaged so với HEAD và code/plan untracked chưa ignore, gồm rename/delete và caller/callee/common/API tác động. Không có diff phù hợp: lưu báo cáo Không có thay đổi rồi dừng, không tự chuyển global.
+Đọc Git diff staged/unstaged so với HEAD và source untracked chưa ignore, gồm rename/delete. Chỉ mở rộng tới caller/callee/common cần hiểu thay đổi. Không có diff phù hợp: ghi Không có thay đổi và dừng, không tự chuyển global.
 
-1. Đọc `docs/audit/README.md`, tracker và báo cáo gần nhất cùng trục/phạm vi. PASS cũ chỉ là lịch sử; phải tái xác nhận finding/case cũ còn liên quan.
-2. Xác minh Git root/HEAD, đọc diff đủ staged/unstaged/untracked/rename/delete; ghi tập đầu vào và lý do mở rộng tới caller/common. Global lập inventory đầy đủ trước khi rà, không lấy vài mẫu thay toàn bộ.
-3. Chuẩn bị rule/docs/source, môi trường local/E2E, DB, tài khoản/quyền và dữ liệu mẫu/công cụ cần thiết cho trục. Thiếu điều kiện ghi Chưa kiểm, tiếp tục phần độc lập; không bịa kết quả từ đọc code hoặc lint.
+## Cách làm và kết thúc
 
-## Thực hiện và lưu kết quả
-
-Đọc đầy đủ [quy trình chuyên môn](../tnx-review-code-global/references/review-workflow.md) và thực hiện trong phạm vi trên.
-
-- Trước khi kiểm, tạo `docs/audit/code/git-diff/YYYY-MM-DD-HH-mm-ss.md` (Asia/Saigon, tránh ghi đè) theo `docs/audit/review-template.md`. Ghi cả lượt không có diff, không có phát hiện hoặc bị chặn. Cập nhật tiến độ sau từng nhóm.
-- Mỗi finding có ID ổn định, file:dòng/màn/tab, bước tái hiện, kỳ vọng/thực tế, mức tác động, bằng chứng, hướng sửa và kết quả tái kiểm. Tái chạy case cũ liên quan; chưa đọc/chưa mở UI/chưa chạy test ghi Chưa kiểm, không dùng PASS cũ thay bằng chứng hiện tại.
-- Sửa lỗi xác nhận được trong quyền của workflow; review plan chỉ sửa plan khi người dùng yêu cầu sửa. Chạy hồi quy liên quan, kiểm UI thật khi cần và lưu bằng chứng sau sửa. Không tự mở rộng full suite/E2E, ghi production hoặc Git.
-- Lưu báo cáo, thêm link vào bảng lượt audit trong `docs/audit/README.md`, dẫn link khi trả lời; nêu inventory đã kiểm/chưa kiểm, lỗi còn mở và điều kiện cần chuẩn bị. UI/plan không tự đóng dấu các trục khác; chỉ mark-checked đúng file/trục đã kiểm đủ.
+- Đọc rule liên quan và source/caller đủ để kết luận; dùng phân tích tĩnh chỉ đọc nếu hữu ích. Ưu tiên correctness, quyền/owner, đầu vào, dữ liệu bí mật và kiến trúc.
+- Mỗi phát hiện có mức độ, file:dòng, rule/hành vi sai, lập luận từ code và hướng sửa ngắn. Tách nghi vấn chưa xác nhận; gộp lỗi quy ước lặp lại thay vì viết hàng trăm mục giống nhau.
+- Tự sửa lỗi đơn giản đã rõ từ source, cục bộ, ít rủi ro, giữ contract/kiến trúc; ví dụ sai import/tên biến, điều kiện hiển nhiên, comment nhỏ hoặc dùng lại hằng/common sẵn. Ghi rõ Đã sửa trong báo cáo. Lỗi nhạy cảm/phức tạp báo riêng; xem tiêu chí ở quy trình.
+- Sau sửa kiểm tra tối thiểu đúng file; test liên quan chỉ khi cần xác nhận hành vi. Không mặc định dựng DB/server/tài khoản QA, mở browser, tạo hàng loạt test hay lập ma trận CRUD/locale/theme/quyền.
+- Lưu báo cáo ngắn vào `docs/audit/code/git-diff/YYYY-MM-DD-HH-mm-ss.md`, thêm link vào `docs/audit/README.md`. Nêu phạm vi và giới hạn; không tuyên bố đã kiểm runtime.
+- Hoàn tất sau lượt rà, sửa lỗi đơn giản và báo cáo, kể cả còn finding phức tạp chưa sửa. Không tự mở rộng sửa lớn, full suite hay UI audit; chỉ làm khi được giao rõ.
+- Cập nhật skill không phải lệnh chạy review. Không thao tác Git, thêm dependency hoặc ghi production.

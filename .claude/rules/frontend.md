@@ -64,3 +64,5 @@ không chạy toàn bộ suite nếu chưa được yêu cầu. Giao diện: rul
 
 
 - **Ngoại lệ metadata SEO**: Ngoại lệ SEO công khai đã được duyệt: `generateMetadata` được đọc endpoint metadata công khai có cache để tạo title, description, canonical và preview mạng xã hội riêng từng slug. Không gửi cookie/token, không đọc nội dung riêng tư, không gọi endpoint resolve ghi lượt xem; timeout tối đa 5 giây và có metadata dự phòng khi lỗi. Nội dung trang vẫn tải hoàn toàn ở Client qua React Query.
+
+Review code chỉ đối chiếu source với các rule giao diện; tự sửa lỗi code đơn giản, không tự thiết kế lại UI, mở browser hoặc mở rộng test/ma trận. Các yêu cầu kiểm giao diện sau sửa chỉ áp dụng khi có nhiệm vụ sửa/kiểm UI được giao rõ.

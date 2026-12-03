@@ -31,7 +31,10 @@ PROJECT_SKILLS = (
     "tnx-commit-push",
 )
 REFERENCES: dict[str, tuple[str, ...]] = {
-    "tnx-create-plan": ("references/plan-template.md", "references/planning-checklist.md"),
+    "tnx-create-plan": (
+        "references/plan-template.md",
+        "references/planning-checklist.md",
+    ),
     "tnx-start-task": ("references/acceptance-matrix.md",),
     "tnx-fix": ("references/regression-matrix.md",),
     "tnx-test": ("references/test-patterns.md", "references/monkey-testing.md"),
@@ -41,7 +44,10 @@ REFERENCES: dict[str, tuple[str, ...]] = {
 for _review_base in REVIEW_BASES:
     REFERENCES[f"{_review_base}-global"] = ("references/review-workflow.md",)
     REFERENCES[_review_base] = (f"../{_review_base}-global/references/review-workflow.md",)
-REFERENCES["tnx-review-plan"] = ("references/review-workflow.md", "references/review-plan-matrix.md")
+REFERENCES["tnx-review-plan"] = (
+    "references/review-workflow.md",
+    "references/review-plan-matrix.md",
+)
 SPECIALISTS = (
     "ui-ux",
     "web-design-guidelines",
@@ -64,8 +70,8 @@ def check_skill_namespaces() -> list[str]:
         Các thư mục skill nội bộ chưa đặt tiền tố hoặc chưa đăng ký workflow.
     """
     errors: list[str] = []
-    registered = set((*NAMES, *PROJECT_SKILLS))
-    upstream = set((*SPECIALISTS, "graphify"))
+    registered = {*NAMES, *PROJECT_SKILLS}
+    upstream = {*SPECIALISTS, "graphify"}
     for source in sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md")):
         name = source.parent.name
         if name in upstream:
@@ -139,6 +145,11 @@ def check_skill(name: str) -> list[str]:
             errors.append(f"{name}: review-scope không khớp biến thể")
         if not re.search(rf"(?m)^  review-axis: {re.escape(axis)}$", header):
             errors.append(f"{name}: review-axis không khớp registry")
+        completion = "report-and-small-fixes" if axis == "code" else "fix-all-and-recheck"
+        if not re.search(rf"(?m)^  review-completion: {re.escape(completion)}$", header):
+            errors.append(f"{name}: review-completion phải là {completion} theo nhiệm vụ của trục {axis}")
+        if axis == "code" and not re.search(r"(?m)^  review-execution: static-with-small-fixes$", header):
+            errors.append(f"{name}: review code phải khai review-execution: static-with-small-fixes")
     metadata = dict(re.findall(r"(?m)^(name|description):\s*(.+)$", header))
     if metadata.get("name") != name:
         errors.append(f"{name}: trường name không khớp tên thư mục")
@@ -210,7 +221,7 @@ def main() -> int:
             errors.append(f"{name}: thiếu description để chọn theo ngữ nghĩa")
         if content != mirror.read_text(encoding="utf-8").replace("\r\n", "\n"):
             errors.append(f"{name}: bản Claude khác nguồn .agents")
-    # Giữ cổng review shortcode được nối từ skill tới rule nguồn và checklist.
+    # Giữ quy tắc shortcode được nối với lượt rà tĩnh, không ép thành kiểm thử UI.
     shortcode_requirements = {
         "docs/rules/frontend.md": (
             "## Rà soát shortcode và danh mục khi reviewcode",
@@ -220,11 +231,11 @@ def main() -> int:
             "Ngoại lệ đã chốt: `PagePath` và `ClassificationRule`",
         ),
         ".agents/skills/tnx-review-code-global/references/review-workflow.md": (
-            "### 2.1. Cổng bắt buộc",
+            "## 3. Giữ giới hạn công việc",
             "docs/rules/frontend.md",
         ),
         ".agents/skills/tnx-review-code-global/references/review-matrix.md": (
-            "## Shortcode — luôn áp dụng khi reviewcode",
+            "## Shortcode — rà tĩnh theo phạm vi",
         ),
         ".agents/rules/90-done-checklist.md": ("Khi reviewcode:",),
     }

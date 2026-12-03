@@ -7,7 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
-    "check_workflow_skills", Path(__file__).resolve().parents[1] / "check-workflow-skills.py"
+    "check_workflow_skills",
+    Path(__file__).resolve().parents[1] / "check-workflow-skills.py",
 )
 if SPEC is None or SPEC.loader is None:
     raise RuntimeError("Không nạp được module kiểm skill.")
@@ -57,11 +58,15 @@ class TestWorkflowSkills(unittest.TestCase):
         """Đổi thư mục mà sót name hoặc bản Claude đều phải được phát hiện."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for base, name in ((".agents", "commit-push"), (".claude", "tnx-commit-push")):
+            for base, name in (
+                (".agents", "commit-push"),
+                (".claude", "tnx-commit-push"),
+            ):
                 skill = root / base / "skills/tnx-commit-push/SKILL.md"
                 skill.parent.mkdir(parents=True)
                 skill.write_text(
-                    f'---\nname: {name}\ndescription: "Mô tả."\n---\nNội dung.\n', encoding="utf-8"
+                    f'---\nname: {name}\ndescription: "Mô tả."\n---\nNội dung.\n',
+                    encoding="utf-8",
                 )
             with patch.object(MODULE, "ROOT", root):
                 errors = MODULE.check_skill("tnx-commit-push")
@@ -75,10 +80,13 @@ class TestWorkflowSkills(unittest.TestCase):
             for base in (".agents", ".claude"):
                 directory_path = root / base / "skills/tnx-review-ui-global"
                 (directory_path / "references").mkdir(parents=True)
-                (directory_path / "references/review-workflow.md").write_text("Quy trình.", encoding="utf-8")
+                (directory_path / "references/review-workflow.md").write_text(
+                    "Quy trình.", encoding="utf-8"
+                )
                 (directory_path / "SKILL.md").write_text(
                     '---\nname: tnx-review-ui-global\ndescription: "Rà UI."\nmetadata:\n'
-                    "  review-axis: ui\n  review-scope: git-diff\n---\n"
+                    "  review-axis: ui\n  review-scope: git-diff\n"
+                    "  review-completion: fix-all-and-recheck\n---\n"
                     "Đọc references/review-workflow.md.\n",
                     encoding="utf-8",
                 )
@@ -117,10 +125,13 @@ class TestWorkflowSkills(unittest.TestCase):
                         path = root / base / "skills/tnx-review-plan"
                         (path / "references").mkdir(parents=True, exist_ok=True)
                         for resource in ("review-workflow.md", "review-plan-matrix.md"):
-                            (path / "references" / resource).write_text("Case kiểm.", encoding="utf-8")
+                            (path / "references" / resource).write_text(
+                                "Case kiểm.", encoding="utf-8"
+                            )
                         (path / "SKILL.md").write_text(
                             '---\nname: tnx-review-plan\ndescription: "Review plan."\nmetadata:\n'
-                            f"  review-axis: plan\n  review-scope: {scope}\n---\n"
+                            f"  review-axis: plan\n  review-scope: {scope}\n"
+                            "  review-completion: fix-all-and-recheck\n---\n"
                             "references/review-workflow.md references/review-plan-matrix.md\n",
                             encoding="utf-8",
                         )
@@ -131,6 +142,74 @@ class TestWorkflowSkills(unittest.TestCase):
                     else:
                         self.assertEqual(len(errors), 1)
                         self.assertIn("review-scope", errors[0])
+
+    def test_rejects_review_without_axis_contract(self) -> None:
+        """Review code phải rà tĩnh/sửa nhỏ; trục chuyên trách phải sửa hết và tái kiểm."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, (axis, scope) in MODULE.REVIEW_CONTRACTS.items():
+                expected_completion = (
+                    "report-and-small-fixes"
+                    if axis == "code"
+                    else "fix-all-and-recheck"
+                )
+                executions = (
+                    ("", "static-with-small-fixes", "dynamic")
+                    if axis == "code"
+                    else ("",)
+                )
+                cases = (
+                    (completion, execution)
+                    for completion in (
+                        "",
+                        "report-only",
+                        "fix-all-and-recheck",
+                        "report-and-small-fixes",
+                    )
+                    for execution in executions
+                )
+                for completion, execution in cases:
+                    with self.subTest(
+                        name=name, completion=completion, execution=execution
+                    ):
+                        references = MODULE.REFERENCES[name]
+                        for base in (".agents", ".claude"):
+                            path = root / base / "skills" / name
+                            path.mkdir(parents=True, exist_ok=True)
+                            for resource in references:
+                                reference_path = path / resource
+                                reference_path.parent.mkdir(parents=True, exist_ok=True)
+                                reference_path.write_text(
+                                    "Case kiểm.", encoding="utf-8"
+                                )
+                            (path / "SKILL.md").write_text(
+                                f'---\nname: {name}\ndescription: "Review."\nmetadata:\n'
+                                f"  review-axis: {axis}\n  review-scope: {scope}\n"
+                                + (
+                                    f"  review-completion: {completion}\n"
+                                    if completion
+                                    else ""
+                                )
+                                + (
+                                    f"  review-execution: {execution}\n"
+                                    if execution
+                                    else ""
+                                )
+                                + "---\n"
+                                + " ".join(references)
+                                + "\n",
+                                encoding="utf-8",
+                            )
+                        with patch.object(MODULE, "ROOT", root):
+                            errors = MODULE.check_skill(name)
+                        expected_fields = []
+                        if completion != expected_completion:
+                            expected_fields.append("review-completion")
+                        if axis == "code" and execution != "static-with-small-fixes":
+                            expected_fields.append("review-execution")
+                        self.assertEqual(len(errors), len(expected_fields))
+                        for field in expected_fields:
+                            self.assertEqual(sum(field in error for error in errors), 1)
 
 
 if __name__ == "__main__":

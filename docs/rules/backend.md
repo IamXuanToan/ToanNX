@@ -477,10 +477,12 @@ class UserRoleView(CoreApiView):
 - Xoá mặc định là **xoá mềm**: `CoreRepository.delete` / `delete_where`, `CoreCrudService.delete`, action
   `destroy` và `bulk-delete`. Có quyền `<module>.<resource>.delete` riêng. `get_queryset` gốc của repository tự ẩn
   bản đã xoá (lớp con gọi `super().get_queryset()`), nên bản ghi đã xoá biến mất khỏi API, đăng nhập và kiểm quyền.
-- Xoá mềm **giải phóng giá trị unique**: `CoreModel.mark_deleted` thêm hậu tố `_deleted_<timestamp ms>` cho field
+- Xoá mềm **giải phóng giá trị unique**: `CoreModel.mark_deleted` thêm hậu tố `_deleted_<UUID mã hóa URL-safe>` cho field
   text unique (`unique=True` hoặc trong `UniqueConstraint` không điều kiện, kể cả `Lower("slug")`), nên tạo lại cùng
-  email/mã/slug được. Ràng buộc chỉ áp cho bản còn sống thì khai `condition=Q(deleted_at__isnull=True)`.
-- **Field text unique ngắn** (mã ISO 3 ký tự…) không chứa nổi hậu tố `_deleted_<ms>`: `mark_deleted` bỏ qua field đó
+  email/mã/slug được. Hậu tố dài 31 ký tự, riêng từng bản ghi để tránh trùng khi xóa hàng loạt cùng mili giây;
+  không lấy chuỗi `_deleted_` có sẵn trong dữ liệu làm bằng chứng bản ghi đã xóa.
+  Ràng buộc chỉ áp cho bản còn sống thì khai `condition=Q(deleted_at__isnull=True)`.
+- **Field text unique ngắn** (mã ISO 3 ký tự…) không chứa nổi hậu tố: `mark_deleted` bỏ qua field đó
   (giữ nguyên giá trị) nên mã đã xoá không tạo lại được tới khi dọn hẳn. Model mới có field kiểu này thì khai
   `UniqueConstraint(..., condition=Q(deleted_at__isnull=True))` thay cho `unique=True`.
 - Model **không có `deleted_at`** (nhật ký, bảng ghi lịch sử) mà cần API xoá: service ghi đè `delete` gọi

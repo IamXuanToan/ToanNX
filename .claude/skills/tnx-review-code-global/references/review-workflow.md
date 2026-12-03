@@ -1,66 +1,40 @@
-# Quy trình chuyên môn dùng chung
+# Rà tĩnh code theo rule, bug và lỗ hổng
 
-Đọc sau SKILL entrypoint và docs/audit/README.md. Entrypoint chốt global hoặc git-diff; các yêu cầu kiểm toàn diện dưới đây áp dụng trong inventory đó, không cho phép tự đổi phạm vi. Mọi review phải lưu báo cáo docs/audit, không chỉ trả chat.
+Áp dụng cho hai skill code; phạm vi do SKILL.md chốt. Review tự sửa lỗi đơn giản trong phạm vi; lỗi phức tạp báo hướng xử lý, không biến thành chiến dịch sửa/kiểm thử toàn ứng dụng.
 
-# Review code cuối và tự sửa
+## 1. Xác định đầu vào
 
-Quy trình này dùng cho cả entrypoint global và git-diff; lấy phạm vi đúng từ entrypoint, không suy ra lại từ task hoặc tracker.
+- Đọc rule always_on, rule theo đường dẫn và phần docs liên quan. Không nạp toàn bộ tài liệu/skill UI, test, performance hoặc security audit chỉ vì file có giao diện hay xác thực.
+- Git diff: đọc staged/unstaged/untracked và caller cần thiết. Global: lập inventory theo module/layer, quét tĩnh toàn phạm vi rồi đọc sâu luồng rủi ro/kết quả nghi vấn. Dùng graph có sẵn để định vị nếu hữu ích; không dựng lại graph chỉ để review.
+- Báo cáo/tracker cũ là tham khảo. Không chạy lại mọi case cũ hoặc mở vòng audit mới khi chưa có thay đổi liên quan.
 
-Đây là lượt rà cuối **có quyền sửa** trong phạm vi được giao: tìm lỗi bằng chứng rõ, sửa, rồi kiểm lại. Không chỉ đưa danh sách khuyến nghị. `docs/rules/` quyết định chuẩn; phân biệt lỗi đã xác nhận với rủi ro cần đo thêm.
+## 2. Đọc và kết luận
 
-## 1. Chốt phạm vi và đọc ngữ cảnh
+Dùng [bảng câu hỏi tĩnh](review-matrix.md) theo phần liên quan. Kiểm docstring/comment/DRY qua [checklist](documentation-dry-checklist.md). Nguồn đầy đủ là `docs/rules/` và `docs/common-catalog.md`.
 
-Đọc tracker để biết lịch sử; inventory/phạm vi lấy từ entrypoint global hoặc git-diff. Không dùng pending/PASS để thu hẹp hoặc mở rộng phạm vi; chỉ đóng dấu file thực sự đã kiểm đủ trục.
-2. Đọc `AGENTS.md`, `SYSTEM_CONTEXT.md`, `docs/README.md`, `docs/rules/common.md`, `docs/rules/git.md`, `docs/common-catalog.md`, rule `always_on`. Đọc `backend.md`/`frontend.md` và rule `glob` theo file liên quan; full-stack đọc cả hai. Đọc `docs/modules/<module>/README.md`, các `docs/features/` liên quan và `docs/architecture/`/`docs/guides/` khi chức năng đụng nền hoặc dịch vụ ngoài.
-3. Kết hợp danh sách từ tracker với phạm vi người dùng nêu (nếu có) và `git status`/diff (staged, unstaged, untracked) để không sửa tràn sang việc độc lập. Nếu không xác định được ranh giới task, nêu giả định phạm vi trước khi tiếp tục.
-4. Có graph thì `graphify query` để định vị, sau đó **đọc source thật** theo luồng `entrypoint → xử lý → dữ liệu → output`, cùng test và tài liệu. Không kết luận chỉ từ tên file, diff hoặc graph cũ. Đọc [bảng kiểm theo thay đổi](review-matrix.md); áp đúng các mục liên quan.
+Ưu tiên bug làm crash/sai dữ liệu, lỗ hổng quyền/owner/secret/input, contract BE–FE, kiến trúc và quy ước. Với shortcode, đối chiếu source common/caller/API theo `docs/rules/frontend.md`; không kiểm CRUD thật từng caller. Đọc import, nhánh lỗi, xử lý async/transaction/cache và test có sẵn để hiểu ý định.
 
-Trước khi phán đoán, đọc file nguồn hoàn chỉnh ở điểm đổi, caller/callee và base/common bị ảnh hưởng, test hiện có và doc mô tả hành vi. Phân biệt ba loại: vi phạm rule/bug chứng minh được, rủi ro cần thử/đo thêm, và sở thích thiết kế. Chỉ tự sửa vi phạm/bug đã xác nhận; nếu đo/thử xác nhận rủi ro là lỗi, sửa và kiểm lại. Rủi ro chưa xác minh phải được báo đúng mức.
+Chỉ kết luận lỗi khi có lập luận từ code hoặc đầu ra phân tích tĩnh rõ. Finding gồm file:dòng, điều kiện gây lỗi, tác động, rule liên quan và hướng sửa. Không nâng nghi vấn chưa xác minh thành lỗ hổng chắc chắn. Lỗi quy ước lặp lại được gộp theo mẫu kèm vị trí/số lượng từ scan.
 
-## 2. Review có bằng chứng
+## 3. Giữ giới hạn công việc
 
-### Cổng docstring/comment/DRY
+### Lỗi đơn giản được tự sửa
 
-Đọc và thực hiện [checklist tài liệu code và DRY](documentation-dry-checklist.md) trước khi đánh dấu file đã review. Bắt buộc đối chiếu signature với Google-style/JSDoc, cả helper private/named handler, comment cho logic khó và các gốc route/key/config bị lặp. Chạy AST checker đúng phạm vi; lint xanh hoặc có `/**`/triple quote không chứng minh tài liệu đúng. Ghi phát hiện theo symbol/file:dòng và kiểm lại sau sửa.
+Nguyên nhân và bản sửa phải rõ từ source, cục bộ, ít rủi ro, giữ contract API/dữ liệu và kiến trúc. Ví dụ: import hoặc tên biến sai, nhánh điều kiện hiển nhiên, typo/comment không đi vào OpenAPI, dùng lại hằng/common đã có mà không đổi công dụng. Không đánh giá độ đơn giản chỉ bằng số dòng.
 
-### Chế độ review toàn hệ thống (chỉ khi yêu cầu rõ)
+Thay đổi quyền/xác thực, mã hóa, giao dịch tiền, webhook, file riêng tư, schema/migration, contract công khai hoặc nhiều caller có rủi ro không mặc nhiên là lỗi đơn giản. Cần quyết định nghiệp vụ, refactor lan rộng, môi trường QA hay ma trận kiểm thử thì ghi finding/hướng sửa và giữ phạm vi review.
 
-- Các câu “review code toàn hệ thống/toàn repo” mở rộng inventory tới toàn bộ source và caller/contract liên quan, kể cả file đã PASS hoặc ngoài diff. Tracker là sổ kết quả, không được dùng danh sách pending để thu hẹp yêu cầu toàn hệ thống.
-- Lập inventory BE/FE theo module và common, ghi tổng file, phần đã kiểm/chưa kiểm, báo cáo phát hiện và thứ tự xử lý. Có thể dùng `python scripts/check-code-docs.py --all --report docs/audit/<ngày>-code-docs.json` cho phần cấu trúc tài liệu; vẫn phải đọc source và rà các trục của review-matrix.
-- Xử lý từng nhóm/module, ưu tiên ranh giới tin cậy và dữ liệu rồi docstring/comment/DRY, UI/i18n/hiệu năng; lưu tiến độ vào tracker/báo cáo, không đánh PASS cả module khi chỉ kiểm vài mẫu. Phần chưa đọc hoặc chưa kiểm động ghi rõ **Chưa kiểm**.
-- Yêu cầu review toàn bộ source không mặc nhiên cho phép chạy full test suite, đổi contract hay thao tác production/Git. Test từng nhóm vừa sửa, tiếp tục tự sửa vi phạm đã được yêu cầu; chỉ chạy full suite nếu người dùng yêu cầu riêng.
-- Yêu cầu chuẩn bị/cập nhật rule hoặc skill cho review tương lai không phải lệnh bắt đầu review toàn repo ngay lúc đó.
-
-- Kiểm correctness, contract API/OpenAPI, kiến trúc, quyền/owner, ranh giới tin cậy, đầu vào, lỗi và dữ liệu bí mật. Với Django kiểm ORM chỉ trong repository, N+1/query-count, index/cache/chi phí free tier khi đường nóng bị chạm.
-- Với Next/React kiểm dữ liệu Client qua React Query và `signal`, i18n vi/en, `Image`/`Link`, primitive shadcn, Tailwind token, responsive, bàn phím, aria, trạng thái loading/empty/error/forbidden, số request, render/bundle khi có dấu hiệu.
-- Chọn skill chuyên môn theo phần review: `security-best-practices` cho đánh giá bảo mật Python/TS/JS trong phạm vi; `django-perf-review` cho nghi vấn Django; `vercel-react-best-practices` cho React/Next; `web-design-guidelines` cho UI/accessibility; `vitest`/`playwright-best-practices` khi sửa test; `playwright-cli` khi cần xem UI thật. `web-perf` chỉ khi có URL/môi trường để đo. Skill ngoài không ghi đè rule repo.
-- Nạp skill chuyên môn **trước** phần rà tương ứng; mở `SKILL.md` đã cài và đọc tài liệu tham chiếu cần thiết. Nếu skill cần dùng chưa có trong project, cài vào `.agents/skills/` và `.claude/skills/`, kiểm tên/trigger; không thêm dependency ứng dụng chỉ để cài skill. Mỗi lượt review đều rà bảo mật theo rule repo; khi file Python/TS/JS chạm ranh giới tin cậy, nạp `security-best-practices` để review bảo mật chuyên sâu. Đọc `sepay` trước khi rà SePay, webhook thanh toán hoặc hóa đơn.
-- Ghi file:dòng, hành vi sai, cách tái hiện hoặc bằng chứng, tác động. Không gán mức nghiêm trọng từ suy đoán; không gọi một cải thiện là đã đo nếu chỉ đọc code.
+Sau mỗi bản sửa nhỏ, đọc lại và chạy format/lint/phân tích tĩnh đúng file; chỉ chạy test liên quan khi cần xác nhận hành vi và môi trường sẵn có. Không tạo test hàng loạt hoặc dựng QA để đóng một finding. Nếu không thể kiểm chứng gọn và an toàn, báo Chưa sửa/Chưa xác minh thay vì đoán.
 
 
-### 2.1. Cổng bắt buộc: toàn bộ shortcode/danh mục dùng chung
+- Tự sửa lỗi đơn giản theo tiêu chí trên; không tự refactor lớn, đổi contract hoặc sửa test không liên quan. Docstring view/HTTP ảnh hưởng OpenAPI không coi là typo thuần; nếu được giao sửa thì sinh API types theo rule.
+- Không dựng server/DB, tạo tài khoản/dữ liệu QA, mở browser, chụp ảnh, đo hiệu năng hoặc giả lập tấn công. Chỉ làm khi người dùng yêu cầu rõ công việc đó.
+- Không bắt buộc một ma trận runtime cho mỗi file/caller/quyền/locale/theme. Phần chưa kiểm runtime là giới hạn của rà tĩnh, không làm task kéo dài hoặc bị chặn.
+- Không lan sang module độc lập sau khi đã đủ dữ kiện kết luận finding. Một lượt rà có phạm vi xác định; không lặp kiểm–sửa–phát hiện mới vô hạn.
+- Nếu yêu cầu bao gồm sửa lỗi, chỉ sửa các finding trong phạm vi đã giao và chạy kiểm tra tối thiểu liên quan theo rule repo. Không coi quyền sửa là quyền chạy toàn bộ UI/E2E hoặc dựng chiến dịch audit khác.
 
-Shortcode/danh mục: global kiểm toàn bộ kể cả ngoài diff/đã PASS; git-diff kiểm mục bị thay đổi và đủ caller của common/contract ảnh hưởng, không lan sang danh mục độc lập.
+## 4. Báo cáo và điểm dừng
 
-Đi đủ checklist nguồn DB/seed/FK, CRUD inline check/X, quyền, validate đúng field, focus/giữ nháp, request/cache/race, một toast, search select/chip và UI thật. Xem các hàng shortcode trong `references/review-matrix.md`. Lập bảng mỗi nơi: module/màn/field, caller/common/API, test hoặc bước tái hiện, kết quả **Đạt / Đã sửa / Chưa kiểm**. Không đóng dấu PASS chỉ vì static scan hoặc test common xanh; kiểm wiring từng caller, lưu/reload và nhánh lỗi/quyền liên quan. Chỉ chạy test liên quan, không suy ra quyền chạy full suite. Ghi rõ giới hạn trình duyệt/DB nếu chưa kiểm được.
+Lưu báo cáo ngắn tại đường dẫn SKILL.md yêu cầu và dẫn link trong `docs/audit/README.md`. Ghi rõ phạm vi đã quét, nơi đã đọc sâu, finding theo mức độ và giới hạn. Không viết báo cáo kiểm thử dài cho lượt chỉ review code.
 
-## 3. Tự sửa, kiểm lại, bàn giao
-
-### Thứ tự rà và điểm dừng
-
-1. Dựng bản đồ thay đổi: file, mục đích, đường đi thực thi, quyền, contract và test. Ưu tiên lỗi có tác động cao: lộ dữ liệu/permission/secret, sai dữ liệu hoặc contract, crash, rồi UI/accessibility/i18n và hiệu năng. Áp từng hàng trong `references/review-matrix.md` có liên quan; ghi *không áp dụng* trong ghi chú nội bộ thay vì báo thành lỗi.
-2. Với BE, kiểm endpoint và mọi điểm vào có đúng lớp, owner, bulk, OpenAPI, query count/N+1. Với FE, kiểm Client-only React Query + `signal`, route/vi-en, quyền ba tầng, shadcn/ui, Tailwind token, Image/Link/SVG, loading/empty/error/forbidden, keyboard/mobile. Kiểm tài liệu và `.env.example` khi contract đổi. Kiểm cả file đã mở theo rule file đó.
-3. Khi review UI, dùng `web-design-guidelines`; dùng `ui-ux` nếu cần sửa luồng/bố cục; dùng `playwright-cli` để thấy UI thật khi có môi trường. Khi sửa unit/E2E test, dùng `vitest`/`playwright-best-practices`. Khi nghi chậm BE/FE, dùng `django-perf-review`/`vercel-react-best-practices`; chỉ dùng `web-perf` nếu có URL đo. Nêu rõ kết luận tĩnh và kết quả đo thực.
-4. Mỗi phát hiện cần file:dòng, điều kiện tái hiện hoặc lập luận từ source, tác động và hướng sửa. Sửa lỗi xác nhận được, test đúng hành vi bị lỗi, kiểm lại chính phát hiện đó. Lặp đến khi không còn lỗi xác nhận được trong phạm vi; không sửa việc độc lập chỉ để làm đẹp repo. Nếu sửa lan sang contract/migration hoặc khoảng 10 file trở lên, thông báo tác động sớm.
-
-Sửa từng nhóm lỗi xác nhận được trong phạm vi, kể cả test và tài liệu kéo theo. Nếu đổi contract API/migration hoặc lan khoảng 10 file trở lên, báo trước với tác động; tiếp tục phần sửa đã được yêu cầu và có thể hoàn tác. Không thêm dependency, thao tác production hoặc thay đổi không thể đảo ngược nếu chưa được cho phép. Không làm sạch thay đổi người dùng không liên quan.
-
-Sau mỗi nhóm sửa, chạy format/lint/typecheck/test **đúng phần đã sửa** và tái kiểm vấn đề ban đầu. Backend test chỉ trên PostgreSQL local với `--reuse-db`; không chạy full suite chỉ vì đây là review cuối. Đổi OpenAPI thì chạy `pnpm api:types`; UI thì kiểm giao diện thật, responsive, console, Network nếu môi trường cho phép. Dừng khi không còn lỗi xác nhận được trong phạm vi hoặc chỉ còn việc cần thông tin/quyền từ bên ngoài; ghi rõ điều chưa xác minh.
-
-Cuối cùng chạy `.agents/rules/90-done-checklist.md`. Sau khi sửa xong và kiểm tra lại đều đạt, đóng dấu các file vừa rà vào `docs/audit/code-audit-tracker.md` qua `uv run --no-project python scripts/audit_tracker.py mark-checked --axis code --files <files...> --status <PASS|FIXED> --note "<tóm tắt>"` (dùng `FIXED` cho file có tự sửa trong lượt này, `PASS` cho file đạt). Nếu trong lượt review người dùng đặt ra rule hoặc quy chuẩn mới chưa có trong `docs/rules/`, tự động cập nhật đồng bộ ngay vào `docs/rules/`, `.agents/rules/`, `AGENTS.md`, `CLAUDE.md`, `prompt.md` (kèm test quy ước nếu kiểm được) và chạy `python scripts/sync-ai-rules.py` (`--check`) trong cùng lượt. Báo phạm vi đã rà, lỗi đã sửa (file:dòng và bằng chứng) hoặc không có phát hiện, lỗi còn lại và lý do, kiểm tra đã chạy, phần UI/hiệu năng/bảo mật mới kiểm tĩnh, tài liệu/contract đã đồng bộ. Không ghi “đạt” cho phần chưa kiểm. Không tự thao tác Git và không tự gợi ý nội dung commit; chỉ soạn commit demo (khi được yêu cầu soạn commit) hoặc thực hiện commit/push (`tnx-commit-push`) khi người dùng yêu cầu riêng, và tuyệt đối không thêm `Co-Authored-By:` hay nguồn bên ngoài.
-
-Trước khi kiểm shortcut, đối chiếu giới hạn 2–3 trường cơ bản tại `docs/rules/frontend.md`: tài nguyên nhiều cấu hình phải dùng trang riêng, không ẩn bớt trường để ép vào popup. `Platform` trên form Thu nhập chỉ là search select, không có shortcut CRUD.
-
-Ngoại lệ đã chốt trong rule frontend: `PagePath` và `ClassificationRule` theo nền tảng giữ popup form đầy đủ dù quá 2–3 trường, gồm regex tester/quy tắc nháp khi có. Vẫn kiểm đủ common, quyền, CRUD, nháp, focus và UI từng caller; không suy rộng ngoại lệ sang `Platform`.
-
-Khi người dùng yêu cầu đi từng màn hình/tab kiểm UI, dùng workflow riêng [tnx-review-ui](../../tnx-review-ui/SKILL.md): dùng biến thể git-diff để rà diff/caller hoặc biến thể global để rà toàn hệ thống; git-diff sạch thì ghi Không có thay đổi và dừng. Nếu đang thực hiện task này và chỉ cần xác minh UI liên quan, áp checklist màn/tab tại `docs/rules/frontend.md` trong phạm vi task; không tự mở rộng thành audit toàn hệ thống.
+Hoàn tất khi đã thực hiện lượt rà tĩnh trong phạm vi và báo kết quả. Có finding phức tạp chưa sửa vẫn là review hoàn tất sau khi đã xử lý lỗi đơn giản; tách rõ trạng thái review và trạng thái sửa lỗi. Nếu không thấy lỗi, ghi Không phát hiện qua rà tĩnh trong phạm vi đã nêu, không suy ra ứng dụng đã chạy đúng. Tracker chỉ đóng trục code cho source thực sự đã kiểm và ghi phương pháp rà tĩnh; không buộc kiểm động mới được hoàn tất.

@@ -31,3 +31,5 @@ Ghi đúng lệnh, phạm vi, mã thoát/số test và bằng chứng. Phân bi�
 - Finding còn mở, phần chưa kiểm, nguyên nhân và cách chuẩn bị để tiếp tục.
 - Dữ liệu kiểm thử đã dọn hoặc bản ghi còn cần xử lý.
 - Kết luận trong đúng phạm vi, link báo cáo và ghi nhận lượt này vào `docs/audit/README.md`.
+
+Điều kiện hoàn tất: inventory đã kiểm đủ, không còn lỗi xác nhận được chưa sửa và mọi bản sửa tái kiểm đạt. Nếu có chặn thực tế, báo cáo này chỉ là tiến độ CHƯA HOÀN TẤT; ghi bằng chứng chặn, phần độc lập đã xử lý và điều kiện cần gỡ, không chấp nhận lỗi còn lại làm bàn giao cuối.

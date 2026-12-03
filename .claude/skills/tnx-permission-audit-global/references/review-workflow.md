@@ -1,5 +1,7 @@
 # Quy trình chuyên môn dùng chung
 
+Áp dụng **Điều kiện hoàn tất bắt buộc** trong SKILL.md: sửa hết lỗi đã xác nhận, tái kiểm và đi đủ inventory trước khi kết thúc; báo cáo tiến độ không thay cho hoàn tất.
+
 Đọc sau SKILL entrypoint và docs/audit/README.md. Entrypoint chốt global hoặc git-diff; các yêu cầu kiểm toàn diện dưới đây áp dụng trong inventory đó, không cho phép tự đổi phạm vi. Mọi review phải lưu báo cáo docs/audit, không chỉ trả chat.
 
 # Kiểm toán và lập ma trận phân quyền BE ↔ FE

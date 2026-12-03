@@ -24,6 +24,7 @@ Chi tiết: `docs/rules/backend.md`, `docs/architecture/`, `docs/common-catalog.
 - Input qua `@validate_request` + `serializers/validates/`; output qua `serializers/responses/`; envelope cố định
   `{success, data, meta}` và mã lỗi ổn định (`ErrorCode` + `constants/<m>_error_code.py`).
 - Xóa mềm mặc định; xóa cứng chỉ qua `hard_delete`/`hard_delete_where` kèm lý do.
+- **Giải phóng unique khi xóa mềm**: `CoreModel.mark_deleted` dùng hậu tố `_deleted_` kèm UUID mã hóa URL-safe (31 ký tự), tránh xung đột khi xóa mã dài cùng mili giây; chuỗi `_deleted_` trong dữ liệu nhập không chứng minh bản ghi đã xóa. Field quá ngắn dùng unique có điều kiện theo `docs/rules/backend.md`.
 
 ## Tổ chức file
 

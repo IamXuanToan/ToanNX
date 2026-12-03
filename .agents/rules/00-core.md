@@ -40,6 +40,7 @@ Rule AI là bản tóm tắt để làm đúng ngay từ đầu. Chi tiết và 
   trong cùng lần làm việc.
 - **Mở file nào thì kiểm rule file đó và sửa luôn**; sửa kéo theo đổi contract API/migration hoặc lan ≥ 10 file thì
   báo trước.
+  Trong review code: tự sửa lỗi đơn giản, cục bộ và ít rủi ro; lỗi phức tạp ghi finding/hướng sửa, không sửa lan.
 - Báo rõ phần **chưa kiểm được trên giao diện thật**; không tuyên bố xong khi chưa chạy kiểm tra.
 
 - Lịch âm/dương Việt Nam UTC+7 dùng `lunar-vn` qua `LunarCalendarService`, chạy nội bộ; không tự tính thiên văn/gọi API lịch ngoài. Lặp tính cả tháng thường/nhuận cùng số; ngày 30 mặc định nhắc cuối tháng nếu chỉ có 29 ngày, giữ ngày gốc. Phạm vi nhập khớp thư viện.

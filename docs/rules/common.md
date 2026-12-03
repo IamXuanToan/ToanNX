@@ -1,5 +1,7 @@
 # Rule chung (backend + frontend)
 
+**Review code là rà tĩnh và sửa lỗi đơn giản**: `tnx-review-code` và `tnx-review-code-global` đối chiếu rule, tìm bug/lỗ hổng và tự sửa lỗi đơn giản đã rõ từ source: bản sửa cục bộ, ít rủi ro, giữ contract và kiến trúc. Lỗi phức tạp, liên quan quyết định nghiệp vụ, quyền/bảo mật nhạy cảm, migration hoặc phải kiểm chứng rộng thì báo finding/hướng sửa, không tự mở rộng xử lý. Sau sửa chạy kiểm tra tối thiểu đúng phần thay đổi; không mặc định dựng DB/server/tài khoản QA, tạo test hàng loạt, mở browser hay kiểm ma trận UI/quyền/locale/theme. Global quét inventory rồi đọc sâu phần rủi ro; phân biệt đã quét và đã đọc. Hoàn tất sau lượt rà, sửa lỗi đơn giản và báo lỗi phức tạp còn lại; không lặp kiểm–sửa vô hạn. Công việc sửa lớn hoặc kiểm thử chuyên sâu chỉ thực hiện khi được giao rõ.
+
 Áp dụng cho mọi người và AI agent. Rule riêng: [backend.md](backend.md), [frontend.md](frontend.md).
 
 ## 1. Thứ tự ưu tiên
@@ -11,6 +13,7 @@ Correctness > Security > Maintainability > Performance > Developer Experience > 
 - Làm đúng phạm vi được yêu cầu; không thêm tính năng, module giả hay API trả dữ liệu mock.
 - **Mở file nào thì kiểm rule file đó**: vi phạm trong file đang mở (đọc hay sửa) thì sửa luôn, coi là trong phạm
   vi, và ghi vào báo cáo. Sửa kéo theo đổi contract API/migration hoặc lan khoảng 10 file trở lên thì báo trước.
+  Trong review code: tự sửa lỗi đơn giản, cục bộ và ít rủi ro; lỗi phức tạp ghi finding/hướng sửa, không sửa lan.
 - Không over-engineering: không tạo abstraction/thư mục chỉ để đủ tên; không để thư mục rỗng.
 - **Agent trả lời người dùng bằng tiếng Việt có dấu** (cập nhật giữa chừng, câu hỏi, báo cáo cuối), kể cả khi
   skill/tài liệu tham khảo viết tiếng Anh. Tên file, mã, lệnh giữ nguyên.
@@ -144,7 +147,7 @@ Correctness > Security > Maintainability > Performance > Developer Experience > 
   bổ sung test quy ước (`test_module_conventions.py` / `code-conventions.test.ts`…) nếu kiểm tự động được. Không chờ
   người dùng nhắc riêng việc cập nhật tài liệu rule.
 - **Skill quy trình và hỗ trợ của project**: `tnx-start-task` cho việc mới, `tnx-fix` cho lỗi đã có, `tnx-review-code` cho lượt
-  rà cuối có tự sửa lỗi xác nhận được; cùng các skill hỗ trợ chuyên biệt `tnx-create-plan`, `tnx-review-plan`, `tnx-test`,
+  rà tĩnh, tự sửa lỗi đơn giản và báo bug/lỗ hổng/vi phạm phức tạp; cùng các skill hỗ trợ chuyên biệt `tnx-create-plan`, `tnx-review-plan`, `tnx-test`,
   `tnx-review-ui` (kiểm từng màn/tab thực tế), `tnx-refactor`, `tnx-review-security`, `tnx-i18n-audit`, `tnx-permission-audit`, `tnx-db-migration`,
   `tnx-commit-push` (kiểm tra/bảo đảm CI pass rồi commit và push). Chọn bằng ngữ nghĩa câu chat theo `.agents/rules/01-workflow.md`; `tnx-review-code` không tự chạy sau
   mọi lần sửa. Các skill phải đọc source thực, mục lục `docs/`, rule và tài liệu liên quan trước khi sửa; kiểm đúng
@@ -167,9 +170,10 @@ Correctness > Security > Maintainability > Performance > Developer Experience > 
   - cập nhật sổ theo dõi rà soát (`docs/audit/code-audit-tracker.md`): mọi lượt thêm/sửa file qua các skill
     triển khai (`tnx-start-task`, `tnx-fix`, `tnx-refactor`, `tnx-test`, `tnx-db-migration`, `tnx-create-plan`, `tnx-review-plan`) ghi nhận
     ngày thay đổi qua `uv run --no-project python scripts/audit_tracker.py mark-changed --files <...>`; các lượt
-    `tnx-review-code`, `tnx-review-security`, `tnx-i18n-audit`, `tnx-permission-audit` gọi `list-pending --axis <trục>` để mặc định
+    `tnx-review-security`, `tnx-i18n-audit`, `tnx-permission-audit` gọi `list-pending --axis <trục>` để mặc định
     chỉ rà các file vừa đổi / `NEEDS_CHECK` (cùng caller/contract liên quan) và đóng dấu `mark-checked` sau khi đạt
-    (chỉ rà toàn bộ repo khi người dùng yêu cầu).
+    (chỉ rà toàn bộ repo khi người dùng yêu cầu). Hai skill code lấy phạm vi Git diff/global theo tên;
+    tracker chỉ là lịch sử, đóng dấu source đã rà tĩnh không yêu cầu phải chạy test/UI.
   Tài liệu lệch với code coi như việc chưa xong.
 
 - **Kiểm kê API ngoài**: thêm/đổi/xóa điểm gọi dịch vụ ngoài (kể cả SDK, ảnh remote, script/iframe) phải cập nhật [external-api-inventory.md](../architecture/external-api-inventory.md) cùng lần; ghi đích, điều kiện bật, dữ liệu gửi, timeout/fallback và source, không ghi bí mật. Phân biệt API nội bộ với API ngoài và dịch vụ Redis/DB/SMTP.
@@ -322,6 +326,10 @@ Chi tiết luồng: [docs/features/attachment-visibility.md](../features/attachm
 
 ## Chuẩn phạm vi review và kho audit
 
+Artifact `.json`, `.txt`, `.log` và `.csv` trong `docs/audit/` (kể cả thư mục con) chỉ lưu local và được bỏ qua qua `.gitignore`; báo cáo Markdown vẫn được theo dõi. File artifact đã tracked cần bỏ theo dõi đúng đường dẫn và giữ bản local, không xóa dữ liệu audit chỉ để giảm số file đẩy lên.
+
 Review code/UI/security/i18n/permission dùng tên gốc `tnx-*` để kiểm Git diff và hậu tố `-global` để kiểm toàn hệ thống. Không có hậu tố `-git-diff`. Review plan chỉ có `tnx-review-plan`: kiểm đủ case của plan được giao, không phân loại Git/global và không tự mở rộng sang mọi plan. Git diff sạch ở review mặc định phải lưu Không có thay đổi và dừng; không tự chuyển global. Phạm vi người dùng chỉ định được ưu tiên.
 
 Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` (plan dùng `docs/audit/plan/`, không chia mode) theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.
+
+- **Review chuyên trách tự sửa theo skill**: UI/security/i18n/permission và review plan giữ hợp đồng sửa/tái kiểm riêng. Hai skill review code là ngoại lệ: mặc định rà tĩnh, tự sửa lỗi đơn giản và báo lỗi phức tạp; không tự mở rộng kiểm thử.
