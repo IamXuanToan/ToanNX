@@ -11,7 +11,7 @@ from app.system.models.auth_session_status import AuthSessionStatus
 
 
 class AdminAuthSessionFilter(django_filters.FilterSet):
-    """`?user=<uuid>,<uuid>&status=ACTIVE,EXPIRED`."""
+    """Bộ lọc phiên đăng nhập theo người dùng và trạng thái hiệu lực."""
 
     user = CoreUUIDInFilter(field_name="user_id", help_text="UUID người dùng, nhiều giá trị.")
     status = CoreChoiceInFilter(
@@ -48,5 +48,7 @@ class AdminAuthSessionFilter(django_filters.FilterSet):
         return queryset.filter(combined) if matched else queryset.none()
 
     class Meta:
+        """Khai báo model AuthSession và các trường được phép lọc."""
+
         model = AuthSession
         fields = ("user", "status")

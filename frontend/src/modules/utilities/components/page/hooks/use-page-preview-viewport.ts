@@ -1,6 +1,8 @@
 "use client";
 
-/** @file Đồng bộ nháp với iframe và tính thu phóng mà không thay viewport logic của thiết bị. */
+/**
+ * @file Đồng bộ nháp với iframe và tính thu phóng mà không thay viewport logic của thiết bị.
+ */
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
@@ -32,6 +34,11 @@ interface PagePreviewViewportOptions {
  * Giữ nguyên viewport logic của iframe và thu phóng phần hiển thị theo diện tích khung.
  *
  * @param options - Nháp, thiết bị, bộ lọc và callback đồng bộ giữa hai khung xem trước.
+ * @param options.page - Nháp hiện tại, chỉ truyền qua cửa sổ cùng origin, không ghi API.
+ * @param options.device - Thiết bị quyết định kích thước viewport logic trước khi thu phóng.
+ * @param options.search - Query bộ lọc của xem trước, không phải query của form biên tập.
+ * @param options.onSearchChange - Nhận query mới để đồng bộ hai khung mà không tải lại iframe.
+ * @param options.onRequestClose - Đóng cửa sổ phóng to khi iframe chuyển tiếp Escape chưa được xử lý.
  * @returns Ref khung/iframe; kích thước logic, tỷ lệ scale (0 khi chưa đo được), URL nội bộ;
  * trạng thái ready/failed và retry/loadKey để tải lại document mà vẫn giữ nháp.
  */

@@ -3,7 +3,12 @@ import { useState } from "react";
 import { useSettings } from "../../../hooks/use-settings";
 import { useUpdateSetting } from "../../../hooks/use-update-setting";
 
-/** State bật/tắt đăng nhập mạng xã hội, chỉ mutation chung phát thông báo. */
+/**
+ * State bật/tắt đăng nhập mạng xã hội, chỉ mutation chung phát thông báo.
+ *
+ * @returns Trạng thái và các thao tác cấu hình hệ thống, gồm `isPending`, `toggling`, `handleToggle`,
+ * `isGoogleChecked`, `isGithubChecked`.
+ */
 export function useSettingSocialAuthCard() {
   const { data: settingsData, isPending } = useSettings({ category: "auth", page_size: 20 });
 
@@ -15,6 +20,12 @@ export function useSettingSocialAuthCard() {
 
   const [toggling, setToggling] = useState<string | null>(null);
 
+  /**
+   * Đảo trạng thái lựa chọn hiện tại và cập nhật dữ liệu liên quan.
+   *
+   * @param settingKey - Khóa cấu hình cần cập nhật.
+   * @param checked - Trạng thái chọn hoặc bật mới của control.
+   */
   const handleToggle = async (
     settingKey: "auth_google_enabled" | "auth_github_enabled",
     checked: boolean,

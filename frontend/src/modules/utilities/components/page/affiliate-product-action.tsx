@@ -17,7 +17,11 @@ import { ArrowUpRight } from "lucide-react";
 
 /**
  * Nút theo màu sàn, không lặp logo; nhãn mặc định thống nhất với gợi ý trong form.
+ *
  * @param props - Sản phẩm, cấu hình nơi bán và className tùy chọn của nút mở liên kết.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Nút liên kết an toàn; nút bị khóa khi URL không hợp lệ.
  */
 export function AffiliateProductAction({

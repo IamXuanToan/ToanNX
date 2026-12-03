@@ -24,7 +24,11 @@ class PlatformTaxRateResolveView(CoreApiView):
     """Null khi nền tảng chưa có mốc cho ngày đó."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.platform_service = PlatformService()
         self.platform_tax_rate_service = PlatformTaxRateService()
@@ -33,7 +37,16 @@ class PlatformTaxRateResolveView(CoreApiView):
     @require_permission(PlatformPermission.READ)
     @validate_request(PlatformTaxRateResolveValidateSerializer)
     def get(self, request: Request, pk: Any, validated_data: dict[str, Any]) -> CoreResponse:
-        """Mốc áp dụng."""
+        """Mốc áp dụng.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            pk: Khóa chính bản ghi cần xử lý.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PlatformTaxRateResponseSerializer.
+        """
         platform = self.platform_service.get_by_id_for(self.get_actor(request), pk)
         entry = self.platform_tax_rate_service.resolve(platform.pk, validated_data["date"])
         return CoreResponse(PlatformTaxRateResponseSerializer(entry).data if entry else None)

@@ -11,7 +11,11 @@ import { InvoiceCreateButton } from "../../components/invoice/invoice-create-but
 import { InvoiceTable } from "../../components/invoice/invoice-table";
 import { INVOICE_PERMISSIONS } from "../../permissions/invoice-permission";
 
-/** Trang danh sách (finance.invoices). */
+/**
+ * Trang danh sách (finance.invoices).
+ *
+ * @returns Cây React hiển thị chứng từ theo dữ liệu và trạng thái hiện tại.
+ */
 export function InvoiceListView() {
   const t = useTranslations("finance.invoices");
   const canRead = usePermission(INVOICE_PERMISSIONS.read);

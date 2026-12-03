@@ -29,13 +29,28 @@ class AssistantToolSpecBuilder:
     """Sinh `AssistantToolSpec` (có cache theo process) và mô tả field cho schema từ chính model."""
 
     def spec_for(self, tool: str) -> AssistantToolSpec | None:
-        """Spec của tool tạo mới có khai `ASSISTANT_ASK_FIELDS`; `None` nếu tool chạy thẳng."""
+        """Spec của tool tạo mới có khai `ASSISTANT_ASK_FIELDS`; `None` nếu tool chạy thẳng.
+
+        Args:
+            tool: Tên công cụ Trợ lý AI cần dựng spec hoặc thực thi.
+
+        Returns:
+            Bản ghi AssistantToolSpec phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         if tool not in _SPEC_CACHE:
             _SPEC_CACHE[tool] = self._build(tool)
         return _SPEC_CACHE[tool]
 
     def model_field(self, tool: str, name: str) -> models.Field[Any, Any] | None:
-        """Field model ứng với tham số `name` của tool (nếu có)."""
+        """Field model ứng với tham số `name` của tool (nếu có).
+
+        Args:
+            tool: Tên công cụ Trợ lý AI cần dựng spec hoặc thực thi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+
+        Returns:
+            Bản ghi models.Field[Any, Any] phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         model = ASSISTANT_TOOL_MODELS.get(tool)
         if model is None:
             return None
@@ -46,7 +61,16 @@ class AssistantToolSpecBuilder:
         return field if isinstance(field, models.Field) else None
 
     def describe_args(self, tool: str, args: dict[str, Any]) -> list[dict[str, str]]:
-        """Danh sách `{label, value}` tham số đã có (nhãn = `verbose_name`), bỏ ô bí mật và giá trị rỗng."""
+        """Danh sách `{label, value}` tham số đã có (nhãn = `verbose_name`), bỏ ô bí mật và giá trị rỗng.
+
+        Args:
+            tool: Tên công cụ Trợ lý AI cần dựng spec hoặc thực thi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Các cặp label/value của tham số không rỗng có field model, dịch enum và lựa chọn slot; loại
+                trường bí mật.
+        """
         spec = self.spec_for(tool)
         secret_names = {slot.name for slot in spec.ask_slots if slot.secret} if spec else set()
         rows: list[dict[str, str]] = []
@@ -67,7 +91,15 @@ class AssistantToolSpecBuilder:
         return rows
 
     def enrich_schemas(self, schemas: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """Bổ sung mô tả/enum/maxLength từ model cho tham số còn thiếu và ghi chú các ô hệ thống sẽ tự hỏi."""
+        """Bổ sung mô tả/enum/maxLength từ model cho tham số còn thiếu và ghi chú các ô hệ thống sẽ tự hỏi.
+
+        Args:
+            schemas: Danh sách schema công cụ có thể gửi cho mô hình AI.
+
+        Returns:
+            Chính danh sách schemas sau khi bổ sung tại chỗ mô tả, enum, giới hạn field model và yêu cầu hỏi
+                tùy chọn còn thiếu.
+        """
         for schema in schemas:
             function = schema.get("function") or {}
             tool = str(function.get("name") or "")
@@ -106,13 +138,29 @@ class AssistantToolSpecBuilder:
         return schemas
 
     def normalize(self, text: str) -> str:
-        """Chữ thường không dấu, gộp khoảng trắng (dùng chung cho nhận diện gợi ý)."""
+        """Chữ thường không dấu, gộp khoảng trắng (dùng chung cho nhận diện gợi ý).
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Văn bản không dấu, chữ thường và khoảng trắng đã gộp để so khớp ý định hoặc lựa chọn.
+        """
         lowered = to_ascii(text or "").lower()
         cleaned = "".join(char if char.isalnum() else " " for char in lowered)
         return " ".join(cleaned.split())
 
     # ------------------------------------------------------------------ Nội bộ
     def _build(self, tool: str) -> AssistantToolSpec | None:
+        """Dựng spec hỏi đáp từ khai báo trường và metadata model của công cụ.
+
+        Args:
+            tool: Tên công cụ Trợ lý AI cần dựng spec hoặc thực thi.
+
+        Returns:
+            AssistantToolSpec dựng từ metadata công cụ; None khi công cụ không có model hoặc khai báo trường
+            hỏi.
+        """
         declarations = ASSISTANT_ASK_FIELDS.get(tool)
         model = ASSISTANT_TOOL_MODELS.get(tool)
         if not declarations or model is None:
@@ -123,6 +171,15 @@ class AssistantToolSpecBuilder:
         return AssistantToolSpec(tool=tool, title=str(model._meta.verbose_name), ask_slots=tuple(slots))
 
     def _slots_for(self, tool: str, decl: AssistantAskField) -> list[AssistantAskSlot]:
+        """Dựng các trường hỏi đáp tương ứng với một khai báo model.
+
+        Args:
+            tool: Tên công cụ Trợ lý AI cần dựng spec hoặc thực thi.
+            decl: Khai báo trường trong metadata công cụ cần chuyển thành câu hỏi.
+
+        Returns:
+            Các AssistantAskSlot của trường model, gồm lựa chọn chế độ bí mật khi khai báo yêu cầu.
+        """
         field = self.model_field(tool, decl.name)
         if decl.secret_toggle is not None:
             mode_name = f"{decl.name}{SECRET_MODE_SUFFIX}"
@@ -185,6 +242,16 @@ class AssistantToolSpecBuilder:
         ]
 
     def _option(self, label: str, value: Any, extra: tuple[str, ...]) -> AssistantSlotOption:
+        """Dựng lựa chọn trả lời nhanh kèm các biến thể văn bản dùng để so khớp.
+
+        Args:
+            label: Nhãn hiển thị của trường hoặc lựa chọn.
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+            extra: Các nhãn hoặc dữ liệu bổ sung cho lựa chọn.
+
+        Returns:
+            AssistantSlotOption gồm giá trị, nhãn và các biến thể từ khóa để khớp câu trả lời.
+        """
         hints = {self.normalize(label), *(self.normalize(item) for item in extra)}
         if isinstance(value, str) and value:
             hints.add(self.normalize(value))
@@ -193,6 +260,15 @@ class AssistantToolSpecBuilder:
         )
 
     def _preset_label(self, decl: AssistantAskField, preset: Any) -> str:
+        """Chọn nhãn gợi ý từ cấu hình hoặc giá trị trường.
+
+        Args:
+            decl: Khai báo trường trong metadata công cụ cần chuyển thành câu hỏi.
+            preset: Giá trị gợi ý dùng để dựng nhãn hoặc lựa chọn nhanh.
+
+        Returns:
+            Nhãn gợi ý theo cấu hình riêng, dự phòng từ giá trị preset.
+        """
         if preset in decl.preset_labels:
             return decl.preset_labels[preset]
         if isinstance(preset, str):
@@ -205,15 +281,38 @@ class AssistantToolSpecBuilder:
         return decl.preset_label.format(n=number) if decl.preset_label else number
 
     def _question(self, field: models.Field[Any, Any]) -> str:
-        """Câu hỏi gọn từ `verbose_name`, bỏ chú thích trong ngoặc ("Nhắc trước (phút)" → "Nhắc trước?")."""
+        """Câu hỏi gọn từ `verbose_name`, bỏ chú thích trong ngoặc ("Nhắc trước (phút)" → "Nhắc trước?").
+
+        Args:
+            field: Tên trường hoặc metadata trường dùng để kiểm tra dữ liệu.
+
+        Returns:
+            Câu hỏi từ tên hiển thị trường model, bỏ chú thích trong ngoặc.
+        """
         title = re.sub(r"\s*\([^)]*\)", "", str(field.verbose_name)).strip()
         return f"{title[:1].upper()}{title[1:]}?"
 
     def _field_text(self, field: models.Field[Any, Any]) -> str:
+        """Ghép tên hiển thị và help_text của trường model thành mô tả.
+
+        Args:
+            field: Tên trường hoặc metadata trường dùng để kiểm tra dữ liệu.
+
+        Returns:
+            Tên hiển thị trường, kèm help_text khi trường có mô tả bổ sung.
+        """
         help_text = str(field.help_text or "").strip()
         return f"{field.verbose_name}" + (f": {help_text}" if help_text else "")
 
     def _bounds(self, field: models.Field[Any, Any] | None) -> tuple[int | None, int | None]:
+        """Phân giải giới hạn số từ loại trường và các validator của model.
+
+        Args:
+            field: Tên trường hoặc metadata trường dùng để kiểm tra dữ liệu.
+
+        Returns:
+            Cặp (giá trị nhỏ nhất, giá trị lớn nhất), dùng None cho cận không được model ràng buộc.
+        """
         if field is None:
             return None, None
         positive = (

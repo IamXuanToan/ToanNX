@@ -36,6 +36,15 @@ export function useTiptapImageNode(props: NodeViewProps) {
     lastPercent: number;
   } | null>(null);
 
+  /**
+   * Chuyển khoảng kéo ảnh thành tỷ lệ chiều rộng trong vùng chứa.
+   *
+   * @param edge - Cạnh ảnh hoặc khung đang được kéo.
+   * @param dx - Khoảng thay đổi tọa độ ngang của con trỏ.
+   * @param startWidth - Chiều rộng trước khi bắt đầu kéo.
+   * @param containerWidth - Chiều rộng vùng chứa dùng để tính tỷ lệ.
+   * @returns Tỷ lệ phần trăm chiều rộng mới sau khi kẹp theo giới hạn ảnh trong vùng chứa.
+   */
   const computePercentFromDrag = (
     edge: "left" | "right",
     dx: number,
@@ -51,6 +60,12 @@ export function useTiptapImageNode(props: NodeViewProps) {
     return Math.max(15, Math.min(100, Math.round((nextPx / containerWidth) * 100)));
   };
 
+  /**
+   * Xử lý sự kiện `resize-start` trong thao tác tương tác của `tiptap-image-node`.
+   *
+   * @param edge - Cạnh ảnh hoặc khung đang được kéo.
+   * @returns Cây React hiển thị `tiptap-image-node` theo dữ liệu và trạng thái hiện tại.
+   */
   const handleResizeStart =
     (edge: "left" | "right") => (event: ReactPointerEvent<HTMLButtonElement>) => {
       if (!editor.isEditable) return;
@@ -80,6 +95,11 @@ export function useTiptapImageNode(props: NodeViewProps) {
       event.currentTarget.setPointerCapture(event.pointerId);
     };
 
+  /**
+   * Xử lý sự kiện `resize-move` trong thao tác tương tác của `tiptap-image-node`.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const handleResizeMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = dragData.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
@@ -93,6 +113,11 @@ export function useTiptapImageNode(props: NodeViewProps) {
     setDraftPercent(pct);
   };
 
+  /**
+   * Xử lý sự kiện `resize-end` trong thao tác tương tác của `tiptap-image-node`.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const handleResizeEnd = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = dragData.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
@@ -109,6 +134,11 @@ export function useTiptapImageNode(props: NodeViewProps) {
     });
   };
 
+  /**
+   * Áp dụng căn lề mới cho node ảnh trong editor.
+   *
+   * @param nextAlign - Giá trị căn lề mới cần áp dụng cho editor.
+   */
   const handleSetAlign = (nextAlign: TiptapImageAlign) => {
     if (!editor.isEditable) return;
     if (nextAlign === "full") {
@@ -122,6 +152,11 @@ export function useTiptapImageNode(props: NodeViewProps) {
     });
   };
 
+  /**
+   * Áp dụng tỷ lệ chiều rộng gợi ý cho ảnh đang chọn.
+   *
+   * @param preset - Bộ giá trị gợi ý người dùng chọn để áp dụng.
+   */
   const handleSetWidthPreset = (preset: string) => {
     if (!editor.isEditable) return;
     updateAttributes({
@@ -130,6 +165,9 @@ export function useTiptapImageNode(props: NodeViewProps) {
     });
   };
 
+  /**
+   * Lưu chú thích alt của ảnh đang chỉnh sửa.
+   */
   const handleSaveAlt = () => {
     updateAttributes({ alt: altDraft.trim() || null });
     setAltOpen(false);
@@ -146,8 +184,16 @@ export function useTiptapImageNode(props: NodeViewProps) {
     selected,
     editable: editor.isEditable,
     imgFailed,
+    /**
+     * Đánh dấu ảnh tải lỗi để chuyển sang trạng thái hiển thị dự phòng.
+     */
     markFailed: () => setFailedForSrc(src),
     altOpen,
+    /**
+     * Đồng bộ trạng thái mở hộp nhập chú thích ảnh.
+     *
+     * @param open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+     */
     setAltOpen: (open: boolean) => {
       if (open) setAltDraft(alt);
       setAltOpen(open);

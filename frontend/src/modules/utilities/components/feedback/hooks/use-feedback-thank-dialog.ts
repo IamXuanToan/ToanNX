@@ -25,6 +25,9 @@ const EMPTY_DOC: TiptapDocument = {
  * - Cho phép người dùng chỉnh sửa trực tiếp tiêu đề và nội dung bằng `TiptapEditor` trước khi gửi.
  *
  * @param options - Bản ghi góp ý, trạng thái mở dialog và callback đóng/thành công.
+ * @param options.feedback - Dữ liệu góp ý được cung cấp cho phần hiển thị.
+ * @param options.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param options.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
  * @returns Danh sách mẫu, nội dung Tiptap, tiêu đề và handler gửi email cảm ơn.
  */
 export function useFeedbackThankDialog({
@@ -66,6 +69,11 @@ export function useFeedbackThankDialog({
     );
   }, [locale, templateId, templates]);
 
+  /**
+   * Tải bản xem trước mẫu nội dung với dữ liệu thử hiện tại.
+   *
+   * @param tplId - Khóa chính `tplId` dùng để định vị bản ghi liên quan.
+   */
   const loadTemplatePreview = async (tplId: string) => {
     if (!feedback) return;
     setIsLoadingPreview(true);
@@ -103,6 +111,11 @@ export function useFeedbackThankDialog({
     void loadTemplatePreview(targetTemplate.id);
   }
 
+  /**
+   * Áp dụng mẫu mới và cập nhật các trường nội dung liên quan.
+   *
+   * @param nextId - Khóa chính mới được chọn.
+   */
   const handleTemplateChange = (nextId: string) => {
     setTemplateId(nextId);
     const target =
@@ -117,6 +130,9 @@ export function useFeedbackThankDialog({
     }
   };
 
+  /**
+   * Gửi nội dung đã chuẩn bị và cập nhật trạng thái chờ/kết quả.
+   */
   const send = async () => {
     if (!feedback) return;
     let htmlBody = "";

@@ -15,6 +15,14 @@ URL = "/api/v1/workspace/reminder-topics"
 
 @pytest.mark.parametrize("system", [False, True])
 def test_update_shared_topic_permissions(user: Any, login: Any, client: Any, system: bool) -> None:
+    """Có UPDATE được sửa cả mẫu seed và mục người khác tạo, vẫn kiểm tên rỗng.
+
+    Args:
+        user: Caller được cấp quyền UPDATE, không phải nguồn tạo của chủ đề.
+        login: Helper cấp client đã xác thực.
+        client: Client ẩn danh để kiểm 401.
+        system: Kiểm mẫu seed khi true, mục người khác tạo khi false.
+    """
     topic = ReminderTopic.objects.create(
         owner=None if system else UserFactory(), name="Chủ đề cũ", is_system=system
     )

@@ -8,6 +8,8 @@ import { cn } from "cn";
  * Khung chứa ảnh đại diện cạnh mỗi tin nhắn trong `Message`.
  *
  * @param props - Nội dung avatar (icon, `<Avatar />`, hoặc `<UserAvatar />`) và class bổ sung.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Vỏ bọc avatar kích thước đồng nhất.
  */
 export function MessageAvatar({

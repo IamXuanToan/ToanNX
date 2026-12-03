@@ -22,7 +22,15 @@ class SubscriptionProviderService(CoreCrudService[SubscriptionProvider, Subscrip
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> SubscriptionProvider:
-        """Kiểm URL HTTP/HTTPS trước khi lưu."""
+        """Kiểm URL HTTP/HTTPS trước khi lưu.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi SubscriptionProvider sau khi thao tác được lưu thành công.
+        """
         payload = dict(data)
         payload.pop("owner_id", None)
         payload["owner"] = actor
@@ -32,7 +40,16 @@ class SubscriptionProviderService(CoreCrudService[SubscriptionProvider, Subscrip
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> SubscriptionProvider:
-        """Đổi URL mặc định không sửa ngầm dịch vụ đã tồn tại."""
+        """Đổi URL mặc định không sửa ngầm dịch vụ đã tồn tại.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi SubscriptionProvider sau khi thao tác được lưu thành công.
+        """
         payload = dict(data)
         if payload.get("default_manage_url"):
             payload["default_manage_url"] = validate_public_url(payload["default_manage_url"])
@@ -40,7 +57,15 @@ class SubscriptionProviderService(CoreCrudService[SubscriptionProvider, Subscrip
 
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
-        """Giữ nhà cung cấp còn dịch vụ tham chiếu."""
+        """Giữ nhà cung cấp còn dịch vụ tham chiếu.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+
+        Raises:
+            ConflictError: Nhà cung cấp đang được sử dụng. Hãy thay thế hoặc tắt sử dụng.
+        """
         current = self.get_for_write(actor, pk)
         count = self.repository.reference_count(current.pk)
         if count:

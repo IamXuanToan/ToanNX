@@ -9,6 +9,7 @@ import { ForgotPasswordForm } from "../../components/auth/forgot-password-form";
  * Màn hình quên mật khẩu.
  *
  * @param props - Trang chủ để quay về khi bấm logo hoặc nút về trang chủ.
+ * @param props.homeHref - Đường dẫn trang đích dùng cho thao tác về trang chủ.
  * @returns Giao diện yêu cầu đặt lại mật khẩu.
  */
 export function ForgotPasswordView({ homeHref }: { homeHref: AppPathname }) {

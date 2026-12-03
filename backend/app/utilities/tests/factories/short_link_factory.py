@@ -11,6 +11,8 @@ class ShortLinkFactory(DjangoModelFactory):
     """Factory sinh dữ liệu cho model ShortLink."""
 
     class Meta:
+        """Chỉ định model ShortLink và tùy chọn tạo dữ liệu của factory test."""
+
         model = ShortLink
 
     owner = factory.SubFactory(UserFactory)

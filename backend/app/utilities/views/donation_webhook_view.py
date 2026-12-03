@@ -23,7 +23,11 @@ class DonationWebhookView(CoreApiView):
     permission_classes: list[type[BasePermission]] = [AllowAny]
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service theo đúng quy chuẩn kiến trúc."""
+        """Khởi tạo service theo đúng quy chuẩn kiến trúc.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.donation_service = DonationTransactionService()
 
@@ -40,7 +44,15 @@ class DonationWebhookView(CoreApiView):
     )
     @rate_limit(UtilitiesRateLimitKey.DONATION_WEBHOOK)
     def post(self, request: Request, webhook_token: str) -> JsonResponse:
-        """Tiếp nhận và xử lý payload biến động số dư từ SePay."""
+        """Tiếp nhận và xử lý payload biến động số dư từ SePay.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            webhook_token: Token trong URL dùng để định vị cấu hình webhook quyên góp.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+        """
         payload = request.data if isinstance(request.data, dict) else {}
         try:
             self.donation_service.ingest_webhook(webhook_token, payload)

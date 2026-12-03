@@ -29,6 +29,7 @@ import { useJournalEntryDetail } from "./hooks/use-journal-entry-detail";
  * giá trị nào (danh sách tô phần thêm/bỏ, JSON dàn trang).
  *
  * @param props - Id mục nhật ký.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
  * @returns Trang chi tiết.
  */
 export function JournalEntryDetail({ id }: { id: string }) {

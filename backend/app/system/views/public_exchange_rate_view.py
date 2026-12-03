@@ -1,4 +1,4 @@
-"""API GET /system/exchange-rates/public."""
+"""Endpoint HTTP GET /system/exchange-rates/public."""
 
 from typing import Any
 

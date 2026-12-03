@@ -29,6 +29,9 @@ import { PRODUCT_BADGE_EFFECTS } from "../../constants/product-badge-effects";
  * hỗ trợ kiểm tra tính hợp lệ, tự động đồng bộ danh mục và lựa chọn thêm tiếp hay thay thế.
  *
  * @param props - Trạng thái mở, callback xác nhận nhập và đóng dialog.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
+ * @param props.onImport - Callback cho tương tác `onImport`, do component cha cung cấp.
  * @returns Dialog nhập sản phẩm.
  */
 export function PageAffiliateImportDialog({
@@ -74,6 +77,7 @@ export function PageAffiliateImportDialog({
 
   /**
    * Phân tích JSON và chuẩn hóa danh sách sản phẩm, danh mục để người dùng xem lại.
+   *
    * @param rawString - Chuỗi JSON do người dùng dán hoặc đọc từ tệp, chưa được xác thực.
    */
   const parseJsonData = (rawString: string) => {
@@ -214,6 +218,7 @@ export function PageAffiliateImportDialog({
 
   /**
    * Đọc tệp JSON đã chọn và đưa nội dung vào bộ phân tích nhập sản phẩm.
+   *
    * @param e - Sự kiện chọn tệp JSON từ ô tải lên.
    */
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

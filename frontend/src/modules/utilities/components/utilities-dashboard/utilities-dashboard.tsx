@@ -47,6 +47,8 @@ import { shortLinkService } from "../../services/short-link.service";
  * Dashboard trung tâm của module Tiện ích (Admin Quản trị toàn hệ thống):
  * Thống kê tổng hợp toàn bộ 4 trụ cột nghiệp vụ: Quyên góp (Donations), Trang tùy chỉnh (Pages),
  * Link rút gọn (ShortLinks) và Mã QR (QRCodes).
+ *
+ * @returns Cây React hiển thị tổng quan số liệu theo dữ liệu và trạng thái hiện tại.
  */
 export function UtilitiesDashboard() {
   const t = useTranslations("utilities.dashboard");
@@ -71,6 +73,14 @@ export function UtilitiesDashboard() {
   // Truy vấn thống kê quyên góp toàn sàn
   const donationStatsQuery = useQuery({
     queryKey: donationKeys.stats(),
+    /**
+     * Thực hiện `donationService.stats` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `donationService.stats`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     queryFn: ({ signal }) => donationService.stats(undefined, signal),
     enabled: canReadDonations,
   });
@@ -78,6 +88,14 @@ export function UtilitiesDashboard() {
   // Truy vấn top links rút gọn
   const shortLinksQuery = useQuery({
     queryKey: [...shortLinkKeys.lists(), "top-clicks"],
+    /**
+     * Thực hiện `shortLinkService.list` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `shortLinkService.list`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     queryFn: ({ signal }) =>
       shortLinkService.list({ pageSize: 5, ordering: "-clicks_count" }, signal),
     enabled: canReadShortLinks,
@@ -86,6 +104,14 @@ export function UtilitiesDashboard() {
   // Truy vấn trang mới tạo
   const pagesQuery = useQuery({
     queryKey: [...pageKeys.lists(), "recent"],
+    /**
+     * Thực hiện `pageService.list` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `pageService.list`; lỗi API được chuyển tới cơ chế xử lý lỗi của React
+     * Query.
+     */
     queryFn: ({ signal }) => pageService.list({ pageSize: 5, ordering: "-created_at" }, signal),
     enabled: canReadPages,
   });
@@ -93,6 +119,14 @@ export function UtilitiesDashboard() {
   // Truy vấn mã QR
   const qrCodesQuery = useQuery({
     queryKey: [...qrCodeKeys.lists(), "recent"],
+    /**
+     * Thực hiện `qrCodeService.list` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `qrCodeService.list`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     queryFn: ({ signal }) => qrCodeService.list({ pageSize: 5, ordering: "-created_at" }, signal),
     enabled: canReadQrCodes,
   });
@@ -100,6 +134,14 @@ export function UtilitiesDashboard() {
   // Truy vấn bình luận quyên góp bị kiểm duyệt vi phạm từ ngữ
   const censoredDonationsQuery = useQuery({
     queryKey: [...donationKeys.lists(), "censored"],
+    /**
+     * Thực hiện `donationService.list` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `donationService.list`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     queryFn: ({ signal }) => donationService.list({ isCensored: true, pageSize: 5 }, signal),
     enabled: canReadDonations,
   });

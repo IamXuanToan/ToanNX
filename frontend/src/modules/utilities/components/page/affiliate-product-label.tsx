@@ -9,7 +9,13 @@ import type { ProductBadgeEffect } from "../../types/page.types";
 
 /**
  * Nhãn nhỏ duy nhất bên phải ảnh; hiệu ứng nhẹ có giới hạn và tôn trọng giảm chuyển động.
+ *
  * @param props - Nội dung nhãn, màu nền/chữ và class tùy chọn; effect mặc định none.
+ * @param props.text - Nội dung văn bản cần xử lý.
+ * @param props.bgColor - Mã màu nền dùng cho bề mặt hiện tại.
+ * @param props.textColor - Màu chữ cần áp dụng.
+ * @param props.effect - Hiệu ứng hiển thị được chọn cho nhãn hoặc nội dung. Mặc định `"none"`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Nhãn nhỏ trên ảnh với hiệu ứng CSS được cho phép.
  */
 export function AffiliateProductLabel({

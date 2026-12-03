@@ -1,4 +1,4 @@
-"""Response POST /auth/logout-all."""
+"""Serializer phản hồi cho POST /auth/logout-all."""
 
 from typing import Any
 

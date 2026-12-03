@@ -265,6 +265,8 @@ class Income(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Sắp xếp theo thời điểm nhận, chống trùng SePay sống và lập chỉ mục ngày theo owner."""
+
         db_table = "finance_income"
         verbose_name = "Thu nhập"
         verbose_name_plural = "Thu nhập"
@@ -279,5 +281,9 @@ class Income(JournalTracker, CoreModel):
         indexes = (models.Index(fields=("owner", "received_date"), name="ix_finance_income_owner_date"),)
 
     def __str__(self) -> str:
-        """Ngày + số tiền."""
+        """Trả nhãn gồm ngày Việt Nam và số tiền thực nhận.
+
+        Returns:
+            Chuỗi dùng nhận diện bản ghi trong lịch sử và giao diện quản trị.
+        """
         return f"{self.received_date} {self.amount}"

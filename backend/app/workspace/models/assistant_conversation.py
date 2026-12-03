@@ -76,6 +76,8 @@ class AssistantConversation(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model AssistantConversation."""
+
         db_table = "workspace_assistant_conversation"
         indexes = (
             models.Index(
@@ -88,5 +90,9 @@ class AssistantConversation(JournalTracker, CoreModel):
         verbose_name_plural = "Hội thoại Trợ lý AI"
 
     def __str__(self) -> str:
-        """Tiêu đề hội thoại."""
+        """Tiêu đề hội thoại.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.title or f"{self.channel} ({self.pk})"

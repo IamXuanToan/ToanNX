@@ -6,7 +6,14 @@ import { workspaceKeys } from "../constants/query-keys";
 import { workspaceCalendarService } from "../services/workspace-calendar.service";
 import type { WorkspaceCalendarParams } from "../types/workspace-calendar.types";
 
-/** @returns Danh sách sự kiện hợp nhất trên Lịch cá nhân theo khoảng ngày. */
+/**
+ * Tải sự kiện lịch theo khoảng ngày, giữ dữ liệu cũ khi đổi bộ lọc.
+ *
+ * @param params - Ngày đầu/cuối, loại sự kiện và owner được phép xem.
+ * @param options - Cờ enabled để chỉ tải khi có quyền đọc lịch.
+ * @param options.enabled - Cờ cho phép kích hoạt truy vấn hoặc thao tác.
+ * @returns Truy vấn sự kiện, trạng thái tải/lỗi và hàm thử lại.
+ */
 export function useWorkspaceCalendar(
   params: WorkspaceCalendarParams,
   options: { enabled?: boolean } = {},

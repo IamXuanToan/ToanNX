@@ -10,7 +10,14 @@ import { usePublicSettings } from "../../../hooks/use-public-settings";
 import { useUpdateSetting } from "../../../hooks/use-update-setting";
 import type { SystemSetting } from "../../../types/setting.types";
 
-/** Ghi giá trị cấu hình và chọn ảnh công khai cho nút góp ý. */
+/**
+ * Ghi giá trị cấu hình và chọn ảnh công khai cho nút góp ý.
+ *
+ * @param setting - Bản ghi cấu hình đang được xử lý.
+ * @param onSuccess - Callback sau khi thao tác hoàn tất thành công.
+ * @returns Trạng thái và các thao tác cấu hình hệ thống, gồm `valueText`, `setValueText`, `errorText`,
+ * `setErrorText`, `avatar`, `handleAvatarChange`, `handleSubmit`, `isPending`, `isFeedbackConfig`.
+ */
 export function useSettingEditForm(setting: SystemSetting, onSuccess: () => void) {
   const t = useTranslations("system.settings.table");
   const updateSetting = useUpdateSetting(setting.id);
@@ -31,11 +38,21 @@ export function useSettingEditForm(setting: SystemSetting, onSuccess: () => void
             name: setting.description || setting.key,
           }
         : null;
+  /**
+   * Cập nhật ảnh đại diện đang chọn trong form hồ sơ.
+   *
+   * @param file - File người dùng chọn hoặc bản ghi file đang được xử lý.
+   */
   const handleAvatarChange = (file: UploadedFile | null) => {
     setSelectedAvatar(file);
     setValueText(JSON.stringify({ avatar_id: file?.id ?? null }));
     setErrorText(null);
   };
+  /**
+   * Gửi biểu mẫu sau khi dữ liệu được kiểm tra hợp lệ.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     let value: unknown;

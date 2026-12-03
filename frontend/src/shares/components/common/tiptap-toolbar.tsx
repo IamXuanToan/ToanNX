@@ -60,6 +60,12 @@ import { UrlPopover } from "./url-popover";
  * chèn ảnh Thư viện/URL, video YouTube và menu Chèn mở rộng của module.
  *
  * @param props - Editor, khóa, mục chèn của module, bộ chọn ảnh.
+ * @param props.editor - Đối tượng editor Tiptap hiện tại.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.insertItems - Các loại nội dung được phép chèn trong editor.
+ * @param props.onSelectImage - Callback cho tương tác `onSelectImage`, do component cha cung cấp.
+ * @param props.onOpenAi - Callback: mở luồng biên tập AI với ngữ cảnh nội dung editor hiện tại.
  * @returns Toolbar.
  */
 export function TiptapToolbar({
@@ -81,6 +87,11 @@ export function TiptapToolbar({
   const toolbar = useTiptapToolbar(editor, onSelectImage);
   const off = !editor || disabled;
   const { active } = toolbar;
+  /**
+   * Tạo chuỗi lệnh editor để ghép các thay đổi trong một thao tác.
+   *
+   * @returns Chuỗi lệnh Tiptap đã focus để caller ghép thao tác và gọi run.
+   */
   const chain = () => editor?.chain().focus();
 
   const libraryItem = insertItems?.find((item) => item.key === "library-image");

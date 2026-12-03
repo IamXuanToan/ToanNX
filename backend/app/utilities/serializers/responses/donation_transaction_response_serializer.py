@@ -12,6 +12,8 @@ class DonationTransactionResponseSerializer(serializers.ModelSerializer[Donation
     page_title = serializers.CharField(source="page.title", help_text="Tiêu đề trang.")
 
     class Meta:
+        """Khai báo model DonationTransaction và các trường biểu diễn dữ liệu."""
+
         model = DonationTransaction
         fields: tuple[str, ...] = (
             "id",

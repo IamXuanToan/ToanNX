@@ -112,20 +112,34 @@ class Attachment(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Attachment."""
+
         db_table = "system_attachment"
         verbose_name = "File đính kèm"
         verbose_name_plural = "File đính kèm"
 
     def __str__(self) -> str:
-        """Biểu diễn bằng tên gốc."""
+        """Biểu diễn bằng tên gốc.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.original_name
 
     @property
     def is_private(self) -> bool:
-        """File ở chế độ riêng tư."""
+        """File ở chế độ riêng tư.
+
+        Returns:
+            True khi file được đánh dấu riêng tư.
+        """
         return self.visibility == self.Visibility.PRIVATE
 
     @property
     def is_image(self) -> bool:
-        """File là ảnh."""
+        """File là ảnh.
+
+        Returns:
+            True khi content type của file thuộc nhóm ảnh được hỗ trợ.
+        """
         return self.content_type.startswith("image/")

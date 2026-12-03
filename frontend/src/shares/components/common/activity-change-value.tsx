@@ -6,10 +6,22 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/shares/components/ui/badge";
 import type { ActivityChange } from "@/shares/types/activity-timeline.types";
 
+/**
+ * Kiểm giá trị có được xem là rỗng trong phần hiển thị dữ liệu.
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` với dấu gạch `—`, chuỗi rỗng, null hoặc undefined; ngược lại `false`.
+ */
 function isBlankValue(value: ActivityChange["before"]): boolean {
   return value === "—" || value === "" || value === null || value === undefined;
 }
 
+/**
+ * Nhận diện chuỗi có thể biểu diễn cấu trúc JSON để chọn cách hiển thị.
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` khi chuỗi sau trim bắt đầu bằng object có dấu hai chấm hoặc mảng dài hơn 24 ký tự; đây là nhận diện sơ bộ, không parse JSON.
+ */
 function isJsonLike(value: ActivityChange["after"]): value is string {
   if (typeof value !== "string") return false;
   const trimmed = value.trim();
@@ -23,10 +35,12 @@ function isJsonLike(value: ActivityChange["after"]): value is string {
  * Hiển thị phần giá trị của một thay đổi trường dữ liệu:
  * - Mảng có diff (`added`/`removed`): các badge `+ thêm` / `- bỏ`.
  * - Khởi tạo (`isCreation` với `before` trống): chữ sạch gọn không đóng khung pill rườm rà;
- *   riêng chuỗi JSON dài hiển thị bằng khối mono dễ đọc.
+ * riêng chuỗi JSON dài hiển thị bằng khối mono dễ đọc.
  * - Cập nhật (`before → after`): tách trực quan giá trị cũ (gạch ngang) → giá trị mới (nổi bật).
  *
  * @param props - Thông tin thay đổi trường và cờ khởi tạo.
+ * @param props.change - Dữ liệu thay đổi cần phân tích để hiển thị lịch sử.
+ * @param props.isCreation - Cờ biểu mẫu đang tạo mới thay vì sửa bản ghi hiện có. Mặc định `false`.
  * @returns Phần tử ReactNode hiển thị giá trị.
  */
 export function ActivityChangeValue({

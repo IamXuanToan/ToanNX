@@ -12,6 +12,8 @@ import { PORTAL_ROUTES } from "../../constants/routes";
  * Mở dialog chọn loại trang và thiết lập ban đầu trước khi vào màn hình soạn thảo.
  *
  * @param props - Cờ quyền tạo và sửa đường dẫn.
+ * @param props.canCreatePath - Cờ quyền `canCreatePath` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdatePath - Cờ quyền `canUpdatePath` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Giao diện tạo trang.
  */
 export function PortalPageCreate({

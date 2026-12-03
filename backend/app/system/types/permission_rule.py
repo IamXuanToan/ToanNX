@@ -115,7 +115,15 @@ def permission_rule(
 
 
 def _never(request: Request, view: Any) -> bool:
-    """Luôn từ chối."""
+    """Luôn từ chối.
+
+    Args:
+        request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+        view: View đang xử lý request và chứa cấu hình quyền của endpoint.
+
+    Returns:
+        False trong mọi trường hợp để biểu diễn quy tắc từ chối thao tác.
+    """
     return False
 
 

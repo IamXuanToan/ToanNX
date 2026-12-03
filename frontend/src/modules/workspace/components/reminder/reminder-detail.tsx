@@ -16,6 +16,9 @@ import { ReminderForm } from "./reminder-form";
  * Trang chi tiết Nhắc việc cá nhân (Tab Thông tin chung + Lịch sử thay đổi).
  *
  * @param props - ID nhắc việc, quyền sửa, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Chi tiết Nhắc việc.
  */
 export function ReminderDetail({

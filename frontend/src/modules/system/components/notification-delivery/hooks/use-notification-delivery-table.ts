@@ -10,7 +10,11 @@ import { useRetryNotificationDelivery } from "../../../hooks/use-retry-notificat
 import { notificationDeliveryService } from "../../../services/notification-delivery.service";
 import type { NotificationDelivery } from "../../../types/notification.types";
 
-/** @returns State bảng nhật ký gửi (lọc trạng thái, kênh) + gửi lại. */
+/**
+ * Ghép bộ lọc, dữ liệu, phân trang và các thao tác của bảng nhật ký gửi thông báo.
+ *
+ * @returns State bảng nhật ký gửi (lọc trạng thái, kênh) + gửi lại.
+ */
 export function useNotificationDeliveryTable() {
   const table = useTableState({ ordering: "-created_at", filterKeys: ["status", "channel"] });
   const query = useNotificationDeliveries({
@@ -27,7 +31,17 @@ export function useNotificationDeliveryTable() {
   return {
     table,
     query,
+    /**
+     * Gửi lại lượt thông báo thất bại qua thao tác API được cho phép.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     */
     retry: (row: NotificationDelivery) => retry.mutate(row.id),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     */
     remove: (row: NotificationDelivery) => remove.mutateAsync(row.id),
     bulkDelete: bulk.bulkDelete,
   };

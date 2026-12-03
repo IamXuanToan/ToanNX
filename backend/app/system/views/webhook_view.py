@@ -17,12 +17,23 @@ class WebhookView(CoreApiView):
     """Danh mục chỉ đọc."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.webhook_catalog_service = WebhookCatalogService()
 
     @extend_schema(responses=WebhookResponseSerializer(many=True))
     @require_permission(WebhookPermission.READ)
     def get(self, request: Request) -> CoreResponse:
-        """Danh sách webhook."""
+        """Danh sách webhook.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua WebhookResponseSerializer.
+        """
         return CoreResponse(WebhookResponseSerializer(self.webhook_catalog_service.list(), many=True).data)

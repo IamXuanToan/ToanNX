@@ -24,7 +24,14 @@ class CoreJournalEntryResponseSerializer(serializers.Serializer[Any]):
     request_id = serializers.CharField(help_text="Request id của thao tác (đối chiếu log).")
 
     def get_actor_display_name(self, obj: Any) -> str:
-        """Lấy `actor.display_name` nếu tài khoản còn tồn tại, ngược lại fallback về `actor_label`."""
+        """Đọc tên hiển thị của actor đã được nạp hoặc dùng nhãn lưu cùng lịch sử.
+
+        Args:
+            obj: JournalEntry được repository select_related actor để tránh query trên từng mục.
+
+        Returns:
+            Display name của tài khoản còn tồn tại, hoặc actor_label khi thiếu tài khoản/tên.
+        """
         actor = getattr(obj, "actor", None)
         if actor is not None:
             display = getattr(actor, "display_name", "")

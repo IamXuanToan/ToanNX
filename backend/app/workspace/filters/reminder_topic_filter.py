@@ -12,5 +12,7 @@ class ReminderTopicFilter(django_filters.FilterSet):
     is_system = CoreBooleanInFilter(help_text="Chủ đề mặc định hệ thống (`true`/`false`).")
 
     class Meta:
+        """Khai báo model ReminderTopic và các trường được phép lọc."""
+
         model = ReminderTopic
         fields = ("is_system",)

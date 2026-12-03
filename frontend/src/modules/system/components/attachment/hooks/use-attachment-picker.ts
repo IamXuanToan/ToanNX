@@ -20,7 +20,13 @@ import {
 const PICKER_PAGE_SIZE = 12;
 
 /**
+ * Điều phối dữ liệu và các tương tác của giao diện file đính kèm.
+ *
  * @param options - Loại file nhận, chế độ xem của file tải lên mới và bộ lọc chế độ xem của danh sách.
+ * @param options.accept - Các nhóm MIME hoặc loại file mà nơi sử dụng cho phép chọn.
+ * @param options.visibility - Chế độ file công khai hoặc riêng tư theo contract của nơi sử dụng.
+ * @param options.lockVisibility - Cờ khóa thay đổi chế độ công khai/riêng tư.
+ * @param options.visibilityFilter - Bộ lọc tất cả file hoặc chỉ một chế độ công khai/riêng tư.
  * @returns State chọn file trong Thư viện, hỗ trợ tải lên trực tiếp và chọn ngay tệp vừa tải.
  */
 export function useAttachmentPicker({
@@ -82,6 +88,12 @@ export function useAttachmentPicker({
     setSelected(null);
   }
 
+  /**
+   * Tải các file đã chọn qua luồng upload dùng chung.
+   *
+   * @param files - Các file người dùng vừa chọn để upload.
+   * @returns Bản ghi Attachment tải lên thành công, hoặc null khi không có kết quả upload.
+   */
   const upload = async (files: File[]): Promise<Attachment | null> => {
     if (!files.length || isUploading) return null;
     const file = files[0];
@@ -117,10 +129,16 @@ export function useAttachmentPicker({
     }
   };
 
+  /**
+   * Thực hiện xóa bản ghi sau khi người dùng xác nhận.
+   */
   const confirmDelete = () => {
     if (!pendingDelete || deleteMutation.isPending) return;
     const deletingId = pendingDelete.id;
     deleteMutation.mutate([deletingId], {
+      /**
+       * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+       */
       onSuccess: () => {
         setPendingDelete(null);
         if (selected?.id === deletingId) {
@@ -135,24 +153,42 @@ export function useAttachmentPicker({
     });
   };
 
+  /**
+   * Thêm hoặc bỏ phần tử khỏi tập đang được chọn.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @param isChecked - Trạng thái chọn mới của phần tử.
+   */
   const toggleSelect = (id: string, isChecked: boolean) => {
     setSelectedIds((current) =>
       isChecked ? [...current, id] : current.filter((item) => item !== id),
     );
   };
 
+  /**
+   * Chọn toàn bộ lựa chọn cho file đính kèm.
+   */
   const selectAll = () => {
     const pageIds = query.data?.items.map((file) => file.id) ?? [];
     setSelectedIds(pageIds);
   };
 
+  /**
+   * Xóa trạng thái tập phần tử đang chọn cho file đính kèm.
+   */
   const clearSelection = () => {
     setSelectedIds([]);
   };
 
+  /**
+   * Thực hiện xóa các bản ghi đã chọn sau khi xác nhận.
+   */
   const confirmBulkDelete = () => {
     if (!selectedIds.length || deleteMutation.isPending) return;
     deleteMutation.mutate(selectedIds, {
+      /**
+       * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+       */
       onSuccess: () => {
         const deletedSet = new Set(selectedIds);
         if (selected && deletedSet.has(selected.id)) {
@@ -165,6 +201,9 @@ export function useAttachmentPicker({
     });
   };
 
+  /**
+   * Làm mới trạng thái danh sách sau khi chuyển file sang thư mục khác.
+   */
   const handleMoveDone = () => {
     setPendingMoveFiles([]);
     setSelectedIds([]);
@@ -174,6 +213,11 @@ export function useAttachmentPicker({
   return {
     search,
     page,
+    /**
+     * Chuyển sang trang dữ liệu được chọn.
+     *
+     * @param newPage - Số trang mới cần áp dụng.
+     */
     setPage: (newPage: number) => {
       setPage(newPage);
       setSelectedIds([]);
@@ -201,6 +245,11 @@ export function useAttachmentPicker({
     pendingMoveFiles,
     setPendingMoveFiles,
     handleMoveDone,
+    /**
+     * Đổi bộ lọc nhóm loại file và đồng bộ trạng thái danh sách.
+     *
+     * @param values - Các giá trị trường hiện tại của biểu mẫu hoặc phần tử dữ liệu.
+     */
     changeKinds: (values: string[]) => {
       setKinds(values);
       setFormats((current) => normalizeMediaFormats(values, current));
@@ -208,18 +257,31 @@ export function useAttachmentPicker({
       setSelected(null);
       setSelectedIds([]);
     },
+    /**
+     * Đổi bộ lọc định dạng file và đồng bộ trạng thái danh sách.
+     *
+     * @param values - Các giá trị trường hiện tại của biểu mẫu hoặc phần tử dữ liệu.
+     */
     changeFormats: (values: string[]) => {
       setFormats(values);
       setPage(1);
       setSelected(null);
       setSelectedIds([]);
     },
+    /**
+     * Đổi bộ lọc thư mục và đồng bộ trạng thái danh sách.
+     *
+     * @param values - Các giá trị trường hiện tại của biểu mẫu hoặc phần tử dữ liệu.
+     */
     changeFolders: (values: string[]) => {
       setFolders(values);
       setPage(1);
       setSelected(null);
       setSelectedIds([]);
     },
+    /**
+     * Xóa trạng thái bộ lọc danh sách cho file đính kèm.
+     */
     clearFilters: () => {
       setSearch("");
       setKinds([...accept]);
@@ -229,6 +291,11 @@ export function useAttachmentPicker({
       setSelected(null);
       setSelectedIds([]);
     },
+    /**
+     * Áp dụng từ khóa tìm kiếm cho file đính kèm.
+     *
+     * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+     */
     applySearch: (value: string) => {
       setSearch(value);
       setPage(1);
@@ -240,6 +307,9 @@ export function useAttachmentPicker({
     detailFile,
     setDetailFile,
     fileInputRef,
+    /**
+     * Kích hoạt ô chọn file cho file đính kèm.
+     */
     triggerFileInput: () => fileInputRef.current?.click(),
     hasActiveFilters: Boolean(
       search ||
@@ -250,6 +320,12 @@ export function useAttachmentPicker({
     ),
     uploadVisibility,
     setUploadVisibility,
+    /**
+     * Kiểm điều kiện `isAccepted` trước khi dùng giá trị hoặc cho phép thao tác file đính kèm.
+     *
+     * @param file - File người dùng chọn hoặc bản ghi file đang được xử lý.
+     * @returns `true` khi contentType của file khớp bộ lọc accept theo isAcceptedKind; ngược lại `false`.
+     */
     isAccepted: (file: Attachment) => isAcceptedKind(file.contentType, accept),
   };
 }

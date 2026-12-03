@@ -22,7 +22,14 @@ class QrStyleValidateSerializer(CoreValidateSerializer):
     )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        """Gộp với kiểu mặc định; màu chuẩn hóa in hoa."""
+        """Gộp với kiểu mặc định; màu chuẩn hóa in hoa.
+
+        Args:
+            attrs: Các giá trị trường đã qua bước kiểm tra riêng lẻ của serializer.
+
+        Returns:
+            Các trường đã kiểm tra ràng buộc liên trường và chuẩn hóa theo contract serializer.
+        """
         merged = {**DEFAULT_STYLE, **attrs}
         merged["foreground"] = merged["foreground"].upper()
         merged["background"] = merged["background"].upper()

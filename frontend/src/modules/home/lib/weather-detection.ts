@@ -3,6 +3,9 @@ import { getSyncedNow } from "@/shares/lib/server-time";
 
 import type { RainIntensityType } from "../components/landing/weather-canvas";
 
+/**
+ * Các giá trị hợp lệ của `weather-detection`: `clear`, `cloudy`, `fog`, `rain`, `storm`.
+ */
 export type WeatherConditionKey = "clear" | "cloudy" | "fog" | "rain" | "storm";
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -19,6 +22,13 @@ const WMO_PRECIPITATION_CODES = new Set([
 /**
  * Phân tích dữ liệu khí tượng Open-Meteo theo bảng chuẩn WMO (World Meteorological Organization)
  * để phát hiện chính xác trạng thái thời tiết và dông bão.
+ *
+ * @param code - Mã định danh cần tra cứu hoặc đối chiếu.
+ * @param windGusts - Tốc độ gió giật dùng khi phân loại điều kiện thời tiết.
+ * @param windSpeed - Tốc độ gió hiện tại dùng khi phân loại điều kiện thời tiết.
+ * @param pressure - Áp suất không khí dùng khi phân loại điều kiện thời tiết.
+ * @param precipitation - Lượng mưa dùng để suy ra trạng thái hoặc cường độ mưa.
+ * @returns Mã WeatherConditionKey phù hợp dữ liệu thời tiết và các ngưỡng đang kiểm.
  */
 export function detectWeatherCondition(
   code: number,
@@ -41,6 +51,11 @@ export function detectWeatherCondition(
 
 /**
  * Tự động phân cấp mức độ mưa theo lượng mưa và mã WMO.
+ *
+ * @param code - Mã định danh cần tra cứu hoặc đối chiếu.
+ * @param precipitation - Lượng mưa dùng để suy ra trạng thái hoặc cường độ mưa.
+ * @param condKey - Mã điều kiện thời tiết đang được xét.
+ * @returns Mã RainIntensityType suy ra từ lượng mưa và điều kiện thời tiết.
  */
 export function detectRainIntensity(
   code: number,
@@ -102,6 +117,12 @@ export function getTimezoneClockMinutes(
     hour12: false,
   }).formatToParts(date);
 
+  /**
+   * Đọc giá trị đang cần từ dữ liệu nguồn hoặc trạng thái đã lưu.
+   *
+   * @param type - Loại phần tử hoặc thao tác cần xử lý.
+   * @returns Giá trị số lấy từ dữ liệu nguồn theo thứ tự ưu tiên của helper.
+   */
   const read = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((part) => part.type === type)?.value ?? 0);
 

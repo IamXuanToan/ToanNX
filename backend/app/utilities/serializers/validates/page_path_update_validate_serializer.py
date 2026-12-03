@@ -1,4 +1,4 @@
-"""Validate PATCH /utilities/page-paths/{id}."""
+"""Serializer kiểm dữ liệu PATCH /utilities/page-paths/{id}."""
 
 from rest_framework import serializers
 

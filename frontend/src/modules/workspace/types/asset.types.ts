@@ -9,9 +9,13 @@ import type {
   ASSET_WARRANTY_TYPES,
 } from "../constants/defaults";
 
+/** Mã nghiệp vụ của nhóm thiết bị, độc lập ID danh mục dùng chung. */
 export type AssetCategory = (typeof ASSET_CATEGORIES)[number];
+/** Mã tình trạng thiết bị lưu trong snapshot. */
 export type AssetStatus = (typeof ASSET_STATUSES)[number];
+/** Mã kênh mua tương thích dữ liệu legacy. */
 export type AssetPurchaseChannel = (typeof ASSET_PURCHASE_CHANNELS)[number];
+/** Mã hình thức bảo hành của thiết bị. */
 export type AssetWarrantyType = (typeof ASSET_WARRANTY_TYPES)[number];
 
 /** Thiết bị cá nhân (khớp `AssetResponse`). */

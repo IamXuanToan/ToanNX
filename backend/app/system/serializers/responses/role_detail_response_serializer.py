@@ -1,4 +1,4 @@
-"""Response GET/PATCH /iam/roles/{id}, POST /iam/roles, POST /iam/roles/{id}/permissions."""
+"""Serializer phản hồi cho GET/PATCH /iam/roles/{id}, POST /iam/roles, POST /iam/roles/{id}/permissions."""
 
 from typing import Any
 
@@ -19,6 +19,8 @@ class RoleDetailResponseSerializer(RoleListResponseSerializer):
     permissions = serializers.SerializerMethodField(help_text="Các quyền đang hoạt động của vai trò.")
 
     class Meta(RoleListResponseSerializer.Meta):
+        """Khai báo các trường và ghi đè metadata kế thừa của RoleDetailResponseSerializer."""
+
         fields = (*RoleListResponseSerializer.Meta.fields, "permissions")
 
     def get_permissions(self, obj: Role) -> list[dict[str, Any]]:

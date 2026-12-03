@@ -67,7 +67,16 @@ class DonationTransactionViewSet(CoreModelViewSet[DonationTransaction]):
     def toggle_hidden(
         self, request: Request, pk: Any = None, validated_data: dict[str, Any] | None = None
     ) -> CoreResponse:
-        """Chủ trang hoặc Admin có quyền MANAGE_ALL ẩn hoặc hiện bình luận."""
+        """Chủ trang hoặc Admin có quyền MANAGE_ALL ẩn hoặc hiện bình luận.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa. Mặc định None.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua DonationTransactionResponseSerializer.
+        """
         data = validated_data or {}
         tx = self.service.toggle_hidden(self.get_actor(request), pk, data.get("is_hidden", False))
         return CoreResponse(DonationTransactionResponseSerializer(tx).data)
@@ -78,7 +87,14 @@ class DonationTransactionViewSet(CoreModelViewSet[DonationTransaction]):
     )
     @action(detail=False, methods=["get"], url_path="stats")
     def stats(self, request: Request) -> CoreResponse:
-        """Lấy số liệu thống kê quyên góp (1 người vs tất cả)."""
+        """Lấy số liệu thống kê quyên góp (1 người vs tất cả).
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua DonationStatsResponseSerializer.
+        """
         actor = self.get_actor(request)
         page_id = request.query_params.get("page_id") or request.query_params.get("page")
         date_from = request.query_params.get("date_from")
@@ -100,7 +116,14 @@ class DonationTransactionViewSet(CoreModelViewSet[DonationTransaction]):
     )
     @action(detail=False, methods=["get"], url_path="export")
     def export(self, request: Request) -> HttpResponse:
-        """Xuất danh sách quyên góp đã lọc ra file CSV UTF-8 có dấu."""
+        """Xuất danh sách quyên góp đã lọc ra file CSV UTF-8 có dấu.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            HTTP response chứa nội dung xuất file, kèm Content-Type và header do endpoint thiết lập.
+        """
         actor = self.get_actor(request)
         queryset = self.filter_queryset(self.get_queryset())
         csv_content = self.service.export_csv(actor, queryset=queryset)

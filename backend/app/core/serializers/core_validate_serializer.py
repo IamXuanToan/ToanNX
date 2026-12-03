@@ -41,6 +41,9 @@ class CoreValidateSerializer(serializers.Serializer[Any]):
 
         Returns:
             Dữ liệu hợp lệ.
+
+        Raises:
+            serializers.ValidationError: Đầu vào sai contract hoặc chứa field không hỗ trợ.
         """
         serializer = cls(data=data, **kwargs)
         serializer.is_valid(raise_exception=True)

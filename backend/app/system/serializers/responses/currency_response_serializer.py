@@ -9,6 +9,8 @@ class CurrencyResponseSerializer(serializers.ModelSerializer[Currency]):
     """Tiền tệ."""
 
     class Meta:
+        """Khai báo model Currency và các trường biểu diễn dữ liệu."""
+
         model = Currency
         fields = (
             "id",

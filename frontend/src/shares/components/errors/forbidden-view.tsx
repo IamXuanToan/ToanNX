@@ -13,6 +13,9 @@ import { Button } from "@/shares/components/ui/button";
  * Không import module theo đúng quy tắc kiến trúc của thư mục `shares/`.
  *
  * @param props - Hành động tùy chỉnh (ví dụ nút đăng xuất/chuyển tài khoản), tiêu đề và mô tả tùy biến.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.description - Giá trị giới thiệu / Tóm tắt của phần giao diện hiện tại.
+ * @param props.action - Mã thao tác cần thực hiện hoặc hiển thị.
  * @returns Giao diện 403 chuẩn hoá theo Shadcn UI & Tailwind CSS.
  */
 export function ForbiddenView({
@@ -27,6 +30,7 @@ export function ForbiddenView({
   const t = useTranslations("errors.forbidden");
   const router = useRouter();
 
+  /** Quay về lịch sử trình duyệt nếu có, hoặc mở trang chủ khi vào URL trực tiếp. */
   const handleBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();

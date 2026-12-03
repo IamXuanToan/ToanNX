@@ -48,5 +48,7 @@ class AssetFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model Asset và các trường được phép lọc."""
+
         model = Asset
         fields = ("category", "status", "warranty_type", "purchase_channel", "owner")

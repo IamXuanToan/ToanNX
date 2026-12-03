@@ -16,6 +16,9 @@ import { LanguageForm } from "./language-form";
  * Hồ sơ chi tiết một ngôn ngữ: thông tin chung + tab lịch sử thay đổi (`?tab=history`).
  *
  * @param props - ID ngôn ngữ, chế độ sửa và slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.isEditing - Cờ đang chỉnh sửa một bản ghi hiện có.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện chi tiết ngôn ngữ.
  */
 export function LanguageProfile({

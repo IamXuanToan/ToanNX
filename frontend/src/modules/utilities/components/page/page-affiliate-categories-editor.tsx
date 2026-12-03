@@ -16,6 +16,12 @@ import type { AffiliateCategory } from "../../types/page.types";
  * trực quan, hiển thị rõ thứ tự trước sau và hỗ trợ kéo thả sắp xếp, sửa tên và xóa.
  *
  * @param props - Danh sách danh mục, hàm thêm, hàm xóa, hàm sửa, hàm sắp xếp lại và cờ vô hiệu hóa.
+ * @param props.categories - Các danh mục dùng để nhóm hoặc chọn phần tử.
+ * @param props.onAddCategory - Callback cho tương tác `onAddCategory`, do component cha cung cấp.
+ * @param props.onRemoveCategory - Callback cho tương tác `onRemoveCategory`, do component cha cung cấp.
+ * @param props.onUpdateCategory - Callback cho tương tác `onUpdateCategory`, do component cha cung cấp.
+ * @param props.onReorderCategories - Callback cho tương tác `onReorderCategories`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Trình quản lý danh mục dạng danh sách dọc.
  */
 export function PageAffiliateCategoriesEditor({
@@ -49,6 +55,9 @@ export function PageAffiliateCategoriesEditor({
     }
   }, [editingId]);
 
+  /**
+   * Thêm mục mới từ dữ liệu người dùng đang nhập.
+   */
   const handleAdd = () => {
     if (disabled || !newCatName.trim()) return;
     onAddCategory(newCatName.trim());
@@ -56,6 +65,11 @@ export function PageAffiliateCategoriesEditor({
     inputRef.current?.focus();
   };
 
+  /**
+   * Xử lý phím bấm theo các thao tác bàn phím của control.
+   *
+   * @param e - Sự kiện tương tác cần xử lý.
+   */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -63,12 +77,20 @@ export function PageAffiliateCategoriesEditor({
     }
   };
 
+  /**
+   * Chọn bản ghi hiện có làm dữ liệu chỉnh sửa.
+   *
+   * @param cat - Danh mục được chọn để chỉnh sửa.
+   */
   const startEdit = (cat: AffiliateCategory) => {
     if (disabled) return;
     setEditingId(cat.id);
     setEditingName(cat.name);
   };
 
+  /**
+   * Kiểm điều kiện `cancelEdit` trước khi dùng giá trị hoặc cho phép thao tác trang tùy chỉnh.
+   */
   const cancelEdit = () => {
     if (disabled) return;
     returnId.current = editingId;
@@ -76,6 +98,11 @@ export function PageAffiliateCategoriesEditor({
     setEditingName("");
   };
 
+  /**
+   * Chốt dữ liệu của phần tử đang chỉnh sửa vào danh sách.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const saveEdit = (id: string) => {
     if (disabled || !editingName.trim()) return;
     if (onUpdateCategory) {

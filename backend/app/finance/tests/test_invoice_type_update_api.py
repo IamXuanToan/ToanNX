@@ -16,7 +16,13 @@ EXTRA: dict[str, Any] = {"semantic_code": "OTHER"}
 
 
 def test_update_permissions_for_shared_catalog(user: Any, login: Any, client: Any) -> None:
-    """Có quyền sửa thì sửa danh mục dùng chung, không cần quyền sửa tài nguyên cha."""
+    """Quyền sửa danh mục cho phép sửa mục do người khác tạo, độc lập hóa đơn cha.
+
+    Args:
+        user: Tài khoản thường được cấp quyền theo từng bước.
+        login: Hàm trả client đã đăng nhập.
+        client: Client chưa đăng nhập để kiểm 401.
+    """
     own = InvoiceType.objects.create(owner=user, name="Cũ", **EXTRA)
     other = InvoiceType.objects.create(owner=cast(User, UserFactory()), name="Khác", **EXTRA)
     url = f"{URL}/{own.pk}"

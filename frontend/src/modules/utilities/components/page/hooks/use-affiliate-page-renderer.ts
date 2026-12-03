@@ -19,6 +19,7 @@ export function useAffiliatePageRenderer(page: PublicPage) {
   const searchQuery = table.search.value;
   /**
    * Chọn danh mục sản phẩm và đồng bộ bộ lọc vào URL hiện tại.
+   *
    * @param value - Mã danh mục mới; all để bỏ bộ lọc và hiển thị tất cả sản phẩm.
    */
   const setSelectedCategory = (value: string) =>

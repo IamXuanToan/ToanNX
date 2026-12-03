@@ -26,7 +26,11 @@ const FILTER_KEYS = [
   "owner",
 ] as const;
 
-/** @returns State bảng Thiết bị cá nhân đồng bộ URL query params. */
+/**
+ * Ghép bộ lọc, dữ liệu, phân trang và các thao tác của bảng thiết bị.
+ *
+ * @returns State bảng Thiết bị cá nhân đồng bộ URL query params.
+ */
 export function useAssetTable() {
   const router = useRouter();
   const ownerFilter = useWorkspaceOwnerOptions(ASSET_PERMISSIONS.manageAll);
@@ -48,6 +52,12 @@ export function useAssetTable() {
     },
     canReadOptions,
   );
+  /**
+   * Chuyển bản ghi danh mục thành danh sách lựa chọn của control.
+   *
+   * @param kind - Loại tài nguyên hoặc biến thể hiển thị.
+   * @returns Các lựa chọn `{ value: id, label: name }` có kind trùng bộ lọc; rỗng khi truy vấn chưa có dữ liệu.
+   */
   const lookupOptions = (kind: string) =>
     (lookupQuery.data ?? [])
       .filter((entry) => entry.kind === kind)
@@ -63,8 +73,23 @@ export function useAssetTable() {
     lookupOptions,
     query,
     ...ownerFilter,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     view: (item: Asset) => router.push(WORKSPACE_ROUTES.assetDetail(item.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     edit: (item: Asset) => router.push(withEditMode(WORKSPACE_ROUTES.assetDetail(item.id))),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     remove: (item: Asset) => remove.mutateAsync(item.id),
     bulkDelete: bulk.bulkDelete,
   };

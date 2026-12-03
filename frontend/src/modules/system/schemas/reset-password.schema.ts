@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/**
+ * Các giá trị hợp lệ của `reset-password.schema`: `passwordRequired`, `passwordMin`, `passwordMismatch`.
+ */
 type Translate = (key: "passwordRequired" | "passwordMin" | "passwordMismatch") => string;
 
 /**
@@ -20,4 +23,7 @@ export function createResetPasswordSchema(t: Translate) {
     });
 }
 
+/**
+ * Cấu trúc dữ liệu `ResetPasswordFormValues` dùng cho `reset-password.schema` theo các trường được khai báo.
+ */
 export type ResetPasswordFormValues = z.infer<ReturnType<typeof createResetPasswordSchema>>;

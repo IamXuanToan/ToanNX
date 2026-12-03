@@ -29,6 +29,8 @@ class AdminAuthSessionResponseSerializer(SessionListResponseSerializer):
     status = serializers.SerializerMethodField(help_text="ACTIVE, REVOKED hoặc EXPIRED.")
 
     class Meta(SessionListResponseSerializer.Meta):
+        """Khai báo các trường và ghi đè metadata kế thừa của AdminAuthSessionResponseSerializer."""
+
         fields = (
             *SessionListResponseSerializer.Meta.fields,
             "user_id",
@@ -41,7 +43,14 @@ class AdminAuthSessionResponseSerializer(SessionListResponseSerializer):
         )
 
     def get_status(self, obj: AuthSession) -> str:
-        """Tính trạng thái mà không sửa dữ liệu hoặc gia hạn phiên."""
+        """Tính trạng thái mà không sửa dữ liệu hoặc gia hạn phiên.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Mã trạng thái phiên suy ra từ trạng thái thu hồi và thời điểm hết hạn, không thay đổi phiên.
+        """
         if obj.revoked_at is not None:
             return AuthSessionStatus.REVOKED
         return AuthSessionStatus.EXPIRED if obj.expires_at <= timezone.now() else AuthSessionStatus.ACTIVE

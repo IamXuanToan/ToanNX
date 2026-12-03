@@ -6,7 +6,17 @@ import { SelectField } from "./select-field";
 
 /**
  * Chọn ngày trong tháng từ danh sách cố định, dùng cho cả lịch âm và lịch dương.
+ *
  * @param props - Giá trị, giới hạn ngày của lịch, callback và trạng thái form.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.maxDay - Ngày lớn nhất được phép chọn trong tháng hiện tại. Mặc định `31`.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.onClear - Callback cho tương tác `onClear`, do component cha cung cấp.
+ * @param props.emptyLabel - Nhãn của lựa chọn rỗng hoặc chưa chọn.
  * @returns Select ngày dùng chung, không cho nhập ngoài phạm vi.
  */
 export function DaySelect({

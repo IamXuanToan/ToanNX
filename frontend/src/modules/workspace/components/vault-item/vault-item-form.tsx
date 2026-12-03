@@ -21,10 +21,12 @@ import type { VaultItem } from "../../types/vault-item.types";
 import { useVaultItemForm } from "./hooks/use-vault-item-form";
 
 /**
- * Form Tạo / Sửa mục Két sắt bí mật (mã hóa AES-256 trên máy chủ).
+ * Form Tạo / Sửa mục Két sắt bí mật (mã hóa Fernet trên máy chủ).
  * Khi chỉnh sửa, bỏ trống ô bí mật để giữ nguyên giá trị đang lưu.
  *
  * @param props - Mục Két sắt (khi sửa) và trạng thái chỉ xem/khóa.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form mục Két sắt.
  */
 export function VaultItemForm({

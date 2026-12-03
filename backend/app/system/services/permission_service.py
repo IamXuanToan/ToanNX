@@ -20,6 +20,9 @@ class PermissionService(CoreCrudService[Permission, PermissionRepository]):
             actor: Người thực hiện.
             data: Dữ liệu.
 
+        Returns:
+            Bản ghi Permission sau khi thao tác được lưu thành công.
+
         Raises:
             BusinessRuleError: Quyền do module khai báo, không tạo qua API.
         """
@@ -32,6 +35,9 @@ class PermissionService(CoreCrudService[Permission, PermissionRepository]):
             actor: Người thực hiện.
             pk: Id quyền.
             data: Dữ liệu.
+
+        Returns:
+            Bản ghi Permission sau khi thao tác được lưu thành công.
 
         Raises:
             BusinessRuleError: Quyền do module khai báo.

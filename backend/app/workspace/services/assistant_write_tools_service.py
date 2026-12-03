@@ -108,7 +108,50 @@ class AssistantWriteToolsService:
         subscription_payment_service: SubscriptionPaymentService | None = None,
         reminder_topic_service: ReminderTopicService | None = None,
     ) -> None:
-        """Khởi tạo các service nghiệp vụ và bộ xác nhận xóa 2 bước."""
+        """Khởi tạo các service nghiệp vụ và bộ xác nhận xóa 2 bước.
+
+        Args:
+            reminder_service: Service `ReminderService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `ReminderService` mặc định.
+            income_service: Service `IncomeService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `IncomeService` mặc định.
+            platform_service: Service `PlatformService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `PlatformService` mặc định.
+            currency_service: Service `CurrencyService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `CurrencyService` mặc định.
+            asset_service: Service `AssetService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssetService`
+                mặc định.
+            claim_service: Service `AssetWarrantyClaimService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssetWarrantyClaimService` mặc định.
+            subscription_service: Service `SubscriptionService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `SubscriptionService` mặc định.
+            short_link_service: Service `ShortLinkService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `ShortLinkService` mặc định.
+            qr_code_service: Service `QrCodeService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `QrCodeService` mặc định.
+            page_service: Service `PageService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo `PageService`
+                mặc
+                định.
+            page_path_service: Service `PagePathService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `PagePathService` mặc định.
+            vault_item_service: Service `VaultItemService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `VaultItemService` mặc định.
+            current_user_service: Service `CurrentUserService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `CurrentUserService` mặc định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+            confirmation_service: Service `AssistantConfirmationService` cung cấp nghiệp vụ phụ thuộc. None để
+                khởi tạo `AssistantConfirmationService` mặc định.
+            invoice_service: Service `InvoiceService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `InvoiceService` mặc định.
+            attachment_service: Service `AttachmentService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AttachmentService` mặc định.
+            subscription_payment_service: Service `SubscriptionPaymentService` cung cấp nghiệp vụ phụ thuộc.
+                None để khởi tạo `SubscriptionPaymentService` mặc định.
+            reminder_topic_service: Service `ReminderTopicService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo `ReminderTopicService` mặc định.
+        """
         self.workspace_option_service = WorkspaceOptionService()
         self.subscription_provider_service = SubscriptionProviderService()
         self.invoice_type_service = InvoiceTypeService()
@@ -134,7 +177,15 @@ class AssistantWriteToolsService:
 
     # ------------------------------------------------------------------ Hồ sơ & Két sắt
     def update_my_profile(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật tên hiển thị hồ sơ cá nhân của chính `actor`."""
+        """Cập nhật tên hiển thị hồ sơ cá nhân của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         full_name = str(args.get("full_name") or "").strip()
         if not full_name:
             return {"ok": False, "error": "Họ tên mới không được để trống."}
@@ -151,7 +202,15 @@ class AssistantWriteToolsService:
         }
 
     def create_vault_item(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Thêm mục bí mật mới vào Két sắt cá nhân của chính `actor`."""
+        """Thêm mục bí mật mới vào Két sắt cá nhân của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`.
+        """
         title = str(args.get("title") or "").strip()
         secret = str(args.get("secret") or "")
         if not title or not secret:
@@ -182,7 +241,15 @@ class AssistantWriteToolsService:
         }
 
     def update_vault_item(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật mục Két sắt cá nhân của chính `actor`."""
+        """Cập nhật mục Két sắt cá nhân của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         item_id = str(args.get("vault_item_id") or "").strip()
         if not item_id:
             return {"ok": False, "error": "Thiếu `vault_item_id` cần cập nhật."}
@@ -220,7 +287,15 @@ class AssistantWriteToolsService:
 
     # ------------------------------------------------------------------ Nhắc việc
     def create_quick_reminder(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo nhắc việc cá nhân mới cho chính chủ."""
+        """Tạo nhắc việc cá nhân mới cho chính chủ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`.
+        """
         title = str(args.get("title") or "").strip()
         if not title:
             return {"ok": False, "error": "Tiêu đề nhắc việc không được trống."}
@@ -279,7 +354,15 @@ class AssistantWriteToolsService:
         }
 
     def update_reminder(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật hoặc đánh dấu hoàn thành nhắc việc của chính chủ."""
+        """Cập nhật hoặc đánh dấu hoàn thành nhắc việc của chính chủ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         reminder_id = str(args.get("reminder_id") or "").strip()
         if not reminder_id:
             return {"ok": False, "error": "Thiếu `reminder_id` cần cập nhật."}
@@ -347,7 +430,16 @@ class AssistantWriteToolsService:
 
     # ------------------------------------------------------------------ Tài chính
     def create_finance_income(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo khoản thu nhập mới; nếu tên nền tảng chưa rõ thì trả `needs_clarification=True`."""
+        """Tạo khoản thu nhập mới; nếu tên nền tảng chưa rõ thì trả `needs_clarification=True`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `needs_clarification`, `reason`, `requested_platform`,
+            `available_platforms`, `error`, `candidates`.
+        """
         amount = self._parse_amount(args.get("amount"))
         if amount <= 0:
             return {"ok": False, "error": "Số tiền thu nhập phải lớn hơn 0."}
@@ -440,7 +532,15 @@ class AssistantWriteToolsService:
         }
 
     def update_finance_income(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật khoản thu nhập của chính chủ."""
+        """Cập nhật khoản thu nhập của chính chủ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         income_id = str(args.get("income_id") or "").strip()
         if not income_id:
             return {"ok": False, "error": "Thiếu `income_id` cần cập nhật."}
@@ -481,7 +581,15 @@ class AssistantWriteToolsService:
         }
 
     def create_finance_platform(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo nền tảng thu nhập mới (VD: Affiliate, TikTok Shop)."""
+        """Tạo nền tảng thu nhập mới (VD: Affiliate, TikTok Shop).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`.
+        """
         name = str(args.get("name") or "").strip()
         if not name:
             return {"ok": False, "error": "Tên nền tảng không được để trống."}
@@ -515,7 +623,15 @@ class AssistantWriteToolsService:
 
     # ------------------------------------------------------------------ Thiết bị & Dịch vụ
     def create_asset(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo thiết bị cá nhân mới cho chính chủ."""
+        """Tạo thiết bị cá nhân mới cho chính chủ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`.
+        """
         name = str(args.get("name") or "").strip()
         if not name:
             return {"ok": False, "error": "Tên thiết bị không được trống."}
@@ -570,7 +686,15 @@ class AssistantWriteToolsService:
         }
 
     def create_warranty_claim(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo phiếu bảo hành / sửa chữa cho thiết bị của chính chủ."""
+        """Tạo phiếu bảo hành / sửa chữa cho thiết bị của chính chủ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`, `needs_clarification`, `candidates`.
+        """
         asset_id = str(args.get("asset_id") or "").strip()
         asset_name = str(args.get("asset_name") or "").strip()
         if not asset_id and asset_name:
@@ -626,7 +750,15 @@ class AssistantWriteToolsService:
         }
 
     def create_subscription(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo dịch vụ định kỳ mới cho chính chủ."""
+        """Tạo dịch vụ định kỳ mới cho chính chủ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`.
+        """
         name = str(args.get("name") or "").strip()
         if not name:
             return {"ok": False, "error": "Tên dịch vụ không được trống."}
@@ -684,7 +816,15 @@ class AssistantWriteToolsService:
         }
 
     def renew_subscription(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Ghi nhận gia hạn dịch vụ định kỳ của chính chủ."""
+        """Ghi nhận gia hạn dịch vụ định kỳ của chính chủ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `renewed`, `error`.
+        """
         sub_id = str(args.get("subscription_id") or "").strip()
         if not sub_id:
             return {"ok": False, "error": "Thiếu `subscription_id` cần gia hạn."}
@@ -710,11 +850,23 @@ class AssistantWriteToolsService:
 
     # ------------------------------------------------------------------ Tiện ích
     def draft_preparers(self) -> dict[str, Any]:
-        """Bước chuẩn bị nháp riêng của tool (sửa `args`, trả ghi chú hiển thị); tool khác không cần khai."""
+        """Bước chuẩn bị nháp riêng của tool (sửa `args`, trả ghi chú hiển thị); tool khác không cần khai.
+
+        Returns:
+            Dict kết quả gồm các khóa `create_short_link`.
+        """
         return {"create_short_link": self.prepare_short_link_draft}
 
     def prepare_short_link_draft(self, args: dict[str, Any]) -> list[str]:
-        """Thay slug model đề xuất bằng slug đẹp còn trống và trả ghi chú các slug còn trống khác."""
+        """Thay slug model đề xuất bằng slug đẹp còn trống và trả ghi chú các slug còn trống khác.
+
+        Args:
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Tối đa một dòng gợi ý các slug còn trống khác slug đã chọn; rỗng khi không có gợi ý khác. Hàm có
+                thể cập nhật args['slug'].
+        """
         suggestions = self._short_link_slug_suggestions(args)
         if suggestions and args.get("slug") != suggestions[0]:
             args["slug"] = suggestions[0]
@@ -722,7 +874,15 @@ class AssistantWriteToolsService:
         return ["Slug còn trống khác: " + ", ".join(f"`{item}`" for item in others) + "."] if others else []
 
     def create_short_link(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo link rút gọn (kiểu mở và mật khẩu đã được luật nháp chung hỏi đủ trước khi tới đây)."""
+        """Tạo link rút gọn (kiểu mở và mật khẩu đã được luật nháp chung hỏi đủ trước khi tới đây).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`.
+        """
         url = str(args.get("destination_url") or "").strip()
         if not url:
             return {"ok": False, "error": "URL đích không được trống."}
@@ -743,13 +903,29 @@ class AssistantWriteToolsService:
         return {"ok": True, "created": self._short_link_info(created)}
 
     def _clamp_redirect(self, raw: Any) -> int | None:
+        """Giới hạn thời gian tự mở link trong khoảng DB hỗ trợ.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            None để chờ bấm mở link, hoặc số giây từ 1 đến 60 để tự chuyển hướng.
+        """
         if raw is None or raw == "":
             return None
         # DB chỉ nhận null (chờ bấm) hoặc 1..60 giây; "chuyển ngay" = 1 giây.
         return max(1, min(int(raw), 60))
 
     def _short_link_slug_suggestions(self, args: dict[str, Any]) -> list[str]:
-        """Slug ứng viên đẹp từ slug model đề xuất, tên hiển thị và tên miền đích; chỉ trả slug còn trống."""
+        """Slug ứng viên đẹp từ slug model đề xuất, tên hiển thị và tên miền đích; chỉ trả slug còn trống.
+
+        Args:
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Các slug còn trống từ slug, tên và thương hiệu suy ra từ URL, giới hạn
+                ASSISTANT_SLUG_SUGGESTION_LIMIT.
+        """
         candidates: list[str] = []
         if args.get("slug"):
             candidates.append(ascii_slug(str(args["slug"])))
@@ -765,7 +941,15 @@ class AssistantWriteToolsService:
         )
 
     def create_qr_code(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo mã QR mới lưu vào thư viện của chính chủ."""
+        """Tạo mã QR mới lưu vào thư viện của chính chủ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`.
+        """
         name = str(args.get("name") or "").strip()
         raw_content = str(args.get("content") or args.get("content_text") or "").strip()
         if not name or not raw_content:
@@ -798,7 +982,15 @@ class AssistantWriteToolsService:
         }
 
     def update_asset(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật thiết bị cá nhân của chính `actor`."""
+        """Cập nhật thiết bị cá nhân của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         asset_id = str(args.get("asset_id") or "").strip()
         if not asset_id:
             return {"ok": False, "error": "Thiếu `asset_id` cần cập nhật."}
@@ -843,7 +1035,15 @@ class AssistantWriteToolsService:
         }
 
     def update_warranty_claim(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật phiếu bảo hành / sửa chữa của chính `actor`."""
+        """Cập nhật phiếu bảo hành / sửa chữa của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         claim_id = str(args.get("claim_id") or "").strip()
         if not claim_id:
             return {"ok": False, "error": "Thiếu `claim_id` cần cập nhật."}
@@ -870,7 +1070,15 @@ class AssistantWriteToolsService:
         }
 
     def update_subscription(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật dịch vụ định kỳ của chính `actor`."""
+        """Cập nhật dịch vụ định kỳ của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         sub_id = str(args.get("subscription_id") or "").strip()
         if not sub_id:
             return {"ok": False, "error": "Thiếu `subscription_id` cần cập nhật."}
@@ -920,7 +1128,15 @@ class AssistantWriteToolsService:
         }
 
     def update_short_link(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật liên kết rút gọn của chính `actor`."""
+        """Cập nhật liên kết rút gọn của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         link_id = str(args.get("short_link_id") or "").strip()
         if not link_id:
             return {"ok": False, "error": "Thiếu `short_link_id` cần cập nhật."}
@@ -955,6 +1171,15 @@ class AssistantWriteToolsService:
         return {"ok": True, "updated": self._short_link_info(updated)}
 
     def _short_link_info(self, link: Any) -> dict[str, Any]:
+        """Dựng thông tin và liên kết Portal của link rút gọn vừa thao tác.
+
+        Args:
+            link: Bản ghi link rút gọn cần dựng thông tin phản hồi.
+
+        Returns:
+            Dict kết quả gồm các khóa `id`, `name`, `slug`, `short_url`, `destination_url`,
+            `auto_redirect_seconds`, `redirect_mode`, `has_password`, `status`, `expires_at`.
+        """
         origin = get_frontend_origin(get_current_request(), prefer_configured=True)
         secs = link.auto_redirect_seconds
         mode = (
@@ -974,11 +1199,27 @@ class AssistantWriteToolsService:
         }
 
     def _parse_expires_at(self, raw: str) -> Any:
+        """Chuyển ngày hết hạn sang cuối ngày địa phương rồi quy về UTC.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            Datetime UTC tương ứng 23:59:59 của ngày hết hạn trong múi giờ mặc định.
+        """
         parsed_date = self._parse_date(raw)
         return self.tz_service.local_to_utc(parsed_date, time(23, 59, 59), DEFAULT_TIMEZONE)
 
     def update_qr_code(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật mã QR của chính `actor`."""
+        """Cập nhật mã QR của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         qr_id = str(args.get("qr_code_id") or "").strip()
         if not qr_id:
             return {"ok": False, "error": "Thiếu `qr_code_id` cần cập nhật."}
@@ -1007,7 +1248,15 @@ class AssistantWriteToolsService:
         return {"ok": True, "updated": {"id": str(updated.pk), "old_name": old_name, "name": updated.name}}
 
     def create_page(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Tạo trang tùy chỉnh cá nhân mới cho chính `actor`."""
+        """Tạo trang tùy chỉnh cá nhân mới cho chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `created`, `error`.
+        """
         title = str(args.get("title") or "").strip()
         if not title:
             return {"ok": False, "error": "Tiêu đề trang không được để trống."}
@@ -1046,7 +1295,15 @@ class AssistantWriteToolsService:
         }
 
     def update_page(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Cập nhật trang tùy chỉnh cá nhân của chính `actor`."""
+        """Cập nhật trang tùy chỉnh cá nhân của chính `actor`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`.
+        """
         page_id = str(args.get("page_id") or "").strip()
         if not page_id:
             return {"ok": False, "error": "Thiếu `page_id` cần cập nhật."}
@@ -1094,6 +1351,14 @@ class AssistantWriteToolsService:
 
         Đường dẫn giữa dùng chung toàn hệ thống (không thuộc riêng ai) nên quyền tạo theo RBAC, không theo
         owner.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            segment: Đoạn đường dẫn giữa của URL trang tùy chỉnh.
+            create_missing: Cờ cho phép tạo danh mục còn thiếu khi đủ quyền.
+
+        Returns:
+            Tuple theo thứ tự (created, f"Đã tạo đường dẫn giữa mới '{created.segment}'.").
         """
         path = self.page_path_service.find_by_segment(segment)
         if path is not None:
@@ -1127,7 +1392,18 @@ class AssistantWriteToolsService:
         conversation_id: str = "",
         turn_id: str = "",
     ) -> dict[str, Any]:
-        """Xóa bản ghi của chính chủ với chốt xác nhận 2 bước chống AI free xóa nhầm."""
+        """Xóa bản ghi của chính chủ với chốt xác nhận 2 bước chống AI free xóa nhầm.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            conversation_id: Khóa chính cuộc hội thoại cần đọc hoặc ghi trạng thái. Mặc định ''.
+            turn_id: Định danh lượt hội thoại hiện tại. Mặc định ''.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `deleted`, `requires_confirmation`, `resource_type`, `record_id`,
+            `target_summary`, `error`.
+        """
         resource_type = str(args.get("resource_type") or "").strip().lower()
         record_id = str(args.get("record_id") or "").strip()
         confirmed = bool(args.get("confirmed", False))
@@ -1201,7 +1477,14 @@ class AssistantWriteToolsService:
         serializer: type[CoreValidateSerializer],
         fields: tuple[str, ...],
     ) -> None:
-        """FK đi qua serializer API; không để giá trị mặc định giả tạo xung đột với FK được chọn."""
+        """FK đi qua serializer API; không để giá trị mặc định giả tạo xung đột với FK được chọn.
+
+        Args:
+            payload: Payload đã nhận hoặc chuẩn bị để chuyển sang bước xử lý tiếp theo.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            serializer: Serializer dùng để kiểm hoặc biểu diễn dữ liệu theo contract API.
+            fields: Bản đồ trường cần kiểm tra, chuẩn hóa hoặc áp dụng vào bản ghi.
+        """
         values = {f"{field}_ref_id": args[f"{field}_ref_id"] for field in fields if f"{field}_ref_id" in args}
         if not values:
             return
@@ -1211,6 +1494,16 @@ class AssistantWriteToolsService:
         payload.update(serializer.validate_data(values))
 
     def _resolve_deletable(self, actor: Any, resource_type: str, record_id: str) -> tuple[Any | None, str]:
+        """Chọn service và bản ghi được phép xóa theo loại tài nguyên cá nhân.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            resource_type: Mã loại tài nguyên cá nhân cần tra cứu hoặc thay đổi.
+            record_id: Khóa chính bản ghi nghiệp vụ cần xử lý.
+
+        Returns:
+            Tuple theo thứ tự (service, self._format_record_summary(resource_type, obj)).
+        """
         service_map: dict[str, Any] = {
             "workspace_option": self.workspace_option_service,
             "subscription_provider": self.subscription_provider_service,
@@ -1241,6 +1534,15 @@ class AssistantWriteToolsService:
 
     @staticmethod
     def _format_record_summary(resource_type: str, obj: Any) -> str:
+        """Dựng mô tả xác nhận thao tác từ thông tin bản ghi thực tế.
+
+        Args:
+            resource_type: Mã loại tài nguyên cá nhân cần tra cứu hoặc thay đổi.
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Mô tả ngắn bản ghi thực tế để người dùng kiểm và xác nhận thao tác.
+        """
         if resource_type == "reminder":
             time_part = f" lúc {obj.due_time.strftime('%H:%M')}" if obj.due_time else ""
             return f"nhắc việc '{obj.title}' (ngày {obj.due_date.isoformat()}{time_part})"
@@ -1277,6 +1579,16 @@ class AssistantWriteToolsService:
     # ------------------------------------------------------------------ Helpers
     @staticmethod
     def _match_platforms(platforms: list[Platform], query: str) -> list[Platform]:
+        """Ưu tiên nền tảng trùng tên hoặc mã, sau đó tìm các kết quả gần đúng.
+
+        Args:
+            platforms: Danh sách nền tảng được phép dùng để so khớp.
+            query: Từ khóa tìm kiếm đã nhận từ caller.
+
+        Returns:
+            Danh sách nền tảng trùng chính xác tên/mã, dự phòng kết quả chứa từ khóa khi không trùng chính
+                xác.
+        """
         q = query.strip().lower()
         exact = [p for p in platforms if p.name.lower() == q or p.code.lower() == q]
         if exact:
@@ -1292,6 +1604,17 @@ class AssistantWriteToolsService:
 
     @staticmethod
     def _parse_amount(raw: Any) -> Decimal:
+        """Phân tích số tiền nhập từ kiểu số hoặc văn bản có dấu phân cách.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            Số tiền Decimal sau khi chuẩn hóa dấu phân cách; dữ liệu rỗng được quy về 0.
+
+        Raises:
+            ValueError: Giá trị đầu vào không thể chuyển đổi hoặc nằm ngoài giới hạn cho phép.
+        """
         if raw is None or raw == "":
             return Decimal(0)
         if isinstance(raw, (int, float, Decimal)):
@@ -1316,11 +1639,26 @@ class AssistantWriteToolsService:
             raise ValueError(f"Số tiền '{raw}' không hợp lệ.") from exc
 
     def parse_date(self, raw: str) -> date:
-        """Chuẩn hóa chuỗi ngày YYYY-MM-DD hoặc DD/MM/YYYY."""
+        """Chuẩn hóa chuỗi ngày YYYY-MM-DD hoặc DD/MM/YYYY.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            Đối tượng date từ ngày nhập đã chuẩn hóa.
+        """
         return self._parse_date(raw)
 
     @staticmethod
     def _parse_date(raw: str) -> date:
+        """Chuẩn hóa ngày nhập dạng ISO hoặc ngày/tháng/năm.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            Đối tượng date biểu diễn ngày hợp lệ đã chuẩn hóa.
+        """
         cleaned = raw.strip()
         if "T" in cleaned:
             cleaned = cleaned.split("T", 1)[0].strip()
@@ -1331,6 +1669,14 @@ class AssistantWriteToolsService:
         return date.fromisoformat(cleaned)
 
     def _parse_time(self, raw: str) -> time | None:
+        """Phân tích giờ nhập dạng HH:mm hoặc cách viết có chữ h.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            Đối tượng time biểu diễn giờ hợp lệ đã chuẩn hóa.
+        """
         cleaned = raw.strip().lower()
         if "h" in cleaned and ":" not in cleaned:
             hh, _, mm = cleaned.partition("h")
@@ -1346,6 +1692,14 @@ class AssistantWriteToolsService:
 
     @staticmethod
     def _normalize_priority(raw: Any) -> str:
+        """Chuyển tên ưu tiên và bí danh tiếng Việt sang enum của nhắc việc.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            Mã enum Priority của nhắc việc, hỗ trợ các bí danh tiếng Việt.
+        """
         text = str(raw or Reminder.Priority.MEDIUM).strip().upper()
         alias_map = {
             "THẤP": Reminder.Priority.LOW,

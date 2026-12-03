@@ -27,7 +27,14 @@ class ReportXlsxService:
     """Ba sheet tách tổng quan, tháng và giao dịch; không công thức từ dữ liệu người dùng."""
 
     def render(self, snapshot: dict[str, Any]) -> tuple[bytes, str]:
-        """Mọi chuỗi ghi dạng text để chống formula injection."""
+        """Mọi chuỗi ghi dạng text để chống formula injection.
+
+        Args:
+            snapshot: Dữ liệu chụp tại thời điểm đọc để so sánh hoặc xuất báo cáo.
+
+        Returns:
+            Tuple theo thứ tự (stream.getvalue(), MIME).
+        """
         book = Workbook()
         del book[book.sheetnames[0]]
         summary = book.create_sheet("Tổng quan")

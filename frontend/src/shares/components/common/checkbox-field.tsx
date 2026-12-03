@@ -12,6 +12,13 @@ import { Label } from "@/shares/components/ui/label";
  * `SwitchField`; đồng ý/chọn trong danh sách thì dùng component này.
  *
  * @param props - Nhãn, mô tả, trạng thái và callback.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.description - Giá trị giới thiệu / Tóm tắt của phần giao diện hiện tại.
+ * @param props.checked - Trạng thái chọn hoặc bật mới của control.
+ * @param props.onCheckedChange - Callback cho tương tác `onCheckedChange`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Checkbox có nhãn.
  */
 export function CheckboxField({

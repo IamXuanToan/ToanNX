@@ -43,12 +43,26 @@ class PagePathService(CoreCrudService[PagePath, PagePathRepository]):
     public_cache_namespace = PUBLIC_CACHE_NAMESPACE
 
     def find_by_segment(self, segment: str) -> PagePath | None:
-        """Đường dẫn giữa theo segment đã chuẩn hóa; segment sai định dạng → `ValidationError`."""
+        """Đường dẫn giữa theo segment đã chuẩn hóa; segment sai định dạng → `ValidationError`.
+
+        Args:
+            segment: Đoạn đường dẫn giữa của URL trang tùy chỉnh.
+
+        Returns:
+            Bản ghi PagePath phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         return self.repository.find_by_segment(normalize_segment(segment))
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> PagePath:
         """Tạo đường dẫn giữa.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi PagePath sau khi thao tác được lưu thành công.
 
         Raises:
             ConflictError: Segment đã có (kể cả đã xóa).
@@ -58,7 +72,16 @@ class PagePathService(CoreCrudService[PagePath, PagePathRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> PagePath:
-        """Sửa đường dẫn giữa."""
+        """Sửa đường dẫn giữa.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi PagePath sau khi thao tác được lưu thành công.
+        """
         fields = dict(data)
         if "segment" in fields:
             fields["segment"] = normalize_segment(fields["segment"])
@@ -67,6 +90,10 @@ class PagePathService(CoreCrudService[PagePath, PagePathRepository]):
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
         """Xóa mềm khi không còn trang nào.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
 
         Raises:
             ConflictError: `UTILITIES_PAGE_PATH_IN_USE`.
@@ -82,7 +109,17 @@ class PagePathService(CoreCrudService[PagePath, PagePathRepository]):
 
     @staticmethod
     def _save(operation: Any) -> PagePath:
-        """Đổi lỗi unique của DB thành lỗi theo field."""
+        """Đổi lỗi unique của DB thành lỗi theo field.
+
+        Args:
+            operation: Callable thực hiện thao tác dữ liệu trong lớp bọc lỗi.
+
+        Returns:
+            Page do callable operation tạo hoặc cập nhật thành công; xung đột unique được đổi thành lỗi field.
+
+        Raises:
+            ConflictError: Segment đã được sử dụng.
+        """
         try:
             result: PagePath = operation()
         except ConflictError as exc:

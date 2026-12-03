@@ -1,4 +1,4 @@
-"""Query dashboard."""
+"""Serializer kiểm tham số truy vấn dashboard thu nhập."""
 
 from uuid import UUID
 
@@ -25,5 +25,12 @@ class ReportMonthlyValidateSerializer(ReportFiltersValidateSerializer):
     )
 
     def validate_owner(self, value: str) -> list[UUID]:
-        """Parse danh sách UUID người dùng."""
+        """Parse danh sách UUID người dùng.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Danh sách UUID chủ sở hữu được tách và kiểm tra từ chuỗi đầu vào.
+        """
         return parse_uuid_list(value)

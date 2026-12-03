@@ -9,7 +9,11 @@ import { ForbiddenView } from "@/shares/components/errors/forbidden-view";
 import { InvoiceForm } from "../../components/invoice/invoice-form";
 import { INVOICE_PERMISSIONS } from "../../permissions/invoice-permission";
 
-/** Trang tạo (finance.invoices). */
+/**
+ * Trang tạo (finance.invoices).
+ *
+ * @returns Cây React hiển thị chứng từ theo dữ liệu và trạng thái hiện tại.
+ */
 export function InvoiceCreateView() {
   const t = useTranslations("finance.invoices");
   if (!usePermission(INVOICE_PERMISSIONS.create)) return <ForbiddenView />;

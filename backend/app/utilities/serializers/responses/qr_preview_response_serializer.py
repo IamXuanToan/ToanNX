@@ -1,4 +1,4 @@
-"""Response POST /utilities/qr-codes/preview."""
+"""Serializer phản hồi cho POST /utilities/qr-codes/preview."""
 
 from typing import Any
 

@@ -12,7 +12,7 @@ ACCESS_CHOICES = (("superuser", "superuser"), ("staff", "staff"), ("novel", "nov
 
 
 class UserFilter(django_filters.FilterSet):
-    """`?is_active=true,false&is_staff=true&role=<uuid>,<uuid>`."""
+    """Bộ lọc người dùng theo trạng thái, cờ staff và vai trò."""
 
     is_active = CoreBooleanInFilter(help_text="Trạng thái hoạt động, nhiều giá trị: `true,false`.")
     is_staff = CoreBooleanInFilter(help_text="Quyền vào khu vực quản trị, nhiều giá trị: `true,false`.")
@@ -51,5 +51,7 @@ class UserFilter(django_filters.FilterSet):
         return queryset.filter(combined) if value else queryset
 
     class Meta:
+        """Khai báo model User và các trường được phép lọc."""
+
         model = User
         fields = ("is_active", "is_staff", "is_superuser", "is_novel", "role", "access")

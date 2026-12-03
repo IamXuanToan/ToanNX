@@ -25,6 +25,8 @@ class ShortLinkFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model ShortLink và các trường được phép lọc."""
+
         model = ShortLink
         fields = ("status", "owner")
 

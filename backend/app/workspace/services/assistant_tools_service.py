@@ -82,7 +82,53 @@ class AssistantToolsService:
         spec_builder: AssistantToolSpecBuilder | None = None,
         record_tools: AssistantRecordToolsService | None = None,
     ) -> None:
-        """Khởi tạo toàn bộ service nghiệp vụ cá nhân được phép gọi từ Trợ lý AI."""
+        """Khởi tạo toàn bộ service nghiệp vụ cá nhân được phép gọi từ Trợ lý AI.
+
+        Args:
+            spending_service: Service `WorkspaceSpendingService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo
+                `WorkspaceSpendingService` mặc định.
+            finance_report_service: Service `FinanceReportService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo `FinanceReportService` mặc định.
+            platform_service: Service `PlatformService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `PlatformService` mặc định.
+            subscription_service: Service `SubscriptionService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `SubscriptionService` mặc định.
+            reminder_service: Service `ReminderService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `ReminderService` mặc định.
+            asset_service: Service `AssetService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssetService`
+                mặc định.
+            warranty_claim_service: Service `AssetWarrantyClaimService` cung cấp nghiệp vụ phụ thuộc. None để
+                khởi tạo `AssetWarrantyClaimService` mặc định.
+            vault_item_service: Service `VaultItemService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `VaultItemService` mặc định.
+            short_link_service: Service `ShortLinkService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `ShortLinkService` mặc định.
+            qr_code_service: Service `QrCodeService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `QrCodeService` mặc định.
+            page_service: Service `PageService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo `PageService`
+                mặc
+                định.
+            novel_service: Service `NovelService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NovelService`
+                mặc định.
+            current_user_service: Service `CurrentUserService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `CurrentUserService` mặc định.
+            calendar_service: Service `WorkspaceCalendarService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo
+                `WorkspaceCalendarService` mặc định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+            write_tools: Nhóm công cụ tạo, sửa và xóa dữ liệu cá nhân. None để khởi tạo
+                `AssistantWriteToolsService` mặc định.
+            draft_service: Service `AssistantDraftService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantDraftService` mặc định.
+            spec_builder: Bộ dựng đặc tả công cụ và trường hỏi đáp từ metadata model. None để khởi tạo
+                `AssistantToolSpecBuilder` mặc định.
+            record_tools: Nhóm công cụ truy vấn và cập nhật bản ghi theo registry dùng chung. None để khởi tạo
+                `AssistantRecordToolsService` mặc định.
+        """
         self.spending_service = spending_service or WorkspaceSpendingService()
         self.finance_report_service = finance_report_service or FinanceReportService()
         self.platform_service = platform_service or PlatformService()
@@ -118,7 +164,16 @@ class AssistantToolsService:
         self.draft_service = draft_service or AssistantDraftService(spec_builder=self.spec_builder)
 
     def tool_schemas(self, *, is_owner: bool = True, actor: Any | None = None) -> list[dict[str, Any]]:
-        """Schema OpenAI function calling (lọc theo RBAC), mô tả/enum field bổ sung từ metadata model."""
+        """Schema OpenAI function calling (lọc theo RBAC), mô tả/enum field bổ sung từ metadata model.
+
+        Args:
+            is_owner: Cờ cho biết người gửi là chủ sở hữu cấu hình hoặc cuộc hội thoại. Mặc định True.
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi. Mặc định None.
+
+        Returns:
+            Các function schema đã giới hạn theo chủ tài khoản/quyền actor và bổ sung metadata model cùng
+                quy tắc hỏi tùy chọn.
+        """
         return self.spec_builder.enrich_schemas(build_assistant_tool_schemas(is_owner=is_owner, actor=actor))
 
     def execute_tool(
@@ -137,6 +192,19 @@ class AssistantToolsService:
 
         `user_text` là tin người dùng ở lượt chat hiện tại (None khi gọi nội bộ/test): tool có spec ô cần hỏi
         dùng nó để biết người dùng đã tự quyết hay model đang tự điền.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            raw_arguments: Tham số công cụ ở dạng JSON thô từ mô hình.
+            is_owner: Cờ cho biết người gửi là chủ sở hữu cấu hình hoặc cuộc hội thoại. Mặc định True.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi. Mặc định False.
+            conversation_id: Khóa chính cuộc hội thoại cần đọc hoặc ghi trạng thái. Mặc định ''.
+            turn_id: Định danh lượt hội thoại hiện tại. Mặc định ''.
+            user_text: Nội dung người dùng nhập trong lượt hội thoại. Mặc định None.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `error`.
         """
         if name not in ALL_TOOL_NAMES:
             return {"ok": False, "error": f"Tool '{name}' không nằm trong danh sách cho phép."}
@@ -210,7 +278,14 @@ class AssistantToolsService:
             return {"ok": False, "error": str(exc)}
 
     def _mentions_profile(self, user_text: str) -> bool:
-        """Câu có nói rõ hồ sơ/tên của chính người dùng không (điều kiện để đổi tên tài khoản)."""
+        """Câu có nói rõ hồ sơ/tên của chính người dùng không (điều kiện để đổi tên tài khoản).
+
+        Args:
+            user_text: Nội dung người dùng nhập trong lượt hội thoại.
+
+        Returns:
+            True khi văn bản có dấu hiệu đề cập hồ sơ cá nhân theo các mẫu được hỗ trợ.
+        """
         padded = f" {self.spec_builder.normalize(user_text)} "
         return any(f" {phrase} " in padded for phrase in PROFILE_INTENT_PHRASES)
 
@@ -229,6 +304,17 @@ class AssistantToolsService:
         - Trong chat (`user_text` khác None): bỏ `slot_values` model gửi; ô người dùng chưa tự nêu thì lập
           nháp và trả câu hỏi (không tạo). Đủ ô → ghi lựa chọn người dùng đè lên giá trị model tự điền.
         - Gọi nội bộ (`user_text=None`, VD hoàn tất nháp): tin `slot_values` và ghi vào tham số.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            user_text: Nội dung người dùng nhập trong lượt hội thoại.
+            conversation_id: Khóa chính cuộc hội thoại cần đọc hoặc ghi trạng thái.
+            turn_id: Định danh lượt hội thoại hiện tại.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `needs_choice`, `draft`.
         """
         spec = self.draft_service.spec_for(name)
         raw_slot_values = args.pop("slot_values", None)
@@ -278,6 +364,16 @@ class AssistantToolsService:
         return None
 
     def _check_permission(self, actor: Any, name: str, args: dict[str, Any]) -> str | None:
+        """Kiểm quyền IAM trước khi chuyển lời gọi tới công cụ nghiệp vụ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Thông tin từ chối khi actor thiếu quyền công cụ; None khi được phép xử lý tiếp.
+        """
         if getattr(actor, "is_superuser", False):
             return None
         required_perm = TOOL_PERMISSION_MAP.get(name)
@@ -297,6 +393,18 @@ class AssistantToolsService:
         conversation_id: str,
         turn_id: str,
     ) -> dict[str, Any]:
+        """Chuyển lời gọi tạo, sửa hoặc xóa tới nhóm công cụ ghi dữ liệu.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            conversation_id: Khóa chính cuộc hội thoại cần đọc hoặc ghi trạng thái.
+            turn_id: Định danh lượt hội thoại hiện tại.
+
+        Returns:
+            Kết quả công cụ ghi dữ liệu do nhóm mutation tương ứng xử lý, gồm trạng thái và thông tin bản ghi.
+        """
         if name == "delete_personal_record":
             return self.mutation_tools.delete_personal_record(
                 actor,
@@ -332,9 +440,26 @@ class AssistantToolsService:
         return dict(dispatch[name](actor, args))
 
     def _has_perm(self, actor: Any, perm: str) -> bool:
+        """Kiểm quyền IAM, có hỗ trợ quyền đầy đủ của superuser.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            perm: Mã quyền IAM cần kiểm với actor.
+
+        Returns:
+            True khi điều kiện kiểm tra cho phép tiếp tục, ngược lại False.
+        """
         return bool(getattr(actor, "is_superuser", False) or actor.has_perm(perm))
 
     def _run_my_capabilities(self, actor: Any) -> dict[str, Any]:
+        """Tổng hợp các tác vụ cá nhân mà Trợ lý có thể hỗ trợ actor.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `scope`, `modules`.
+        """
         modules = [
             {
                 "module": "Hồ sơ cá nhân",
@@ -408,6 +533,14 @@ class AssistantToolsService:
         }
 
     def _run_my_profile(self, actor: Any) -> dict[str, Any]:
+        """Đọc hồ sơ cá nhân của actor để dựng kết quả công cụ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `profile`.
+        """
         profile = self.current_user_service.get_profile(actor)
         user = profile.user
         return {
@@ -425,6 +558,16 @@ class AssistantToolsService:
     def _run_personal_statistics(
         self, actor: Any, args: dict[str, Any], *, hide_amounts: bool
     ) -> dict[str, Any]:
+        """Tổng hợp số liệu cá nhân theo khoảng thời gian người dùng yêu cầu.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Số liệu tổng hợp cá nhân của actor theo khoảng ngày hoặc tháng/năm đã yêu cầu.
+        """
         today_local = self.tz_service.local_today(DEFAULT_TIMEZONE)
         days = self._int_arg(args.get("days"), 1, 365) if args.get("days") is not None else None
         month = (
@@ -481,6 +624,15 @@ class AssistantToolsService:
         return stats
 
     def _run_vault_items(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
+        """Tìm các mục két sắt của actor mà không tự giải mã bí mật.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `total_count`, `items`.
+        """
         query = str(args.get("query") or "").strip().lower()
         qs = self.vault_item_service.get_queryset_for(actor).filter(owner_id=actor.pk).order_by("title")
         items = list(qs[:50])
@@ -511,6 +663,15 @@ class AssistantToolsService:
         }
 
     def _run_reveal_vault_secret(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
+        """Giải mã mục két sắt được chỉ định trong phạm vi dữ liệu cá nhân.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `item`, `error`.
+        """
         item_id = str(args.get("vault_item_id") or "").strip()
         if not item_id:
             return {"ok": False, "error": "Thiếu `vault_item_id` cần giải mã."}
@@ -530,6 +691,15 @@ class AssistantToolsService:
         }
 
     def _run_qr_codes(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
+        """Tìm mã QR của actor theo từ khóa và dựng liên kết xem lại.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `total_count`, `items`.
+        """
         query = str(args.get("query") or "").strip()
         qs = self.qr_code_service.get_queryset_for(actor).filter(owner_id=actor.pk).order_by("-created_at")
         if query:
@@ -545,6 +715,15 @@ class AssistantToolsService:
         }
 
     def _run_pages(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
+        """Tìm trang tùy chỉnh của actor theo từ khóa.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `total_count`, `items`.
+        """
         query = str(args.get("query") or "").strip()
         qs = self.page_service.get_queryset_for(actor).filter(owner_id=actor.pk).order_by("-updated_at")
         if query:
@@ -565,6 +744,16 @@ class AssistantToolsService:
         }
 
     def _run_upcoming_events(self, actor: Any, args: dict[str, Any], *, hide_amounts: bool) -> dict[str, Any]:
+        """Ghép các sự kiện cá nhân sắp tới từ các tài nguyên được phép đọc.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `from_date`, `to_date`, `days_ahead`, `total_count`, `items`.
+        """
         days = self._int_arg(args.get("days_ahead"), 1, 90) or 14
         type_perm_map = {
             "reminder": ReminderPermission.READ.code,
@@ -618,6 +807,17 @@ class AssistantToolsService:
         }
 
     def _run_spending(self, actor: Any, args: dict[str, Any], *, hide_amounts: bool) -> dict[str, Any]:
+        """Tổng hợp chi tiêu cá nhân theo tháng, năm và bộ lọc được yêu cầu.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `year`, `month`, `total_spent_vnd`, `subscription_paid_vnd`,
+            `asset_purchase_vnd`, `warranty_repair_vnd`, `projected_subscriptions_vnd`.
+        """
         month = self._int_arg(args.get("month"), 1, 12) if args.get("month") is not None else None
         year = self._int_arg(args.get("year"), 2020, 2100) if args.get("year") is not None else None
         data = self.spending_service.summary(actor, month=month, year=year, owner=actor)
@@ -633,6 +833,17 @@ class AssistantToolsService:
         }
 
     def _run_finance_income(self, actor: Any, args: dict[str, Any], *, hide_amounts: bool) -> dict[str, Any]:
+        """Tổng hợp thu nhập cá nhân theo khoảng ngày và nền tảng.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `year`, `month`, `total_vnd`, `tax_vnd`, `count`, `platforms`,
+            `from_date`, `to_date`, `days`, `by_day`, `items`.
+        """
         today_local = self.tz_service.local_today(DEFAULT_TIMEZONE)
         platform_filter = str(args.get("platform_name") or "").strip()
         days = self._int_arg(args.get("days"), 1, 365) if args.get("days") is not None else None
@@ -723,6 +934,14 @@ class AssistantToolsService:
         }
 
     def _run_finance_platforms(self, actor: Any) -> dict[str, Any]:
+        """Liệt kê các nền tảng thu nhập đang hoạt động của actor.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `total_count`, `items`.
+        """
         platforms = list(
             self.platform_service.get_queryset_for(actor)
             .filter(owner_id=actor.pk, is_active=True)
@@ -744,6 +963,16 @@ class AssistantToolsService:
         }
 
     def _run_subscriptions(self, actor: Any, args: dict[str, Any], *, hide_amounts: bool) -> dict[str, Any]:
+        """Lấy các gói định kỳ sắp đến hạn của actor.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `days_ahead`, `total_count`, `items`.
+        """
         days = self._int_arg(args.get("days_ahead"), 1, 90) or 14
         items, total = self.subscription_service.get_upcoming(actor, days_ahead=days)
         return {
@@ -764,6 +993,15 @@ class AssistantToolsService:
         }
 
     def _run_reminders(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
+        """Tìm nhắc việc của actor theo phạm vi thời gian và từ khóa.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `scope`, `total_count`, `items`.
+        """
         scope = str(args.get("scope") or "today").strip()
         if scope not in ("today", "overdue", "week", "all"):
             scope = "today"
@@ -791,6 +1029,16 @@ class AssistantToolsService:
         }
 
     def _run_assets(self, actor: Any, args: dict[str, Any], *, hide_amounts: bool) -> dict[str, Any]:
+        """Tìm thiết bị của actor theo từ khóa và trạng thái hợp lệ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `total_count`, `items`.
+        """
         query = str(args.get("query") or "").strip()[:100]
         status = str(args.get("status") or "").strip()
         valid_statuses = {c[0] for c in Asset.Status.choices}
@@ -817,6 +1065,16 @@ class AssistantToolsService:
         }
 
     def _run_warranty_claims(self, actor: Any, args: dict[str, Any], *, hide_amounts: bool) -> dict[str, Any]:
+        """Tìm các lần yêu cầu bảo hành thuộc dữ liệu cá nhân của actor.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `total_count`, `items`.
+        """
         query = str(args.get("query") or "").strip()
         qs = (
             self.warranty_claim_service.get_queryset_for(actor)
@@ -844,6 +1102,15 @@ class AssistantToolsService:
         }
 
     def _run_stale_projects(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
+        """Tìm trang và truyện cá nhân đã lâu chưa được cập nhật.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `stale_days`, `pages`, `novels`, `error`.
+        """
         days = self._int_arg(args.get("days"), 1, 365) or STALE_PROJECT_DAYS
         cutoff = dj_timezone.now() - timedelta(days=days)
         can_pages = self._has_perm(actor, PagePermission.READ.code)
@@ -868,6 +1135,15 @@ class AssistantToolsService:
         }
 
     def _run_short_links(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
+        """Tìm link rút gọn của actor theo từ khóa.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `total_count`, `items`.
+        """
         query = str(args.get("query") or "").strip()
         qs = self.short_link_service.get_queryset_for(actor).filter(owner_id=actor.pk).order_by("-created_at")
         if query:
@@ -893,6 +1169,15 @@ class AssistantToolsService:
         }
 
     def _parse_args(self, raw: Any) -> dict[str, Any]:
+        """Đọc tham số công cụ từ dict hoặc chuỗi JSON object.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            Dict tham số công cụ; đầu vào không phải object JSON hợp lệ được xử lý theo nhánh dự phòng của
+            parser.
+        """
         if isinstance(raw, dict):
             return raw
         if isinstance(raw, str) and raw.strip():
@@ -904,6 +1189,19 @@ class AssistantToolsService:
         return {}
 
     def _int_arg(self, raw: Any, low: int, high: int) -> int | None:
+        """Chuyển tham số sang số nguyên và kiểm khoảng giá trị cho phép.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+            low: Cận dưới được chấp nhận cho giá trị số.
+            high: Cận trên được chấp nhận cho giá trị số.
+
+        Returns:
+            Số nguyên trong khoảng low–high, hoặc None nếu không có đầu vào.
+
+        Raises:
+            ValueError: Giá trị đầu vào không thể chuyển đổi hoặc nằm ngoài giới hạn cho phép.
+        """
         if raw is None or raw == "":
             return None
         val = int(raw)
@@ -912,6 +1210,15 @@ class AssistantToolsService:
         return val
 
     def _money(self, value: Any, hide_amounts: bool) -> Any:
+        """Che số tiền hoặc chuyển về số nguyên để dựng kết quả công cụ.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Số tiền dạng số nguyên; chuỗi *** đ khi cần che giá trị.
+        """
         if hide_amounts:
             return "*** đ"
         return int(Decimal(str(value or 0)))

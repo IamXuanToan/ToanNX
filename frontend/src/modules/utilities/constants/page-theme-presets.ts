@@ -1,5 +1,8 @@
 import type { PageStyleConfig } from "../types/page.types";
 
+/**
+ * Dữ liệu gồm `name`, `primary`, `bg`, `text`, `buttonStyle`, `mode`, `styleConfig`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface ThemePreset {
   name: string;
   primary: string;
@@ -11,6 +14,9 @@ export interface ThemePreset {
   styleConfig?: Partial<PageStyleConfig>;
 }
 
+/**
+ * Các bộ màu và kiểu giao diện gợi ý để áp dụng cho trang tùy chỉnh.
+ */
 export const THEME_PRESETS: ThemePreset[] = [
   // 1. CỤM GIAO DIỆN SÁNG (Light Themes - 19 bộ màu)
   // --- Tông xanh thiên nhiên & tươi mát ---

@@ -12,6 +12,9 @@ import { AttachmentImageUploadView } from "../../views/attachment/attachment-ima
 import { useSettingEditForm } from "./hooks/use-setting-edit-form";
 import type { SystemSetting } from "../../types/setting.types";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho cấu hình hệ thống.
+ */
 interface SettingEditFormProps {
   setting: SystemSetting;
   /** Chỉ xem: ô giá trị khóa, không có nút Lưu, nút trái là Quay lại. */
@@ -24,6 +27,10 @@ interface SettingEditFormProps {
  * Form chỉnh sửa giá trị JSON của cấu hình hệ thống.
  *
  * @param props - Cấu hình hệ thống và callback đóng/thành công.
+ * @param props.setting - Bản ghi cấu hình đang được xử lý.
+ * @param props.readOnly - Chỉ xem: ô giá trị khóa, không có nút Lưu, nút trái là Quay lại. Mặc định `false`.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
+ * @param props.onSuccess - Callback sau khi thao tác hoàn tất thành công.
  * @returns Form chỉnh sửa giá trị.
  */
 export function SettingEditForm({

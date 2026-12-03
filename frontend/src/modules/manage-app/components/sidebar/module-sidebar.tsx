@@ -24,6 +24,9 @@ import { SidebarModuleGroup } from "./sidebar-module-group";
  * mobile dạng drawer.
  *
  * @param props - Nhóm đang đứng, các nhóm người dùng vào được và khối tài khoản ở chân.
+ * @param props.activeGroup - Nhóm module đang được chọn trong điều hướng.
+ * @param props.groups - Các nhóm module hoặc lựa chọn cần hiển thị theo cấu trúc đã khai báo.
+ * @param props.footer - Dữ liệu phần chân trang được cung cấp cho phần hiển thị.
  * @returns Sidebar.
  */
 export function ModuleSidebar({
@@ -42,6 +45,12 @@ export function ModuleSidebar({
     pathname,
     (activeGroup?.modules ?? []).flatMap((module) => module.items.map((item) => String(item.href))),
   );
+  /**
+   * Kiểm điều kiện `isActive` trước khi dùng giá trị hoặc cho phép thao tác thanh điều hướng.
+   *
+   * @param href - Đường dẫn nội bộ hoặc URL đích của liên kết.
+   * @returns `true` khi href trùng chính xác activeHref; ngược lại `false`.
+   */
   const isActive = (href: string) => href === activeHref;
 
   return (

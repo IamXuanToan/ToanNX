@@ -12,6 +12,7 @@ import { isApiError } from "@/shares/lib/api/api-error";
  */
 export function useApiErrorMessage() {
   const t = useTranslations("errors.codes");
+  /** Khóa dịch hợp lệ; mã runtime phải qua t.has trước khi dịch. */
   type ErrorCodeKey = Parameters<typeof t>[0];
   return useCallback(
     (error: unknown): string => {

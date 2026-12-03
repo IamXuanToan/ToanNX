@@ -23,5 +23,7 @@ class SubscriptionPaymentFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model SubscriptionPayment và các trường được phép lọc."""
+
         model = SubscriptionPayment
         fields = ("subscription", "currency", "owner")

@@ -22,6 +22,9 @@ import { VaultRevealDialog } from "./vault-reveal-dialog";
  * Bảng Két sắt bí mật (chỉ hiển thị 4 ký tự cuối, giải mã qua POST `reveal`).
  *
  * @param props - Quyền sửa/xóa/giải mã.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canReveal - Cờ quyền `canReveal` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Bảng Két sắt.
  */
 export function VaultItemTable({
@@ -45,6 +48,12 @@ export function VaultItemTable({
       sortKey: "title",
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `title` của bảng mục két sắt.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng mục két sắt đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <div className="min-w-0">
           <Link
@@ -62,6 +71,12 @@ export function VaultItemTable({
     {
       id: "category",
       header: t("fields.category"),
+      /**
+       * Hiển thị ô `category` của bảng mục két sắt.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng mục két sắt đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <Badge variant="secondary">
           {item.categoryRef?.name || t(`categories.${item.category}`)}
@@ -71,6 +86,12 @@ export function VaultItemTable({
     {
       id: "secretLast4",
       header: t("fields.secretLast4"),
+      /**
+       * Hiển thị ô `secretLast4` của bảng mục két sắt.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng mục két sắt đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <span className="font-mono text-xs">
           {item.secretLast4 ? `••••${item.secretLast4}` : "—"}
@@ -81,6 +102,12 @@ export function VaultItemTable({
       id: "lastRevealedAt",
       header: t("fields.lastRevealedAt"),
       hideBelow: "lg",
+      /**
+       * Hiển thị phần giao diện mục két sắt và kết nối các tương tác của component.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng mục két sắt đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => <TimestampText value={item.lastRevealedAt} />,
     },
     ...(state.canManageAll
@@ -89,6 +116,12 @@ export function VaultItemTable({
             id: "owner",
             header: tCommon("owner"),
             hideBelow: "xl" as const,
+            /**
+             * Hiển thị ô `owner` của bảng mục két sắt.
+             *
+             * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+             * @returns Nội dung ô bảng mục két sắt đã áp dụng định dạng và quyền thao tác khi có.
+             */
             cell: (item: VaultItem) => {
               const ownerLabel = formatOwnerDisplayName(item);
               return (
@@ -139,7 +172,18 @@ export function VaultItemTable({
         onOrderingChange={table.onOrderingChange}
         isLoading={query.isPending}
         isFetching={query.isFetching && !query.isPending}
-        error={query.isError ? { onRetry: () => query.refetch() } : null}
+        error={
+          query.isError
+            ? {
+                /**
+                 * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+                 *
+                 * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+                 */
+                onRetry: () => query.refetch(),
+              }
+            : null
+        }
         empty={{ title: tCommon("noData") }}
         onReload={() => query.refetch()}
         pagination={
@@ -158,6 +202,11 @@ export function VaultItemTable({
                   key: "reveal",
                   label: t("reveal"),
                   icon: Eye,
+                  /**
+                   * Xử lý thao tác bấm và chuyển tiếp các cập nhật cần thiết cho giao diện.
+                   *
+                   * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+                   */
                   onClick: (item) => void state.startReveal(item),
                 },
               ]

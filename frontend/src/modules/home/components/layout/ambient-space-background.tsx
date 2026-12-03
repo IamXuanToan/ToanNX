@@ -17,6 +17,7 @@ const WeatherCanvas = dynamic(
  * công khai để giữ đồng bộ không gian thư giãn và giao diện kính mờ giống trang Home.
  *
  * @param props - Nội dung trang con.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
  * @returns Khung nền thiên nhiên bọc nội dung trang con.
  */
 export function AmbientSpaceBackground({ children }: { children: ReactNode }) {

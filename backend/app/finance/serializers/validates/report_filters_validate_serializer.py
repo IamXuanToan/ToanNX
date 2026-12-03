@@ -24,13 +24,27 @@ class ReportFiltersValidateSerializer(CoreValidateSerializer):
     scope = serializers.ChoiceField(choices=list(ReportScope), required=False, allow_null=True, default=None)
 
     def get_fields(self) -> dict[str, Any]:
-        """Field source trùng thuộc tính DRF Field nên khai trong bản đồ trường."""
+        """Field source trùng thuộc tính DRF Field nên khai trong bản đồ trường.
+
+        Returns:
+            Bản đồ các DRF Field, có bổ sung field source để tránh xung đột tên thuộc tính serializer.
+        """
         fields = super().get_fields()
         fields["source"] = serializers.CharField(required=False, allow_blank=True, default="")
         return fields
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        """Không bỏ qua UUID/choice sai khi xuất hoặc tổng hợp."""
+        """Không bỏ qua UUID/choice sai khi xuất hoặc tổng hợp.
+
+        Args:
+            attrs: Các giá trị trường đã qua bước kiểm tra riêng lẻ của serializer.
+
+        Returns:
+            Các trường đã kiểm tra ràng buộc liên trường và chuẩn hóa theo contract serializer.
+
+        Raises:
+            serializers.ValidationError: Giá trị trường không đáp ứng contract serializer.
+        """
         for name in ("owner", "platform", "currency"):
             if attrs.get(name) and isinstance(attrs[name], str):
                 parse_uuid_list(attrs[name])

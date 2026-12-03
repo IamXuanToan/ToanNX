@@ -32,5 +32,7 @@ class AssetWarrantyClaimFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model AssetWarrantyClaim và các trường được phép lọc."""
+
         model = AssetWarrantyClaim
         fields = ("asset", "claim_type", "status", "is_covered_by_warranty", "owner")

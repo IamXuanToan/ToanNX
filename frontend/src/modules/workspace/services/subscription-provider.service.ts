@@ -16,8 +16,18 @@ const crud = createCrudService<
   SubscriptionProviderPatch
 >(WORKSPACE_API_ENDPOINTS.subscriptionProviders);
 
+/**
+ * Thực hiện thao tác `subscriptionProviderService` trên API nhà cung cấp gói định kỳ, chuyển tiếp dữ liệu và signal của caller.
+ */
 export const subscriptionProviderService = {
   ...crud,
+  /**
+   * Thực hiện thao tác `replace` trên API nhà cung cấp gói định kỳ, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @param replacementId - Khóa chính `replacementId` dùng để định vị bản ghi liên quan.
+   * @returns Số tham chiếu đã được chuyển sang danh mục thay thế.
+   */
   async replace(id: string, replacementId: string): Promise<number> {
     return (
       await apiClient.post<{ count: number }>(

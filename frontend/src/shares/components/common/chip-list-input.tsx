@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
@@ -12,7 +12,22 @@ import { TagsInput } from "./tags-input";
 /**
  * Danh sách giá trị được kiểm tra và định dạng, dùng chung khung thẻ với TagsInput.
  * Enter, dấu phẩy hoặc dán danh sách để thêm; các mốc mẫu vẫn chọn nhanh phía dưới.
+ *
  * @param props - Giá trị, bộ chuẩn hóa, sắp xếp, mẫu và trạng thái.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.values - Các giá trị trường hiện tại của biểu mẫu hoặc phần tử dữ liệu.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.parseItem - Callback `parseItem` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.sortItems - Callback `sortItems` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.formatItem - Callback `formatItem` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.presets - Các giá trị gợi ý để người dùng chọn nhanh.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.emptyText - Nhãn hiển thị khi không có phần tử hoặc kết quả phù hợp.
+ * @param props.tooltip - Dữ liệu chú giải được cung cấp cho phần hiển thị.
+ * @param props.tooltipLabel - Nội dung chú giải của thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.maxLength - Số ký tự tối đa control cho phép nhập.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Ô thẻ cùng các lựa chọn mẫu, không có nút Thêm riêng.
  */
 export function ChipListInput({
@@ -47,6 +62,11 @@ export function ChipListInput({
   className?: string;
 }) {
   const t = useTranslations("common.chipListInput");
+  /**
+   * Chọn hoặc bỏ giá trị gợi ý trong control hiện tại.
+   *
+   * @param presetValue - Giá trị gợi ý cần chọn hoặc bỏ chọn.
+   */
   const togglePreset = (presetValue: string) => {
     const next = values.includes(presetValue)
       ? values.filter((item) => item !== presetValue)

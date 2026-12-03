@@ -11,6 +11,9 @@ import { type ChillTrack, useChillAudio } from "./hooks/use-chill-audio";
 
 export type { ChillTrack };
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho `chill-audio`.
+ */
 export interface ChillAudioProps {
   /** Chế độ ban ngày / ban đêm */
   isDay?: boolean;
@@ -27,6 +30,9 @@ export interface ChillAudioProps {
  * - 4 chế độ âm thanh: Lofi Chill Melody, Mưa rơi êm dịu, Dông bão & Sấm sét, Sóng biển bình yên.
  *
  * @param props - Thuộc tính `ChillAudioProps`.
+ * @param props.isDay - Chế độ ban ngày / ban đêm Mặc định `true`.
+ * @param props.suggestedTrack - Track âm thanh gợi ý theo thời tiết
+ * @param props.thunderTrigger - Tín hiệu tia sét từ canvas để phát tiếng sấm
  * @returns Giao diện trình phát nhạc.
  */
 export function ChillAudio({ isDay = true, suggestedTrack, thunderTrigger }: ChillAudioProps) {

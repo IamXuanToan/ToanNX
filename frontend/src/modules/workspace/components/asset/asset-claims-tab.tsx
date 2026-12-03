@@ -18,6 +18,10 @@ import { WarrantyClaimTable } from "../asset-warranty-claim/warranty-claim-table
  * `WarrantyClaimTable` (tìm kiếm, lọc, xem/sửa/xóa và xóa hàng loạt) khóa theo thiết bị này.
  *
  * @param props - Thiết bị hiện tại và quyền thao tác phiếu bảo hành.
+ * @param props.asset - Dữ liệu thiết bị được cung cấp cho phần hiển thị.
+ * @param props.canCreateClaim - Cờ quyền `canCreateClaim` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdateClaim - Cờ quyền `canUpdateClaim` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDeleteClaim - Cờ quyền `canDeleteClaim` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
  * @returns Danh sách phiếu bảo hành theo thiết bị.
  */
 export function AssetClaimsTab({

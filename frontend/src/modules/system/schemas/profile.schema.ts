@@ -1,6 +1,12 @@
 import { z } from "zod";
 
+/**
+ * Các giá trị hợp lệ của hồ sơ: `emailInvalid`, `usernameRequired`, `fullNameRequired`.
+ */
 type InfoTranslate = (key: "emailInvalid" | "usernameRequired" | "fullNameRequired") => string;
+/**
+ * Các giá trị hợp lệ của hồ sơ: `passwordMin`, `passwordMismatch`, `passwordRequired`.
+ */
 type PasswordTranslate = (key: "passwordMin" | "passwordMismatch" | "passwordRequired") => string;
 
 /**
@@ -17,6 +23,9 @@ export function createProfileInfoSchema(t: InfoTranslate) {
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `ProfileInfoFormValues` dùng cho hồ sơ theo các trường được khai báo.
+ */
 export type ProfileInfoFormValues = z.infer<ReturnType<typeof createProfileInfoSchema>>;
 
 /**
@@ -37,4 +46,7 @@ export function createProfilePasswordSchema(t: PasswordTranslate) {
     });
 }
 
+/**
+ * Cấu trúc dữ liệu `ProfilePasswordFormValues` dùng cho hồ sơ theo các trường được khai báo.
+ */
 export type ProfilePasswordFormValues = z.infer<ReturnType<typeof createProfilePasswordSchema>>;

@@ -26,6 +26,11 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+/**
+ * Đọc data-only payload của push, bỏ tin hỏng hoặc thiếu định danh thông báo.
+ * @param event - PushEvent do service worker nhận, có thể không có body hoặc JSON hợp lệ.
+ * @returns Dữ liệu có notification_id dạng chuỗi, hoặc null để bỏ qua tin không hợp lệ.
+ */
 function readPayload(event) {
   if (!event.data) return null;
 
@@ -43,10 +48,20 @@ function readPayload(event) {
   }
 }
 
+/**
+ * Ghép tên nền tảng vào tiêu đề thông báo của hệ điều hành.
+ * @param title - Tiêu đề từ data FCM; rỗng thì chỉ dùng tên nền tảng.
+ * @returns Tiêu đề hiển thị có tiền tố nhận diện ứng dụng.
+ */
 function buildTitle(title) {
   return title ? PLATFORM_NAME + TITLE_SEPARATOR + title : PLATFORM_NAME;
 }
 
+/**
+ * Chuẩn hóa liên kết thông báo về URL HTTP(S) cùng origin, không cho điều hướng ra website khác.
+ * @param link - Đường dẫn frontend trong payload; thiếu/sai/ngoài origin thì về trang chủ.
+ * @returns URL tuyệt đối an toàn trong origin đang chạy worker.
+ */
 function resolveLink(link) {
   try {
     const url = new URL(link || "/", self.location.origin);

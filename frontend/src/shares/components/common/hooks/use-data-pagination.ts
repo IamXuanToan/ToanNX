@@ -8,6 +8,9 @@ import type { Pagination } from "@/shares/types/api.types";
  * Khoảng bản ghi đang xem (đánh số từ 1).
  *
  * @param pagination - Thông tin phân trang.
+ * @param pagination.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+ * @param pagination.pageSize - Số bản ghi trên một trang.
+ * @param pagination.total - Tổng số phần tử hoặc tổng giá trị được nguồn dữ liệu cung cấp.
  * @returns `{ from, to }`; không có bản ghi thì `{ 0, 0 }`.
  */
 export function getPageRange({ page, pageSize, total }: Pagination): { from: number; to: number } {
@@ -31,8 +34,9 @@ export function parseJumpPage(raw: string, totalPages: number): number | null {
 /**
  * Hook quản lý trạng thái phân trang, tính toán dải bản ghi hiển thị và nhảy trang của DataPagination.
  *
- * @param pagination - Đối tượng dữ liệu phân trang.
- * @param onPageChange - Callback khi trang thay đổi.
+ * @param props - Dữ liệu phân trang và callback nhận trang mới.
+ * @param props.pagination - Dữ liệu phân trang được cung cấp cho phần hiển thị.
+ * @param props.onPageChange - Callback cho tương tác `onPageChange`, do component cha cung cấp.
  * @returns Dải bản ghi, chuỗi trang nhảy, hàm đổi chuỗi nhảy và hàm thực hiện nhảy trang.
  */
 export function useDataPagination({
@@ -53,6 +57,7 @@ export function useDataPagination({
     setJump(String(page));
   }
 
+  /** Chuẩn hóa trang đang nhập rồi gọi callback; nhập rỗng khôi phục trang hiện tại. */
   const goTo = () => {
     const target = parseJumpPage(jump, totalPages);
     if (target === null) {
@@ -64,6 +69,11 @@ export function useDataPagination({
     }
   };
 
+  /**
+   * Giữ chữ số trong ô nhảy trang, cho phép rỗng trong lúc nhập.
+   *
+   * @param raw - Chuỗi mới từ ô nhập.
+   */
   const handleJumpChange = (raw: string) => {
     setJump(raw.replace(/\D/g, ""));
   };

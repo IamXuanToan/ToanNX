@@ -24,6 +24,9 @@ import {
 import { Skeleton } from "@/shares/components/ui/skeleton";
 import { formatVndText } from "@/shares/lib/number-format";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho tổng quan số liệu.
+ */
 export type PortalDonationTrendChartProps = {
   data?: DonationDailyTrend[];
   isLoading?: boolean;
@@ -33,6 +36,8 @@ export type PortalDonationTrendChartProps = {
  * Biểu đồ miền thể hiện xu hướng quyên góp & số lượt ủng hộ theo thời gian.
  *
  * @param props - Dữ liệu chuỗi thời gian quyên góp.
+ * @param props.data - Dữ liệu đã được caller hoặc request cung cấp. Mặc định `[]`.
+ * @param props.isLoading - Cờ truy vấn dữ liệu đang tải.
  * @returns Thẻ biểu đồ xu hướng.
  */
 export function PortalDonationTrendChart({ data = [], isLoading }: PortalDonationTrendChartProps) {

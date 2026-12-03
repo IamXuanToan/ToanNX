@@ -3,6 +3,7 @@ import type { ListParams } from "@/shares/types/api.types";
 
 import type { VAULT_CATEGORIES } from "../constants/defaults";
 
+/** Mã nhóm nghiệp vụ của mục két sắt, tách khỏi nhãn danh mục tùy chỉnh. */
 export type VaultCategory = (typeof VAULT_CATEGORIES)[number];
 
 /** Mục két sắt bí mật (không bao giờ trả secret rõ khi list/retrieve; khớp `VaultItemResponse`). */

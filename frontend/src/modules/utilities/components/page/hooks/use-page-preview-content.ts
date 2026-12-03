@@ -8,6 +8,7 @@ import type { PublicPage } from "../../../types/page.types";
 
 /**
  * Nhận nháp chỉ từ cửa sổ cha cùng origin; không tải hoặc lưu bản ghi từ API.
+ *
  * @returns Nháp trang nhận từ cửa sổ cha, null khi chưa có thông điệp hợp lệ.
  */
 export function usePagePreviewContent() {
@@ -24,6 +25,7 @@ export function usePagePreviewContent() {
     if (window.parent === window) return;
     /**
      * Nhận nháp từ cửa sổ cha cùng origin và đồng bộ query của khung xem trước.
+     *
      * @param event - Sự kiện trình duyệt cần kiểm nguồn hoặc trạng thái đã xử lý.
      */
     const receive = (event: MessageEvent) => {
@@ -59,6 +61,7 @@ export function usePagePreviewContent() {
     window.addEventListener("message", receive);
     /**
      * Báo cửa sổ cha đóng xem trước khi Escape chưa được thành phần con xử lý.
+     *
      * @param event - Sự kiện trình duyệt cần kiểm nguồn hoặc trạng thái đã xử lý.
      */
     const onKeyDown = (event: KeyboardEvent) => {

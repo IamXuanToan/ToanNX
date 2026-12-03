@@ -11,6 +11,11 @@ import { toast } from "sonner";
 export function useAssistantResultCard() {
   const t = useTranslations("workspace.assistant.resultCard");
   return {
+    /**
+     * Sao chép nội dung đã chọn vào clipboard.
+     *
+     * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+     */
     copy: (value: string) => {
       void navigator.clipboard.writeText(value);
       toast.success(t("copied"));

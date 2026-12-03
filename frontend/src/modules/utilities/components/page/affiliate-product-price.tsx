@@ -9,7 +9,10 @@ import type { AffiliatePriceConfig } from "../../types/page.types";
 
 /**
  * Giá gọn dùng chung cho mọi card, giữ giá 0/ngoại tệ và chỉ gạch giá gốc khi giảm thật.
+ *
  * @param props - Cấu hình giá và showOriginalPrice mặc định false.
+ * @param props.price - Cấu hình giá sản phẩm, gồm giá hiện tại và giá gốc khi có.
+ * @param props.showOriginalPrice - Cờ hiển thị giá gốc bên cạnh giá hiện tại. Mặc định `false`.
  * @returns Khối giá đã định dạng hoặc null khi chế độ giá bị ẩn/xem tại nơi bán.
  */
 export function AffiliateProductPrice({

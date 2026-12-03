@@ -22,6 +22,10 @@ import { useTelegramChatList } from "./hooks/use-telegram-chat-list";
  * gửi thử, xóa.
  *
  * @param props - Quyền.
+ * @param props.canCreate - Cờ quyền `canCreate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.kind - Loại tài nguyên hoặc biến thể hiển thị. Mặc định `"all"`.
  * @returns Khối nơi nhận.
  */
 export function TelegramChatList({

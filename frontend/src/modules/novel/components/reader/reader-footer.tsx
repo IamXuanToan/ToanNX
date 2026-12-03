@@ -13,6 +13,9 @@ import { Button } from "@/shares/components/ui/button";
 import { NOVEL_ROUTES } from "../../constants/routes";
 import type { ChapterDetail } from "../../types/chapter.types";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho trình đọc truyện.
+ */
 export type ReaderFooterProps = {
   chapter: ChapterDetail;
 };
@@ -21,6 +24,7 @@ export type ReaderFooterProps = {
  * Thanh điều hướng chân trang đọc truyện: chuyển chương trước, về danh sách chương, chuyển chương tiếp theo.
  *
  * @param props - Thuộc tính `ReaderFooterProps`.
+ * @param props.chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
  * @returns Khối điều hướng chân trang đọc.
  */
 export function ReaderFooter({ chapter }: ReaderFooterProps) {

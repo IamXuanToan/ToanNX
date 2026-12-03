@@ -23,7 +23,18 @@ class InvoiceTypeService(CoreCrudService[InvoiceType, InvoiceTypeRepository]):
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> InvoiceType:
-        """Ngăn caller nội bộ ghi mã loại ngoài contract."""
+        """Tạo danh mục dùng chung và cố định người tạo/mã ngữ nghĩa hợp lệ.
+
+        Args:
+            actor: Người tạo danh mục được ghi nhận ở owner.
+            data: Tên, trạng thái, thứ tự và mã ngữ nghĩa tùy chọn.
+
+        Returns:
+            Loại hóa đơn đã tạo trong transaction.
+
+        Raises:
+            ValidationError: Mã ngữ nghĩa nằm ngoài loại chứng từ cho phép.
+        """
         if data.get("semantic_code", Invoice.DocType.OTHER) not in Invoice.DocType.values:
             raise ValidationError(details={"semantic_code": ["Loại chứng từ không hợp lệ."]})
         payload = {"semantic_code": Invoice.DocType.OTHER, **data}
@@ -33,7 +44,19 @@ class InvoiceTypeService(CoreCrudService[InvoiceType, InvoiceTypeRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> InvoiceType:
-        """Không đổi ngữ nghĩa của chứng từ đã gắn loại này."""
+        """Sửa loại hóa đơn dùng chung nhưng không thay đổi ngữ nghĩa sau tạo.
+
+        Args:
+            actor: Người thao tác có quyền cập nhật danh mục.
+            pk: UUID loại hóa đơn cần sửa.
+            data: Các field thay đổi đã validate.
+
+        Returns:
+            Loại hóa đơn sau cập nhật.
+
+        Raises:
+            ValidationError: Yêu cầu đổi mã ngữ nghĩa hiện tại.
+        """
         current = self.get_for_write(actor, pk)
         if "semantic_code" in data and data["semantic_code"] != current.semantic_code:
             raise ValidationError(details={"semantic_code": ["Không đổi ý nghĩa sau tạo."]})
@@ -41,7 +64,15 @@ class InvoiceTypeService(CoreCrudService[InvoiceType, InvoiceTypeRepository]):
 
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
-        """Chặn xóa loại đang gắn chứng từ."""
+        """Xóa mềm loại chưa được hóa đơn còn sống tham chiếu.
+
+        Args:
+            actor: Người thao tác có quyền xóa danh mục.
+            pk: UUID loại hóa đơn cần xóa.
+
+        Raises:
+            ConflictError: Còn hóa đơn sử dụng; caller phải thay thế hoặc tắt loại.
+        """
         current = self.get_for_write(actor, pk)
         count = self.repository.reference_count(current.pk)
         if count:

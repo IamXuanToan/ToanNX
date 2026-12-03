@@ -4,14 +4,36 @@ import * as React from "react";
 import { cn } from "cn";
 import { HoverCard as HoverCardPrimitive } from "radix-ui";
 
+/**
+ * Hiển thị phần giao diện `hover-card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị `hover-card` theo dữ liệu và trạng thái hiện tại.
+ */
 function HoverCard({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
   return <HoverCardPrimitive.Root data-slot="hover-card" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện `hover-card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị `hover-card` theo dữ liệu và trạng thái hiện tại.
+ */
 function HoverCardTrigger({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {
   return <HoverCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện `hover-card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `align` = "center", `sideOffset` = 4,
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.align - Cách căn chỉnh nội dung hoặc cột bảng. Mặc định `"center"`.
+ * @param props.sideOffset - Khoảng cách tới phần tử kích hoạt, tính bằng pixel. Mặc định `4`.
+ * @returns Cây React hiển thị `hover-card` theo dữ liệu và trạng thái hiện tại.
+ */
 function HoverCardContent({
   className,
   align = "center",

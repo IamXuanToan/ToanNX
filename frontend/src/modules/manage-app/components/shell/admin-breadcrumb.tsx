@@ -13,6 +13,9 @@ import {
 } from "@/shares/components/ui/breadcrumb";
 import type { AdminHref } from "@/shares/types/navigation.types";
 
+/**
+ * Dữ liệu gồm `label`, `href`, dùng trong phần xử lý tương ứng của module.
+ */
 export type BreadcrumbEntry = { label: string; href?: AdminHref | "/admin" };
 
 /**
@@ -21,6 +24,7 @@ export type BreadcrumbEntry = { label: string; href?: AdminHref | "/admin" };
  * Chỉ ghi các cấp cha (tên trang nằm ở đầu trang), nên mục nào có `href` đều là link.
  *
  * @param props - Danh sách mục cha.
+ * @param props.items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
  * @returns Breadcrumb.
  */
 export function AdminBreadcrumb({ items }: { items: BreadcrumbEntry[] }) {

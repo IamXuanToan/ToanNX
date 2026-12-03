@@ -43,8 +43,27 @@ def validate_request(
     """
 
     def decorator(view_method: ViewMethod[ResponseT]) -> ViewMethod[ResponseT]:
+        """Bọc view và khai schema query/body tương ứng tên method HTTP.
+
+        Args:
+            view_method: Method HTTP nhận keyword validated_data sau khi kiểm tra.
+
+        Returns:
+            Method giữ metadata gốc, có validate serializer và schema OpenAPI.
+        """
+
         @wraps(view_method)
         def wrapper(self: Any, request: Request, *args: Any, **kwargs: Any) -> ResponseT:
+            """Kiểm đầu vào trước khi chuyển quyền điều khiển cho view.
+
+            Args:
+                request: DRF request; GET/DELETE/HEAD đọc query, các method khác đọc body.
+                *args: Tham số vị trí do router truyền vào.
+                **kwargs: Tham số URL do router truyền vào.
+
+            Returns:
+                Response của view sau khi đầu vào hợp lệ.
+            """
             source = request.query_params if request.method in _QUERY_METHODS else request.data
             validated_data = serializer_class.validate_data(source)
             return view_method(self, request, *args, validated_data=validated_data, **kwargs)

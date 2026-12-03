@@ -18,6 +18,10 @@ const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-sans",
  * Khung trung gian công khai cho URL ngắn:
  * Không header hay footer website, bố cục không gian đa tầng với ánh sáng ambient,
  * sử dụng thuần semantic tokens (primary, canvas, card, border), chuẩn shadcn UI và Tailwind CSS.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `children`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị bố cục trang theo dữ liệu và trạng thái hiện tại.
  */
 export default async function ShortLinkLayout({ children }: LayoutProps<"/s">) {
   const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);

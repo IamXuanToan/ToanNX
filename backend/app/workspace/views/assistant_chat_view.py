@@ -26,7 +26,11 @@ class AssistantChatView(CoreApiView):
     """Nhận tin nhắn/lệnh Slash, gọi xKiro + 8 tool cá nhân (lọc đúng owner) và trả kết quả."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo AssistantService."""
+        """Khởi tạo AssistantService.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.assistant_service = AssistantService()
 
@@ -38,7 +42,15 @@ class AssistantChatView(CoreApiView):
     @rate_limit(WorkspaceRateLimitKey.ASSISTANT_CHAT)
     @validate_request(AssistantChatValidateSerializer)
     def post(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Thực thi một lượt chat trên giao diện Web Portal."""
+        """Thực thi một lượt chat trên giao diện Web Portal.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantChatResponseSerializer.
+        """
         actor = self.get_actor(request)
         result = self.assistant_service.chat(
             actor,

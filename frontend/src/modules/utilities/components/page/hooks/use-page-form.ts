@@ -48,6 +48,7 @@ const DRAFT_PREFIX = CUSTOM_PAGE_DRAFT_STORAGE_PREFIX;
 
 /**
  * Đọc bản nháp Tiptap từ storage; lỗi storage hoặc JSON trả null.
+ *
  * @param id - ID trang cần đọc.
  * @returns Tài liệu nháp hoặc null khi chưa có hay không đọc được.
  */
@@ -62,6 +63,7 @@ function readDraft(id: string): PageFormValues["content"] | null {
 
 /**
  * Lưu hoặc xóa bản nháp; bỏ qua khi storage bị chặn.
+ *
  * @param id - ID trang.
  * @param content - Tài liệu cần lưu; null để xóa.
  */
@@ -79,6 +81,9 @@ function writeDraft(id: string, content: PageFormValues["content"] | null): void
  * tích hợp live preview tức thì và modal thêm nhanh sản phẩm bằng URL.
  *
  * @param params - Trang đang sửa và hàm tải lại khi lệch phiên bản.
+ * @param params.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+ * @param params.onReload - Callback cho tương tác `onReload`, do component cha cung cấp.
+ * @param params.onCreated - Callback cho tương tác `onCreated`, do component cha cung cấp.
  * @returns Form, danh mục đường dẫn, trạng thái, live preview data và các handler.
  */
 export function usePageForm({
@@ -159,6 +164,7 @@ export function usePageForm({
         icon: StickyNote,
         /**
          * Chèn khối chú thích vào vị trí con trỏ.
+         *
          * @param editor - Editor Tiptap nhận node mới.
          * @returns Kết quả thực thi chuỗi lệnh Tiptap.
          */
@@ -179,6 +185,7 @@ export function usePageForm({
         icon: MoveVertical,
         /**
          * Chèn khoảng trống tại vị trí con trỏ.
+         *
          * @param editor - Editor Tiptap nhận node mới.
          * @returns Kết quả thực thi chuỗi lệnh Tiptap.
          */
@@ -201,6 +208,7 @@ export function usePageForm({
 
   /**
    * Thêm sản phẩm vào cấu hình nháp.
+   *
    * @param newItem - Sản phẩm mới.
    */
   const addAffiliateProduct = (newItem: AffiliateItem) => {
@@ -213,6 +221,7 @@ export function usePageForm({
 
   /**
    * Xóa sản phẩm khỏi cấu hình nháp.
+   *
    * @param itemId - ID sản phẩm.
    */
   const removeAffiliateProduct = (itemId: string) => {
@@ -225,6 +234,7 @@ export function usePageForm({
 
   /**
    * Lưu thứ tự sản phẩm sau kéo thả.
+   *
    * @param newItems - Danh sách theo thứ tự mới.
    */
   const reorderAffiliateProducts = (newItems: AffiliateItem[]) => {
@@ -237,6 +247,7 @@ export function usePageForm({
 
   /**
    * Thay dữ liệu sản phẩm theo ID trong nháp.
+   *
    * @param updatedItem - Sản phẩm sau chỉnh sửa.
    */
   const updateAffiliateProduct = (updatedItem: AffiliateItem) => {
@@ -249,6 +260,7 @@ export function usePageForm({
 
   /**
    * Nhập sản phẩm, gộp danh mục theo ID.
+   *
    * @param newItems - Sản phẩm nhập vào.
    * @param newCategories - Danh mục từ dữ liệu nhập.
    * @param mode - Nối thêm hoặc thay thế danh sách sản phẩm.
@@ -271,6 +283,7 @@ export function usePageForm({
 
   /**
    * Thêm danh mục nháp khi tên không rỗng.
+   *
    * @param name - Tên danh mục.
    */
   const addCategory = (name: string) => {
@@ -291,6 +304,7 @@ export function usePageForm({
 
   /**
    * Xóa danh mục và gỡ liên kết danh mục khỏi sản phẩm.
+   *
    * @param catId - ID danh mục.
    */
   const removeCategory = (catId: string) => {
@@ -306,6 +320,7 @@ export function usePageForm({
 
   /**
    * Lưu thứ tự danh mục sau kéo thả.
+   *
    * @param newCategories - Danh sách theo thứ tự mới.
    */
   const reorderCategories = (newCategories: AffiliateCategory[]) => {
@@ -318,6 +333,7 @@ export function usePageForm({
 
   /**
    * Đổi tên danh mục khi tên không rỗng.
+   *
    * @param catId - ID danh mục.
    * @param newName - Tên mới.
    */
@@ -334,6 +350,7 @@ export function usePageForm({
 
   /**
    * Thêm nơi bán vào cấu hình nháp.
+   *
    * @param input - Thông tin nơi bán đã kiểm tra.
    */
   const addPlatform = (input: AffiliatePlatformDraft) => {
@@ -355,6 +372,7 @@ export function usePageForm({
 
   /**
    * Cập nhật nơi bán và đồng bộ mã liên kết trong sản phẩm.
+   *
    * @param platId - ID nơi bán.
    * @param patch - Các trường cần đổi.
    */
@@ -381,6 +399,7 @@ export function usePageForm({
 
   /**
    * Xóa nơi bán và chuyển sản phẩm liên quan về loại tùy chỉnh.
+   *
    * @param platId - ID nơi bán.
    */
   const removePlatform = (platId: string) => {
@@ -398,6 +417,7 @@ export function usePageForm({
 
   /**
    * Lưu thứ tự nơi bán sau kéo thả.
+   *
    * @param newPlatforms - Danh sách theo thứ tự mới.
    */
   const reorderPlatforms = (newPlatforms: AffiliatePlatformConfig[]) => {
@@ -416,6 +436,7 @@ export function usePageForm({
 
   /**
    * Đổi cờ hiển thị giá và đánh dấu form đã sửa.
+   *
    * @param show - Có hiển thị giá hay không.
    */
   const toggleShowPrice = (show: boolean) => {
@@ -455,6 +476,7 @@ export function usePageForm({
 
   /**
    * Thay cấu hình Bio trong nháp và đánh dấu đã sửa.
+   *
    * @param next - Cấu hình Bio mới.
    */
   const updateBioConfig = (next: BioContentConfig) => {
@@ -513,6 +535,7 @@ export function usePageForm({
 
   /**
    * Thay cấu hình Donate trong nháp và đánh dấu đã sửa.
+   *
    * @param next - Cấu hình Donate mới, giữ cả các trường mở rộng.
    */
   const updateDonationConfig = (next: DonationContentConfig) => {
@@ -693,6 +716,7 @@ export function usePageForm({
     },
     /**
      * Mở sản phẩm có sẵn ở chế độ chỉnh sửa.
+     *
      * @param item - Sản phẩm cần sửa.
      */
     openEditProduct: (item: AffiliateItem) => {

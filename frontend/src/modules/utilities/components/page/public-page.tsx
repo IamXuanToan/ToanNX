@@ -17,6 +17,10 @@ import { PreviewNotice } from "./preview-notice";
  * Hỗ trợ fetch trực tiếp phía client qua `usePublicPage` khi không truyền sẵn `initialPage`.
  *
  * @param props - Dữ liệu công khai hoặc segment + slug và cờ hiện thông báo bản nháp.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+ * @param props.segment - Đoạn đường dẫn giữa của trang tùy chỉnh.
+ * @param props.slug - Slug công khai dùng để tra cứu tài nguyên.
+ * @param props.showPreviewNotice - Cờ hiển thị thông báo nội dung đang ở chế độ xem trước. Mặc định `false`.
  * @returns Trang đã render.
  */
 export function PublicPage({

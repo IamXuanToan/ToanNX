@@ -2,7 +2,11 @@
 
 import { Skeleton } from "@/shares/components/ui/skeleton";
 
-/** Khung chờ của màn chọn module: lưới thẻ giữ chỗ. */
+/**
+ * Khung chờ của màn chọn module: lưới thẻ giữ chỗ.
+ *
+ * @returns Cây React hiển thị `launcher-skeleton` theo dữ liệu và trạng thái hiện tại.
+ */
 export function LauncherSkeleton() {
   return (
     <div className="bg-canvas flex min-h-svh flex-col" aria-busy="true">

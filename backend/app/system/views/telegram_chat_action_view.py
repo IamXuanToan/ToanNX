@@ -31,7 +31,11 @@ class TelegramChatActionView(CoreApiView):
     """Tạo mã đăng ký với Bot chung toàn hệ thống."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.telegram_chat_service = TelegramChatService()
 
@@ -42,7 +46,15 @@ class TelegramChatActionView(CoreApiView):
     @rate_limit(SystemRateLimitKey.TELEGRAM_CALL)
     @validate_request(TelegramRegistrationValidateSerializer)
     def post(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Mã + link."""
+        """Mã + link.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramRegistrationResponseSerializer.
+        """
         data = self.telegram_chat_service.start_registration(self.get_actor(request), validated_data["kind"])
         return CoreResponse(TelegramRegistrationResponseSerializer(data).data, status=201)
 
@@ -51,7 +63,11 @@ class TelegramChatActionObjectView(CoreApiView):
     """Xác minh hoặc gửi thử."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.telegram_chat_service = TelegramChatService()
 
@@ -60,7 +76,20 @@ class TelegramChatActionObjectView(CoreApiView):
     @rate_limit(SystemRateLimitKey.TELEGRAM_CALL)
     @validate_request(TelegramTestValidateSerializer)
     def post(self, request: Request, pk: Any, action: str, validated_data: dict[str, Any]) -> CoreResponse:
-        """`verify` hoặc `test`."""
+        """`verify` hoặc `test`.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            pk: Khóa chính bản ghi cần xử lý.
+            action: Tên thao tác cần đối chiếu quyền hoặc gửi tới công cụ.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramChatResponseSerializer.
+
+        Raises:
+            NotFoundError: Không tìm thấy bản ghi trong phạm vi dữ liệu được phép.
+        """
         if action not in ACTIONS:
             raise NotFoundError()
         actor = self.get_actor(request)

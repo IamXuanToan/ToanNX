@@ -39,20 +39,49 @@ class ChapterService(CoreCrudService[Chapter, ChapterRepository]):
         self.novel_service = novel_service or NovelService()
 
     def get_queryset_for(self, actor: Any) -> QuerySet[Chapter]:
-        """Chương của truyện actor sở hữu, hoặc mọi chương khi có `manage_all`."""
+        """Giới hạn danh sách chương theo chủ sở hữu truyện.
+
+        Args:
+            actor: Người dùng cần kiểm phạm vi và quyền quản lý mọi truyện.
+
+        Returns:
+            QuerySet chương của truyện do actor sở hữu, hoặc mọi chương khi có manage_all.
+        """
         queryset = self.get_queryset()
         return queryset if self.can_manage_all(actor) else queryset.filter(novel__owner_id=actor.pk)
 
     def can_manage_all(self, actor: Any) -> bool:
-        """Có quyền quản lý mọi truyện."""
+        """Kiểm quyền quản lý mọi truyện của người dùng.
+
+        Args:
+            actor: Người dùng có phương thức has_perm để kiểm quyền IAM.
+
+        Returns:
+            True khi người dùng có quyền manage_all của tài nguyên truyện.
+        """
         return bool(actor.has_perm(self.manage_all_permission))
 
     def can_access(self, actor: Any, instance: Chapter) -> bool:
-        """Actor là chủ truyện hoặc có `manage_all`."""
+        """Kiểm quyền truy cập chương qua chủ sở hữu của truyện chứa chương.
+
+        Args:
+            actor: Người dùng thực hiện thao tác.
+            instance: Chương cần đối chiếu chủ sở hữu truyện.
+
+        Returns:
+            True khi actor sở hữu truyện hoặc có quyền quản lý mọi truyện.
+        """
         return instance.novel.owner_id == actor.pk or self.can_manage_all(actor)
 
     def get_owner_id(self, instance: Chapter) -> Any:
-        """Chủ của chương là chủ truyện."""
+        """Lấy chủ sở hữu chương từ truyện chứa chương.
+
+        Args:
+            instance: Chương cần xác định chủ sở hữu.
+
+        Returns:
+            Khóa chính người sở hữu truyện, không phải người tạo bản ghi chương.
+        """
         return instance.novel.owner_id
 
     @transaction.atomic

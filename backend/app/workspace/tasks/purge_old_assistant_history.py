@@ -4,5 +4,9 @@ from app.workspace.services.workspace_cleanup_service import WorkspaceCleanupSer
 
 
 def purge_old_assistant_history() -> int:
-    """Lớp vỏ task chỉ gọi `WorkspaceCleanupService` theo quy ước kiến trúc backend."""
+    """Lớp vỏ task chỉ gọi `WorkspaceCleanupService` theo quy ước kiến trúc backend.
+
+    Returns:
+        Tổng số bản ghi tin nhắn và hội thoại hết hạn được service dọn dẹp báo đã xóa.
+    """
     return WorkspaceCleanupService().purge_old_assistant_history()

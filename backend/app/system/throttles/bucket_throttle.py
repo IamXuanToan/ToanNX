@@ -55,7 +55,15 @@ class BucketThrottle(BaseThrottle):
 
     @staticmethod
     def _get_key(request: Request, view: Any) -> StrEnum | None:
-        """Khóa rate limit của request (None = không giới hạn)."""
+        """Khóa rate limit của request (None = không giới hạn).
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            view: View đang xử lý request và chứa cấu hình quyền của endpoint.
+
+        Returns:
+            Bản ghi StrEnum phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         action = getattr(view, "action", None)
         if action is not None:
             key: StrEnum | None = getattr(view, "action_rate_limits", {}).get(action)

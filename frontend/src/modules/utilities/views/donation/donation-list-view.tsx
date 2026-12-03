@@ -10,6 +10,8 @@ import { DONATION_PERMISSIONS } from "../../permissions/donation-permission";
 
 /**
  * View Quản lý Lịch sử Quyên góp trong khu vực Quản trị Admin.
+ *
+ * @returns Cây React hiển thị giao dịch quyên góp theo dữ liệu và trạng thái hiện tại.
  */
 export function DonationListView() {
   const t = useTranslations("utilities.donations");

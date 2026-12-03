@@ -14,7 +14,14 @@ import { NOTIFICATION_PREFERENCES_FORM_ID } from "../../constants/profile-forms"
 import { useNotificationPreferenceMatrix } from "./hooks/use-notification-preference-matrix";
 import { NotificationPreferenceRow } from "./notification-preference-row";
 
-/** Tùy chọn theo cụm chức năng, không lọc/phân trang; giữ mọi nháp khi đóng/mở cụm. */
+/**
+ * Ghép tùy chọn theo module; giữ nháp khi đóng/mở cụm và gửi cả ma trận một lần.
+ *
+ * @param props - Quyền sửa tùy chọn và quyền dùng nơi nhận Telegram.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canTelegram - Cờ quyền `canTelegram` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @returns Form có trạng thái tải/lỗi, danh sách cụm và các kênh được cấp.
+ */
 export function NotificationPreferenceMatrix({
   canUpdate,
   canTelegram,

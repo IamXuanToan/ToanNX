@@ -10,6 +10,13 @@ import type { PageFeedbackPublicCreateInput } from "../types/page-feedback.types
  */
 export function useSubmitPublicFeedback() {
   return useMutation({
+    /**
+     * Thực hiện `pageFeedbackService.submitPublic` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `pageFeedbackService.submitPublic`; lỗi API được chuyển tới cơ chế xử
+     * lý lỗi của React Query.
+     */
     mutationFn: (input: PageFeedbackPublicCreateInput) => pageFeedbackService.submitPublic(input),
   });
 }

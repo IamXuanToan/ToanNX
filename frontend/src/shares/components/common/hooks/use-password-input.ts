@@ -13,6 +13,9 @@ export function usePasswordInput() {
   const [visible, setVisible] = useState(false);
   const label = visible ? t("hide") : t("show");
 
+  /**
+   * Đảo trạng thái bật/tắt của phần tử đang thao tác.
+   */
   const toggle = () => {
     setVisible((value) => !value);
   };

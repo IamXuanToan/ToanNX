@@ -17,7 +17,17 @@ class AssistantToolRouter:
         *,
         keep_tools: tuple[str, ...] = (),
     ) -> list[dict[str, Any]] | None:
-        """Trả schema thuộc nhóm lõi + nhóm khớp từ khóa + `keep_tools`; `None` giữ nguyên `None`."""
+        """Trả schema thuộc nhóm lõi + nhóm khớp từ khóa + `keep_tools`; `None` giữ nguyên `None`.
+
+        Args:
+            schemas: Danh sách schema công cụ có thể gửi cho mô hình AI.
+            user_text: Nội dung người dùng nhập trong lượt hội thoại.
+            keep_tools: Tập công cụ cần giữ lại trong ngữ cảnh. Mặc định ().
+
+        Returns:
+            Các schema phù hợp từ khóa cùng tool lõi và keep_tools; giữ nguyên schemas, kể cả None, nếu
+                không thể thu hẹp hợp lệ hoặc vượt giới hạn tool.
+        """
         if not schemas:
             return schemas
         normalized = f" {to_ascii(user_text or '').lower()} "
@@ -36,5 +46,13 @@ class AssistantToolRouter:
         return selected or schemas
 
     def _name(self, schema: dict[str, Any]) -> str:
+        """Đọc tên function từ schema công cụ, trả rỗng khi cấu trúc không hợp lệ.
+
+        Args:
+            schema: JSON Schema của công cụ hoặc trường đang xét.
+
+        Returns:
+            Tên function trong schema; chuỗi rỗng khi schema thiếu cấu trúc function hợp lệ.
+        """
         function = schema.get("function") if isinstance(schema, dict) else None
         return str(function.get("name") or "") if isinstance(function, dict) else ""

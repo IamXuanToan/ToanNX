@@ -1,4 +1,4 @@
-"""Validate request POST /api/v1/workspace/assistant/compose."""
+"""Serializer kiểm dữ liệu request POST /api/v1/workspace/assistant/compose."""
 
 from rest_framework import serializers
 

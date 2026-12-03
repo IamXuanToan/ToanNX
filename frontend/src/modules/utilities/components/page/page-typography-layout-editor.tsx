@@ -25,6 +25,9 @@ const FOOTER_STYLES = ["minimal", "pill", "hidden"] as const;
  * Trình biên tập Phông chữ, Độ rộng khung chứa và Khoảng cách khối.
  *
  * @param props - Control form, setValue và cờ khóa.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường.
+ * @param props.setValue - Hàm cập nhật trạng thái `value` của caller.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Khu vực cấu hình typography & khung trang.
  */
 export function PageTypographyLayoutEditor({
@@ -45,6 +48,11 @@ export function PageTypographyLayoutEditor({
   const blockSpacing = (styleConfig.blockSpacing as string) ?? "normal";
   const footerStyle = (styleConfig.footerStyle as string) ?? "minimal";
 
+  /**
+   * Hợp nhất các thuộc tính giao diện vào cấu hình style của trang.
+   *
+   * @param patch - Các trường cần cập nhật lên trạng thái hoặc bản ghi hiện tại.
+   */
   const patchStyle = (patch: Record<string, unknown>) => {
     setValue(
       "styleConfig",

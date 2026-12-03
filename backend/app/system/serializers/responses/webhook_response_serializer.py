@@ -1,4 +1,4 @@
-"""Response GET /system/webhooks."""
+"""Serializer phản hồi cho GET /system/webhooks."""
 
 from typing import Any
 

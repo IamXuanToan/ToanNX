@@ -2,7 +2,11 @@
 
 import { Skeleton } from "@/shares/components/ui/skeleton";
 
-/** Khung chờ của không gian module: sidebar + nội dung giữ chỗ. */
+/**
+ * Khung chờ của không gian module: sidebar + nội dung giữ chỗ.
+ *
+ * @returns Cây React hiển thị khung ứng dụng theo dữ liệu và trạng thái hiện tại.
+ */
 export function WorkspaceSkeleton() {
   return (
     <div className="bg-canvas flex min-h-svh" aria-busy="true">

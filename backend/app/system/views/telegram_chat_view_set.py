@@ -38,7 +38,11 @@ class TelegramChatViewSet(CoreModelViewSet[TelegramChat]):
     }
 
     def get_queryset(self) -> QuerySet[TelegramChat]:
-        """Hồ sơ yêu cầu mine=true; trang vận hành vẫn giữ đầy đủ phạm vi manage_all."""
+        """Hồ sơ yêu cầu mine=true; trang vận hành vẫn giữ đầy đủ phạm vi manage_all.
+
+        Returns:
+            QuerySet TelegramChat theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         if not getattr(self, "swagger_fake_view", False) and self.request.query_params.get("mine") == "true":
             return self.service.personal_queryset(self.get_actor(self.request))
         return super().get_queryset()

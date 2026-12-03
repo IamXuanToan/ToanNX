@@ -12,8 +12,14 @@ import {
   type PublicExchangeRateItem,
 } from "../../../services/exchange-rate.service";
 
+/**
+ * Các giá trị hợp lệ của `exchange-converter`: `sell`, `transfer`, `cash`.
+ */
 export type VcbRateType = "sell" | "transfer" | "cash";
 
+/**
+ * Dữ liệu gồm `code`, `name`, `vndPerUnit`, `source`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface CurrencyOption {
   code: string;
   name: string;
@@ -76,6 +82,14 @@ export function useExchangeConverter() {
 
   const vcbQuery = useQuery({
     queryKey: HOME_QUERY_KEYS.publicExchangeRates,
+    /**
+     * Thực hiện `exchangeRateService.getVietcombankRates` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `exchangeRateService.getVietcombankRates`; lỗi API được chuyển tới cơ
+     * chế xử lý lỗi của React Query.
+     */
     queryFn: ({ signal }) => exchangeRateService.getVietcombankRates(signal),
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
@@ -83,6 +97,14 @@ export function useExchangeConverter() {
 
   const ecbQuery = useQuery({
     queryKey: HOME_QUERY_KEYS.frankfurterRates,
+    /**
+     * Thực hiện `exchangeRateService.getInternationalRates` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `exchangeRateService.getInternationalRates`; lỗi API được chuyển tới
+     * cơ chế xử lý lỗi của React Query.
+     */
     queryFn: ({ signal }) => exchangeRateService.getInternationalRates(signal),
     staleTime: 60 * 60 * 1000,
     gcTime: 120 * 60 * 1000,
@@ -154,6 +176,9 @@ export function useExchangeConverter() {
     });
   }, [vcbQuery.data, searchQuery, locale]);
 
+  /**
+   * Đổi chỗ tiền tệ nguồn và đích của bộ quy đổi.
+   */
   const swapCurrencies = () => {
     setFromCurrency(toCurrency);
     setToCurrency(fromCurrency);
@@ -179,6 +204,9 @@ export function useExchangeConverter() {
     isLoading: vcbQuery.isLoading,
     isFetching: vcbQuery.isFetching || ecbQuery.isFetching,
     isError: vcbQuery.isError,
+    /**
+     * Yêu cầu tải lại dữ liệu truy vấn hiện tại.
+     */
     refetch: () => {
       void vcbQuery.refetch();
       void ecbQuery.refetch();

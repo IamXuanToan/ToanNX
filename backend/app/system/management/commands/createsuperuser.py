@@ -18,12 +18,21 @@ class Command(BaseCreateSuperUserCommand):
     help = "Tạo tài khoản siêu quản trị (superuser), bắt buộc nhập email và tên người dùng (username)."
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Khởi tạo phụ thuộc: service người dùng (kiểm tra trùng username)."""
+        """Khởi tạo phụ thuộc: service người dùng (kiểm tra trùng username).
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(*args, **kwargs)
         self.user_service = UserService()
 
     def add_arguments(self, parser: CommandParser) -> None:
-        """Bổ sung argument cho lệnh tạo superuser."""
+        """Bổ sung argument cho lệnh tạo superuser.
+
+        Args:
+            parser: Bộ phân tích đối số của lệnh quản lý.
+        """
         super().add_arguments(parser)
         # Đảm bảo argument --username có help text tiếng Việt rõ ràng
         if "--username" in parser._option_string_actions:
@@ -36,7 +45,12 @@ class Command(BaseCreateSuperUserCommand):
         )
 
     def handle(self, *args: Any, **options: Any) -> None:
-        """Xử lý tạo superuser với kiểm tra username."""
+        """Xử lý tạo superuser với kiểm tra username.
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **options: Tùy chọn theo tên đã được parser lệnh hoặc caller phân giải.
+        """
         username = options.get("username")
         if username:
             username = username.strip()
@@ -46,7 +60,14 @@ class Command(BaseCreateSuperUserCommand):
         super().handle(*args, **options)
 
     def _validate_username(self, username: str) -> None:
-        """Kiểm tra tính hợp lệ của username."""
+        """Kiểm tra tính hợp lệ của username.
+
+        Args:
+            username: Tên đăng nhập của người dùng.
+
+        Raises:
+            CommandError: Lỗi được phát sinh khi điều kiện kiểm tra trong thao tác không đạt.
+        """
         if not username:
             raise CommandError("Tên người dùng (username) không được để trống.")
         if len(username) > 150:

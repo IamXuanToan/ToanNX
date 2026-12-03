@@ -62,7 +62,21 @@ class AttachmentService(CoreCrudService[Attachment, AttachmentRepository]):
         private_r2_usage_service: R2UsageService | None = None,
         notification_service: NotificationService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc: kho file, thư mục logic, đo dung lượng R2, kho lưu theo chế độ xem."""
+        """Khởi tạo phụ thuộc: kho file, thư mục logic, đo dung lượng R2, kho lưu theo chế độ xem.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. Mặc định None.
+            folder_service: Service `AttachmentFolderService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AttachmentFolderService` mặc định.
+            r2_usage_service: Service `R2UsageService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `R2UsageService` mặc định.
+            storage_service: Service `AttachmentStorageService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AttachmentStorageService` mặc định.
+            private_r2_usage_service: Service `R2UsageService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `R2UsageService` mặc định.
+            notification_service: Service `NotificationService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NotificationService` mặc định.
+        """
         super().__init__(repository)
         self.folder_service = folder_service or AttachmentFolderService()
         self.r2_usage_service = r2_usage_service or R2UsageService()
@@ -73,7 +87,11 @@ class AttachmentService(CoreCrudService[Attachment, AttachmentRepository]):
         self.notification_service = notification_service or NotificationService()
 
     def _warn_quota(self, total_bytes: int) -> None:
-        """Dung lượng vượt ngưỡng cảnh báo → báo người có `manage_all` file (gom theo ngày)."""
+        """Dung lượng vượt ngưỡng cảnh báo → báo người có `manage_all` file (gom theo ngày).
+
+        Args:
+            total_bytes: Tổng dung lượng tính bằng byte.
+        """
         limit = settings.ATTACHMENT_MAX_TOTAL_STORAGE_BYTES
         if not limit or total_bytes * PERCENT < limit * STORAGE_WARNING_PERCENT:
             return
@@ -111,6 +129,9 @@ class AttachmentService(CoreCrudService[Attachment, AttachmentRepository]):
         - `use_cache=False` (dùng khi kiểm tra quota upload thật): bỏ qua cache cũ để không vượt
           hạn mức lưu trữ, đồng thời làm mới cache sau khi tính xong.
 
+        Args:
+            use_cache: Cờ cho phép dùng kết quả đã lưu trong cache. Mặc định True.
+
         Returns:
             Số bytes nguyên.
         """
@@ -125,7 +146,11 @@ class AttachmentService(CoreCrudService[Attachment, AttachmentRepository]):
         return total
 
     def _measure_storage_usage_bytes(self) -> int:
-        """Đo trực tiếp tổng dung lượng từ Cloudflare R2 API (fallback tổng DB nếu API lỗi/chưa bật)."""
+        """Đo trực tiếp tổng dung lượng từ Cloudflare R2 API (fallback tổng DB nếu API lỗi/chưa bật).
+
+        Returns:
+            Tổng dung lượng đã tính từ storage, tính bằng byte.
+        """
         public_usage = self.r2_usage_service.get_bucket_usage_bytes()
         if public_usage is None:
             # Không đo được bucket công khai: tổng DB của cả hai chế độ (công khai + riêng tư).
@@ -407,6 +432,9 @@ class AttachmentService(CoreCrudService[Attachment, AttachmentRepository]):
 
         Returns:
             Attachment sau khi thay.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
         """
         attachment = self.repository.get_for_update(attachment_id)
         old_file_name = attachment.file.name if attachment.file else None
@@ -445,7 +473,19 @@ class AttachmentService(CoreCrudService[Attachment, AttachmentRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> Attachment:
-        """Cập nhật thông tin file: tên hiển thị, alt text hoặc chuyển nhóm logic."""
+        """Cập nhật thông tin file: tên hiển thị, alt text hoặc chuyển nhóm logic.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi Attachment sau khi thao tác được lưu thành công.
+
+        Raises:
+            ValidationError: Tên file không được để trống.
+        """
         current = self.get_by_id_for(actor, pk)
         update_fields: dict[str, Any] = {}
 

@@ -18,6 +18,10 @@ import { PortalQrCodeForm } from "./portal-qr-code-form";
  * Component chi tiết và chỉnh sửa mã QR trong Client Portal.
  *
  * @param props - ID mã QR, cờ đang sửa và quyền quản lý mọi bản ghi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canManageAll - Cờ quyền `canManageAll` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện chi tiết / chỉnh sửa mã QR.
  */
 export function PortalQrCodeEdit({

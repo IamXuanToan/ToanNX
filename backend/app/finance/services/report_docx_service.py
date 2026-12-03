@@ -14,6 +14,14 @@ MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
 def _number(value: Any) -> str:
+    """Định dạng số theo dấu phân cách Việt Nam và bỏ số 0 thập phân dư.
+
+    Args:
+        value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+    Returns:
+        Chuỗi dùng dấu chấm phân cách nghìn, dấu phẩy thập phân và bỏ số 0 cuối; None trả chuỗi rỗng.
+    """
     if value is None:
         return ""
     whole, _, fraction = f"{Decimal(str(value)):,.4f}".partition(".")
@@ -25,7 +33,14 @@ class ReportDocxService:
     """Định dạng sẵn để mở bằng Word/LibreOffice; không chèn hyperlink ngoài."""
 
     def render(self, snapshot: dict[str, Any]) -> tuple[bytes, str]:
-        """Tổng hợp và chi tiết cùng snapshot, đầu bảng lặp trên trang tiếp theo."""
+        """Tổng hợp và chi tiết cùng snapshot, đầu bảng lặp trên trang tiếp theo.
+
+        Args:
+            snapshot: Dữ liệu chụp tại thời điểm đọc để so sánh hoặc xuất báo cáo.
+
+        Returns:
+            Tuple theo thứ tự (stream.getvalue(), MIME).
+        """
         document = Document()
         section = document.sections[0]
         section.orientation = WD_ORIENT.LANDSCAPE
@@ -120,6 +135,13 @@ class ReportDocxService:
         return stream.getvalue(), MIME
 
     def _table(self, document: Any, headers: tuple[str, ...], rows: list[Any]) -> None:
+        """Thêm bảng báo cáo vào tài liệu Word, đặt kiểu và chiều rộng cột.
+
+        Args:
+            document: Tài liệu hoặc cây nội dung đang được dựng.
+            headers: Các tiêu đề cột hoặc header request theo thứ tự caller cung cấp.
+            rows: Các dòng dữ liệu nguồn cần xử lý theo lô.
+        """
         table = document.add_table(rows=1, cols=len(headers))
         table.style = "Light Shading Accent 1"
         table.autofit = False

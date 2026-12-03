@@ -1,11 +1,14 @@
 import type { ApiModel } from "@/shares/types/api-schema";
 import type { ListParams } from "@/shares/types/api.types";
 
-/** Danh mục cá nhân có API contract sinh từ backend. */
+/** Danh mục dùng chung có API contract sinh từ backend. */
 export type SubscriptionProvider = ApiModel<"SubscriptionProviderResponse">;
+/** Payload thêm nhà cung cấp theo serializer API. */
 export type SubscriptionProviderInput = ApiModel<"SubscriptionProviderCreateValidateRequest">;
+/** Payload cập nhật từng phần nhà cung cấp. */
 export type SubscriptionProviderPatch =
   ApiModel<"PatchedSubscriptionProviderUpdateValidateRequest">;
+/** Bộ lọc và phân trang API nhà cung cấp; adapter shortcut không lọc owner. */
 export type SubscriptionProviderFilters = ListParams & {
   owner?: string;
   isActive?: boolean;

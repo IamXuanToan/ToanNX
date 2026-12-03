@@ -1,4 +1,4 @@
-"""Response POST /auth/login, POST /auth/refresh, GET /auth/me."""
+"""Serializer phản hồi cho POST /auth/login, POST /auth/refresh, GET /auth/me."""
 
 from typing import Any
 

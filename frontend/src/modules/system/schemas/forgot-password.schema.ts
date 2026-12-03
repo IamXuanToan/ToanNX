@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/**
+ * Các giá trị hợp lệ của `forgot-password.schema`: `emailRequired`, `emailInvalid`.
+ */
 type Translate = (key: "emailRequired" | "emailInvalid") => string;
 
 /**
@@ -14,4 +17,7 @@ export function createForgotPasswordSchema(t: Translate) {
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `ForgotPasswordFormValues` dùng cho `forgot-password.schema` theo các trường được khai báo.
+ */
 export type ForgotPasswordFormValues = z.infer<ReturnType<typeof createForgotPasswordSchema>>;

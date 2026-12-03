@@ -16,6 +16,9 @@ import type { ChapterDetail } from "../../types/chapter.types";
 import type { ReaderSettings } from "../../types/reader-settings.types";
 import { ReaderSettingsDialog } from "./reader-settings-dialog";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho trình đọc truyện.
+ */
 export type ReaderHeaderProps = {
   chapter: ChapterDetail;
   settings: ReaderSettings;
@@ -27,6 +30,9 @@ export type ReaderHeaderProps = {
  * tên chương, nút chuyển chương nhanh và nút mở hộp thoại cài đặt giao diện.
  *
  * @param props - Thuộc tính `ReaderHeaderProps`.
+ * @param props.chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+ * @param props.settings - Cấu hình hiện tại đã được phân giải cho phần giao diện sử dụng.
+ * @param props.onUpdateSettings - Callback cho tương tác `onUpdateSettings`, do component cha cung cấp.
  * @returns Thanh header của trình đọc truyện.
  */
 export function ReaderHeader({ chapter, settings, onUpdateSettings }: ReaderHeaderProps) {

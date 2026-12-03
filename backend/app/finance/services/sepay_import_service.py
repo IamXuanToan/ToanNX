@@ -33,14 +33,35 @@ class SepayImportService:
         income_service: IncomeService | None = None,
         client: SepayApiClient | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            connection_service: Service `SepayConnectionService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo
+                `SepayConnectionService` mặc định.
+            income_service: Service `IncomeService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `IncomeService` mặc định.
+            client: Client dịch vụ ngoài được truyền vào để gửi request hoặc thay thế khi kiểm thử. None để
+                khởi
+                tạo `SepayApiClient` mặc định.
+        """
         self.client = client or SepayApiClient()
         self.connection_service = connection_service or SepayConnectionService(client=self.client)
         self.income_service = income_service or IncomeService()
         self.parser = SepayTransactionParser()
 
     def preview(self, actor: Any, date_from: date, date_to: date) -> list[SepayPreviewRow]:
-        """Giao dịch tiền vào trong khoảng + trạng thái so với dữ liệu đã lưu."""
+        """Giao dịch tiền vào trong khoảng + trạng thái so với dữ liệu đã lưu.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            date_from: Ngày bắt đầu khoảng cần xử lý.
+            date_to: Ngày kết thúc khoảng cần xử lý.
+
+        Returns:
+            Các SepayPreviewRow gồm trạng thái đối chiếu, nền tảng, thuế dự kiến và thông tin thu nhập đã
+                tồn tại nếu trùng.
+        """
         rows: list[SepayPreviewRow] = []
         for incoming in self._fetch(actor, date_from, date_to):
             existing = self.income_service.find_duplicate(actor, incoming)
@@ -69,7 +90,17 @@ class SepayImportService:
 
     @transaction.atomic
     def import_selected(self, actor: Any, date_from: date, date_to: date, ids: list[str]) -> dict[str, int]:
-        """Nhập các id được chọn: NEW/INVALID tạo mới, CHANGED cập nhật, EXISTS bỏ qua."""
+        """Nhập các id được chọn: NEW/INVALID tạo mới, CHANGED cập nhật, EXISTS bỏ qua.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            date_from: Ngày bắt đầu khoảng cần xử lý.
+            date_to: Ngày kết thúc khoảng cần xử lý.
+            ids: Danh sách khóa chính các bản ghi cần xử lý.
+
+        Returns:
+            Số liệu kết quả nhập các giao dịch được chọn, phân biệt bản ghi mới và cập nhật.
+        """
         wanted = {str(item) for item in ids}
         result = {"created": 0, "updated": 0, "skipped": 0}
         seen: set[str] = set()
@@ -93,6 +124,20 @@ class SepayImportService:
         return result
 
     def _fetch(self, actor: Any, date_from: date, date_to: date) -> list[IncomingSepayTransaction]:
+        """Lấy và phân tích giao dịch SePay sau khi kiểm giới hạn khoảng ngày.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            date_from: Ngày bắt đầu khoảng cần xử lý.
+            date_to: Ngày kết thúc khoảng cần xử lý.
+
+        Returns:
+            Các giao dịch thu vào được parser chấp nhận trong khoảng ngày; bỏ dòng API không phân tích được.
+
+        Raises:
+            BusinessRuleError: Thao tác vi phạm điều kiện nghiệp vụ hoặc nhà cung cấp không xử lý được yêu
+                cầu.
+        """
         if date_from > date_to or (date_to - date_from).days > SEPAY_IMPORT_MAX_DAYS:
             raise BusinessRuleError(
                 f"Chọn khoảng tối đa {SEPAY_IMPORT_MAX_DAYS} ngày.",
@@ -107,6 +152,15 @@ class SepayImportService:
 
     @staticmethod
     def _status(incoming: IncomingSepayTransaction, existing: Income | None) -> str:
+        """So sánh giao dịch nhập với bản ghi hiện có để chọn trạng thái xem trước.
+
+        Args:
+            incoming: Giao dịch vừa nhận và đã được parser chuẩn hóa.
+            existing: Bản ghi hiện có dùng để đối chiếu dữ liệu mới.
+
+        Returns:
+            Mã NEW, EXISTS, CHANGED hoặc INVALID theo dữ liệu đầu vào và bản ghi hiện có.
+        """
         if existing is None:
             return INVALID if incoming.amount is None else NEW
         same = (

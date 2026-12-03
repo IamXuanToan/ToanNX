@@ -44,6 +44,10 @@ const AUTO_MODEL_VALUE = "__AUTO__";
  * chuẩn hóa đồng bộ `FormPage` + `FormLayout` + `FormSection` + `FormActions` như các danh mục Hệ thống.
  *
  * @param props - Các cờ quyền IAM từ View.
+ * @param props.canReadConfig - Cờ quyền `canReadConfig` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdateConfig - Cờ quyền `canUpdateConfig` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canReadAttachments - Cờ quyền `canReadAttachments` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUploadAttachments - Cờ quyền `canUploadAttachments` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Giao diện quản trị Chatbot AI chuẩn Admin.
  */
 export function AssistantAdminPanel({

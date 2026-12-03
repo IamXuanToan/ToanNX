@@ -8,7 +8,11 @@ import { Button } from "@/shares/components/ui/button";
 
 import { useFinanceRoutes } from "../../hooks/use-finance-routes";
 
-/** Nút tạo nền tảng mới tự động điều hướng theo context Portal hoặc Admin. */
+/**
+ * Nút tạo nền tảng mới tự động điều hướng theo context Portal hoặc Admin.
+ *
+ * @returns Cây React hiển thị nền tảng thu nhập theo dữ liệu và trạng thái hiện tại.
+ */
 export function PlatformCreateButton() {
   const t = useTranslations("finance.platforms");
   const routes = useFinanceRoutes();

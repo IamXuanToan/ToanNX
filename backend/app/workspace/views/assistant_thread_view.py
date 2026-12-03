@@ -27,7 +27,11 @@ class AssistantThreadView(CoreApiView):
     """Đọc tin nhắn và làm mới 1 luồng chat Web duy nhất của người đang đăng nhập."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo AssistantConversationService."""
+        """Khởi tạo AssistantConversationService.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.conversation_service = AssistantConversationService()
 
@@ -52,7 +56,14 @@ class AssistantThreadView(CoreApiView):
     )
     @require_permission(AssistantPermission.CHAT)
     def get(self, request: Request) -> CoreResponse:
-        """Lấy tin nhắn gần nhất theo thứ tự thời gian trong luồng chat Web duy nhất."""
+        """Lấy tin nhắn gần nhất theo thứ tự thời gian trong luồng chat Web duy nhất.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantThreadResponseSerializer.
+        """
         params = AssistantThreadQueryValidateSerializer.validate_data(
             {
                 "page": request.query_params.get("page", 1),
@@ -70,6 +81,13 @@ class AssistantThreadView(CoreApiView):
     @require_permission(AssistantPermission.CHAT)
     @rate_limit(CoreRateLimitKey.DEFAULT_WRITE)
     def delete(self, request: Request) -> CoreResponse:
-        """Xóa toàn bộ tin nhắn khỏi luồng chat Web duy nhất để bắt đầu lại từ đầu."""
+        """Xóa toàn bộ tin nhắn khỏi luồng chat Web duy nhất để bắt đầu lại từ đầu.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantThreadClearResponseSerializer.
+        """
         deleted_count = self.conversation_service.clear_web_thread(self.get_actor(request))
         return CoreResponse(AssistantThreadClearResponseSerializer({"deleted_count": deleted_count}).data)

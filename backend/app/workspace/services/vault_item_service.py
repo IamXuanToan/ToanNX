@@ -30,14 +30,29 @@ class VaultItemService(CoreCrudService[VaultItem, VaultItemRepository]):
         repository: VaultItemRepository | None = None,
         cipher: SecretCipher | None = None,
     ) -> None:
-        """Khởi tạo repository và SecretCipher."""
+        """Khởi tạo repository và SecretCipher.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo `VaultItemRepository` mặc
+                định.
+            cipher: Bộ mã hóa và giải mã bí mật lưu trong cơ sở dữ liệu. None để khởi tạo `SecretCipher` mặc
+                định.
+        """
         super().__init__(repository or VaultItemRepository())
         self.option_reference_service = WorkspaceOptionReferenceService()
         self.cipher = cipher or SecretCipher()
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> VaultItem:
-        """Mã hóa bí mật đầu vào trước khi lưu DB, chỉ giữ 4 ký tự cuối để nhận diện."""
+        """Mã hóa bí mật đầu vào trước khi lưu DB, chỉ giữ 4 ký tự cuối để nhận diện.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi VaultItem sau khi thao tác được lưu thành công.
+        """
         payload = dict(data)
         self.option_reference_service.apply(actor.pk, payload, None, VAULT_OPTION_BINDINGS)
         raw_secret = str(payload.pop("secret"))
@@ -47,7 +62,16 @@ class VaultItemService(CoreCrudService[VaultItem, VaultItemRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> VaultItem:
-        """Nếu gửi `secret` mới khác rỗng thì mã hóa lại; bỏ trống/không gửi thì giữ nguyên."""
+        """Nếu gửi `secret` mới khác rỗng thì mã hóa lại; bỏ trống/không gửi thì giữ nguyên.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi VaultItem sau khi thao tác được lưu thành công.
+        """
         item = self.get_for_write(actor, pk)
         payload = dict(data)
         self.option_reference_service.apply(item.owner_id, payload, item, VAULT_OPTION_BINDINGS)
@@ -60,7 +84,18 @@ class VaultItemService(CoreCrudService[VaultItem, VaultItemRepository]):
 
     @transaction.atomic
     def reveal(self, actor: Any, pk: Any) -> dict[str, Any]:
-        """Giải mã bản rõ và ghi lại dấu vết `last_revealed_at`/`last_revealed_by` + journal."""
+        """Giải mã bản rõ và ghi lại dấu vết `last_revealed_at`/`last_revealed_by` + journal.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+
+        Returns:
+            Phản hồi HTTP chứa giá trị bí mật đã giải mã cho người dùng được phép đọc.
+
+        Raises:
+            BusinessRuleError: Không thể giải mã bí mật (khóa hệ thống có thể đã thay đổi).
+        """
         item = self.get_for_write(actor, pk)
         try:
             plaintext = self.cipher.decrypt(SECRET_CIPHER_PURPOSE, item.secret_encrypted)

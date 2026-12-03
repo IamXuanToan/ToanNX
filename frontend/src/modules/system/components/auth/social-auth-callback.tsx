@@ -16,6 +16,7 @@ import { useSocialAuthCallback } from "./hooks/use-social-auth-callback";
  * trang, có nút chuyển ngay), thất bại hoặc chưa liên kết tài khoản (hướng dẫn đăng nhập bằng mật khẩu).
  *
  * @param props - Tên provider (google, github).
+ * @param props.provider - Nhà cung cấp được chọn cho thao tác hiện tại.
  * @returns Giao diện trạng thái xử lý OAuth trong khung AuthShell.
  */
 export function SocialAuthCallback({ provider }: { provider: string }) {

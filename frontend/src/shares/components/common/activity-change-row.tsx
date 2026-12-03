@@ -6,6 +6,12 @@ import type { ActivityChange } from "@/shares/types/activity-timeline.types";
 
 import { ActivityChangeValue } from "./activity-change-value";
 
+/**
+ * Nhận diện thay đổi cần vùng hiển thị rộng hơn trong lịch sử bản ghi.
+ *
+ * @param change - Dữ liệu thay đổi cần phân tích để hiển thị lịch sử.
+ * @returns `true` khi có phần tử thêm/xóa hoặc giá trị trước/sau là chuỗi dài hơn 40 ký tự.
+ */
 function isWideChange(change: ActivityChange): boolean {
   if (change.added?.length || change.removed?.length) return true;
   if (typeof change.before === "string" && change.before.length > 40) return true;
@@ -19,6 +25,10 @@ function isWideChange(change: ActivityChange): boolean {
  * - `"cell"`: ô thuộc tính nhỏ gọn trong lưới 2–3 cột cho mốc có nhiều trường, tự span rộng nếu dài/diff mảng.
  *
  * @param props - Dữ liệu trường, cờ tạo mới, chế độ bố cục và số cột của lưới (nếu là `"cell"`).
+ * @param props.change - Dữ liệu thay đổi cần phân tích để hiển thị lịch sử.
+ * @param props.isCreation - Cờ biểu mẫu đang tạo mới thay vì sửa bản ghi hiện có. Mặc định `false`.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"row"`.
+ * @param props.columns - Số cột hoặc cấu hình các cột của phần hiển thị. Mặc định `3`.
  * @returns Cặp `<dt>` + `<dd>` biểu diễn thay đổi trường.
  */
 export function ActivityChangeRow({

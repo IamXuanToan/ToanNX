@@ -30,6 +30,7 @@ import { useNovelDetail } from "./hooks/use-novel-detail";
  * Component chi tiết tiểu thuyết cho độc giả.
  *
  * @param props - Đối tượng chứa `slug` của tiểu thuyết.
+ * @param props.slug - Slug công khai dùng để tra cứu tài nguyên.
  * @returns Giao diện chi tiết tiểu thuyết.
  */
 export function NovelDetail({ slug }: { slug: string }) {
@@ -72,6 +73,9 @@ export function NovelDetail({ slug }: { slug: string }) {
   const continueChapterNumber = novel.latestReadChapterNumber || firstChapterNumber;
   const status = novel.status || "ONGOING";
 
+  /**
+   * Chia sẻ hoặc sao chép liên kết của nội dung đang xem.
+   */
   const handleShare = () => {
     if (typeof window !== "undefined") {
       void navigator.clipboard.writeText(window.location.href);

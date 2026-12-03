@@ -44,6 +44,8 @@ class SubscriptionProvider(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model SubscriptionProvider."""
+
         db_table = "workspace_subscription_provider"
         verbose_name = "Nhà cung cấp"
         verbose_name_plural = verbose_name
@@ -65,5 +67,9 @@ class SubscriptionProvider(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Tên hiển thị trong nhật ký."""
+        """Tên hiển thị trong nhật ký.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.name

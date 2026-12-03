@@ -11,7 +11,11 @@ import { IncomeCreateButton } from "../../components/income/income-create-button
 import { IncomeTable } from "../../components/income/income-table";
 import { INCOME_PERMISSIONS } from "../../permissions/income-permission";
 
-/** Trang danh sách (finance.incomes). */
+/**
+ * Trang danh sách (finance.incomes).
+ *
+ * @returns Cây React hiển thị khoản thu theo dữ liệu và trạng thái hiện tại.
+ */
 export function IncomeListView() {
   const t = useTranslations("finance.incomes");
   const canRead = usePermission(INCOME_PERMISSIONS.read);

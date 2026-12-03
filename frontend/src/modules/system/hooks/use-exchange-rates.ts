@@ -6,7 +6,12 @@ import { currencyKeys } from "../constants/query-keys";
 import { exchangeRateService } from "../services/exchange-rate.service";
 import type { ExchangeRateFilters } from "../types/currency.types";
 
-/** @param filters - Bộ lọc. @returns Danh sách tỷ giá. */
+/**
+ * Quản lý truy vấn tỷ giá, cache và trạng thái tải dữ liệu cho giao diện.
+ *
+ * @param filters - Bộ lọc.
+ * @returns Danh sách tỷ giá.
+ */
 export function useExchangeRates(filters: ExchangeRateFilters) {
   return useListQuery(currencyKeys.rates.list(filters), (signal) =>
     exchangeRateService.list(filters, signal),

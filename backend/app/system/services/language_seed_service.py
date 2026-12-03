@@ -28,11 +28,20 @@ class LanguageSeedService:
     """Seed các ngôn ngữ lõi (`vi`, `en`) một cách idempotent sau mỗi `migrate`."""
 
     def __init__(self, repository: LanguageRepository | None = None) -> None:
-        """Khởi tạo repository ngôn ngữ."""
+        """Khởi tạo repository ngôn ngữ.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo `LanguageRepository` mặc
+                định.
+        """
         self.repository = repository or LanguageRepository()
 
     def seed_defaults(self) -> int:
-        """Tạo `vi` và `en` nếu chưa tồn tại; trả số bản ghi mới tạo."""
+        """Tạo `vi` và `en` nếu chưa tồn tại; trả số bản ghi mới tạo.
+
+        Returns:
+            Số bản ghi danh mục mặc định đã được bổ sung hoặc đồng bộ.
+        """
         created = 0
         for item in DEFAULT_LANGUAGES:
             if self.repository.exists_code(str(item["code"])):

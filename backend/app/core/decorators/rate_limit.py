@@ -27,6 +27,14 @@ def rate_limit(key: StrEnum) -> Callable[[Callable[..., Any]], Callable[..., Any
     """
 
     def decorator(view_method: Callable[..., Any]) -> Callable[..., Any]:
+        """Gắn metadata để throttle đọc khóa giới hạn khi dispatch request.
+
+        Args:
+            view_method: Method HTTP cần giới hạn số lượt gọi.
+
+        Returns:
+            Chính method đầu vào, chỉ thêm thuộc tính khóa rate limit.
+        """
         setattr(view_method, RATE_LIMIT_ATTR, key)
         return view_method
 

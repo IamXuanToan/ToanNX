@@ -13,6 +13,8 @@ import { FormActionsHiddenContext } from "./form-actions-hidden-context";
  * cuối form, căn phải.
  *
  * @param props - Các nút và ghi chú tuỳ chọn.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.start - Chỉ số hoặc mốc bắt đầu của phần cần xử lý.
  * @returns Thanh nút.
  */
 export function FormActions({ children, start }: { children: ReactNode; start?: ReactNode }) {

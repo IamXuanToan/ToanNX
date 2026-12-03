@@ -9,8 +9,17 @@ import { FINANCE_PATHNAMES } from "@/modules/finance/constants/routes";
 import { PORTAL_PATHNAMES } from "@/modules/portal/constants/routes";
 import { WORKSPACE_PATHNAMES } from "@/modules/workspace/constants/routes";
 
+/**
+ * Danh sách ngôn ngữ ứng dụng hỗ trợ, dùng chung cho định tuyến và i18n.
+ */
 export const LOCALES = ["vi", "en"] as const;
+/**
+ * Cấu trúc dữ liệu `AppLocale` dùng cho `routing` theo các trường được khai báo.
+ */
 export type AppLocale = (typeof LOCALES)[number];
+/**
+ * Giá trị mặc định của `routing` khi người dùng chưa cấu hình riêng.
+ */
 export const DEFAULT_LOCALE: AppLocale = "vi";
 
 /** Cấu hình định tuyến đa ngôn ngữ: luôn có tiền tố locale, URL dịch theo ngôn ngữ. */
@@ -31,4 +40,7 @@ export const routing = defineRouting({
   },
 });
 
+/**
+ * Hợp đồng đường dẫn và hàm dựng URL cho `routing`.
+ */
 export type AppPathname = keyof typeof routing.pathnames;

@@ -18,6 +18,8 @@ import { SYSTEM_ROUTES } from "../../constants/routes";
 /**
  * Trang danh sách người dùng.
  *
+ * @param props - Dữ liệu và callback của component, gồm `roleFilter`.
+ * @param props.roleFilter - Nội dung bộ lọc vai trò được ghép từ caller.
  * @returns Giao diện danh sách người dùng.
  */
 export function UserListView({ roleFilter }: { roleFilter?: ReactNode }) {

@@ -30,6 +30,7 @@ export interface UseWeatherWidgetProps {
 }
 /**
  * Kiểm tra lựa chọn địa điểm lưu trên thiết bị.
+ *
  * @param value - Dữ liệu chưa tin cậy từ storage.
  * @returns True khi là địa điểm có trong danh sách cho phép.
  */
@@ -38,7 +39,10 @@ function isLocationKey(value: unknown): value is LocationKey {
 }
 /**
  * Quản lý mô phỏng và dữ liệu thật độc lập, giữ last-good khi nguồn lỗi.
+ *
  * @param props - Callback cập nhật cảnh và palette hiển thị.
+ * @param props.onWeatherChange - Callback cho tương tác `onWeatherChange`, do component cha cung cấp.
+ * @param props.isDay - Cờ điều kiện ban ngày của hiệu ứng thời tiết. Mặc định `true`.
  * @returns Dữ liệu, trạng thái nguồn, lựa chọn cảnh và handler có cooldown.
  */
 export function useWeatherWidget({ onWeatherChange, isDay = true }: UseWeatherWidgetProps) {
@@ -125,6 +129,7 @@ export function useWeatherWidget({ onWeatherChange, isDay = true }: UseWeatherWi
   };
   /**
    * Đổi địa điểm, không dùng số đo của nơi cũ cho nơi mới.
+   *
    * @param location - Địa điểm đã kiểm tra từ danh sách lựa chọn.
    */
   const handleLocationChange = (location: LocationKey) => {

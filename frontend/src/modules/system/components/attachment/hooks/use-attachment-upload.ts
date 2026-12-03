@@ -10,6 +10,9 @@ import type { Attachment, AttachmentVisibility } from "../../../types/attachment
 import { type MediaKind, UNFILED_FOLDER, isAcceptedKind } from "../../../constants/media-types";
 import { useAttachmentFolders } from "../../../hooks/use-attachment-folders";
 
+/**
+ * Dữ liệu gồm `id`, `name`, `status`, `error`, dùng trong phần xử lý tương ứng của module.
+ */
 type UploadJob = {
   id: string;
   name: string;
@@ -17,7 +20,20 @@ type UploadJob = {
   error?: string;
 };
 
-/** @param props - Chế độ upload và callback của nơi dùng. @returns Hàng đợi tuần tự, trạng thái từng tệp và input. */
+/**
+ * Điều phối dữ liệu và các tương tác của giao diện file đính kèm.
+ *
+ * @param props - Chế độ upload và callback của nơi dùng.
+ * @param props.accept - Các nhóm MIME hoặc loại file mà nơi sử dụng cho phép chọn.
+ * @param props.visibility - Chế độ file công khai hoặc riêng tư theo contract của nơi sử dụng.
+ * @param props.lockVisibility - Cờ khóa thay đổi chế độ công khai/riêng tư.
+ * @param props.multiple - Cờ cho phép chọn nhiều phần tử.
+ * @param props.onUploaded - Callback cho tương tác `onUploaded`, do component cha cung cấp.
+ * @param props.onBusyChange - Callback cho tương tác `onBusyChange`, do component cha cung cấp.
+ * @param props.canReadFolders - Cờ quyền `canReadFolders` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @returns Hàng đợi tuần tự, trạng thái từng tệp và
+ * input.
+ */
 export function useAttachmentUpload({
   accept,
   visibility,
@@ -55,14 +71,27 @@ export function useAttachmentUpload({
   const errorMessage = useApiErrorMessage();
   const t = useTranslations("system.attachment");
 
+  /**
+   * Đăng ký ref ô chọn file cho luồng upload dùng chung.
+   *
+   * @param node - Node nội dung hiện tại cần đọc hoặc chuyển đổi.
+   */
   const registerInput = (node: HTMLInputElement | null) => {
     inputRef.current = node;
   };
 
+  /**
+   * Mở hộp chọn file cho file đính kèm.
+   */
   const openFileChooser = () => {
     inputRef.current?.click();
   };
 
+  /**
+   * Tải các file đã chọn qua luồng upload dùng chung.
+   *
+   * @param files - Các file người dùng vừa chọn để upload.
+   */
   const upload = async (files: File[]) => {
     if (busyRef.current || !files.length) return;
     const picked = multiple ? files : files.slice(0, 1);

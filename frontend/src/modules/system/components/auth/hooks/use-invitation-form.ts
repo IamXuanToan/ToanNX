@@ -61,6 +61,9 @@ export function useInvitationForm() {
   useEffect(() => {
     let active = true;
 
+    /**
+     * Kiểm token của luồng xác thực trước khi cho phép thao tác tiếp.
+     */
     async function checkToken() {
       if (!token) {
         if (active) {

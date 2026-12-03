@@ -9,6 +9,8 @@ class SubscriptionProviderResponseSerializer(serializers.ModelSerializer[Subscri
     """Thông tin danh mục cá nhân, không chứa dữ liệu nhạy cảm."""
 
     class Meta:
+        """Khai báo model SubscriptionProvider và các trường biểu diễn dữ liệu."""
+
         model = SubscriptionProvider
         fields = (
             "id",

@@ -16,5 +16,7 @@ class PageFilter(django_filters.FilterSet):
     owner = CoreUUIDInFilter(field_name="owner_id", help_text="Id chủ sở hữu, nhiều giá trị.")
 
     class Meta:
+        """Khai báo model Page và các trường được phép lọc."""
+
         model = Page
         fields = ("status", "page_type", "path", "owner")

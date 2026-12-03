@@ -36,6 +36,7 @@ export type SelectOption = {
   disabled?: boolean;
 };
 
+/** Props lựa chọn, tìm kiếm, trạng thái và nhãn truy cập của SelectField. */
 type SelectFieldProps = {
   options: SelectOption[];
   value: string | undefined;
@@ -55,7 +56,18 @@ type SelectFieldProps = {
  * hay `Select` của `ui/` trực tiếp. Mặc định có ô tìm không phân biệt dấu,
  * dropdown vừa nội dung, tối đa 320px với danh sách cuộn bên trong, hỗ trợ bàn phím.
  *
+ * Thuộc tính `props["aria-label"]`: Nhãn trợ năng của phần tử khi nội dung trực quan chưa đủ mô tả.
+ *
  * @param props - Lựa chọn, giá trị, callback và trạng thái.
+ * @param props.options - Cấu hình tùy chọn cho thao tác hoặc hook.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onValueChange - Callback nhận giá trị mới của control.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.searchable - Mặc định có ô tìm; chỉ tắt khi luồng chuyên dụng thực sự không cần tìm kiếm.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Ô chọn.
  */
 export function SelectField({

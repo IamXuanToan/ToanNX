@@ -1,6 +1,13 @@
 import * as React from "react";
 import { cn } from "cn";
 
+/**
+ * Hiển thị phần giao diện `textarea` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `textarea` theo dữ liệu và trạng thái hiện tại.
+ */
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea

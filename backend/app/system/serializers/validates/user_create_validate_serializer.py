@@ -1,4 +1,4 @@
-"""Validate body POST /account/users."""
+"""Serializer kiểm dữ liệu body POST /account/users."""
 
 from rest_framework import serializers
 
@@ -55,7 +55,14 @@ class UserCreateValidateSerializer(CoreValidateSerializer):
     )
 
     def validate_username(self, value: str | None) -> str | None:
-        """Chuẩn hóa tên người dùng: rỗng hoặc toàn khoảng trắng chuyển thành None."""
+        """Chuẩn hóa tên người dùng: rỗng hoặc toàn khoảng trắng chuyển thành None.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Tên đăng nhập đã qua kiểm tra định dạng và quy tắc trùng của serializer.
+        """
         if value is None:
             return None
         trimmed = value.strip()

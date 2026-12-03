@@ -14,6 +14,14 @@ import { classificationRuleService } from "../services/classification-rule.servi
 export function useClassificationRuleOptions(platformId: string | undefined, enabled: boolean) {
   return useQuery({
     queryKey: financeKeys.rules.options({ platform: platformId }),
+    /**
+     * Thực hiện `classificationRuleService.listAll` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `classificationRuleService.listAll`; lỗi API được chuyển tới cơ chế xử
+     * lý lỗi của React Query.
+     */
     queryFn: ({ signal }) =>
       classificationRuleService.listAll({ platform: platformId, ordering: "-priority" }, signal),
     enabled: enabled && Boolean(platformId),

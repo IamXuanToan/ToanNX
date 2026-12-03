@@ -6,6 +6,7 @@ import { AppTooltip } from "@/shares/components/common/app-tooltip";
  * Email một dòng: cắt phần trước `@`, giữ nguyên tên miền.
  *
  * @param props - Email.
+ * @param props.email - Giá trị email của phần giao diện hiện tại.
  * @returns Email rút gọn.
  */
 export function AccountEmail({ email }: { email: string }) {

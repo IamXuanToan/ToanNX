@@ -52,5 +52,9 @@ def normalize_slug(
 
 
 def generate_slug() -> str:
-    """Sinh slug ngẫu nhiên khó đoán; ràng buộc unique ở DB vẫn là chốt cuối."""
+    """Sinh slug ngẫu nhiên khó đoán; ràng buộc unique ở DB vẫn là chốt cuối.
+
+    Returns:
+        Chuỗi hex 12 ký tự từ sáu byte ngẫu nhiên bảo mật.
+    """
     return secrets.token_hex(6)

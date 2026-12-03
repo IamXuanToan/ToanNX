@@ -30,6 +30,8 @@ class NovelClientDetailResponseSerializer(NovelDetailResponseSerializer):
     )
 
     class Meta(NovelDetailResponseSerializer.Meta):
+        """Khai báo các trường và ghi đè metadata kế thừa của NovelClientDetailResponseSerializer."""
+
         fields: tuple[str, ...] = (
             *NovelDetailResponseSerializer.Meta.fields,
             "is_favorite",

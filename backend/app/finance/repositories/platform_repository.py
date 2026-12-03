@@ -1,4 +1,4 @@
-"""Repository Platform."""
+"""Lớp truy cập dữ liệu cho Platform."""
 
 from django.db.models import Prefetch, QuerySet
 
@@ -13,7 +13,11 @@ class PlatformRepository(CoreRepository[Platform]):
     model = Platform
 
     def get_queryset(self) -> QuerySet[Platform]:
-        """Kèm chủ sở hữu và tiền tệ mặc định."""
+        """Kèm chủ sở hữu và tiền tệ mặc định.
+
+        Returns:
+            QuerySet Platform với điều kiện deleted_at__isnull; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         return (
             super()
             .get_queryset()

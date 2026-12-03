@@ -13,7 +13,15 @@ class InvoiceTypeRepository(CoreRepository[InvoiceType]):
     model = InvoiceType
 
     def reference_ids(self, pk: Any, limit: int = 1001) -> list[Any]:
-        """Chứng từ còn sống dùng loại, có giới hạn theo ngân sách một request."""
+        """Lấy UUID hóa đơn còn sống đang dùng loại, giới hạn chi phí một request.
+
+        Args:
+            pk: UUID loại hóa đơn được tham chiếu.
+            limit: Số UUID tối đa trả về; mặc định 1001 để phát hiện vượt lô.
+
+        Returns:
+            UUID theo thứ tự pk, không chứa hóa đơn xóa mềm.
+        """
         return list(
             Invoice.objects.filter(deleted_at__isnull=True, doc_type_ref_id=pk)
             .order_by("pk")
@@ -21,5 +29,12 @@ class InvoiceTypeRepository(CoreRepository[InvoiceType]):
         )
 
     def reference_count(self, pk: Any) -> int:
-        """Số tài nguyên còn sống đang tham chiếu."""
+        """Đếm hóa đơn chưa xóa đang tham chiếu loại.
+
+        Args:
+            pk: UUID loại hóa đơn cần kiểm tra.
+
+        Returns:
+            Số hóa đơn còn sống dùng loại này.
+        """
         return Invoice.objects.filter(deleted_at__isnull=True, doc_type_ref_id=pk).count()

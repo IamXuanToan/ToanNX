@@ -7,7 +7,11 @@ import { AttachmentLibrary } from "../../components/attachment/attachment-librar
 import { ATTACHMENT_FOLDER_PERMISSIONS } from "../../permissions/attachment-folder-permission";
 import { ATTACHMENT_PERMISSIONS } from "../../permissions/attachment-permission";
 
-/** @returns Thư viện với các khả năng đã kiểm tra ở view; backend vẫn thực thi quyền. */
+/**
+ * Kiểm quyền trang và phân phối năng lực file/thư mục cho thư viện.
+ *
+ * @returns Thư viện hoặc ForbiddenView; backend vẫn thực thi quyền mọi request.
+ */
 export function AttachmentLibraryView() {
   const canRead = usePermission(ATTACHMENT_PERMISSIONS.read);
   const canUpload = usePermission(ATTACHMENT_PERMISSIONS.create);

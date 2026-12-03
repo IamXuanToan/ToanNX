@@ -1,4 +1,4 @@
-"""Response GET /health/ready."""
+"""Serializer phản hồi cho GET /health/ready."""
 
 from typing import Any
 

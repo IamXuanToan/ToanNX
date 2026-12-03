@@ -114,16 +114,27 @@ class User(JournalTracker, AbstractBaseUser, CoreModel):
     REQUIRED_FIELDS: ClassVar[list[str]] = ["username"]
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model User."""
+
         db_table = "system_user"
         verbose_name = "Người dùng"
         verbose_name_plural = "Người dùng"
 
     def __str__(self) -> str:
-        """Biểu diễn bằng display_name."""
+        """Biểu diễn bằng display_name.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.display_name
 
     def save(self, *args: Any, **kwargs: Any) -> None:
-        """Chuẩn hóa email về chữ thường trước khi lưu (unique không phân biệt hoa thường)."""
+        """Chuẩn hóa email về chữ thường trước khi lưu (unique không phân biệt hoa thường).
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         self.email = self.email.strip().lower()
         if self.username == "":
             self.username = None
@@ -131,7 +142,11 @@ class User(JournalTracker, AbstractBaseUser, CoreModel):
 
     @property
     def display_name(self) -> str:
-        """Tên hiển thị: fullname (username) nếu có cả hai, hoặc fullname / username / email."""
+        """Tên hiển thị: fullname (username) nếu có cả hai, hoặc fullname / username / email.
+
+        Returns:
+            Tên hiển thị theo thứ tự fullname kèm username, fullname, username rồi email.
+        """
         name = self.full_name.strip()
         uname = (self.username or "").strip()
         if name and uname:

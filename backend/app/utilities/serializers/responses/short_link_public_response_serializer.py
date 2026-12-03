@@ -14,14 +14,30 @@ class ShortLinkPublicResponseSerializer(serializers.ModelSerializer[ShortLink]):
     )
 
     class Meta:
+        """Khai báo model ShortLink và các trường biểu diễn dữ liệu."""
+
         model = ShortLink
         fields = ("name", "description", "destination_url", "has_password", "auto_redirect_seconds")
         read_only_fields = fields
 
     def get_has_password(self, obj: ShortLink) -> bool:
-        """Cho biết có khóa mà không lộ mã băm."""
+        """Cho biết có khóa mà không lộ mã băm.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            True khi link có password_hash, không đưa giá trị hash ra phản hồi.
+        """
         return bool(obj.password_hash)
 
     def get_destination_url(self, obj: ShortLink) -> str | None:
-        """Chỉ tiết lộ đích khi không cần mật khẩu."""
+        """Chỉ tiết lộ đích khi không cần mật khẩu.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            URL đích của link không có mật khẩu; None nếu link được khóa bằng mật khẩu.
+        """
         return obj.destination_url if not obj.password_hash else None

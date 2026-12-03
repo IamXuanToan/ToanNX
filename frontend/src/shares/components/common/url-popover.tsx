@@ -11,7 +11,20 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/shares/components/ui/
 import { AppTooltip } from "./app-tooltip";
 import { useUrlPopover } from "./hooks/use-url-popover";
 
-/** Ô nhập URL trong popover (liên kết, ảnh URL ngoài, video). */
+/**
+ * Ô nhập URL trong popover (liên kết, ảnh URL ngoài, video).
+ *
+ * @param props - Dữ liệu và callback của component, gồm `label`, `icon`, `disabled`, `initial` = "",
+ * `onApply`, `error`, `onOpen`.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.icon - Biểu tượng cần kết xuất cho phần tử hiện tại.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.initial - Dữ liệu khởi tạo của bản ghi hoặc biểu mẫu. Mặc định `""`.
+ * @param props.onApply - Callback cho tương tác `onApply`, do component cha cung cấp.
+ * @param props.error - Lỗi nhận được từ request hoặc bước xử lý trước.
+ * @param props.onOpen - Callback cho tương tác `onOpen`, do component cha cung cấp.
+ * @returns Cây React hiển thị `url-popover` theo dữ liệu và trạng thái hiện tại.
+ */
 export function UrlPopover({
   label,
   icon,

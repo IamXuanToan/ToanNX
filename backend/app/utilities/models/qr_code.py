@@ -75,6 +75,8 @@ class QrCode(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model QrCode."""
+
         db_table = "utilities_qr_code"
         verbose_name = "Mã QR"
         verbose_name_plural = "Mã QR"
@@ -93,5 +95,9 @@ class QrCode(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Tên mã QR."""
+        """Tên mã QR.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.name

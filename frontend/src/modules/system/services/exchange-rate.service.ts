@@ -21,7 +21,15 @@ const crud = createCrudService<
 export const exchangeRateService = {
   ...crud,
 
-  /** @param currencyId - Ngoại tệ. @param date - Ngày (YYYY-MM-DD). @returns Tỷ giá Vietcombank dùng cho ngày. */
+  /**
+   * Thực hiện thao tác `resolve` trên API tỷ giá, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param currencyId - Ngoại tệ.
+   * @param date - Ngày (YYYY-MM-DD).
+   * @param signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+   * @returns Tỷ giá Vietcombank dùng cho
+   * ngày.
+   */
   async resolve(currencyId: string, date: string, signal?: AbortSignal): Promise<ResolvedRate> {
     return (
       await apiClient.get<ResolvedRate>(SYSTEM_API_ENDPOINTS.exchangeRateResolve, {
@@ -31,7 +39,13 @@ export const exchangeRateService = {
     ).data;
   },
 
-  /** @returns Dòng tỷ giá vừa lấy lại từ API. */
+  /**
+   * Thực hiện thao tác `fetch` trên API tỷ giá, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param currencyId - Khóa chính tiền tệ liên quan.
+   * @param date - Ngày hoặc mốc thời gian cần xử lý.
+   * @returns Dòng tỷ giá vừa lấy lại từ API.
+   */
   async fetch(currencyId: string, date: string): Promise<ExchangeRate> {
     return (
       await apiClient.post<ExchangeRate>(SYSTEM_API_ENDPOINTS.exchangeRateFetch, {

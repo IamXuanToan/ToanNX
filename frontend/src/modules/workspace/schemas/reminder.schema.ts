@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { REMINDER_PRIORITIES, REMINDER_RECURRENCES } from "../constants/defaults";
 
+/** Bộ dịch lỗi ngày, mốc nhắc và trường bắt buộc của nhắc việc. */
 type Translate = (
   key: "required" | "notifyMinutes" | "lunarDate" | "reminderDays" | "reminderDaysLimit",
 ) => string;
@@ -88,4 +89,5 @@ export function reminderSchema(t: Translate) {
     });
 }
 
+/** Nháp form nhắc việc: ngày/giờ dạng chuỗi, mốc nhắc là chip chuỗi. */
 export type ReminderFormValues = z.infer<ReturnType<typeof reminderSchema>>;

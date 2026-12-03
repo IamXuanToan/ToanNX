@@ -13,7 +13,12 @@ PASSWORD_REASONS = ("password_changed", "password_reset")
 
 
 def _seed_after_migrate(sender: AppConfig, **kwargs: Any) -> None:
-    """Tạo/chuẩn hóa vai trò hệ thống rồi đồng bộ quyền + mẫu email mặc định sau khi migrate."""
+    """Tạo/chuẩn hóa vai trò hệ thống rồi đồng bộ quyền + mẫu email mặc định sau khi migrate.
+
+    Args:
+        sender: Đối tượng gửi sự kiện hoặc tín hiệu hiện tại.
+        **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+    """
     from app.system.services.email_template_seed_service import (  # noqa: PLC0415
         EmailTemplateSeedService,
     )
@@ -26,7 +31,14 @@ def _seed_after_migrate(sender: AppConfig, **kwargs: Any) -> None:
 
 
 def _revoke_sessions_on_credentials_change(sender: Any, user: Any, reason: str, **kwargs: Any) -> None:
-    """Đổi mật khẩu hoặc khóa tài khoản → thu hồi mọi phiên của người dùng."""
+    """Đổi mật khẩu hoặc khóa tài khoản → thu hồi mọi phiên của người dùng.
+
+    Args:
+        sender: Đối tượng gửi sự kiện hoặc tín hiệu hiện tại.
+        user: Người dùng cần đọc hoặc cập nhật thông tin.
+        reason: Lý do xử lý lỗi, từ chối hoặc chuyển trạng thái.
+        **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+    """
     from app.system.services.auth_session_service import (  # noqa: PLC0415
         AuthSessionService,
     )
@@ -35,7 +47,14 @@ def _revoke_sessions_on_credentials_change(sender: Any, user: Any, reason: str, 
 
 
 def _notify_on_password_change(sender: Any, user: Any, reason: str, **kwargs: Any) -> None:
-    """Đổi/đặt lại mật khẩu → thông báo cho chủ tài khoản."""
+    """Đổi/đặt lại mật khẩu → thông báo cho chủ tài khoản.
+
+    Args:
+        sender: Đối tượng gửi sự kiện hoặc tín hiệu hiện tại.
+        user: Người dùng cần đọc hoặc cập nhật thông tin.
+        reason: Lý do xử lý lỗi, từ chối hoặc chuyển trạng thái.
+        **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+    """
     if reason not in PASSWORD_REASONS:
         return
     from app.system.services.login_notification_service import (  # noqa: PLC0415

@@ -8,6 +8,9 @@ import { ICON_PATHS } from "@/shares/lib/asset-paths";
 import type { User } from "../../types/user.types";
 import { UserSocialAccountCard } from "./user-social-account-card";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho người dùng.
+ */
 interface UserSocialAccountsSectionProps {
   user: User;
 }
@@ -17,6 +20,7 @@ interface UserSocialAccountsSectionProps {
  * trong trang chi tiết người dùng dành cho Quản trị viên.
  *
  * @param props - Thông tin người dùng cần hiển thị.
+ * @param props.user - Thông tin người dùng cần hiển thị hoặc thao tác.
  * @returns Khối tài khoản mạng xã hội.
  */
 export function UserSocialAccountsSection({ user }: UserSocialAccountsSectionProps) {

@@ -12,6 +12,9 @@ import type { SystemSetting } from "../../types/setting.types";
 import { useSettingTable } from "./hooks/use-setting-table";
 import { SettingEditDialog } from "./setting-edit-dialog";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho cấu hình hệ thống.
+ */
 interface SettingTableProps {
   canUpdate: boolean;
 }
@@ -21,6 +24,7 @@ interface SettingTableProps {
  * Tìm kiếm/lọc theo nhóm, hiển thị key-value; cấu hình nội bộ chỉ được xem và sửa, không xóa.
  *
  * @param props - Quyền sửa cấu hình.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Bảng cấu hình hệ thống.
  */
 export function SettingTable({ canUpdate }: SettingTableProps) {
@@ -35,6 +39,12 @@ export function SettingTable({ canUpdate }: SettingTableProps) {
       sortKey: "key",
       mobile: "title",
       className: "md:w-1/3",
+      /**
+       * Hiển thị ô `key` của bảng cấu hình hệ thống.
+       *
+       * @param setting - Bản ghi cấu hình đang được xử lý.
+       * @returns Nội dung ô bảng cấu hình hệ thống đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (setting) => (
         <div className="space-y-1">
           <p className="text-foreground text-sm font-medium whitespace-normal">
@@ -48,6 +58,12 @@ export function SettingTable({ canUpdate }: SettingTableProps) {
       id: "value",
       header: t("columns.value"),
       className: "max-w-xs",
+      /**
+       * Hiển thị ô `value` của bảng cấu hình hệ thống.
+       *
+       * @param setting - Bản ghi cấu hình đang được xử lý.
+       * @returns Nội dung ô bảng cấu hình hệ thống đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (setting) => {
         const val = setting.value;
         if (typeof val === "boolean") {
@@ -76,6 +92,12 @@ export function SettingTable({ canUpdate }: SettingTableProps) {
       header: t("columns.category"),
       sortKey: "category",
       mobile: "hidden",
+      /**
+       * Hiển thị ô `category` của bảng cấu hình hệ thống.
+       *
+       * @param setting - Bản ghi cấu hình đang được xử lý.
+       * @returns Nội dung ô bảng cấu hình hệ thống đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (setting) => (
         <Badge variant="outline" className="text-xs">
           {t.has(`categories.${setting.category}` as never)
@@ -87,6 +109,12 @@ export function SettingTable({ canUpdate }: SettingTableProps) {
     {
       id: "isPublic",
       header: t("columns.isPublic"),
+      /**
+       * Hiển thị ô `isPublic` của bảng cấu hình hệ thống.
+       *
+       * @param setting - Bản ghi cấu hình đang được xử lý.
+       * @returns Nội dung ô bảng cấu hình hệ thống đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (setting) => (
         <Badge
           variant="outline"
@@ -105,6 +133,12 @@ export function SettingTable({ canUpdate }: SettingTableProps) {
       header: t("columns.updatedAt"),
       sortKey: "updated_at",
       mobile: "hidden",
+      /**
+       * Hiển thị ô `updatedAt` của bảng cấu hình hệ thống.
+       *
+       * @param setting - Bản ghi cấu hình đang được xử lý.
+       * @returns Nội dung ô bảng cấu hình hệ thống đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (setting) => (
         <span className="text-muted-foreground text-xs">
           <TimestampText value={setting.updatedAt} />
@@ -144,7 +178,18 @@ export function SettingTable({ canUpdate }: SettingTableProps) {
         onOrderingChange={table.onOrderingChange}
         isLoading={query.isPending}
         isFetching={query.isFetching && !query.isPending}
-        error={query.isError ? { onRetry: () => query.refetch() } : null}
+        error={
+          query.isError
+            ? {
+                /**
+                 * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+                 *
+                 * @returns Promise kết quả React Query của lần tải lại danh sách cấu hình.
+                 */
+                onRetry: () => query.refetch(),
+              }
+            : null
+        }
         empty={{ title: t("empty") }}
         onReload={() => query.refetch()}
         onView={state.view}

@@ -10,6 +10,7 @@ import { FormIdContext } from "./form-id-context";
  * vẫn gửi đúng form qua thuộc tính `form`. Đọc id bằng `useFormId`.
  *
  * @param props - Props của `<form>`.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
  * @returns Thẻ form.
  */
 export function Form({ id, ...props }: ComponentProps<"form">) {

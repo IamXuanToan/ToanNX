@@ -20,6 +20,13 @@ export type ColumnPin = "left" | "right" | false;
  * và menu ghim cột (ghim trái / ghim phải / bỏ ghim) hiện khi rê hoặc khi cột đang ghim.
  *
  * @param props - Nhãn, sắp xếp, trạng thái ghim và callback.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.sortKey - Khóa sắp xếp tương ứng trong contract của bảng/API.
+ * @param props.ordering - Thứ tự sắp xếp của danh sách.
+ * @param props.onOrderingChange - Callback cho tương tác `onOrderingChange`, do component cha cung cấp.
+ * @param props.align - Cách căn chỉnh nội dung hoặc cột bảng.
+ * @param props.pin - Cạnh ghim của cột bảng khi cuộn ngang.
+ * @param props.onPinChange - Callback cho tương tác `onPinChange`, do component cha cung cấp.
  * @returns Nội dung `<th>`.
  */
 export function TableHeaderCell({

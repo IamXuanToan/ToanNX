@@ -28,12 +28,25 @@ class LoginNotificationService:
         auth_session_repository: AuthSessionRepository | None = None,
         notification_service: NotificationService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            auth_session_repository: Repository `AuthSessionRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi
+                tạo `AuthSessionRepository` mặc định.
+            notification_service: Service `NotificationService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NotificationService` mặc định.
+        """
         self.auth_session_repository = auth_session_repository or AuthSessionRepository()
         self.notification_service = notification_service or NotificationService()
 
     def notify_login(self, user: Any, session: AuthSession) -> None:
-        """Phát `system.auth.login` và (nếu thiết bị mới) `system.auth.new_device`."""
+        """Phát `system.auth.login` và (nếu thiết bị mới) `system.auth.new_device`.
+
+        Args:
+            user: Người dùng cần đọc hoặc cập nhật thông tin.
+            session: HTTP session hoặc phiên đăng nhập được caller cung cấp.
+        """
         # Nhãn ngắn ("Chrome trên Windows") thay vì cả chuỗi User-Agent: popup/Telegram đọc được ngay.
         device = describe_user_agent(session.user_agent)[:USER_AGENT_MAX]
         ip = session.ip_address or "?"
@@ -76,7 +89,11 @@ class LoginNotificationService:
         )
 
     def notify_password_changed(self, user: Any) -> None:
-        """Phát `system.auth.password_changed`."""
+        """Phát `system.auth.password_changed`.
+
+        Args:
+            user: Người dùng cần đọc hoặc cập nhật thông tin.
+        """
         now = timezone.now()
         self.notification_service.notify(
             Event.AUTH_PASSWORD_CHANGED,

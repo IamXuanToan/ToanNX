@@ -23,7 +23,13 @@ class VietcombankRateClient:
     """Chỉ đọc; không retry tự động (mỗi ngày mỗi tiền tệ gọi một lần nhờ đệm DB)."""
 
     def __init__(self, session: requests.Session | None = None) -> None:
-        """Khởi tạo client."""
+        """Khởi tạo client.
+
+        Args:
+            session: HTTP session hoặc phiên đăng nhập được caller cung cấp. None để khởi tạo
+                `requests.Session`
+                mặc định.
+        """
         self.session = session or requests.Session()
 
     def fetch_all_rates(self, day: date) -> tuple[str | None, list[dict[str, str]]]:
@@ -63,6 +69,10 @@ class VietcombankRateClient:
 
     def transfer_buy_rate(self, currency_code: str, day: date) -> Decimal | None:
         """Tỷ giá mua chuyển khoản của một ngày.
+
+        Args:
+            currency_code: Mã tiền tệ cần đối chiếu.
+            day: Ngày tham chiếu dùng khi chọn dữ liệu có hiệu lực.
 
         Returns:
             Tỷ giá; None khi ngày đó chưa có số (ngày nghỉ, ngày chưa tới, mã không có).

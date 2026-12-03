@@ -4,9 +4,18 @@ import type { components } from "@/shares/types/api-schema.gen";
 
 import { HOME_API_ENDPOINTS, HOME_EXTERNAL_APIS } from "../constants/api-endpoints";
 
+/**
+ * Dữ liệu kết quả tỷ giá mà caller nhận sau khi xử lý.
+ */
 export type PublicExchangeRateResponse = components["schemas"]["PublicExchangeRateResponse"];
+/**
+ * Các giá trị hợp lệ của tỷ giá: `schemas`, `PublicExchangeRateItem`.
+ */
 export type PublicExchangeRateItem = components["schemas"]["PublicExchangeRateItem"];
 
+/**
+ * Dữ liệu kết quả tỷ giá mà caller nhận sau khi xử lý.
+ */
 export interface FrankfurterRatesResponse {
   amount: number;
   base: string;

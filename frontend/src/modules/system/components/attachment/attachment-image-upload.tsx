@@ -13,6 +13,10 @@ import { AttachmentPicker } from "./attachment-picker";
  * Ô ảnh của form: chỉ chọn ảnh đã có trong Thư viện (avatar, logo…).
  *
  * @param props - Props của `ImageUpload` và quyền truy cập Thư viện.
+ * @param props.canRead - Cờ quyền `canRead` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpload - Cờ quyền `canUpload` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.folders - Quyền và thao tác được phép trên thư mục file.
+ * @param props.hideHint - Ẩn dòng chữ gợi ý bên dưới nếu đã có tooltip hoặc không cần hiển thị lộ thiên.
  * @returns Ô chọn ảnh từ Thư viện.
  */
 export function AttachmentImageUpload({

@@ -9,6 +9,7 @@ import { useWeatherStore, type LocationKey } from "../store/weather-store";
 
 /**
  * Tải thời tiết bằng React Query, giữ dữ liệu thành công gần nhất khi offline.
+ *
  * @param location - Địa điểm của widget; cache/query luôn tách theo địa điểm.
  * @returns Query, snapshot gần nhất và thời điểm lấy để UI phân biệt stale/fallback.
  */
@@ -37,7 +38,9 @@ export function useCurrentWeather(location: LocationKey) {
 
     /**
      * Tải dữ liệu thật và chỉ ghi cache khi nguồn trả thành công.
+     *
      * @param props - Signal do React Query quản lý.
+     * @param props.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
      * @returns Snapshot dữ liệu cùng timestamp thành công.
      */
     queryFn: async ({ signal }) => {

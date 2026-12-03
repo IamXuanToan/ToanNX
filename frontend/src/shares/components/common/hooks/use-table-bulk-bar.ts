@@ -7,8 +7,9 @@ import type { DataTableBulkAction } from "../data-table.types";
 /**
  * Hook quản lý trạng thái xử lý hàng loạt, hộp thoại xác nhận và thực thi tác vụ của TableBulkBar.
  *
- * @param selectedRows - Danh sách dòng được chọn.
- * @param onClearSelection - Hàm xóa vùng chọn.
+ * @param options - Các dòng đang chọn và callback xóa vùng chọn sau khi thao tác thành công.
+ * @param options.selectedRows - - Danh sách dòng được chọn.
+ * @param options.onClearSelection - - Hàm xóa vùng chọn.
  * @returns Trạng thái xác nhận xóa, action đang chờ, cờ đang xử lý và các hàm điều khiển.
  */
 export function useTableBulkBar<T>({
@@ -23,6 +24,11 @@ export function useTableBulkBar<T>({
   const [isProcessing, setIsProcessing] = useState(false);
   const count = selectedRows.length;
 
+  /**
+   * Thực hiện tác vụ đã chuẩn bị trong luồng hiện tại.
+   *
+   * @param task - Hàm tác vụ cần chạy và theo dõi trạng thái chờ.
+   */
   const run = async (task: () => unknown) => {
     setIsProcessing(true);
     try {

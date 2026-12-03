@@ -202,6 +202,7 @@ interface Thief {
 
 /**
  * Tạo một cây nhánh sét ngẫu nhiên trong phạm vi bầu trời.
+ *
  * @param startX - Điểm bắt đầu ngang.
  * @param startY - Điểm bắt đầu dọc.
  * @param targetY - Mặt đất kết thúc.
@@ -212,6 +213,7 @@ function createLightningTree(startX: number, startY: number, targetY: number): L
 
   /**
    * Sinh nhánh con có giới hạn độ sâu để tránh đệ quy vô hạn.
+   *
    * @param x - Gốc ngang.
    * @param y - Gốc dọc.
    * @param angle - Góc hướng của nhánh.
@@ -219,7 +221,6 @@ function createLightningTree(startX: number, startY: number, targetY: number): L
    * @param branchWidth - Độ dày nét vẽ.
    * @param depth - Độ sâu đệ quy hiện tại.
    */
-
   function generateBranch(
     x: number,
     y: number,
@@ -273,6 +274,7 @@ function createLightningTree(startX: number, startY: number, targetY: number): L
 
 /**
  * Vẽ mặt trăng và vùng chiếu sáng theo pha đã chuẩn hóa.
+ *
  * @param ctx - Ngữ cảnh vẽ.
  * @param moonX - Tâm ngang.
  * @param moonY - Tâm dọc.
@@ -367,6 +369,7 @@ function drawRealisticMoon(
 
 /**
  * Khởi tạo renderer cảnh vườn, độc lập vòng đời React và chỉ vẽ trong container.
+ *
  * @param canvas - Canvas phủ viewport phía sau nội dung, không chiếm chỗ trong layout.
  * @param readProps - Đọc snapshot mới nhất mà không reset nhân vật khi gió/nhiệt độ đổi.
  * @returns Bộ vẽ lại và giải phóng mọi tài nguyên khi unmount.
@@ -607,6 +610,7 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
 
   /**
    * Kích hoạt khách đêm khi thao tác nằm trong dải sân.
+   *
    * @param e - Sự kiện chuột trong canvas.
    */
   const handleCanvasClick = (e: MouseEvent) => {
@@ -625,7 +629,6 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
   /**
    * Tạo chớp đơn cường độ thấp và báo tín hiệu âm thanh đã cho phép.
    */
-
   const triggerLightning = () => {
     lightningOpacity = 0.12;
     const startX = width * 0.2 + Math.random() * (width * 0.6);
@@ -643,13 +646,13 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
 
   /**
    * Vẽ màn sương theo lớp với alpha chuyển tiếp xuống mặt đất.
+   *
    * @param layerIdx - Thứ tự lớp.
    * @param baseY - Đường nền của sương.
    * @param waveHeight - Biên độ sóng.
    * @param speed - Tốc độ pha theo giây.
    * @param alpha - Độ mờ tối đa.
    */
-
   const drawGroundMist = (
     layerIdx: number,
     baseY: number,
@@ -680,9 +683,9 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
 
   /**
    * Vẽ một cụm sương elip với gradient mềm.
+   *
    * @param puff - Hạt sương và lớp cần vẽ.
    */
-
   const drawFogPuff = (puff: FogPuff) => {
     ctx.save();
     ctx.translate(puff.x, puff.y);
@@ -711,6 +714,7 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
   let disposed = false;
   /**
    * Vẽ tối đa 30 frame/giây; simulation lấy delta từ timestamp, không từ số frame.
+   *
    * @param timestamp - Timestamp của requestAnimationFrame.
    */
   const render = (timestamp: number) => {
@@ -745,6 +749,7 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
 
     /**
      * Vẽ lời thoại trang trí neo vào nhân vật, không thay điều khiển DOM.
+     *
      * @param bx - Tâm ngang của bong bóng.
      * @param by - Mép trên bong bóng.
      * @param text - Nội dung thoại theo locale.
@@ -1298,6 +1303,12 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
       isStormMode,
       isRainMode,
       activeEffect,
+      /**
+       * Đồng bộ trạng thái hạt mưa theo callback của hiệu ứng thời tiết.
+       *
+       * @param x - Tọa độ ngang cần kẹp hoặc quy đổi.
+       * @param y - Tọa độ dọc cần kẹp hoặc quy đổi.
+       */
       onRainDrip: (x, y) => {
         drips.push({
           x,
@@ -1603,6 +1614,7 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
 
     /**
      * Vẽ bụi cẩm tú cầu gồm nền lá và cụm hoa.
+     *
      * @param cx - Mốc ngang.
      * @param cy - Mốc dọc.
      * @param color - Màu hoa.
@@ -1660,6 +1672,7 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
 
     /**
      * Vẽ hoa hướng dương tại vị trí cố định trong vườn.
+     *
      * @param sx - Mốc ngang.
      * @param sy - Mốc dọc.
      */
@@ -1691,6 +1704,7 @@ export function startWeatherScene(canvas: HTMLCanvasElement, readProps: () => We
 
     /**
      * Vẽ nhánh oải hương ở đường viền vườn.
+     *
      * @param lx - Mốc ngang.
      * @param ly - Mốc dọc.
      */

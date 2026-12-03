@@ -38,7 +38,22 @@ class AssistantRecordToolsService:
         subscription_payment_service: SubscriptionPaymentService | None = None,
         page_path_service: PagePathService | None = None,
     ) -> None:
-        """Khởi tạo service của từng tài nguyên trong registry (tên thuộc tính khớp `service_attr`)."""
+        """Khởi tạo service của từng tài nguyên trong registry (tên thuộc tính khớp `service_attr`).
+
+        Args:
+            invoice_service: Service `InvoiceService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `InvoiceService` mặc định.
+            platform_service: Service `PlatformService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `PlatformService` mặc định.
+            donation_service: Service `DonationTransactionService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo `DonationTransactionService` mặc định.
+            attachment_service: Service `AttachmentService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AttachmentService` mặc định.
+            subscription_payment_service: Service `SubscriptionPaymentService` cung cấp nghiệp vụ phụ thuộc.
+                None để khởi tạo `SubscriptionPaymentService` mặc định.
+            page_path_service: Service `PagePathService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `PagePathService` mặc định.
+        """
         self.workspace_option_service = WorkspaceOptionService()
         self.subscription_provider_service = SubscriptionProviderService()
         self.invoice_type_service = InvoiceTypeService()
@@ -50,7 +65,14 @@ class AssistantRecordToolsService:
         self.page_path_service = page_path_service or PagePathService()
 
     def readable_resources(self, actor: Any) -> list[str]:
-        """Tài nguyên người dùng có quyền đọc (để mô tả tool)."""
+        """Tài nguyên người dùng có quyền đọc (để mô tả tool).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Các khóa tài nguyên actor có quyền đọc, giữ thứ tự khai báo trong ASSISTANT_RECORD_RESOURCES.
+        """
         return [
             key
             for key, resource in ASSISTANT_RECORD_RESOURCES.items()
@@ -58,7 +80,15 @@ class AssistantRecordToolsService:
         ]
 
     def list_records(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Liệt kê tối đa 15 bản ghi của chính người dùng, lọc theo từ khóa (`query`)."""
+        """Liệt kê tối đa 15 bản ghi của chính người dùng, lọc theo từ khóa (`query`).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `resource`, `label`, `total_count`, `items`, `note`, `error`.
+        """
         resource, error = self._resource(args)
         if resource is None:
             return {"ok": False, "error": error}
@@ -87,7 +117,15 @@ class AssistantRecordToolsService:
         }
 
     def update_record(self, actor: Any, args: dict[str, Any]) -> dict[str, Any]:
-        """Sửa một bản ghi của chính người dùng; dữ liệu kiểm bằng serializer validate của API."""
+        """Sửa một bản ghi của chính người dùng; dữ liệu kiểm bằng serializer validate của API.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `updated`, `error`, `details`.
+        """
         resource, error = self._resource(args)
         if resource is None:
             return {"ok": False, "error": error}
@@ -111,6 +149,14 @@ class AssistantRecordToolsService:
 
     # ------------------------------------------------------------------ Nội bộ
     def _resource(self, args: dict[str, Any]) -> tuple[AssistantRecordResource | None, str]:
+        """Tra đặc tả tài nguyên cá nhân trong registry công cụ dùng chung.
+
+        Args:
+            args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+
+        Returns:
+            Tuple theo thứ tự (resource, '').
+        """
         key = str(args.get("resource") or "").strip()
         resource = ASSISTANT_RECORD_RESOURCES.get(key)
         if resource is None:
@@ -121,9 +167,27 @@ class AssistantRecordToolsService:
         return resource, ""
 
     def _can(self, actor: Any, permission: str) -> bool:
+        """Kiểm quyền hành động trên tài nguyên trước khi công cụ truy cập dữ liệu.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            permission: Mã quyền IAM cần kiểm với actor.
+
+        Returns:
+            True khi actor có quyền thao tác đã yêu cầu trên tài nguyên cá nhân.
+        """
         return bool(getattr(actor, "is_superuser", False) or (permission and actor.has_perm(permission)))
 
     def _serialize(self, resource: AssistantRecordResource, row: Any) -> dict[str, Any]:
+        """Chuyển bản ghi cá nhân thành dữ liệu phản hồi cho công cụ dùng chung.
+
+        Args:
+            resource: Đặc tả tài nguyên cá nhân trong registry của Trợ lý AI.
+            row: Một dòng dữ liệu nguồn để chuẩn hóa hoặc tổng hợp.
+
+        Returns:
+            Dữ liệu bản ghi cá nhân được chọn field và chuyển sang kiểu JSON cho kết quả công cụ.
+        """
         data: dict[str, Any] = {"id": str(row.pk)}
         for field_path in resource.list_fields:
             data[field_path.replace("__", "_")] = self._value(row, field_path)
@@ -132,6 +196,15 @@ class AssistantRecordToolsService:
         return data
 
     def _value(self, row: Any, field_path: str) -> Any:
+        """Chuyển giá trị trường model sang kiểu dữ liệu dùng được trong phản hồi JSON.
+
+        Args:
+            row: Một dòng dữ liệu nguồn để chuẩn hóa hoặc tổng hợp.
+            field_path: Đường dẫn trường cần dùng khi kiểm dữ liệu từ kết quả công cụ.
+
+        Returns:
+            Giá trị field đã đổi sang kiểu JSON phù hợp, giữ None khi trường không có dữ liệu.
+        """
         current: Any = row
         parts = field_path.split("__")
         for index, part in enumerate(parts):

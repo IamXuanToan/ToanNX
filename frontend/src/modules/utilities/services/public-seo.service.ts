@@ -1,5 +1,8 @@
 import { env } from "@/shares/config/env";
 
+/**
+ * Dữ liệu gồm `title`, `description`, `canonical_url`, `indexable`, dùng trong phần xử lý tương ứng của module.
+ */
 type PublicSeo = {
   title: string;
   description: string;
@@ -7,7 +10,14 @@ type PublicSeo = {
   indexable: boolean;
 };
 
-/** Ngoại lệ SSR chỉ dành cho metadata public, không chuyển tiếp cookie hoặc gọi resolve. */
+/**
+ * Ngoại lệ SSR chỉ dành cho metadata public, không chuyển tiếp cookie hoặc gọi resolve.
+ *
+ * @param kind - Loại tài nguyên hoặc biến thể hiển thị.
+ * @param slug - Slug công khai dùng để tra cứu tài nguyên.
+ * @param segment - Đoạn đường dẫn giữa của trang tùy chỉnh.
+ * @returns Dữ liệu PublicSeo đã đọc từ API metadata công khai, hoặc null khi request không thành công.
+ */
 export async function getPublicSeo(
   kind: "pages" | "short-links",
   slug: string,

@@ -16,7 +16,11 @@ import {
   type ExchangeRateFormValues,
 } from "../../../schemas/exchange-rate.schema";
 
-/** @returns Form nhập tay tỷ giá (ngoại tệ). */
+/**
+ * Quản lý dữ liệu, kiểm tra và thao tác lưu biểu mẫu tỷ giá.
+ *
+ * @returns Form nhập tay tỷ giá (ngoại tệ).
+ */
 export function useExchangeRateForm() {
   const t = useTranslations("system.exchangeRates.validation");
   const router = useRouter();

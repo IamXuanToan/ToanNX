@@ -10,6 +10,9 @@ export type PlatformTaxRate = {
   updatedAt: string;
 };
 
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác mốc khấu trừ của nền tảng tới API.
+ */
 export type PlatformTaxRateInput = {
   effectiveFrom?: string;
   taxWithheld?: boolean;

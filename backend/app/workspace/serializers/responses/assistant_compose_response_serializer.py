@@ -1,4 +1,4 @@
-"""Response POST /api/v1/workspace/assistant/compose."""
+"""Serializer phản hồi cho POST /api/v1/workspace/assistant/compose."""
 
 from rest_framework import serializers
 

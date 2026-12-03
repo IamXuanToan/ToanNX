@@ -23,7 +23,15 @@ class TelegramAssistantReplyService:
         bot_service: TelegramBotService | None = None,
         client: TelegramClient | None = None,
     ) -> None:
-        """Khởi tạo service đọc token Bot chung và Telegram HTTP client."""
+        """Khởi tạo service đọc token Bot chung và Telegram HTTP client.
+
+        Args:
+            bot_service: Service `TelegramBotService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `TelegramBotService` mặc định.
+            client: Client dịch vụ ngoài được truyền vào để gửi request hoặc thay thế khi kiểm thử. None để
+                khởi
+                tạo `TelegramClient` mặc định.
+        """
         self.bot_service = bot_service or TelegramBotService()
         self.client = client or TelegramClient()
 
@@ -43,6 +51,19 @@ class TelegramAssistantReplyService:
 
         Có lựa chọn → bàn phím inline (bấm là chọn); chỉ cần gõ tự do → `force_reply` mở sẵn ô trả lời.
         Bàn phím gắn vào đoạn cuối khi tin bị chia nhỏ.
+
+        Args:
+            chat_id: Định danh chat Telegram cần gửi hoặc xử lý.
+            text: Nội dung văn bản cần xử lý.
+            reply_to_message_id: Định danh tin nhắn Telegram mà phản hồi cần trả lời. Mặc định None.
+            model_used: Tên mô hình AI đã được sử dụng để tạo phản hồi. Mặc định ''.
+            quick_replies: Các lựa chọn trả lời nhanh đã chuẩn bị cho người dùng. Mặc định None.
+            quick_input: Giá trị nhập nhanh do người dùng lựa chọn. Mặc định None.
+            processing_message_id: Định danh tin nhắn trạng thái đang xử lý của Telegram. Mặc định None.
+            owner_telegram_id: Định danh Telegram của chủ sở hữu cấu hình. Mặc định None.
+
+        Returns:
+            Kết quả gửi đoạn tin nhắn cuối cùng; các đoạn trước được gửi lần lượt theo thứ tự.
         """
         if not self.bot_service.is_configured():
             return TelegramSendResult(ok=False, error_code="TELEGRAM_BOT_MISSING")
@@ -93,7 +114,17 @@ class TelegramAssistantReplyService:
         *,
         owner_telegram_id: int | None = None,
     ) -> dict[str, Any] | None:
-        """Bàn phím inline 2 nút/hàng (`callback_data` = `aqr:<số thứ tự>`) hoặc `force_reply` có gợi ý."""
+        """Bàn phím inline 2 nút/hàng (`callback_data` = `aqr:<số thứ tự>`) hoặc `force_reply` có gợi ý.
+
+        Args:
+            quick_replies: Các lựa chọn trả lời nhanh đã chuẩn bị cho người dùng.
+            quick_input: Giá trị nhập nhanh do người dùng lựa chọn.
+            owner_telegram_id: Định danh Telegram của chủ sở hữu cấu hình. Mặc định None.
+
+        Returns:
+            Dict kết quả gồm các khóa `force_reply`, `selective`, `input_field_placeholder`,
+                `inline_keyboard`.
+        """
         owner_prefix = f"{owner_telegram_id}:" if owner_telegram_id else ""
         buttons = [
             {
@@ -120,7 +151,14 @@ class TelegramAssistantReplyService:
     def acknowledge_choice(
         self, callback_query_id: str, chat_id: str, message_id: int | None, label: str
     ) -> None:
-        """Tắt vòng xoay trên nút, báo "Đã chọn …" và gỡ bàn phím khỏi câu hỏi đã trả lời."""
+        """Tắt vòng xoay trên nút, báo "Đã chọn …" và gỡ bàn phím khỏi câu hỏi đã trả lời.
+
+        Args:
+            callback_query_id: Định danh callback query Telegram cần xác nhận.
+            chat_id: Định danh chat Telegram cần gửi hoặc xử lý.
+            message_id: Định danh tin nhắn Telegram cần cập nhật hoặc tham chiếu.
+            label: Nhãn hiển thị của trường hoặc lựa chọn.
+        """
         if not self.bot_service.is_configured():
             return
         token = self.bot_service.token()
@@ -129,12 +167,25 @@ class TelegramAssistantReplyService:
             self.client.clear_inline_keyboard(token, chat_id, message_id)
 
     def reject_choice(self, callback_query_id: str, text: str) -> None:
-        """Báo người bấm không có quyền chọn (VD thành viên khác trong nhóm)."""
+        """Báo người bấm không có quyền chọn (VD thành viên khác trong nhóm).
+
+        Args:
+            callback_query_id: Định danh callback query Telegram cần xác nhận.
+            text: Nội dung văn bản cần xử lý.
+        """
         if self.bot_service.is_configured():
             self.client.answer_callback_query(self.bot_service.token(), callback_query_id, text)
 
     def delete_user_message(self, chat_id: str, message_id: int) -> bool:
-        """Xóa tin người dùng vừa gõ giá trị bí mật (mật khẩu) khỏi khung chat Telegram nếu bot có quyền."""
+        """Xóa tin người dùng vừa gõ giá trị bí mật (mật khẩu) khỏi khung chat Telegram nếu bot có quyền.
+
+        Args:
+            chat_id: Định danh chat Telegram cần gửi hoặc xử lý.
+            message_id: Định danh tin nhắn Telegram cần cập nhật hoặc tham chiếu.
+
+        Returns:
+            True khi xóa được tin nhắn người dùng theo quyền Telegram hiện có, ngược lại False.
+        """
         if not self.bot_service.is_configured():
             return False
         return self.client.delete_message(self.bot_service.token(), chat_id, message_id)
@@ -149,7 +200,19 @@ class TelegramAssistantReplyService:
         model_used: str = "",
         processing_message_id: int | None = None,
     ) -> TelegramSendResult:
-        """Gửi chi tiết riêng tư qua DM; nếu `403` do chưa `/start` DM → hướng dẫn ngắn tại Group."""
+        """Gửi chi tiết riêng tư qua DM; nếu `403` do chưa `/start` DM → hướng dẫn ngắn tại Group.
+
+        Args:
+            dm_chat_id: Định danh chat riêng để gửi nội dung cá nhân.
+            group_chat_id: Định danh nhóm Telegram nhận thông báo chung.
+            group_reply_to_message_id: Tin nhắn trong nhóm mà phản hồi cần trả lời.
+            private_text: Nội dung riêng tư chỉ được gửi tới chat cá nhân.
+            model_used: Tên mô hình AI đã được sử dụng để tạo phản hồi. Mặc định ''.
+            processing_message_id: Định danh tin nhắn trạng thái đang xử lý của Telegram. Mặc định None.
+
+        Returns:
+            Kết quả gửi vào chat riêng; dùng nhánh dự phòng theo trạng thái và cấu hình khi gửi không được.
+        """
         dm_result = self.send_reply(dm_chat_id, private_text, model_used=model_used)
         if dm_result.ok:
             return self.send_reply(
@@ -174,19 +237,50 @@ class TelegramAssistantReplyService:
         )
 
     def _markdown_to_telegram_html(self, text: str) -> str:
-        """Chuyển Markdown phổ biến của LLM sang thẻ HTML chuẩn của Telegram Bot API."""
+        """Chuyển Markdown phổ biến của LLM sang thẻ HTML chuẩn của Telegram Bot API.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            HTML chỉ dùng các thẻ định dạng được Telegram Bot API hỗ trợ.
+        """
         placeholders: dict[str, str] = {}
 
         def store(rendered: str) -> str:
+            """Giữ HTML đã xử lý bằng placeholder để bước thay thế tiếp theo không làm hỏng thẻ.
+
+            Args:
+                rendered: Nội dung HTML hoặc văn bản đã được định dạng.
+
+            Returns:
+                Placeholder duy nhất ánh xạ tới đoạn HTML đã xử lý, tránh bị thay thế lại ở bước sau.
+            """
             key = f"\x00TGPH{len(placeholders)}\x00"
             placeholders[key] = rendered
             return key
 
         def replace_fenced(match: re.Match[str]) -> str:
+            """Escape nội dung khối mã và lưu trong thẻ pre Telegram.
+
+            Args:
+                match: Kết quả khớp biểu thức chính quy cần chuyển thành nội dung thay thế.
+
+            Returns:
+                Placeholder cho khối mã đã escape và bọc trong thẻ pre.
+            """
             code = html.escape(match.group(1).strip("\r\n"))
             return store(f"<pre>{code}</pre>")
 
         def replace_inline(match: re.Match[str]) -> str:
+            """Escape nội dung mã nội tuyến và lưu trong thẻ code Telegram.
+
+            Args:
+                match: Kết quả khớp biểu thức chính quy cần chuyển thành nội dung thay thế.
+
+            Returns:
+                Placeholder cho mã nội tuyến đã escape và bọc trong thẻ code.
+            """
             return store(f"<code>{html.escape(match.group(1))}</code>")
 
         working = re.sub(r"```[a-zA-Z0-9_-]*\n([\s\S]*?)```", replace_fenced, text)
@@ -212,6 +306,14 @@ class TelegramAssistantReplyService:
         return working
 
     def _split_chunks(self, text: str) -> list[str]:
+        """Tách nội dung thành các tin nhắn không vượt giới hạn Telegram.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Các đoạn tin nhắn theo thứ tự, mỗi đoạn không vượt giới hạn số ký tự Telegram.
+        """
         if len(text) <= MAX_TELEGRAM_CHARS:
             return [text]
         chunks: list[str] = []

@@ -20,6 +20,11 @@ import { novelService } from "../services/novel.service";
  */
 export function useDeleteNovel() {
   return useResourceMutation({
+    /**
+     * Thực hiện `novelService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => novelService.delete(id),
     invalidate: [novelKeys.novel.all],
     success: "deleted",

@@ -26,7 +26,11 @@ NEEDS_REVIEW = Q(amount_status=Income.AmountStatus.UNKNOWN) | Q(
 
 
 def _totals() -> dict[str, Any]:
-    """Các tổng dùng chung cho mọi nhóm."""
+    """Các tổng dùng chung cho mọi nhóm.
+
+    Returns:
+        Dict kết quả gồm các khóa `count`, `total`, `withheld`, `tax`, `not_withheld`, `unclassified`.
+    """
     return {
         "count": Count("id"),
         "total": Coalesce(Sum("amount"), ZERO),
@@ -41,7 +45,12 @@ class FinanceReportService:
     """Số liệu trong phạm vi xem thu nhập của người gọi (của mình, hoặc mọi người với `manage_all`)."""
 
     def __init__(self, income_service: IncomeService | None = None) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            income_service: Service `IncomeService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `IncomeService` mặc định.
+        """
         self.income_service = income_service or IncomeService()
         self.report_query_service = ReportQueryService(self.income_service)
 
@@ -54,7 +63,19 @@ class FinanceReportService:
         *,
         filters: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Thẻ tổng + theo nền tảng (dòng con theo %) + theo tháng + theo tiền tệ."""
+        """Thẻ tổng + theo nền tảng (dòng con theo %) + theo tháng + theo tiền tệ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            year: Năm dương lịch cần tra cứu hoặc tổng hợp.
+            month: Tháng dương lịch cần tra cứu; None biểu thị toàn năm khi được hỗ trợ.
+            owner_ids: Danh sách khóa chính chủ sở hữu dùng để lọc trong phạm vi actor được phép. Mặc định
+                None.
+            filters: Các điều kiện lọc bổ sung cho tập dữ liệu nguồn. Mặc định None.
+
+        Returns:
+            Dict kết quả gồm các khóa `year`, `month`, `totals`, `by_platform`, `by_month`, `by_currency`.
+        """
         scoped = self._period(actor, year, month, owner_ids, filters)
         ok = scoped.filter(amount_status=Income.AmountStatus.OK)
         totals = ok.aggregate(**_totals())
@@ -102,7 +123,20 @@ class FinanceReportService:
         platform_filter: str = "",
         item_limit: int = 15,
     ) -> dict[str, Any]:
-        """Tổng hợp dòng tiền theo khoảng ngày (VNĐ), kèm theo ngày, nền tảng và giao dịch gần nhất."""
+        """Tổng hợp dòng tiền theo khoảng ngày (VNĐ), kèm theo ngày, nền tảng và giao dịch gần nhất.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            from_date: Ngày bắt đầu khoảng thống kê.
+            to_date: Ngày kết thúc khoảng thống kê.
+            owner_ids: Danh sách khóa chính chủ sở hữu dùng để lọc trong phạm vi actor được phép. Mặc định
+                None.
+            platform_filter: Từ khóa giới hạn tên nền tảng trong báo cáo. Mặc định ''.
+            item_limit: Số giao dịch gần nhất tối đa cần đưa vào báo cáo. Mặc định 15.
+
+        Returns:
+            Dict kết quả gồm các khóa `from_date`, `to_date`, `totals`, `by_platform`, `by_day`, `items`.
+        """
         queryset = self.income_service.get_queryset_for(actor).filter(
             received_date__gte=from_date,
             received_date__lte=to_date,
@@ -160,7 +194,18 @@ class FinanceReportService:
         *,
         filters: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """12 tháng năm chọn và năm trước + thu theo nền tảng từng tháng (dashboard)."""
+        """12 tháng năm chọn và năm trước + thu theo nền tảng từng tháng (dashboard).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            year: Năm dương lịch cần tra cứu hoặc tổng hợp.
+            owner_ids: Danh sách khóa chính chủ sở hữu dùng để lọc trong phạm vi actor được phép. Mặc định
+                None.
+            filters: Các điều kiện lọc bổ sung cho tập dữ liệu nguồn. Mặc định None.
+
+        Returns:
+            Dict kết quả gồm các khóa `year`, `months`, `previous_months`, `by_platform`.
+        """
         current = self._period(actor, year, None, owner_ids, filters).filter(
             amount_status=Income.AmountStatus.OK
         )
@@ -196,13 +241,34 @@ class FinanceReportService:
         owner_ids: list[Any] | None = None,
         filters: dict[str, Any] | None = None,
     ) -> QuerySet[Income]:
+        """Ghép bộ lọc năm, tháng và chủ sở hữu vào truy vấn báo cáo trong phạm vi actor.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            year: Năm dương lịch cần tra cứu hoặc tổng hợp.
+            month: Tháng dương lịch cần tra cứu; None biểu thị toàn năm khi được hỗ trợ.
+            owner_ids: Danh sách khóa chính chủ sở hữu dùng để lọc trong phạm vi actor được phép. Mặc định
+                None.
+            filters: Các điều kiện lọc bổ sung cho tập dữ liệu nguồn. Mặc định None.
+
+        Returns:
+            QuerySet Income đã giới hạn quyền actor, năm/tháng, chủ sở hữu và các điều kiện lọc báo cáo.
+        """
         params = {**(filters or {}), "year": year, "month": month}
         if owner_ids:
             params["owner"] = owner_ids
         return self.report_query_service.queryset(actor, params)
 
     def _months(self, queryset: QuerySet[Income]) -> list[dict[str, Any]]:
-        """Đủ 12 tháng (tháng không có giao dịch = 0)."""
+        """Đủ 12 tháng (tháng không có giao dịch = 0).
+
+        Args:
+            queryset: QuerySet nguồn đã được caller chọn hoặc giới hạn phạm vi.
+
+        Returns:
+            Đủ 12 dòng từ tháng 1 đến 12, gồm count, total, withheld, tax, not_withheld và unclassified;
+                tháng không có dữ liệu dùng số 0.
+        """
         rows: dict[int, dict[str, Any]] = {
             int(row["month"]): dict(row)
             for row in queryset.annotate(month=ExtractMonth("received_date"))
@@ -224,6 +290,14 @@ class FinanceReportService:
 
     @staticmethod
     def _platform_row(row: dict[str, Any]) -> dict[str, Any]:
+        """Chuyển dòng tổng hợp DB thành dữ liệu nền tảng cho báo cáo.
+
+        Args:
+            row: Một dòng dữ liệu nguồn để chuẩn hóa hoặc tổng hợp.
+
+        Returns:
+            Dict nền tảng gồm định danh, tên, màu và các số liệu tổng hợp thu nhập/khấu trừ.
+        """
         return {
             "platform_id": row["platform_id"],
             "platform": row["platform__name"] or "",

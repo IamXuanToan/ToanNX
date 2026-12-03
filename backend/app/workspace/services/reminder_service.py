@@ -34,7 +34,19 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
         alerts_cache_service: WorkspaceAlertsCacheService | None = None,
         tz_service: WorkspaceTimezoneService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc repository nhắc việc, chủ đề, dịch vụ múi giờ và cache W4."""
+        """Khởi tạo phụ thuộc repository nhắc việc, chủ đề, dịch vụ múi giờ và cache W4.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo `ReminderRepository` mặc
+                định.
+            topic_repository: Repository `ReminderTopicRepository` truy cập dữ liệu phụ thuộc. None để khởi
+                tạo
+                `ReminderTopicRepository` mặc định.
+            alerts_cache_service: Service `WorkspaceAlertsCacheService` cung cấp nghiệp vụ phụ thuộc. None để
+                khởi tạo `WorkspaceAlertsCacheService` mặc định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+        """
         super().__init__(repository or ReminderRepository())
         self.topic_repository = topic_repository or ReminderTopicRepository()
         self.alerts_cache_service = alerts_cache_service or WorkspaceAlertsCacheService()
@@ -43,7 +55,15 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> Reminder:
-        """Tạo nhắc việc mới."""
+        """Tạo nhắc việc mới.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi Reminder sau khi thao tác được lưu thành công.
+        """
         payload = dict(data)
         self._prepare_calendar(payload)
         self._resolve_topic(actor, payload)
@@ -55,7 +75,16 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> Reminder:
-        """Đánh dấu hoàn thành (`is_completed=True`) → ghi `completed_at` và sinh kỳ lặp tiếp theo."""
+        """Đánh dấu hoàn thành (`is_completed=True`) → ghi `completed_at` và sinh kỳ lặp tiếp theo.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi Reminder sau khi thao tác được lưu thành công.
+        """
         reminder = self.get_for_write(actor, pk)
         payload = dict(data)
         self._prepare_calendar(payload, reminder)
@@ -95,7 +124,15 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
         return updated
 
     def _prepare_calendar(self, payload: dict[str, Any], current: Reminder | None = None) -> None:
-        """Ngày dương được tính lại từ ngày âm, không tin cặp ngày client gửi."""
+        """Ngày dương được tính lại từ ngày âm, không tin cặp ngày client gửi.
+
+        Args:
+            payload: Payload đã nhận hoặc chuẩn bị để chuyển sang bước xử lý tiếp theo.
+            current: Trạng thái hoặc bản ghi hiện tại dùng làm mốc so sánh. Mặc định None.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         kind = payload.get("calendar_type", current.calendar_type if current else Reminder.CalendarType.SOLAR)
         lunar_fields = ("lunar_day", "lunar_month", "lunar_year", "lunar_is_leap_month")
         if kind == Reminder.CalendarType.SOLAR:
@@ -125,7 +162,17 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
         payload["due_date"] = due_date
 
     def _next_calendar_fields(self, reminder: Reminder) -> dict[str, Any]:
-        """Tính kỳ kế tiếp theo loại lịch, giữ ngày 30 gốc khi phải chốt ngày 29."""
+        """Tính kỳ kế tiếp theo loại lịch, giữ ngày 30 gốc khi phải chốt ngày 29.
+
+        Args:
+            reminder: Bản ghi nhắc việc cần tính hạn hoặc dựng nội dung.
+
+        Returns:
+            Các trường lịch của nhắc việc cho kỳ lặp tiếp theo, gồm ngày dương và thông tin âm lịch khi cần.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         lunar = reminder.calendar_type == Reminder.CalendarType.LUNAR
         fields = {
             name: getattr(reminder, name)
@@ -180,7 +227,15 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
         )
 
     def _resolve_topic(self, owner: Any, payload: dict[str, Any]) -> None:
-        """Kiểm tra `topic_id` thuộc hệ thống hoặc thuộc chính `owner`."""
+        """Kiểm tra `topic_id` thuộc hệ thống hoặc thuộc chính `owner`.
+
+        Args:
+            owner: Người sở hữu dữ liệu hoặc cấu hình đang được xử lý.
+            payload: Payload đã nhận hoặc chuẩn bị để chuyển sang bước xử lý tiếp theo.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         if "topic_id" not in payload:
             return
         topic_id = payload.pop("topic_id")
@@ -194,12 +249,25 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
 
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
-        """Xóa mềm nhắc việc và tính lại `alerts_next_due`."""
+        """Xóa mềm nhắc việc và tính lại `alerts_next_due`.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+        """
         super().delete(actor, pk)
         self.alerts_cache_service.schedule_alerts_next_due_on_commit()
 
     def get_pending(self, actor: Any, *, scope: str = "today") -> tuple[list[Reminder], int]:
-        """Lấy danh sách việc chưa xong của `actor` (`overdue`/`today`/`week`/`all`)."""
+        """Lấy danh sách việc chưa xong của `actor` (`overdue`/`today`/`week`/`all`).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            scope: Phạm vi dữ liệu hoặc thông báo cá nhân/hệ thống. Mặc định 'today'.
+
+        Returns:
+            Cặp danh sách nhắc việc chưa hoàn thành và tổng số kết quả trong khoảng ngày.
+        """
         today_local = self.tz_service.local_today(DEFAULT_TIMEZONE)
         if scope == "overdue":
             return self.repository.list_pending_between(
@@ -219,6 +287,15 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
         return self.repository.list_pending_between(actor.pk, limit=AI_TOOL_ITEM_LIMIT)
 
     def _next_due_date(self, current_due: date, recurrence: str) -> date:
+        """Tính ngày đến hạn tiếp theo theo chu kỳ lặp của nhắc việc.
+
+        Args:
+            current_due: Ngày đến hạn hiện tại cần tính lần lặp tiếp theo.
+            recurrence: Chu kỳ lặp lại của nhắc việc.
+
+        Returns:
+            Ngày đến hạn của kỳ lặp tiếp theo; giữ ngày hiện tại khi không thuộc chu kỳ hỗ trợ.
+        """
         if recurrence == Reminder.Recurrence.DAILY:
             return current_due + timedelta(days=1)
         if recurrence == Reminder.Recurrence.WEEKLY:
@@ -231,6 +308,15 @@ class ReminderService(CoreCrudService[Reminder, ReminderRepository]):
 
     @staticmethod
     def _normalize_days_before(raw_days: Any) -> list[int]:
+        """Chuẩn hóa các mốc nhắc trước, giữ giá trị trong phạm vi được hỗ trợ.
+
+        Args:
+            raw_days: Danh sách thô các mốc ngày nhắc trước.
+
+        Returns:
+            Các số ngày từ 1 đến 365 không trùng, giảm dần; rỗng nếu đầu vào không phải list hoặc không có
+                số hợp lệ.
+        """
         if not isinstance(raw_days, list):
             return []
         unique: set[int] = set()

@@ -14,7 +14,11 @@ import { ShortLinkTable } from "../../components/short-link/short-link-table";
 import { SHORT_LINK_PERMISSIONS } from "../../permissions/short-link-permission";
 import { UTILITIES_ROUTES } from "../../constants/routes";
 
-/** Trang danh sách link rút gọn. */
+/**
+ * Trang danh sách link rút gọn.
+ *
+ * @returns Cây React hiển thị link rút gọn theo dữ liệu và trạng thái hiện tại.
+ */
 export function ShortLinkListView() {
   const t = useTranslations("utilities.shortLinks");
   const canRead = usePermission(SHORT_LINK_PERMISSIONS.read);

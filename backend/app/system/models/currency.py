@@ -40,6 +40,8 @@ class Currency(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Currency."""
+
         db_table = "system_currency"
         verbose_name = "Tiền tệ"
         verbose_name_plural = "Tiền tệ"
@@ -53,5 +55,9 @@ class Currency(JournalTracker, CoreModel):
         )
 
     def __str__(self) -> str:
-        """Mã tiền tệ."""
+        """Mã tiền tệ.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.code

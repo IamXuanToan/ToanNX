@@ -4,6 +4,13 @@ import { PAGE_PREVIEW_DEVICES } from "../../src/modules/utilities/constants/page
 
 test.use({ locale: "vi-VN" });
 
+/**
+ * Mở trình biên tập bằng API giả lập để kiểm riêng iframe và nháp.
+ * @param page - Trang Playwright.
+ * @param baseURL - Origin frontend local.
+ * @param options - Loại trang, theme và các trạng thái lưu/chia sẻ/tải cần giả lập.
+ * @returns Bản ghi mẫu, frame xem trước và các yêu cầu ghi đã ghi nhận.
+ */
 async function setup(
   page: Page,
   baseURL: string,
@@ -165,6 +172,11 @@ for (const pageType of ["BIO", "PORTFOLIO", "DONATION", "LEGACY_PAGE"]) {
   });
 }
 
+/**
+ * Đo bố cục renderer trên iframe hoặc trang độc lập.
+ * @param surface - Frame/trang cần đối chiếu.
+ * @returns Các số đo bố cục dùng cho kiểm tra tương đương viewport.
+ */
 async function metrics(surface: FrameLocator | Page) {
   return surface.locator("main[data-page-theme]").evaluate((el) => {
     const card = el.querySelector("[data-page-product]")!;

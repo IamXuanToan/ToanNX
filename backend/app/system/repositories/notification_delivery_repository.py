@@ -16,11 +16,24 @@ class NotificationDeliveryRepository(CoreRepository[NotificationDelivery]):
     model = NotificationDelivery
 
     def get_queryset(self) -> QuerySet[NotificationDelivery]:
-        """Kèm thông báo và người nhận (serializer, gửi)."""
+        """Tải sẵn thông báo và người nhận để dispatch không gây N+1 cho hai quan hệ.
+
+        Returns:
+            QuerySet các outbox còn sống với quan hệ notification/recipient.
+        """
         return super().get_queryset().select_related("notification", "notification__recipient")
 
     def due_ids(self, now: Any, max_attempts: int, limit: int) -> list[Any]:
-        """Id bản chờ gửi đã đến hạn, chưa quá số lần."""
+        """Lấy ID bản chờ đã đến hạn và chưa vượt số lần thử.
+
+        Args:
+            now: Mốc thời gian có timezone của lô gửi.
+            max_attempts: Giới hạn số lần thử; loại bản đã đạt giới hạn.
+            limit: Số ID tối đa của lô.
+
+        Returns:
+            Danh sách ID theo thứ tự tạo cũ trước.
+        """
         return list(
             self.get_queryset()
             .filter(status=Status.PENDING, attempts__lt=max_attempts)
@@ -30,14 +43,29 @@ class NotificationDeliveryRepository(CoreRepository[NotificationDelivery]):
         )
 
     def next_due_at(self, now: Any, max_attempts: int) -> Any | None:
-        """Mốc sớm nhất còn bản chờ gửi (bản chưa hẹn giờ = `now`); None khi hết việc."""
+        """Tìm mốc sớm nhất còn bản chờ trong giới hạn số lần thử.
+
+        Args:
+            now: Mốc dùng cho bản chưa có lịch thử lại.
+            max_attempts: Loại bản đã đạt giới hạn số lần thử.
+
+        Returns:
+            Mốc sớm nhất hoặc None khi không còn bản cần gửi.
+        """
         pending = self.get_queryset().filter(status=Status.PENDING, attempts__lt=max_attempts)
         if pending.filter(next_attempt_at__isnull=True).exists():
             return now
         return pending.aggregate(value=Min("next_attempt_at"))["value"]
 
     def lock_pending(self, pk: Any) -> NotificationDelivery | None:
-        """Khóa một bản còn PENDING (bỏ qua nếu tiến trình khác đang giữ) — gọi trong transaction."""
+        """Khóa bản PENDING trong transaction, bỏ qua dòng đang bị worker khác giữ.
+
+        Args:
+            pk: ID outbox cần khóa.
+
+        Returns:
+            Bản đã khóa hoặc None nếu đã xử lý/không còn/bị khóa bởi worker khác.
+        """
         return (
             self.get_queryset()
             .select_for_update(skip_locked=True, of=("self",))

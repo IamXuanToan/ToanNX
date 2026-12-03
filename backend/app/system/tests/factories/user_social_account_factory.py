@@ -1,4 +1,4 @@
-"""Factory cho UserSocialAccount."""
+"""Factory tạo dữ liệu UserSocialAccount."""
 
 from typing import Any
 
@@ -13,6 +13,8 @@ class UserSocialAccountFactory(DjangoModelFactory):
     """Factory tạo tài khoản mạng xã hội liên kết."""
 
     class Meta:
+        """Chỉ định model UserSocialAccount và tùy chọn tạo dữ liệu của factory test."""
+
         model = UserSocialAccount
 
     user = factory.SubFactory(UserFactory)

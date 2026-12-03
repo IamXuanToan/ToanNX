@@ -14,6 +14,9 @@ import {
 /** Việc chạy sau khi form lưu xong bản ghi chính (gán vai trò cho người dùng vừa tạo/sửa…). */
 export type FormExtensionHandler = (record: { id: string }) => unknown;
 
+/**
+ * Giá trị context chia sẻ dữ liệu và thao tác biểu mẫu trong cây component.
+ */
 type FormExtensionContextValue = {
   register: (handler: FormExtensionHandler) => () => void;
   setDirty: (key: string, dirty: boolean) => void;
@@ -37,12 +40,22 @@ export const FormExtensionContext = createContext<FormExtensionContextValue | nu
 export function useFormExtensionRegistry(disabled: boolean) {
   const handlers = useRef(new Set<FormExtensionHandler>());
   const [dirtyKeys, setDirtyKeys] = useState<string[]>([]);
+  /**
+   * Đăng ký handler phần mở rộng của form vào tập đang hoạt động.
+   * @param handler - Handler cần gọi khi form thu thập hoặc lưu dữ liệu phần mở rộng.
+   * @returns Hàm cleanup gỡ chính handler đã đăng ký.
+   */
   const register = useCallback((handler: FormExtensionHandler) => {
     handlers.current.add(handler);
     return () => {
       handlers.current.delete(handler);
     };
   }, []);
+  /**
+   * Cập nhật tập phần mở rộng có thay đổi, giữ state cũ nếu cờ không đổi.
+   * @param key - Khóa định danh phần mở rộng của form.
+   * @param dirty - true để thêm khóa vào tập thay đổi, false để gỡ khóa.
+   */
   const setDirty = useCallback((key: string, dirty: boolean) => {
     setDirtyKeys((prev) => {
       if (dirty === prev.includes(key)) return prev;
@@ -56,6 +69,12 @@ export function useFormExtensionRegistry(disabled: boolean) {
   return {
     context,
     isDirty: dirtyKeys.length > 0,
+    /**
+     * Thực hiện tác vụ đã chuẩn bị trong luồng hiện tại.
+     *
+     * @param record - Bản ghi hiện tại cần chuyển cho form hoặc callback mở rộng.
+     * @param record.id - Khóa chính bản ghi cần thao tác.
+     */
     run: async (record: { id: string }) => {
       for (const handler of handlers.current) await handler(record);
     },

@@ -24,6 +24,8 @@ class Favorite(CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Favorite."""
+
         db_table = "novel_favorite"
         verbose_name = "Truyện yêu thích"
         verbose_name_plural = "Truyện yêu thích"
@@ -37,4 +39,9 @@ class Favorite(CoreModel):
         ]
 
     def __str__(self) -> str:
+        """Tạo nhãn văn bản nhận diện bản ghi Favorite.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.user} thích {self.novel.title}"

@@ -19,6 +19,9 @@ export function useEditModeButton() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const isEditing = searchParams.get(EDIT_MODE_PARAM) === EDIT_MODE_VALUE;
+  /**
+   * Chuyển trang chi tiết sang chế độ sửa qua query mode.
+   */
   const enterEditMode = () => {
     const params = new URLSearchParams(searchParams.toString());
     params.set(EDIT_MODE_PARAM, EDIT_MODE_VALUE);

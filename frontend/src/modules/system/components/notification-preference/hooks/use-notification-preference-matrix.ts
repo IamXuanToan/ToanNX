@@ -35,6 +35,12 @@ export function useNotificationPreferenceMatrix(canTelegram: boolean) {
   const activeChatIds = (chats.data ?? [])
     .filter((chat) => chat.status === "active" && chat.isActive)
     .map((chat) => chat.id);
+  /**
+   * Gộp thay đổi vào nháp riêng của sự kiện, giữ các kênh chưa chỉnh.
+   *
+   * @param code - Mã sự kiện trong registry.
+   * @param patch - Các trường vừa chỉnh, chưa gửi server.
+   */
   const update = (code: string, patch: Partial<NotificationPreferenceInput>) =>
     setEdits((current) => ({ ...current, [code]: { ...current[code], ...patch } }));
   return {
@@ -46,6 +52,9 @@ export function useNotificationPreferenceMatrix(canTelegram: boolean) {
     /**
      * Trạng thái ô Telegram của một sự kiện: bật khi gửi tới mọi nơi nhận đang hoạt động, "một phần" khi mới chọn
      * vài nơi (dữ liệu cũ), tắt khi không gửi. Danh sách nơi nhận xem ở khối "Nơi nhận Telegram".
+     *
+     * @param row - Nháp tùy chọn của sự kiện.
+     * @returns True/false hoặc indeterminate khi chỉ chọn một phần nơi nhận đang hoạt động.
      */
     telegramState: (row: NotificationPreferenceInput): boolean | "indeterminate" => {
       const selected = activeChatIds.filter((id) => row.telegramChatIds.includes(id)).length;
@@ -54,10 +63,20 @@ export function useNotificationPreferenceMatrix(canTelegram: boolean) {
     },
     hasTelegramChats: activeChatIds.length > 0,
     update,
-    /** Bật = gửi tới mọi nơi nhận Telegram đang hoạt động; tắt = không gửi Telegram cho sự kiện này. */
+    /**
+     * Bật mọi nơi nhận Telegram đang hoạt động hoặc xóa lựa chọn trong nháp.
+     *
+     * @param code - Mã sự kiện cần đổi.
+     * @param checked - Bật gửi mọi nơi nhận hay tắt gửi Telegram.
+     */
     toggleTelegram: (code: string, checked: boolean) =>
       update(code, { telegramChatIds: checked ? activeChatIds : [] }),
-    save: () => save.mutate(draft, { onSuccess: () => setEdits({}) }),
+    /** Gửi toàn bộ nháp; chỉ xóa thay đổi local sau khi server lưu thành công. */
+    save: () =>
+      save.mutate(draft, {
+        /** Bỏ nháp sau khi mutation đã lưu thành công và làm mới cache. */
+        onSuccess: () => setEdits({}),
+      }),
     isSaving: save.isPending,
   };
 }

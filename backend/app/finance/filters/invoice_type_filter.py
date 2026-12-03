@@ -14,5 +14,7 @@ class InvoiceTypeFilter(django_filters.FilterSet):
     is_active = CoreBooleanInFilter()
 
     class Meta:
+        """Khai báo model InvoiceType và các trường được phép lọc."""
+
         model = InvoiceType
         fields = ("owner", "is_active")

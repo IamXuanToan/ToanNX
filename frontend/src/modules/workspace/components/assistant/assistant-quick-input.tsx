@@ -14,6 +14,9 @@ import { useAssistantQuickInput } from "./hooks/use-assistant-quick-input";
  * Ô nhập gọn ngay dưới câu hỏi lựa chọn: gõ số kèm đơn vị, chữ tự do hoặc mật khẩu (có nút ẩn/hiện).
  *
  * @param props - Mô tả ô nhập, trạng thái khóa và hàm gửi.
+ * @param props.input - Dữ liệu đầu vào của thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.onSubmit - Callback nhận dữ liệu đã kiểm tra khi người dùng gửi biểu mẫu.
  * @returns Form một dòng.
  */
 export function AssistantQuickInput({

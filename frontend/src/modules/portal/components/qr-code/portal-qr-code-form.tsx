@@ -36,6 +36,8 @@ import { usePortalQrCodeForm } from "./hooks/use-portal-qr-code-form";
  * Giao diện tối ưu Mobile-First, hỗ trợ xem trước trực tiếp thời gian thực và tải ảnh tức thì.
  *
  * @param props - Chi tiết mã QR (khi sửa) và cờ khóa form.
+ * @param props.code - Mã định danh cần tra cứu hoặc đối chiếu.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form mã QR.
  */
 export function PortalQrCodeForm({

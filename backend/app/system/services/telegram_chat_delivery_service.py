@@ -13,11 +13,24 @@ class TelegramChatDeliveryService:
     """Không phụ thuộc bộ phát thông báo để tránh vòng khởi tạo."""
 
     def __init__(self, repository: TelegramChatRepository | None = None) -> None:
-        """Khởi tạo repository."""
+        """Khởi tạo repository.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo `TelegramChatRepository` mặc
+                định.
+        """
         self.repository = repository or TelegramChatRepository()
 
     def apply_send_result(self, chat: TelegramChat, result: TelegramSendResult) -> TelegramChat:
-        """403 → bot bị xóa khỏi chat; nâng supergroup → đổi chat id; lỗi khác → không gửi được."""
+        """403 → bot bị xóa khỏi chat; nâng supergroup → đổi chat id; lỗi khác → không gửi được.
+
+        Args:
+            chat: Bản ghi chat Telegram đã liên kết trong hệ thống.
+            result: Kết quả đã được bước xử lý trước chuẩn bị.
+
+        Returns:
+            Trạng thái xử lý kết quả gửi và cập nhật trạng thái liên kết chat tương ứng.
+        """
         if result.ok:
             return self.repository.update(
                 chat, status=Status.ACTIVE, last_error_code="", last_verified_at=timezone.now()

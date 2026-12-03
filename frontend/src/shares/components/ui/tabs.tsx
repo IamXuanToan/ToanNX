@@ -5,7 +5,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import { Tabs as TabsPrimitive } from "radix-ui";
 
-/** Khung tab chuẩn shadcn/ui với hành vi bàn phím của Radix. */
+/**
+ * Khung tab chuẩn shadcn/ui với hành vi bàn phím của Radix.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `orientation` = "horizontal",
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.orientation - Hướng bố trí tab để điều hướng bằng phím mũi tên tương ứng. Mặc định horizontal.
+ * @returns Cây React hiển thị `tabs` theo dữ liệu và trạng thái hiện tại.
+ */
 function Tabs({
   className,
   orientation = "horizontal",
@@ -41,7 +49,14 @@ const tabsListVariants = cva(
   },
 );
 
-/** Danh sách tab theo kiểu mặc định của shadcn/ui hỗ trợ responsive và cuộn ngang mượt mà. */
+/**
+ * Danh sách tab theo kiểu mặc định của shadcn/ui hỗ trợ responsive và cuộn ngang mượt mà.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `variant` = "default", `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"default"`.
+ * @returns Cây React hiển thị `tabs` theo dữ liệu và trạng thái hiện tại.
+ */
 function TabsList({
   className,
   variant = "default",
@@ -57,7 +72,17 @@ function TabsList({
   );
 }
 
-/** Nút chọn tab với màu nền active rõ ràng, bóng đổ tinh tế, trạng thái hover và focus chuẩn mực. */
+/**
+ * Nút chọn tab với màu nền active rõ ràng, bóng đổ tinh tế, trạng thái hover và focus chuẩn mực.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `onPointerDown`, `onKeyDown`,
+ * `onBlur`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.onPointerDown - Callback cho tương tác `onPointerDown`, do component cha cung cấp.
+ * @param props.onKeyDown - Callback cho tương tác `onKeyDown`, do component cha cung cấp.
+ * @param props.onBlur - Callback: chuyển tiếp trạng thái mất focus của editor cho biểu mẫu.
+ * @returns Cây React hiển thị `tabs` theo dữ liệu và trạng thái hiện tại.
+ */
 function TabsTrigger({
   className,
   onPointerDown,
@@ -110,7 +135,13 @@ function TabsTrigger({
   );
 }
 
-/** Vùng nội dung tương ứng với tab đang chọn. */
+/**
+ * Vùng nội dung tương ứng với tab đang chọn.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `tabs` theo dữ liệu và trạng thái hiện tại.
+ */
 function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
   return (
     <TabsPrimitive.Content

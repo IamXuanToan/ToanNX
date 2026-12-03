@@ -37,6 +37,7 @@ const forecastSchema = z.object({
 export const weatherService = {
   /**
    * Tải và kiểm tra dữ liệu quan trắc; không thay lỗi bằng số dự phòng.
+   *
    * @param location - Địa điểm được hệ thống cho phép.
    * @param signal - Tín hiệu hủy do React Query quản lý.
    * @returns Dữ liệu thời tiết thật đã chuẩn hóa.

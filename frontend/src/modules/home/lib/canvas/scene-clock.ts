@@ -10,6 +10,7 @@ export function createSceneClock() {
   return {
     /**
      * Tính delta có giới hạn để tránh nhân vật nhảy khi main thread bị treo.
+     *
      * @param timestamp - Timestamp RAF tính bằng mili giây.
      * @returns Số giây kể từ frame trước, tối đa 50ms.
      */

@@ -17,6 +17,9 @@ import { useChapterProfile } from "./hooks/use-chapter-profile";
  * rồi form chi tiết (chỉ đọc khi không ở chế độ sửa) kèm slot lịch sử.
  *
  * @param props - ID bản ghi, có được sửa không, slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canEdit - Cờ quyền `canEdit` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Form chi tiết chương truyện.
  */
 export function ChapterProfile({

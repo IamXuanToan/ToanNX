@@ -9,6 +9,8 @@ class PlatformTaxRateResponseSerializer(serializers.ModelSerializer[PlatformTaxR
     """Mốc khấu trừ."""
 
     class Meta:
+        """Khai báo model PlatformTaxRate và các trường biểu diễn dữ liệu."""
+
         model = PlatformTaxRate
         fields = (
             "id",

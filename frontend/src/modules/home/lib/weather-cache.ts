@@ -24,6 +24,7 @@ const cacheSchema = z.object({
 });
 /**
  * Kiểm tra cache public trong localStorage trước khi đưa vào query/widget.
+ *
  * @param value - Giá trị chưa tin cậy từ storage hoặc store.
  * @param signature - Chữ ký query hiện tại.
  * @param now - Timestamp hiện tại để loại cache nằm trong tương lai.

@@ -47,6 +47,8 @@ import { NotionDemoEditor } from "./notion-demo-editor";
  * 1) `TiptapEditor`: Bộ Full hợp nhất Simple Sticky Toolbar + Notion-like (kéo dòng `⠿`, `/`, Bubble Menu).
  * 2) `TiptapBasicEditor`: Bộ Basic cho mô tả (chỉ in đậm, in nghiêng).
  * 3) `TiptapCommentEditor`: Bộ Comment (gọn cho bình luận, `Ctrl+Enter` gửi nhanh).
+ *
+ * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
  */
 export function NotionDemoShowcase() {
   const tDemo = useTranslations("utilities.customPages.demo");

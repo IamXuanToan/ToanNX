@@ -11,7 +11,14 @@ import { PlatformProfile } from "../../components/platform/platform-profile";
 import { PLATFORM_PERMISSIONS } from "../../permissions/platform-permission";
 import { RULE_PERMISSIONS } from "../../permissions/rule-permission";
 
-/** @param props - Id, slot lịch sử. @returns Trang chi tiết. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang nền tảng thu nhập.
+ *
+ * @param props - Id, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @returns Trang chi tiết.
+ */
 export function PlatformDetailView({ id, history }: { id: string; history?: ReactNode }) {
   const canRead = usePermission(PLATFORM_PERMISSIONS.read);
   const canUpdate = usePermission(PLATFORM_PERMISSIONS.update);

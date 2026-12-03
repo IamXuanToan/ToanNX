@@ -9,7 +9,11 @@ import { AnnouncementForm } from "../../components/announcement/announcement-for
 import { usePermission } from "../../hooks/use-permission";
 import { ANNOUNCEMENT_PERMISSIONS } from "../../permissions/announcement-permission";
 
-/** Trang gửi thông báo hệ thống. */
+/**
+ * Trang gửi thông báo hệ thống.
+ *
+ * @returns Cây React hiển thị thông báo chung theo dữ liệu và trạng thái hiện tại.
+ */
 export function AnnouncementCreateView() {
   const t = useTranslations("system.notifications.announcements");
   if (!usePermission(ANNOUNCEMENT_PERMISSIONS.create)) return <ForbiddenView />;

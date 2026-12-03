@@ -18,6 +18,8 @@ class QrCodeListResponseSerializer(serializers.ModelSerializer[QrCode]):
     owner = QrCodeOwnerResponseSerializer(help_text="Chủ sở hữu.")
 
     class Meta:
+        """Khai báo model QrCode và các trường biểu diễn dữ liệu."""
+
         model = QrCode
         fields = ("id", "name", "qr_type", "image", "owner", "created_at", "updated_at")
         read_only_fields = fields

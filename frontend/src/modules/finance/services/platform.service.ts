@@ -12,7 +12,11 @@ const crud = createCrudService<Platform, PlatformFilters, PlatformInput, Platfor
 export const platformService = {
   ...crud,
 
-  /** @returns Số nền tảng mẫu mới tạo (Facebook, YouTube, TikTok, Shopee). */
+  /**
+   * Thực hiện thao tác `seedDefaults` trên API nền tảng thu nhập, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @returns Số nền tảng mẫu mới tạo (Facebook, YouTube, TikTok, Shopee).
+   */
   async seedDefaults(): Promise<number> {
     return (await apiClient.post<{ created: number }>(FINANCE_API_ENDPOINTS.platformSeed)).data
       .created;

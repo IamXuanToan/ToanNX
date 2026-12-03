@@ -52,6 +52,9 @@ class AuthService:
             rate_limit_service: Service rate limit.
             user_service: Service người dùng.
             current_user_service: Service hồ sơ người dùng hiện tại.
+            login_notification_service: Service `LoginNotificationService` cung cấp nghiệp vụ phụ thuộc.
+                None để
+                khởi tạo `LoginNotificationService` mặc định.
         """
         self.auth_session_repository = auth_session_repository or AuthSessionRepository()
         self.refresh_token_service = refresh_token_service or RefreshTokenService()
@@ -163,7 +166,15 @@ class AuthService:
         return self._build_result(rotated.session, rotated.raw_token)
 
     def _build_result(self, session: AuthSession, refresh_raw: str) -> AuthResult:
-        """Phát access token và dựng hồ sơ người dùng hiện tại."""
+        """Phát access token và dựng hồ sơ người dùng hiện tại.
+
+        Args:
+            session: HTTP session hoặc phiên đăng nhập được caller cung cấp.
+            refresh_raw: Refresh token thô từ cookie, chỉ dùng để đối chiếu hash và xoay phiên.
+
+        Returns:
+            AuthResult gồm người dùng, phiên và token mới được cấp cho kết quả xác thực.
+        """
         access, access_expires = self.access_token_service.issue(session.user_id, session.pk)
         return AuthResult(
             session=session,

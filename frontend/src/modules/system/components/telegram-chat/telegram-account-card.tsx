@@ -12,7 +12,11 @@ import { toSafeHttpUrl } from "@/shares/lib/safe-url";
 import { ICON_PATHS } from "@/shares/lib/asset-paths";
 import { useTelegramAccountCard } from "./hooks/use-telegram-account-card";
 
-/** Một card Telegram ngang hàng với Google/GitHub; xác minh ngay trong card khi liên kết. */
+/**
+ * Một card Telegram ngang hàng với Google/GitHub; xác minh ngay trong card khi liên kết.
+ *
+ * @returns Cây React hiển thị liên kết Telegram theo dữ liệu và trạng thái hiện tại.
+ */
 export function TelegramAccountCard() {
   const t = useTranslations("system.notifications.telegramChats");
   const tProfile = useTranslations("system.auth.profile");

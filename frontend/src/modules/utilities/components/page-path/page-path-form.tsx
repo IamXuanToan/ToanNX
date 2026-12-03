@@ -24,6 +24,11 @@ import { usePagePathForm } from "./hooks/use-page-path-form";
  * Form đường dẫn giữa — **một form** cho trang riêng (`FormPage`) và dialog tạo/sửa nhanh (`FormDialog`).
  *
  * @param props - Đường dẫn (khi sửa), khoá sửa, callback sau lưu và hủy (dialog).
+ * @param props.path - Đường dẫn hoặc khóa truy cập tới dữ liệu cần xử lý.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
+ * @param props.onPendingChange - Callback cho tương tác `onPendingChange`, do component cha cung cấp.
  * @returns Form.
  */
 export function PagePathForm({

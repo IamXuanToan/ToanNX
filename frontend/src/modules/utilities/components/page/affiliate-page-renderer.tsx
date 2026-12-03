@@ -25,6 +25,7 @@ import { PageShareButton } from "./page-share-button";
  * lọc danh mục, hỗ trợ 3 kiểu bố cục (Grid, List, Links) và tối ưu responsive chuẩn sàn TMĐT hiện đại.
  *
  * @param props - Dữ liệu trang công khai.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
  * @returns Giao diện trang Affiliate.
  */
 export function AffiliatePageRenderer({ page }: { page: PublicPage }) {

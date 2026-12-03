@@ -48,7 +48,17 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         client: TelegramClient | None = None,
         telegram_bot_service: TelegramBotService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo `TelegramChatRepository` mặc
+                định.
+            client: Client dịch vụ ngoài được truyền vào để gửi request hoặc thay thế khi kiểm thử. None để
+                khởi
+                tạo `TelegramClient` mặc định.
+            telegram_bot_service: Service `TelegramBotService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `TelegramBotService` mặc định.
+        """
         super().__init__(repository or TelegramChatRepository())
         self.notification_service = NotificationService()
         self.delivery_repository = NotificationDeliveryRepository()
@@ -57,12 +67,30 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         self.telegram_bot_service = telegram_bot_service or TelegramBotService(client=self.client)
 
     def personal_queryset(self, actor: Any) -> QuerySet[TelegramChat]:
-        """Hồ sơ chỉ liệt kê liên kết của chính người dùng, kể cả khi người dùng là Admin."""
+        """Hồ sơ chỉ liệt kê liên kết của chính người dùng, kể cả khi người dùng là Admin.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            QuerySet TelegramChat với điều kiện owner_id; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         return self.repository.filter(owner_id=actor.pk)
 
     @transaction.atomic
     def start_registration(self, actor: Any, kind: str) -> dict[str, Any]:
-        """Tạo bản chờ với mã; trả link thêm bot chung vào nhóm (`group`) hoặc chat riêng (`private`)."""
+        """Tạo bản chờ với mã; trả link thêm bot chung vào nhóm (`group`) hoặc chat riêng (`private`).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            kind: Loại tài nguyên hoặc biến thể nội dung cần xử lý.
+
+        Returns:
+            Dict kết quả gồm các khóa `chat`, `code`, `link`.
+
+        Raises:
+            BusinessRuleError: Không xác định được username bot Telegram.
+        """
         bot = self.telegram_bot_service.bot_info()
         if not bot["configured"]:
             raise BusinessRuleError(
@@ -89,7 +117,18 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
 
     @transaction.atomic
     def verify(self, actor: Any, pk: Any) -> TelegramChat:
-        """Tìm `/start <mã>` qua `getUpdates` khi dùng nút Kiểm tra thủ công (dev local), gửi tin xác nhận."""
+        """Tìm `/start <mã>` qua `getUpdates` khi dùng nút Kiểm tra thủ công (dev local), gửi tin xác nhận.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+
+        Returns:
+            Liên kết Telegram sau khi mã xác minh được đối chiếu và trạng thái được lưu.
+
+        Raises:
+            BusinessRuleError: Mã liên kết không đúng loại chat.
+        """
         chat = self.get_for_write(actor, pk)
         if chat.status != Status.PENDING or not chat.registration_code:
             return self.check_group_permissions(chat, actor=actor) if chat.chat_type != "private" else chat
@@ -115,7 +154,14 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
 
     @transaction.atomic
     def register_from_webhook_update(self, update: dict[str, Any]) -> TelegramChat | None:
-        """Xử lý sự kiện `/start <code>` hoặc `my_chat_member` từ webhook Bot chung."""
+        """Xử lý sự kiện `/start <code>` hoặc `my_chat_member` từ webhook Bot chung.
+
+        Args:
+            update: Update Telegram nhận từ webhook hoặc polling.
+
+        Returns:
+            Bản ghi TelegramChat phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         my_chat_member = update.get("my_chat_member")
         if isinstance(my_chat_member, dict):
             self._handle_membership_change(my_chat_member)
@@ -145,7 +191,20 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         return updated
 
     def send_test(self, actor: Any, pk: Any, idempotency_key: Any = None) -> dict[str, Any]:
-        """Chỉ ghi outbox; response giữ nguyên trường chat và bổ sung trạng thái gửi."""
+        """Chỉ ghi outbox; response giữ nguyên trường chat và bổ sung trạng thái gửi.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            idempotency_key: Khóa chống xử lý lặp cho cùng một thao tác gửi. None để khởi tạo `uuid4` mặc
+                định.
+
+        Returns:
+            Dict kết quả gồm các khóa `chat`, `delivery_id`, `delivery_status`.
+
+        Raises:
+            BusinessRuleError: Chưa ghi được hàng đợi gửi thử.
+        """
         chat = self.get_by_id_for(actor, pk)
         if not chat.chat_id or not chat.is_active or chat.status not in (Status.ACTIVE, Status.UNREACHABLE):
             raise BusinessRuleError("Chat chưa sẵn sàng.", code=NotificationErrorCode.TELEGRAM_CHAT_INACTIVE)
@@ -173,7 +232,19 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         return {"chat": chat, "delivery_id": delivery.pk, "delivery_status": delivery.status}
 
     def test_status(self, actor: Any, pk: Any, delivery_id: Any) -> dict[str, Any]:
-        """Không cho đoán delivery khác chat/người nhận/sự kiện."""
+        """Không cho đoán delivery khác chat/người nhận/sự kiện.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            delivery_id: Khóa chính lượt gửi trong outbox.
+
+        Returns:
+            Dict kết quả gồm các khóa `delivery_id`, `status`, `last_error_code`.
+
+        Raises:
+            NotFoundError: Không tìm thấy bản ghi trong phạm vi dữ liệu được phép.
+        """
         chat = self.get_by_id_for(actor, pk)
         delivery = self.delivery_repository.find_one(
             pk=delivery_id,
@@ -190,6 +261,11 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         }
 
     def _enqueue_confirmation(self, chat: TelegramChat) -> None:
+        """Ghi thông báo xác nhận liên kết Telegram qua outbox dùng chung.
+
+        Args:
+            chat: Bản ghi chat Telegram đã liên kết trong hệ thống.
+        """
         self.notification_service.notify(
             SystemNotificationEvent.TELEGRAM_LINKED,
             dedup_key=f"{chat.pk}:{chat.last_verified_at.isoformat() if chat.last_verified_at else ''}",
@@ -201,11 +277,25 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         )
 
     def verified_for(self, actor: Any) -> list[TelegramChat]:
-        """Chat đã xác minh, đang bật của actor (dùng cho tùy chọn thông báo)."""
+        """Chat đã xác minh, đang bật của actor (dùng cho tùy chọn thông báo).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Các chat thuộc actor đang ACTIVE và is_active=True.
+        """
         return list(self.repository.filter(owner_id=actor.pk, status=Status.ACTIVE, is_active=True))
 
     def active_by_chat_id(self, chat_id: str) -> list[TelegramChat]:
-        """Danh sách bản ghi TelegramChat đang hoạt động ứng với một `chat_id` Telegram."""
+        """Danh sách bản ghi TelegramChat đang hoạt động ứng với một `chat_id` Telegram.
+
+        Args:
+            chat_id: Định danh chat Telegram cần gửi hoặc xử lý.
+
+        Returns:
+            Các liên kết chat có chat_id tương ứng, đang ACTIVE, is_active=True và chủ sở hữu còn hoạt động.
+        """
         return list(
             self.repository.filter(
                 chat_id=chat_id, status=Status.ACTIVE, is_active=True, owner__is_active=True
@@ -213,10 +303,31 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         )
 
     def apply_send_result(self, chat: TelegramChat, result: TelegramSendResult) -> TelegramChat:
-        """Ủy quyền ghi kết quả cho dịch vụ dùng chung."""
+        """Ủy quyền ghi kết quả cho dịch vụ dùng chung.
+
+        Args:
+            chat: Bản ghi chat Telegram đã liên kết trong hệ thống.
+            result: Kết quả đã được bước xử lý trước chuẩn bị.
+
+        Returns:
+            Trạng thái xử lý kết quả gửi và cập nhật trạng thái liên kết chat tương ứng.
+        """
         return self.delivery_result_service.apply_send_result(chat, result)
 
     def _activate_chat(self, pending: TelegramChat, chat_obj: dict[str, Any], *, actor: Any) -> TelegramChat:
+        """Xác minh danh tính chat và chuyển liên kết chờ sang trạng thái hoạt động.
+
+        Args:
+            pending: Liên kết Telegram đang chờ xác minh.
+            chat_obj: Object chat do Telegram trả về.
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Liên kết chat sau khi xác minh và lưu trạng thái hoạt động.
+
+        Raises:
+            ConflictError: Tài khoản đã có liên kết Telegram. Hãy hủy liên kết cũ trong Hồ sơ trước.
+        """
         external_chat_id = str(chat_obj["id"])
         if chat_obj.get("type") == "private" and self.repository.has_identity_conflict(
             pending.owner_id, external_chat_id
@@ -245,7 +356,15 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         )
 
     def check_group_permissions(self, chat: TelegramChat, *, actor: Any) -> TelegramChat:
-        """Kiểm quyền thực tế; không bắt bot làm admin chỉ để gửi hoặc sửa tin do chính bot gửi."""
+        """Kiểm quyền thực tế; không bắt bot làm admin chỉ để gửi hoặc sửa tin do chính bot gửi.
+
+        Args:
+            chat: Bản ghi chat Telegram đã liên kết trong hệ thống.
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Thông tin kiểm quyền của Bot trong nhóm được chỉ định theo phản hồi Telegram.
+        """
         token = self.telegram_bot_service.token()
         me = self.client.get_me(token)
         member = self.client.get_chat_member(token, str(chat.chat_id), int(me["id"]))
@@ -272,7 +391,20 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> TelegramChat:
-        """Chỉ bật nhận mọi tin khi bot thực sự có thể nhận/gửi trong nhóm."""
+        """Chỉ bật nhận mọi tin khi bot thực sự có thể nhận/gửi trong nhóm.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi TelegramChat sau khi thao tác được lưu thành công.
+
+        Raises:
+            BusinessRuleError: Bot cần quyền gửi tin và tắt Privacy Mode (hoặc quyền quản trị) để nhận mọi tin
+                nhóm.
+        """
         if data.get("group_reply_mode") == TelegramChat.GroupReplyMode.ALL_MESSAGES:
             chat = self.check_group_permissions(self.get_for_write(actor, pk), actor=actor)
             if not chat.bot_can_read_all_messages or not chat.bot_can_send_messages:
@@ -283,6 +415,11 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         return super().update(actor, pk, data)
 
     def _handle_membership_change(self, event: dict[str, Any]) -> None:
+        """Cập nhật liên kết khi trạng thái thành viên của Bot trong chat thay đổi.
+
+        Args:
+            event: Sự kiện thông báo hoặc sự kiện từ dịch vụ ngoài cần xử lý.
+        """
         chat_obj = event.get("chat") or {}
         if chat_obj.get("id") is None:
             return
@@ -321,6 +458,14 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
             )
 
     def _resolve_bot_id(self, token: str) -> str:
+        """Lấy ID Bot từ thông tin đã lưu, dự phòng bằng API getMe.
+
+        Args:
+            token: Token xác thực dịch vụ; chỉ dùng cho request, không đưa vào phản hồi hoặc log.
+
+        Returns:
+            ID Bot đã lưu, dự phòng ID lấy từ getMe; chuỗi rỗng khi không có ID.
+        """
         info = self.telegram_bot_service.bot_info()
         bot_id = str(info.get("bot_id") or "").strip()
         if bot_id:
@@ -329,6 +474,15 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
         return str(me.get("id") or "")
 
     def _find_registration(self, token: str, code: str) -> dict[str, Any] | None:
+        """Tìm update Telegram có lệnh start khớp mã đăng ký đang chờ.
+
+        Args:
+            token: Token xác thực dịch vụ; chỉ dùng cho request, không đưa vào phản hồi hoặc log.
+            code: Mã định danh hoặc mã xác minh cần đối chiếu.
+
+        Returns:
+            Thông điệp Telegram có lệnh start khớp mã xác minh, hoặc None khi chưa có kết quả.
+        """
         for update in reversed(self.client.get_updates(token)):
             message = update.get("message") or {}
             extracted = self._extract_start_code(str(message.get("text") or ""))
@@ -344,6 +498,14 @@ class TelegramChatService(CoreCrudService[TelegramChat, TelegramChatRepository])
 
     @staticmethod
     def _extract_start_code(text: str) -> str:
+        """Tách mã xác minh từ lệnh start, hỗ trợ lệnh có hậu tố tên Bot.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Mã sau lệnh /start hoặc /start@bot; chuỗi rỗng nếu không có mã phù hợp.
+        """
         parts = text.strip().split()
         if len(parts) < 2:
             return ""

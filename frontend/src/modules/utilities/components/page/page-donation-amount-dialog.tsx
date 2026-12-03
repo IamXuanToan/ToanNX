@@ -21,12 +21,18 @@ import type { DonationSuggestedIconKey } from "../../constants/page-constants";
 import { DonationAmountIcon } from "./donation-amount-icon";
 import { DonationAmountIconPicker } from "./donation-amount-icon-picker";
 
+/**
+ * Dữ liệu gồm `amount`, `label`, `icon`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface SuggestedAmountItem {
   amount: number;
   label: string;
   icon?: string;
 }
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho trang tùy chỉnh.
+ */
 export interface PageDonationAmountDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -39,6 +45,10 @@ export interface PageDonationAmountDialogProps {
  * Thay thế hoàn toàn form inline chật chội trước đây, giải quyết triệt để lỗi tràn chữ và co cụm control.
  *
  * @param props - Trạng thái mở, item ban đầu và callback lưu.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
+ * @param props.initialItem - Phần tử dùng để điền dữ liệu ban đầu khi mở giao diện.
+ * @param props.onSave - Callback lưu dữ liệu hiện tại.
  * @returns Dialog modal chỉnh sửa mức tiền gợi ý.
  */
 export function PageDonationAmountDialog({
@@ -73,6 +83,9 @@ export function PageDonationAmountDialog({
   const numAmount = Number(amountStr.replace(/\D/g, ""));
   const isValid = numAmount > 0;
 
+  /**
+   * Lưu kết quả chỉnh sửa và cập nhật trạng thái chờ của giao diện.
+   */
   const handleSave = () => {
     if (!isValid) return;
     const finalLabel = label.trim() || formatVndText(numAmount);

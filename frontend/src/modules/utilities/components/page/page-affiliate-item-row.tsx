@@ -20,6 +20,13 @@ import type { AffiliateItem, AffiliatePlatformConfig } from "../../types/page.ty
  * Một hàng hiển thị thông tin tóm tắt sản phẩm Affiliate trong form quản trị.
  *
  * @param props - Dữ liệu sản phẩm, hàm xóa và trạng thái vô hiệu hóa.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.categoryName - Tên danh mục dùng trong phần hiển thị hoặc chỉnh sửa.
+ * @param props.platforms - Các nền tảng cần biểu diễn hoặc dùng làm lựa chọn. Mặc định `[]`.
+ * @param props.showPrice - Cờ hiển thị giá sản phẩm. Mặc định `true`.
+ * @param props.onRemove - Callback cho tương tác `onRemove`, do component cha cung cấp.
+ * @param props.onEdit - Callback mở chế độ sửa bản ghi đã chọn.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Hàng sản phẩm.
  */
 export function PageAffiliateItemRow({
@@ -46,6 +53,12 @@ export function PageAffiliateItemRow({
     kind === "product" &&
     showPrice &&
     !["hidden", "view_at_store"].includes(item.priceConfig?.mode);
+  /**
+   * Định dạng số tiền theo tiền tệ và locale hiện tại.
+   *
+   * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+   * @returns Chuỗi số tiền đã định dạng theo locale và cấu hình tiền tệ của phần hiển thị.
+   */
   const money = (value: number) =>
     formatDisplayMoney(value, { currency: item.priceConfig?.currency ?? DEFAULT_CURRENCY });
   const displayPrice =

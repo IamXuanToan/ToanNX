@@ -54,10 +54,16 @@ class Permission(CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng quyền và tên hiển thị trong công cụ quản trị."""
+
         db_table = "system_permission"
         verbose_name = "Quyền"
         verbose_name_plural = "Quyền"
 
     def __str__(self) -> str:
-        """Biểu diễn bằng mã."""
+        """Dùng mã quyền làm nhãn trong log và công cụ quản trị.
+
+        Returns:
+            Mã module.resource.action được lưu trên bản ghi.
+        """
         return self.code

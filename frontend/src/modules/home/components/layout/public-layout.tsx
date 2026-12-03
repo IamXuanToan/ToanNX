@@ -11,6 +11,9 @@ import { PublicHeader } from "./public-header";
 /**
  * Kiểm tra xem pathname có phải là trang công khai tùy chỉnh (Link-in-bio, Store, Donation) hay không.
  * Các trang này độc lập hoàn toàn, không mang header/footer của hệ thống ToanNX.
+ *
+ * @param pathname - Pathname nội bộ hoặc URL có tiền tố locale của màn đang hiển thị.
+ * @returns True nếu đây là trang tùy chỉnh hoặc demo không dùng khung hệ thống.
  */
 function isStandaloneCustomPage(pathname: string): boolean {
   const clean = pathname.replace(/^\/(?:vi|en)(?=\/|$)/, "") || "/";
@@ -37,6 +40,7 @@ function isStandaloneCustomPage(pathname: string): boolean {
  * Trên trang tùy chỉnh (Custom Pages, Bio, Affiliate, Donation, Demo): ẩn sạch header và footer hệ thống.
  *
  * @param props - Nội dung trang.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
  * @returns Khung công khai.
  */
 export function PublicLayout({ children }: { children: ReactNode }) {

@@ -20,7 +20,21 @@ import { AffiliateProductPrice } from "./affiliate-product-price";
 
 /**
  * Ảnh chỉ giữ nhãn nhỏ; nền tảng nằm trong thông tin, không tranh chỗ trên ảnh.
+ *
  * @param props - Sản phẩm/config, layout, cờ hiển thị ảnh/giá/nhãn, hiệu ứng và class của thẻ/nút; giá gốc mặc định ẩn.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param props.layout - Dữ liệu bố cục trang được cung cấp cho phần hiển thị.
+ * @param props.showImage - Cờ hiển thị ảnh minh họa hoặc ảnh sản phẩm.
+ * @param props.showPrice - Cờ hiển thị giá sản phẩm.
+ * @param props.showPlatformBadge - Cờ hiển thị nhãn nền tảng bán hàng.
+ * @param props.showDiscountBadge - Cờ hiển thị nhãn giảm giá khi có dữ liệu.
+ * @param props.showOriginalPrice - Cờ hiển thị giá gốc bên cạnh giá hiện tại. Mặc định `false`.
+ * @param props.badgeEffect - Hiệu ứng của nhãn sản phẩm. Mặc định `DEFAULT_PRODUCT_BADGE_EFFECT`.
+ * @param props.platformBadgeEffect - Hiệu ứng của nhãn nền tảng bán hàng. Mặc định `"shine"`.
+ * @param props.imageAspectRatio - Tỷ lệ khung ảnh được chọn trong các giá trị hỗ trợ. Mặc định `"1:1"`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.buttonClassName - Các class bổ sung cho phần `button` của giao diện.
  * @returns Thẻ sản phẩm theo layout, dùng chung thông tin và nút mua.
  */
 export function AffiliateProductCard({

@@ -11,7 +11,14 @@ import { useEditMode } from "@/shares/hooks/use-edit-mode";
 import { InvoiceProfile } from "../../components/invoice/invoice-profile";
 import { INVOICE_PERMISSIONS } from "../../permissions/invoice-permission";
 
-/** @param props - Id, slot lịch sử. @returns Trang chi tiết. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang chứng từ.
+ *
+ * @param props - Id, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @returns Trang chi tiết.
+ */
 export function InvoiceDetailView({ id, history }: { id: string; history?: ReactNode }) {
   const canRead = usePermission(INVOICE_PERMISSIONS.read);
   const canUpdate = usePermission(INVOICE_PERMISSIONS.update);

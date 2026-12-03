@@ -25,7 +25,28 @@ import type { TiptapEditorProps } from "./tiptap-editor.types";
  * Có thể bật/tắt `showToolbar` hoặc `notion` linh hoạt theo ngữ cảnh; xuất JSON tương thích 100% với
  * `TiptapContent`.
  *
+ * Thuộc tính `props["aria-invalid"]`: Trạng thái giá trị không hợp lệ để công cụ hỗ trợ nhận diện lỗi.
+ *
+ * Thuộc tính `props["aria-describedby"]`: ID các phần tử mô tả hoặc lỗi liên quan tới control.
+ *
  * @param props - Giá trị, callback và cấu hình của module.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.onBlur - Callback: chuyển tiếp trạng thái mất focus của editor cho biểu mẫu.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.extensions - Node riêng của module (nút, khối nhấn mạnh...).
+ * @param props.insertItems - Mục chèn riêng của module.
+ * @param props.onSelectImage - Mở bộ chọn ảnh của module (Thư viện); không truyền thì chỉ dán được URL ảnh.
+ * @param props.onSelectionChange - Chọn node để module mở bảng thiết lập (nút, ảnh...).
+ * @param props.contentClassName - Lớp thêm cho vùng soạn (theo theme trang).
+ * @param props.showToolbar - Bật/tắt thanh công cụ sticky phía trên (mặc định true: vừa Simple vừa Notion-like).
+ * @param props.notion - Bật/tắt bộ tính năng Notion-like: gõ `/`, Bubble Menu chọn chữ, kéo thả dòng (mặc định true).
+ * @param props.placeholder - Gợi ý dòng trống khi gõ.
+ * @param props.showStats - Hiển thị thanh đếm từ/ký tự gọn phía đáy editor.
+ * @param props.aiContextHint - Ngữ cảnh bổ sung truyền cho tính năng Viết bằng AI (vd danh sách biến trộn).
+ * @param props.onEditorReady - Callback nhận instance Editor sau khi khởi tạo (dùng cho nút chèn nhanh bên ngoài).
  * @returns Full Editor hợp nhất.
  */
 export function TiptapEditor(props: TiptapEditorProps) {
@@ -63,6 +84,9 @@ export function TiptapEditor(props: TiptapEditorProps) {
     insertItems: mergedInsertItems,
     onSelectImage: props.onSelectImage,
     onRequestUrlModal: openUrlModal,
+    /**
+     * Mở luồng biên tập AI với ngữ cảnh nội dung editor hiện tại.
+     */
     onOpenAi: () => ai.openDialog("generate"),
   });
 

@@ -10,7 +10,7 @@ logger = logging.getLogger("app.system")
 
 
 class HealthService:
-    """Liveness/readiness."""
+    """Kiểm tra tiến trình đang hoạt động và mức sẵn sàng phục vụ của hệ thống."""
 
     def __init__(self, database_repository: DatabaseRepository | None = None) -> None:
         """Khởi tạo service.

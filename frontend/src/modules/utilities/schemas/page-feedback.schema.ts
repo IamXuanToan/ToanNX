@@ -7,7 +7,12 @@ export type PublicFeedbackValidationMessages = {
   emailInvalid: string;
 };
 
-/** Tạo schema kiểm tra form góp ý công khai với thông báo lỗi theo ngôn ngữ hiện tại. */
+/**
+ * Tạo schema kiểm tra form góp ý công khai với thông báo lỗi theo ngôn ngữ hiện tại.
+ *
+ * @param messages - Các tin nhắn hội thoại dùng làm dữ liệu nguồn.
+ * @returns Zod schema kiểm form phản hồi công khai, dùng thông báo tùy chỉnh khi được cung cấp.
+ */
 export function createPublicFeedbackFormSchema(messages?: PublicFeedbackValidationMessages) {
   return z.object({
     feedbackType: z.enum(["BROKEN_LINK", "WRONG_INFO", "BUG", "SUGGESTION", "OTHER"]),

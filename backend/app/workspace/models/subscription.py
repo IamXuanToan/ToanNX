@@ -12,6 +12,11 @@ from app.workspace.constants.workspace_defaults import DEFAULT_REMINDER_DAYS_BEF
 
 
 def _default_reminder_days() -> list[int]:
+    """Tạo bản sao danh sách ngày nhắc mặc định cho từng gói định kỳ.
+
+    Returns:
+        Bản sao danh sách số ngày nhắc trước mặc định, tránh dùng chung list giữa các Subscription.
+    """
     return list(DEFAULT_REMINDER_DAYS_BEFORE)
 
 
@@ -214,6 +219,8 @@ class Subscription(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Subscription."""
+
         db_table = "workspace_subscription"
         indexes = (
             models.Index(
@@ -231,5 +238,9 @@ class Subscription(JournalTracker, CoreModel):
         verbose_name_plural = "Dịch vụ định kỳ"
 
     def __str__(self) -> str:
-        """Tên dịch vụ."""
+        """Tên dịch vụ.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.name

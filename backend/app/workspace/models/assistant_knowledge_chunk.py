@@ -52,6 +52,8 @@ class AssistantKnowledgeChunk(CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model AssistantKnowledgeChunk."""
+
         db_table = "workspace_assistant_knowledge_chunk"
         constraints = (
             models.UniqueConstraint(
@@ -64,5 +66,9 @@ class AssistantKnowledgeChunk(CoreModel):
         verbose_name_plural = "Tri thức Trợ lý AI"
 
     def __str__(self) -> str:
-        """Nguồn và tiêu đề đoạn."""
+        """Nguồn và tiêu đề đoạn.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.source} — {self.heading}"

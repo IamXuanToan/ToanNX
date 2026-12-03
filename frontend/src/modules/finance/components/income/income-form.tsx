@@ -28,6 +28,8 @@ import { TaxStatusBadge } from "./tax-status-badge";
  * trước VNĐ và khấu trừ theo mốc của nền tảng, cho phép nhập khấu trừ tay (theo chứng từ).
  *
  * @param props - Giao dịch (khi sửa), khóa sửa.
+ * @param props.income - Dữ liệu khoản thu được cung cấp cho phần hiển thị.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form.
  */
 export function IncomeForm({ income, disabled = false }: { income?: Income; disabled?: boolean }) {

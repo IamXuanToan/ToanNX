@@ -98,6 +98,8 @@ class JournalEntry(models.Model):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model JournalEntry."""
+
         db_table = "system_journal_entry"
         verbose_name = "Nhật ký thay đổi"
         verbose_name_plural = "Nhật ký thay đổi"
@@ -115,5 +117,9 @@ class JournalEntry(models.Model):
         ]
 
     def __str__(self) -> str:
-        """Biểu diễn ngắn gọn."""
+        """Biểu diễn ngắn gọn.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.action} {self.resource}:{self.object_id}"

@@ -9,6 +9,9 @@ import { cn } from "cn";
 
 import type { SortableRenderState } from "./sortable-list";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho bảng dữ liệu.
+ */
 export interface SortableItemProps<T> {
   id: string;
   item: T;
@@ -26,6 +29,20 @@ export interface SortableItemProps<T> {
  * Phần tử con trong danh sách kéo thả sắp xếp thứ tự SortableList.
  * Tích hợp hook useSortable của thư viện @dnd-kit để cung cấp animation chuyển động mượt mà,
  * trạng thái đang kéo, và điều khiển kéo thả qua pointer/touch/keyboard.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `id`, `item`, `index`, `isFirst`, `isLast`,
+ * `disabled`, `dragHandlePosition`, `itemClassName`, `onMove`, `renderItem`.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.index - Chỉ số phần tử, tính từ 0.
+ * @param props.isFirst - Cờ phần tử đang ở đầu danh sách sắp xếp.
+ * @param props.isLast - Cờ phần tử đang ở cuối danh sách sắp xếp.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.dragHandlePosition - Vị trí tay nắm kéo hoặc chế độ caller tự cung cấp tay nắm.
+ * @param props.itemClassName - Các class bổ sung cho phần `item` của giao diện.
+ * @param props.onMove - Callback cho tương tác `onMove`, do component cha cung cấp.
+ * @param props.renderItem - Callback `renderItem` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @returns Cây React hiển thị bảng dữ liệu theo dữ liệu và trạng thái hiện tại.
  */
 export function SortableItem<T>({
   id,
@@ -60,7 +77,13 @@ export function SortableItem<T>({
     zIndex: isDragging ? 50 : undefined,
   };
 
+  /**
+   * Đưa phần tử lên một vị trí trong danh sách sắp xếp.
+   */
   const moveUp = () => onMove(index, index - 1);
+  /**
+   * Đưa phần tử xuống một vị trí trong danh sách sắp xếp.
+   */
   const moveDown = () => onMove(index, index + 1);
 
   const dragHandleProps: SortableRenderState["dragHandleProps"] = {

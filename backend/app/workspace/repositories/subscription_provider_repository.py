@@ -13,7 +13,15 @@ class SubscriptionProviderRepository(CoreRepository[SubscriptionProvider]):
     model = SubscriptionProvider
 
     def reference_ids(self, pk: Any, limit: int = 1001) -> list[Any]:
-        """Dịch vụ còn sống dùng nhà cung cấp, đọc tối đa một lô."""
+        """Dịch vụ còn sống dùng nhà cung cấp, đọc tối đa một lô.
+
+        Args:
+            pk: Khóa chính bản ghi cần xử lý.
+            limit: Số phần tử tối đa cần lấy hoặc xử lý. Mặc định 1001.
+
+        Returns:
+            Tối đa limit ID dịch vụ chưa xóa mềm đang tham chiếu nhà cung cấp, theo pk tăng dần.
+        """
         return list(
             Subscription.objects.filter(deleted_at__isnull=True, provider_ref_id=pk)
             .order_by("pk")
@@ -21,5 +29,12 @@ class SubscriptionProviderRepository(CoreRepository[SubscriptionProvider]):
         )
 
     def reference_count(self, pk: Any) -> int:
-        """Số tài nguyên còn sống đang tham chiếu."""
+        """Số tài nguyên còn sống đang tham chiếu.
+
+        Args:
+            pk: Khóa chính bản ghi cần xử lý.
+
+        Returns:
+            Số bản ghi nghiệp vụ còn tham chiếu danh mục đang xét.
+        """
         return Subscription.objects.filter(deleted_at__isnull=True, provider_ref_id=pk).count()

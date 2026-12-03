@@ -18,6 +18,7 @@ export type UserDisplaySource =
  * - Thiếu cả hai: fallback về `email` hoặc chuỗi rỗng.
  *
  * @param user - Đối tượng chứa thông tin định danh người dùng.
+ * @param options - Cờ includeUsername quyết định ghép username; mặc định true theo chuẩn hệ thống.
  * @returns Chuỗi nhãn hiển thị đã chuẩn hóa.
  */
 export function formatUserDisplayName(

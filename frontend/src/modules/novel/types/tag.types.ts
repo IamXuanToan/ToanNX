@@ -8,6 +8,9 @@ import type { ApiModel } from "@/shares/types/api-schema";
 
 /** Kiểu dữ liệu tóm tắt của thẻ (khớp `TagSummaryResponse`). */
 export type Tag = ApiModel<"TagSummaryResponse">;
+/**
+ * Cấu trúc dữ liệu `TagSummary` dùng cho thẻ truyện theo các trường được khai báo.
+ */
 export type TagSummary = Tag;
 
 /** Input tạo mới thẻ. */

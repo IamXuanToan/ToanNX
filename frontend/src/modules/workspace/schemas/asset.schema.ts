@@ -7,6 +7,7 @@ import {
   ASSET_WARRANTY_TYPES,
 } from "../constants/defaults";
 
+/** Bộ dịch lỗi field của form thiết bị. */
 type Translate = (key: "required" | "nonNegative" | "positive" | "url" | "months") => string;
 
 const NON_NEGATIVE = /^\d+(\.\d+)?$/;
@@ -108,4 +109,5 @@ export function assetSchema(t: Translate) {
     });
 }
 
+/** Giá trị form giữ tiền/tỷ giá ở dạng chuỗi, tách ID danh mục khỏi snapshot. */
 export type AssetFormValues = z.infer<ReturnType<typeof assetSchema>>;

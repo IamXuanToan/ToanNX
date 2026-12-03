@@ -7,7 +7,11 @@ import { Button } from "@/shares/components/ui/button";
 
 import { useUserRoleFilter } from "./hooks/use-user-role-filter";
 
-/** @returns Bộ lọc vai trò cho danh sách người dùng; dữ liệu do IAM sở hữu. */
+/**
+ * Hiển thị phần giao diện người dùng và kết nối các tương tác của component.
+ *
+ * @returns Bộ lọc vai trò cho danh sách người dùng; dữ liệu do IAM sở hữu.
+ */
 export function UserRoleFilter() {
   const t = useTranslations("system.iam.userRoles");
   const tErrors = useTranslations("errors.generic");

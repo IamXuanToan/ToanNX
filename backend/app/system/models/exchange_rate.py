@@ -50,6 +50,8 @@ class ExchangeRate(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model ExchangeRate."""
+
         db_table = "system_exchange_rate"
         verbose_name = "Tỷ giá"
         verbose_name_plural = "Tỷ giá"
@@ -63,5 +65,9 @@ class ExchangeRate(JournalTracker, CoreModel):
         )
 
     def __str__(self) -> str:
-        """Mã tiền tệ + ngày."""
+        """Mã tiền tệ + ngày.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.currency_id}@{self.rate_date}"

@@ -14,6 +14,11 @@ const INVALIDATE = [shortLinkKeys.all];
  */
 export function useDeleteShortLink() {
   return useResourceMutation({
+    /**
+     * Thực hiện `shortLinkService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => shortLinkService.delete(id),
     invalidate: INVALIDATE,
     success: "deleted",

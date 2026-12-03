@@ -12,6 +12,8 @@ class RoleListResponseSerializer(serializers.ModelSerializer[Role]):
     user_count = serializers.IntegerField(read_only=True, help_text="Số người dùng đang có vai trò.")
 
     class Meta:
+        """Khai báo model Role và các trường biểu diễn dữ liệu."""
+
         model = Role
         fields: tuple[str, ...] = (
             "id",

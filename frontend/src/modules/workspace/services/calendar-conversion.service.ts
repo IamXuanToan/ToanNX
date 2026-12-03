@@ -8,6 +8,13 @@ import type {
 
 /** Chuyển ngày âm/dương qua cùng bộ tính dùng khi lưu nhắc việc. */
 export const calendarConversionService = {
+  /**
+   * Thực hiện thao tác `convert` trên API lịch vạn niên, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param params - Tham số route Next.js, được phân giải trước khi dựng View.
+   * @param signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+   * @returns Promise chứa ngày dương cùng các thành phần ngày âm và cờ tháng nhuận sau khi chuyển đổi.
+   */
   async convert(
     params: CalendarConversionInput,
     signal?: AbortSignal,

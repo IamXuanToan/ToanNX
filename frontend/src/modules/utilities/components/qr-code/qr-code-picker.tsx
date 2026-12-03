@@ -23,6 +23,9 @@ import { useQrCodePicker } from "./hooks/use-qr-code-picker";
  * Dialog chọn một mã QR của mình (lưới ảnh, tìm theo tên). Chọn xong trả về mã QR; nơi gọi chèn ảnh của nó.
  *
  * @param props - Trạng thái mở và callback chọn.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
+ * @param props.onPick - Callback cho tương tác `onPick`, do component cha cung cấp.
  * @returns Dialog.
  */
 export function QrCodePicker({

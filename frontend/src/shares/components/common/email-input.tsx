@@ -11,6 +11,7 @@ import { Input } from "@/shares/components/ui/input";
  * tắt tự viết hoa/sửa chính tả. Dùng được với `form.register(...)` (nhận mọi prop của `<input>`).
  *
  * @param props - Prop của `<input>` (trừ `type`).
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Ô nhập email.
  */
 export function EmailInput({ className, ...props }: Omit<ComponentProps<"input">, "type">) {

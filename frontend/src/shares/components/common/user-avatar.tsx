@@ -101,6 +101,11 @@ export type UserAvatarProps = Omit<ComponentProps<typeof Avatar>, "children"> & 
  * đồng bộ trải nghiệm xuyên suốt toàn bộ hệ thống (tránh lệch chữ cái giữa trang chủ, header và menu).
  *
  * @param props - Thông tin người dùng, kích cỡ và lớp CSS tùy biến.
+ * @param props.user - Thông tin người dùng cần hiển thị hoặc thao tác.
+ * @param props.alt - Văn bản thay thế của ảnh cho trạng thái tải lỗi và trình đọc màn hình.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.fallbackClassName - Các class bổ sung cho phần `fallback` của giao diện.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"default"`.
  * @returns Component Avatar người dùng chuẩn.
  */
 export function UserAvatar({

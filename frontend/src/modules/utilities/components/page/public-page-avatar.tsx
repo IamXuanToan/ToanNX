@@ -7,7 +7,16 @@ import { cn } from "cn";
 
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 
-/** Ảnh đại diện có nhãn trang trí nằm ngoài lớp cắt ảnh. */
+/**
+ * Ảnh đại diện có nhãn trang trí nằm ngoài lớp cắt ảnh.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `src`, `alt`, `className`, `showBadge` = false.
+ * @param props.src - URL nguồn ảnh hoặc video cần chèn vào editor.
+ * @param props.alt - Văn bản thay thế của ảnh cho trạng thái tải lỗi và trình đọc màn hình.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.showBadge - Cờ hiển thị nhãn bổ sung của phần tử. Mặc định `false`.
+ * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
+ */
 export function PublicPageAvatar({
   src,
   alt,

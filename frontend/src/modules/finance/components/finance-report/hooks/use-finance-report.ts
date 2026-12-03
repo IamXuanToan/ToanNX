@@ -49,6 +49,13 @@ export function useFinanceReport() {
   const query = useReportSummary(year, month, ownerQuery, { enabled: scopeReady, filters });
   const exportReport = useExportReport(year, month, ownerQuery, filters);
 
+  /**
+   * Đồng bộ khoảng thời gian và chủ sở hữu trong trạng thái bộ lọc.
+   *
+   * @param nextYear - Năm mới cần áp dụng vào trạng thái và URL.
+   * @param nextMonth - Tháng mới cần áp dụng vào trạng thái và URL.
+   * @param nextOwner - Danh sách chủ sở hữu mới cần áp dụng vào bộ lọc.
+   */
   const setPeriod = (nextYear: number, nextMonth: number | null, nextOwner: string[]) => {
     const search = new URLSearchParams(window.location.search);
     search.set("year", String(nextYear));
@@ -81,8 +88,23 @@ export function useFinanceReport() {
     years: Array.from({ length: 6 }, (_, index) => new Date().getFullYear() - index),
     query,
     exportReport,
+    /**
+     * Áp dụng năm mới vào trạng thái hiển thị và bộ lọc liên quan.
+     *
+     * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+     */
     setYear: (value: number) => setPeriod(value, month, owner),
+    /**
+     * Áp dụng tháng mới vào trạng thái hiển thị và bộ lọc liên quan.
+     *
+     * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+     */
     setMonth: (value: number | null) => setPeriod(year, value, owner),
+    /**
+     * Áp dụng chủ sở hữu mới vào bộ lọc dữ liệu.
+     *
+     * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+     */
     setOwner: (value: string[]) => setPeriod(year, month, value),
   };
 }

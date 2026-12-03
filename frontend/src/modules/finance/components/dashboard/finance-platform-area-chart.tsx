@@ -16,7 +16,17 @@ import { formatCompactDisplayNumber, getNumberLocale } from "@/shares/lib/number
 
 import { platformChartConfigItem } from "../../constants/chart-colors";
 
-/** @param props - Nền tảng + 12 dòng VNĐ theo nền tảng; màu theo nền tảng; nhãn tháng. @returns Vùng chồng theo nền tảng. */
+/**
+ * Hiển thị phần giao diện tổng quan số liệu và kết nối các tương tác của component.
+ *
+ * @param props - Nền tảng + 12 dòng VNĐ theo nền tảng; màu theo nền tảng; nhãn tháng.
+ * @param props.platforms - Các nền tảng cần biểu diễn hoặc dùng làm lựa chọn.
+ * @param props.colors - Bản đồ màu của từng chuỗi hoặc nhóm dữ liệu.
+ * @param props.rows - Các bản ghi được chọn để thao tác hàng loạt.
+ * @param props.monthLabel - Callback `monthLabel` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @returns Vùng chồng
+ * theo nền tảng.
+ */
 export function FinancePlatformAreaChart({
   platforms,
   colors,

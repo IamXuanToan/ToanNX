@@ -1,6 +1,8 @@
 "use client";
 
-/** @file Canvas chứa trình duyệt xem trước độc lập cùng trạng thái tải và thao tác thử lại. */
+/**
+ * @file Canvas chứa trình duyệt xem trước độc lập cùng trạng thái tải và thao tác thử lại.
+ */
 
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
@@ -14,6 +16,12 @@ import { usePagePreviewViewport } from "./hooks/use-page-preview-viewport";
  * Hiển thị trình duyệt có viewport cố định, độc lập với breakpoint của màn chỉnh sửa.
  *
  * @param props - Nháp, thiết bị, trạng thái phóng to và callback đồng bộ query/đóng khung.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+ * @param props.device - Giá trị thiết bị của phần giao diện hiện tại.
+ * @param props.expanded - Trạng thái mở rộng nội dung chi tiết. Mặc định `false`.
+ * @param props.search - Từ khóa tìm kiếm hiện tại.
+ * @param props.onSearchChange - Callback cho tương tác `onSearchChange`, do component cha cung cấp.
+ * @param props.onRequestClose - Callback cho tương tác `onRequestClose`, do component cha cung cấp.
  * @returns Canvas thu phóng chứa iframe cùng trạng thái tải, lỗi và thao tác thử lại.
  */
 export function PagePreviewViewport({

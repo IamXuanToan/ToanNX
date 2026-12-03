@@ -68,14 +68,27 @@ class AdminAuthSessionViewSet(CoreModelViewSet[AuthSession]):
         self.auth_cookie_service = AuthCookieService()
 
     def get_serializer_context(self) -> dict[str, Any]:
-        """Đánh dấu phiên của request hiện tại, không lấy từ dữ liệu client."""
+        """Đánh dấu phiên của request hiện tại, không lấy từ dữ liệu client.
+
+        Returns:
+            Dict kết quả gồm các khóa `current_session_id`.
+        """
         return {
             **super().get_serializer_context(),
             "current_session_id": getattr(self.request.auth, "pk", None),
         }
 
     def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """Thu hồi phiên và xóa cookie khi quản trị viên thu hồi chính phiên đang dùng."""
+        """Thu hồi phiên và xóa cookie khi quản trị viên thu hồi chính phiên đang dùng.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+
+        Returns:
+            Phản hồi HTTP của thao tác xóa bản ghi theo contract endpoint.
+        """
         response = super().destroy(request, *args, **kwargs)
         if str(getattr(request.auth, "pk", "")) == str(kwargs["pk"]):
             self.auth_cookie_service.clear_cookies(response)
@@ -84,7 +97,14 @@ class AdminAuthSessionViewSet(CoreModelViewSet[AuthSession]):
     @extend_schema(request=CoreBulkIdsValidateSerializer, responses=CoreBulkResultResponseSerializer)
     @action(detail=False, methods=["post"], url_path="bulk-revoke")
     def bulk_revoke(self, request: Request) -> CoreResponse:
-        """Thu hồi nhiều phiên; thu hồi cả phiên đang dùng thì xóa cookie của request này."""
+        """Thu hồi nhiều phiên; thu hồi cả phiên đang dùng thì xóa cookie của request này.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP cho biết kết quả thu hồi các phiên được chọn.
+        """
         ids = CoreBulkIdsValidateSerializer.validate_data(request.data)["ids"]
         count = self.service.bulk_revoke(self.get_actor(request), ids)
         response = CoreResponse(CoreBulkResultResponseSerializer({"count": count}).data)
@@ -96,5 +116,12 @@ class AdminAuthSessionViewSet(CoreModelViewSet[AuthSession]):
     @extend_schema(responses=AdminSessionUserResponseSerializer(many=True))
     @action(detail=False, methods=["get"], filter_backends=[])
     def users(self, request: Request) -> Response:
-        """Mỗi chủ phiên một lần, mới nhất trước (bộ lọc theo người dùng)."""
+        """Mỗi chủ phiên một lần, mới nhất trước (bộ lọc theo người dùng).
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP danh sách người có phiên, dùng quyền đọc phiên thay cho quyền đọc tài khoản.
+        """
         return self.paginated(self.service.get_user_choices(), AdminSessionUserResponseSerializer)

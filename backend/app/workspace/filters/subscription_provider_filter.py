@@ -14,5 +14,7 @@ class SubscriptionProviderFilter(django_filters.FilterSet):
     is_active = CoreBooleanInFilter()
 
     class Meta:
+        """Khai báo model SubscriptionProvider và các trường được phép lọc."""
+
         model = SubscriptionProvider
         fields = ("owner", "is_active")

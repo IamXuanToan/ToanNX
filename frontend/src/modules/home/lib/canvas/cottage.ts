@@ -1,5 +1,6 @@
 /**
  * Vẽ nét nhà và ánh sáng tĩnh, dùng cho bộ nhớ đệm hoặc nhánh canvas phụ không khả dụng.
+ *
  * @param ctx - Ngữ cảnh vẽ đích.
  * @param cottageX - Điểm neo ngang của nhà.
  * @param cottageY - Mặt đất ngay dưới nhà.
@@ -502,6 +503,7 @@ function drawCottage(
 
 /**
  * Cache nét nhà vào một canvas nhỏ, không cấp phát surface toàn màn hình cho từng lớp.
+ *
  * @param effectiveDay - Palette cố định trong vòng đời renderer.
  * @param dpr - DPR đã giới hạn theo ngân sách pixel.
  * @param cottageW - Chiều rộng thiết kế của nhà.
@@ -522,6 +524,7 @@ export function createCottagePainter(effectiveDay: boolean, dpr: number, cottage
   }
   /**
    * Đặt texture nhà tại mốc mới khi resize, không dựng lại từng nét.
+   *
    * @param ctx - Ngữ cảnh canvas chính.
    * @param x - Mốc X của nhà.
    * @param y - Mốc Y của nhà.

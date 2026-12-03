@@ -1,6 +1,14 @@
 import * as React from "react";
 import { cn } from "cn";
 
+/**
+ * Hiển thị phần giao diện `card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `size` = "default", `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"default"`.
+ * @returns Cây React hiển thị `card` theo dữ liệu và trạng thái hiện tại.
+ */
 function Card({
   className,
   size = "default",
@@ -19,6 +27,13 @@ function Card({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `card` theo dữ liệu và trạng thái hiện tại.
+ */
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -32,6 +47,13 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `card` theo dữ liệu và trạng thái hiện tại.
+ */
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -45,6 +67,13 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `card` theo dữ liệu và trạng thái hiện tại.
+ */
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -55,6 +84,13 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `card` theo dữ liệu và trạng thái hiện tại.
+ */
 function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -65,12 +101,26 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `card` theo dữ liệu và trạng thái hiện tại.
+ */
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div data-slot="card-content" className={cn("px-(--card-spacing)", className)} {...props} />
   );
 }
 
+/**
+ * Hiển thị phần giao diện `card` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `card` theo dữ liệu và trạng thái hiện tại.
+ */
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

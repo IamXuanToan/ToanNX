@@ -11,7 +11,14 @@ import { AssetDetail } from "../../components/asset/asset-detail";
 import { ASSET_PERMISSIONS } from "../../permissions/asset-permission";
 import { ASSET_WARRANTY_CLAIM_PERMISSIONS } from "../../permissions/asset-warranty-claim-permission";
 
-/** @param props - ID thiết bị và slot lịch sử. @returns Trang chi tiết Thiết bị. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang thiết bị.
+ *
+ * @param props - ID thiết bị và slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @returns Trang chi tiết Thiết bị.
+ */
 export function AssetDetailView({ id, history }: { id: string; history?: ReactNode }) {
   const canRead = usePermission(ASSET_PERMISSIONS.read);
   const canUpdate = usePermission(ASSET_PERMISSIONS.update);

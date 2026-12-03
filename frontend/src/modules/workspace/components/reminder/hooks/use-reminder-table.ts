@@ -20,7 +20,11 @@ import type { Reminder, ReminderPriority, ReminderRecurrence } from "../../../ty
 
 const FILTER_KEYS = ["priority", "isCompleted", "recurrence", "topic", "owner"] as const;
 
-/** @returns State bảng Nhắc việc cá nhân đồng bộ URL. */
+/**
+ * Quản lý thao tác ghi nhắc việc, trạng thái chờ và cập nhật cache liên quan.
+ *
+ * @returns State bảng Nhắc việc cá nhân đồng bộ URL.
+ */
 export function useReminderTable() {
   const router = useRouter();
   const ownerFilter = useWorkspaceOwnerOptions(REMINDER_PERMISSIONS.manageAll);
@@ -38,6 +42,15 @@ export function useReminderTable() {
   });
   const remove = useDeleteReminder();
   const toggleCompleted = useResourceMutation<{ id: string; isCompleted: boolean }, Reminder>({
+    /**
+     * Thực hiện `reminderService.update` cho thao tác ghi dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `id`, `isCompleted`.
+     * @param options.id - Khóa chính bản ghi cần thao tác.
+     * @param options.isCompleted - Trạng thái hoàn thành mới của nhắc việc.
+     * @returns Dữ liệu phản hồi của `reminderService.update`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: ({ id, isCompleted }) => reminderService.update(id, { isCompleted }),
     invalidate: [workspaceKeys.all],
   });
@@ -54,12 +67,40 @@ export function useReminderTable() {
       label: topic.name,
     })),
     ...ownerFilter,
+    /**
+     * Đổi trạng thái hoàn thành của nhắc việc được chọn.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     * @param isCompleted - Trạng thái hoàn thành mới của nhắc việc.
+     */
     toggleCompleted: (item: Reminder, isCompleted: boolean) =>
       toggleCompleted.mutate({ id: item.id, isCompleted }),
+    /**
+     * Áp dụng trạng thái hoàn thành cho các nhắc việc được chọn.
+     *
+     * @param rows - Các bản ghi được chọn để thao tác hàng loạt.
+     * @param isCompleted - Trạng thái hoàn thành mới của nhắc việc.
+     * @returns Số bản ghi được cập nhật thành công trong thao tác hàng loạt.
+     */
     bulkSetCompleted: (rows: Reminder[], isCompleted: boolean) =>
       bulk.bulkUpdate(rows, { isCompleted }),
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     view: (item: Reminder) => router.push(WORKSPACE_ROUTES.reminderDetail(item.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     edit: (item: Reminder) => router.push(withEditMode(WORKSPACE_ROUTES.reminderDetail(item.id))),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     remove: (item: Reminder) => remove.mutateAsync(item.id),
     bulkDelete: bulk.bulkDelete,
   };

@@ -37,6 +37,8 @@ class IncomeFilter(django_filters.FilterSet):
     has_invoice = django_filters.BooleanFilter(method="filter_has_invoice", help_text="Có chứng từ.")
 
     class Meta:
+        """Khai báo field bộ lọc tự sinh và các bộ lọc đa giá trị của Income."""
+
         model = Income
         fields = (
             "year",
@@ -51,10 +53,28 @@ class IncomeFilter(django_filters.FilterSet):
         )
 
     def filter_needs_review(self, queryset: QuerySet[Income], name: str, value: Any) -> QuerySet[Income]:
-        """Không rõ số tiền, chưa nhận diện, chưa có mốc thuế."""
+        """Chọn hoặc loại thu nhập có số tiền chưa rõ, chưa nhận diện hoặc thiếu mốc thuế.
+
+        Args:
+            queryset: QuerySet đã giới hạn owner ở lớp gọi.
+            name: Tên field bộ lọc do django-filter truyền, không dùng trong điều kiện suy ra.
+            value: True lấy nhóm cần xử lý; False loại nhóm đó.
+
+        Returns:
+            QuerySet giữ nguyên phạm vi truy cập và áp điều kiện cần xử lý.
+        """
         return queryset.filter(NEEDS_REVIEW) if value else queryset.exclude(NEEDS_REVIEW)
 
     def filter_has_invoice(self, queryset: QuerySet[Income], name: str, value: Any) -> QuerySet[Income]:
-        """Có/không có chứng từ chưa xóa."""
+        """Lọc theo việc có ít nhất một chứng từ chưa xóa mềm.
+
+        Args:
+            queryset: QuerySet đã giới hạn owner ở lớp gọi.
+            name: Tên field bộ lọc do django-filter truyền, không dùng trực tiếp.
+            value: True lấy thu nhập có chứng từ sống; False lấy phần còn lại.
+
+        Returns:
+            QuerySet đã lọc, không lặp thu nhập khi có nhiều chứng từ.
+        """
         linked = Q(invoices__isnull=False, invoices__deleted_at__isnull=True)
         return queryset.filter(linked).distinct() if value else queryset.exclude(linked)

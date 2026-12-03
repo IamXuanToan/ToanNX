@@ -16,7 +16,14 @@ class NotificationRepository(CoreRepository[Notification]):
     model = Notification
 
     def visible_for(self, user_id: Any) -> QuerySet[Notification]:
-        """Thông báo chưa hết hạn của một người, mới nhất trước."""
+        """Thông báo chưa hết hạn của một người, mới nhất trước.
+
+        Args:
+            user_id: Khóa chính người dùng cần tra cứu.
+
+        Returns:
+            QuerySet Notification với điều kiện recipient_id; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         now = timezone.now()
         return (
             self.get_queryset()
@@ -26,7 +33,14 @@ class NotificationRepository(CoreRepository[Notification]):
         )
 
     def unread_counts(self, user_id: Any) -> dict[str, int]:
-        """Số chưa đọc theo tab (một truy vấn, dùng index chuông)."""
+        """Số chưa đọc theo tab (một truy vấn, dùng index chuông).
+
+        Args:
+            user_id: Khóa chính người dùng cần tra cứu.
+
+        Returns:
+            Bản đồ scope cá nhân/hệ thống sang số thông báo chưa đọc trong phạm vi actor.
+        """
         rows = (
             self.visible_for(user_id)
             .filter(read_at__isnull=True)
@@ -40,7 +54,16 @@ class NotificationRepository(CoreRepository[Notification]):
         return counts
 
     def existing_recipient_ids(self, event_code: str, dedup_key: str, user_ids: list[Any]) -> set[Any]:
-        """Người đã có thông báo cùng sự kiện + khóa chống trùng."""
+        """Người đã có thông báo cùng sự kiện + khóa chống trùng.
+
+        Args:
+            event_code: Mã sự kiện đã khai báo trong descriptor của module.
+            dedup_key: Khóa chống tạo thông báo trùng cho cùng một sự kiện.
+            user_ids: Danh sách khóa chính người dùng cần xử lý theo lô.
+
+        Returns:
+            Tập ID người nhận đã có thông báo cùng khóa chống trùng.
+        """
         return set(
             self.get_queryset()
             .filter(event_code=event_code, dedup_key=dedup_key, recipient_id__in=user_ids)

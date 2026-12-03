@@ -17,6 +17,9 @@ export function useAttachmentDetails(file: Attachment) {
   const [copiedName, setCopiedName] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
+  /**
+   * Sao chép nội dung đã chọn vào clipboard.
+   */
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(file.url);
@@ -26,6 +29,9 @@ export function useAttachmentDetails(file: Attachment) {
     }
   };
 
+  /**
+   * Sao chép tên file hiện tại vào clipboard.
+   */
   const copyName = () => {
     void navigator.clipboard.writeText(file.originalName);
     setCopiedName(true);

@@ -17,6 +17,12 @@ export const notificationDeliveryService = {
   delete: crud.delete,
   bulkDelete: crud.bulkDelete,
 
+  /**
+   * Gửi lại lượt thông báo thất bại qua thao tác API được cho phép.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Promise chứa lượt gửi thông báo sau khi API tiếp nhận yêu cầu thử lại.
+   */
   async retry(id: string): Promise<NotificationDelivery> {
     return (
       await apiClient.post<NotificationDelivery>(SYSTEM_API_ENDPOINTS.notificationDeliveryRetry(id))

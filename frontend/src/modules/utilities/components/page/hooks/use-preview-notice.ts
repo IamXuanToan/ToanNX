@@ -18,6 +18,8 @@ export interface UsePreviewNoticeProps {
  * Hook hiển thị thông báo toast khi người xem có quyền quản trị đang xem trang ở chế độ xem trước (bản nháp hoặc chưa công khai).
  *
  * @param props - Thuộc tính `UsePreviewNoticeProps`.
+ * @param props.status - Trạng thái xuất bản của trang
+ * @param props.editUrl - Đường dẫn chỉnh sửa trang nếu có
  */
 export function usePreviewNotice({ status, editUrl }: UsePreviewNoticeProps) {
   const t = useTranslations("utilities.customPages.public");
@@ -27,7 +29,13 @@ export function usePreviewNotice({ status, editUrl }: UsePreviewNoticeProps) {
       description: t("previewHint"),
       duration: 10_000,
       action: editUrl
-        ? { label: t("edit"), onClick: () => window.location.assign(editUrl) }
+        ? {
+            label: t("edit"),
+            /**
+             * Xử lý thao tác bấm và chuyển tiếp các cập nhật cần thiết cho giao diện.
+             */
+            onClick: () => window.location.assign(editUrl),
+          }
         : undefined,
     });
   }, [status, editUrl, t]);

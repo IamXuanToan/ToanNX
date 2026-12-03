@@ -27,5 +27,12 @@ class PlatformValidateSerializer(CoreValidateSerializer):
     note = serializers.CharField(required=False, allow_blank=True, default="", help_text="Ghi chú.")
 
     def validate_color(self, value: str) -> str:
-        """Chuẩn hóa mã màu HEX viết hoa."""
+        """Chuẩn hóa mã màu HEX viết hoa.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Mã HEX đã bỏ khoảng trắng hai đầu và chuyển sang chữ hoa.
+        """
         return value.strip().upper()

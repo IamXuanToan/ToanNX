@@ -1,5 +1,6 @@
 /**
  * Đặt toàn bộ mốc cảnh trên cùng mặt đất, dành khoảng thở giữa người và thú cưng.
+ *
  * @param width - Chiều rộng CSS của khung cảnh.
  * @param height - Chiều cao CSS của khung cảnh.
  * @returns Các mốc dùng chung cho nét vẽ, đường đi và nhà ở.

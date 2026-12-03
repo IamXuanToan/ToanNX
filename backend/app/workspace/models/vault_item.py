@@ -119,6 +119,8 @@ class VaultItem(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model VaultItem."""
+
         db_table = "workspace_vault_item"
         indexes = (
             models.Index(
@@ -131,5 +133,9 @@ class VaultItem(JournalTracker, CoreModel):
         verbose_name_plural = "Mục két sắt"
 
     def __str__(self) -> str:
-        """Tiêu đề mục két sắt."""
+        """Tiêu đề mục két sắt.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.title

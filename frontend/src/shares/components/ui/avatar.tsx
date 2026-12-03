@@ -10,6 +10,14 @@ const AVATAR_SIZE_CLASSES: Record<"default" | "sm" | "lg", string> = {
   lg: "size-10",
 };
 
+/**
+ * Hiển thị phần giao diện `avatar` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `size` = "default", `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"default"`.
+ * @returns Cây React hiển thị `avatar` theo dữ liệu và trạng thái hiện tại.
+ */
 function Avatar({
   className,
   size = "default",
@@ -33,6 +41,13 @@ function Avatar({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `avatar` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `avatar` theo dữ liệu và trạng thái hiện tại.
+ */
 function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
   return (
     <AvatarPrimitive.Image
@@ -43,6 +58,13 @@ function AvatarImage({ className, ...props }: React.ComponentProps<typeof Avatar
   );
 }
 
+/**
+ * Hiển thị phần giao diện `avatar` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `avatar` theo dữ liệu và trạng thái hiện tại.
+ */
 function AvatarFallback({
   className,
   ...props
@@ -59,6 +81,13 @@ function AvatarFallback({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `avatar` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `avatar` theo dữ liệu và trạng thái hiện tại.
+ */
 function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -75,6 +104,13 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `avatar` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `avatar` theo dữ liệu và trạng thái hiện tại.
+ */
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -88,6 +124,13 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `avatar` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `avatar` theo dữ liệu và trạng thái hiện tại.
+ */
 function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

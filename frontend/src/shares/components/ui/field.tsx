@@ -7,6 +7,13 @@ import { cn } from "cn";
 import { Label } from "@/shares/components/ui/label";
 import { Separator } from "@/shares/components/ui/separator";
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
     <fieldset
@@ -20,6 +27,14 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `variant` = "legend", `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"legend"`.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldLegend({
   className,
   variant = "legend",
@@ -38,6 +53,13 @@ function FieldLegend({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -66,6 +88,14 @@ const fieldVariants = cva("group/field flex w-full gap-2 data-[invalid=true]:tex
   },
 });
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `orientation` = "vertical", `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.orientation - Hướng bố trí ngang, dọc hoặc thay đổi theo breakpoint. Mặc định `"vertical"`.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function Field({
   className,
   orientation = "vertical",
@@ -82,6 +112,13 @@ function Field({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -92,6 +129,13 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>) {
   return (
     <Label
@@ -106,6 +150,13 @@ function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>)
   );
 }
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -119,6 +170,13 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
@@ -134,6 +192,14 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `children`, `className`, `props`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldSeparator({
   children,
   className,
@@ -164,6 +230,15 @@ function FieldSeparator({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `field` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `errors`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.errors - Các lỗi trường được dùng để dựng nội dung phản hồi của form.
+ * @returns Cây React hiển thị `field` theo dữ liệu và trạng thái hiện tại.
+ */
 function FieldError({
   className,
   children,

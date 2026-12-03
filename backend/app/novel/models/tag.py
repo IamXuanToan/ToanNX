@@ -24,10 +24,17 @@ class Tag(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Tag."""
+
         db_table = "novel_tag"
         verbose_name = "Thẻ"
         verbose_name_plural = "Thẻ"
         ordering = ("name",)
 
     def __str__(self) -> str:
+        """Tạo nhãn văn bản nhận diện bản ghi Tag.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.name

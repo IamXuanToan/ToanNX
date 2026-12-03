@@ -31,7 +31,15 @@ _DRF_ERRORS: dict[type[drf.APIException], tuple[ErrorCode, str]] = {
 
 
 def _field_errors(detail: Any) -> dict[str, Any]:
-    """Chuẩn hóa lỗi validation của DRF thành {field: [messages]}."""
+    """Chuẩn hóa lỗi validation của DRF thành bản đồ field và danh sách thông báo dạng chuỗi.
+
+    Args:
+        detail: ErrorDetail, danh sách hoặc dict lỗi có thể lồng nhau của DRF.
+
+    Returns:
+        Dict giữ các nhánh dict lồng; nhánh đơn/danh sách được chuyển thành chuỗi.
+        Lỗi không thuộc field nằm trong non_field_errors.
+    """
     if isinstance(detail, dict):
         return {
             str(key): _field_errors(value)

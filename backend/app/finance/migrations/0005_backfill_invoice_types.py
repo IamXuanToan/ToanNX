@@ -6,7 +6,12 @@ from django.db import migrations
 
 
 def backfill_invoice_types(apps: Any, schema_editor: Any) -> None:
-    """Idempotent, chỉ gắn FK còn trống, không đổi mã loại hoặc số báo cáo."""
+    """Gắn FK còn trống theo owner/mã legacy, giữ nguyên mã loại và số báo cáo.
+
+    Args:
+        apps: Registry model lịch sử của migration, không dùng model runtime.
+        schema_editor: Ngữ cảnh migration do Django truyền; không chạy SQL thủ công.
+    """
     invoice_model = apps.get_model("finance", "Invoice")
     type_model = apps.get_model("finance", "InvoiceType")
     choices = dict(invoice_model._meta.get_field("doc_type").choices)

@@ -13,6 +13,9 @@ export type JournalResource = {
   fieldLabels: Record<string, string>;
 };
 
+/**
+ * Các mã lịch sử thay đổi được phép sử dụng: `CREATE`, `UPDATE`, `DELETE`, `EVENT`.
+ */
 export const JOURNAL_ACTIONS = ["CREATE", "UPDATE", "DELETE", "EVENT"] as const;
 
 /** Bộ lọc nhật ký (BE `JournalEntryFilter`, nhiều giá trị). */

@@ -21,7 +21,11 @@ import { Textarea } from "@/shares/components/ui/textarea";
 import { SYSTEM_ROUTES } from "../../constants/routes";
 import { useAnnouncementForm } from "./hooks/use-announcement-form";
 
-/** @returns Form gửi thông báo hệ thống (tab Hệ thống của chuông). */
+/**
+ * Hiển thị biểu mẫu thông báo chung cùng trạng thái kiểm tra và thao tác lưu.
+ *
+ * @returns Form gửi thông báo hệ thống (tab Hệ thống của chuông).
+ */
 export function AnnouncementForm() {
   const t = useTranslations("system.notifications.announcements");
   const tCommon = useTranslations("common.actions");

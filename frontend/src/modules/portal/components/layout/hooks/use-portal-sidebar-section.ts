@@ -6,6 +6,12 @@ import { PORTAL_SIDEBAR_COLLAPSED_KEY } from "../../../constants/navigation";
 
 const SIDEBAR_CHANGE_EVENT = "portal-sidebar-sections-change";
 
+/**
+ * Đọc tập mục sidebar thu gọn từ giá trị storage đã lưu.
+ *
+ * @param raw - Giá trị thô trước khi chuẩn hóa.
+ * @returns Set các khóa nhóm dạng chuỗi trong JSON đã lưu; Set rỗng khi chuỗi trống, JSON lỗi hoặc dữ liệu không phải mảng.
+ */
 function parseCollapsedSet(raw: string): Set<string> {
   if (!raw) return new Set();
   try {
@@ -17,6 +23,11 @@ function parseCollapsedSet(raw: string): Set<string> {
   }
 }
 
+/**
+ * Đọc snapshot bố cục trang hiện tại để đồng bộ với React.
+ *
+ * @returns Giá trị localStorage của khóa trạng thái sidebar; chuỗi rỗng nếu chưa có hoặc không đọc được storage.
+ */
 function getSnapshot(): string {
   try {
     return window.localStorage.getItem(PORTAL_SIDEBAR_COLLAPSED_KEY) ?? "";
@@ -25,11 +36,27 @@ function getSnapshot(): string {
   }
 }
 
+/**
+ * Cung cấp snapshot dự phòng ổn định khi khởi tạo ở server.
+ *
+ * @returns Chuỗi rỗng ổn định dùng làm snapshot phía server.
+ */
 function getServerSnapshot(): string {
   return "";
 }
 
+/**
+ * Đăng ký theo dõi nguồn trạng thái và trả hàm hủy theo dõi.
+ *
+ * @param onStoreChange - Callback được caller cung cấp cho sự kiện `onStoreChange`.
+ * @returns Hàm cleanup để hủy đăng ký sự kiện hoặc nguồn trạng thái đã theo dõi.
+ */
 function subscribe(onStoreChange: () => void): () => void {
+  /**
+   * Đọc lại trạng thái khi dữ liệu storage liên quan thay đổi.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const onStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === PORTAL_SIDEBAR_COLLAPSED_KEY) {
       onStoreChange();
@@ -43,6 +70,12 @@ function subscribe(onStoreChange: () => void): () => void {
   };
 }
 
+/**
+ * Ghi trạng thái thu gọn sidebar và phát tín hiệu đồng bộ giữa các nơi dùng.
+ *
+ * @param sectionKey - Khóa nhóm sidebar hoặc mục cấu hình đang được xử lý.
+ * @param collapsed - Trạng thái thu gọn cần lưu cho nhóm sidebar.
+ */
 function writeCollapsedState(sectionKey: string, collapsed: boolean) {
   try {
     const current = parseCollapsedSet(getSnapshot());
@@ -70,6 +103,9 @@ export function usePortalSidebarSection(sectionKey: string, hasActive: boolean) 
   const isCollapsed = parseCollapsedSet(rawCollapsed).has(sectionKey);
   const expanded = !isCollapsed || hasActive;
 
+  /**
+   * Đảo trạng thái mở nhóm sidebar và lưu trạng thái thu gọn qua storage cùng sự kiện đồng bộ.
+   */
   const toggleOpen = useCallback(() => {
     writeCollapsedState(sectionKey, expanded);
   }, [expanded, sectionKey]);

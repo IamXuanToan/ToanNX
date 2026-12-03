@@ -49,6 +49,8 @@ class Setting(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Setting."""
+
         verbose_name = "Cấu hình hệ thống"
         verbose_name_plural = "Cấu hình hệ thống"
         constraints = [
@@ -64,4 +66,9 @@ class Setting(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
+        """Tạo nhãn văn bản nhận diện bản ghi Setting.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.key}: {self.value}"

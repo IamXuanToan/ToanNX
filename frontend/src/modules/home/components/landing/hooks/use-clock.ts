@@ -53,6 +53,12 @@ const CHI = [
   "Hợi",
 ] as const;
 
+/**
+ * Tính các giá trị đồng hồ cần hiển thị tại thời điểm hiện tại.
+ *
+ * @param now - Mốc thời gian hiện tại dùng khi tính đồng hồ hoặc khoảng thời gian.
+ * @returns ClockSnapshot gồm giờ 12h/24h, ngày song ngữ, ngày âm và tiến độ ngày/năm tính từ now theo múi giờ hệ thống.
+ */
 function calculateClockSnapshot(now: Date): ClockSnapshot {
   // 1. Phân tách giờ 12h (song ngữ VI/EN) và 24h
   const parts12 = new Intl.DateTimeFormat(APP_NUMBER_LOCALE, {
@@ -200,15 +206,34 @@ function calculateClockSnapshot(now: Date): ClockSnapshot {
 
 let currentClientSnapshot: ClockSnapshot = SERVER_SNAPSHOT;
 
+/**
+ * Đọc snapshot hiện tại của nguồn trạng thái phía trình duyệt.
+ *
+ * @returns ClockSnapshot phía client đang được subscription cập nhật, giữ cùng tham chiếu đến lần cập nhật kế tiếp.
+ */
 function getClientSnapshot(): ClockSnapshot {
   return currentClientSnapshot;
 }
 
+/**
+ * Cung cấp snapshot dự phòng ổn định khi khởi tạo ở server.
+ *
+ * @returns SERVER_SNAPSHOT ổn định với các giá trị chờ, dùng khi render server và hydration.
+ */
 function getServerSnapshot(): ClockSnapshot {
   return SERVER_SNAPSHOT;
 }
 
+/**
+ * Đăng ký theo dõi nguồn trạng thái và trả hàm hủy theo dõi.
+ *
+ * @param callback - Hàm nhận thông báo thay đổi trạng thái.
+ * @returns Hàm cleanup để hủy đăng ký sự kiện hoặc nguồn trạng thái đã theo dõi.
+ */
 function subscribe(callback: () => void) {
+  /**
+   * Tính lại snapshot đồng hồ từ giờ đã đồng bộ và thông báo subscriber.
+   */
   const update = () => {
     currentClientSnapshot = calculateClockSnapshot(getSyncedNow());
     callback();
@@ -226,6 +251,10 @@ function subscribe(callback: () => void) {
 
 /**
  * Hook truy xuất thời gian thực GMT+7 (Hồ Chí Minh) an toàn với hydration React 19.
+ *
+ * @returns Trạng thái và các thao tác `clock`, gồm `hours12`, `hours24`, `seconds`, `period`, `periodEn`,
+ * `dateString`, `dateStringVi`, `dateStringEn`, `lunarDate`, `lunarYear`, `lunarYearVi`, `lunarYearEn`,
+ * `dayOfYear`, `totalDays`, `weekOfYear`, `dayProgress`, `yearProgress`.
  */
 export function useClock(): ClockSnapshot {
   return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);

@@ -40,5 +40,7 @@ class SubscriptionFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model Subscription và các trường được phép lọc."""
+
         model = Subscription
         fields = ("category", "billing_cycle", "is_active", "auto_renew", "owner")

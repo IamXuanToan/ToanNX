@@ -25,7 +25,14 @@ const PRIORITY_TONE: Record<ReminderPriority, StatusTone> = {
   URGENT: "danger",
 };
 
-/** @param props - Quyền sửa/xóa. @returns Bảng Nhắc việc cá nhân. */
+/**
+ * Hiển thị bảng nhắc việc với các cột và thao tác được cấu hình.
+ *
+ * @param props - Quyền sửa/xóa.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @returns Bảng Nhắc việc cá nhân.
+ */
 export function ReminderTable({
   canUpdate,
   canDelete,
@@ -45,6 +52,12 @@ export function ReminderTable({
       sortKey: "title",
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `title` của bảng nhắc việc.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng nhắc việc đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <div className="min-w-0">
           <Link
@@ -63,6 +76,12 @@ export function ReminderTable({
       id: "topic",
       header: t("fields.topic"),
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `topic` của bảng nhắc việc.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng nhắc việc đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) =>
         item.topic ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium">
@@ -80,6 +99,12 @@ export function ReminderTable({
       id: "dueDate",
       header: t("fields.dueDate"),
       sortKey: "due_date",
+      /**
+       * Hiển thị ô `dueDate` của bảng nhắc việc.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng nhắc việc đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <span className="whitespace-nowrap tabular-nums">
           {formatExplicitDate(item.dueDate)}
@@ -90,6 +115,12 @@ export function ReminderTable({
     {
       id: "priority",
       header: t("fields.priority"),
+      /**
+       * Hiển thị ô `priority` của bảng nhắc việc.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng nhắc việc đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <StatusBadge tone={PRIORITY_TONE[item.priority]}>
           {t(`priorities.${item.priority}`)}
@@ -100,11 +131,23 @@ export function ReminderTable({
       id: "recurrence",
       header: t("fields.recurrence"),
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `recurrence` của bảng nhắc việc.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng nhắc việc đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => t(`recurrences.${item.recurrence}`),
     },
     {
       id: "isCompleted",
       header: t("fields.isCompleted"),
+      /**
+       * Hiển thị ô `isCompleted` của bảng nhắc việc.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng nhắc việc đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <TableStatusSwitch
           checked={item.isCompleted}
@@ -123,6 +166,12 @@ export function ReminderTable({
             id: "owner",
             header: tCommon("owner"),
             hideBelow: "xl" as const,
+            /**
+             * Hiển thị ô `owner` của bảng nhắc việc.
+             *
+             * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+             * @returns Nội dung ô bảng nhắc việc đã áp dụng định dạng và quyền thao tác khi có.
+             */
             cell: (item: Reminder) => {
               const ownerLabel = formatOwnerDisplayName(item);
               return (
@@ -190,7 +239,18 @@ export function ReminderTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: tCommon("noData") }}
       onReload={() => query.refetch()}
       pagination={

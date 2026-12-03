@@ -4,6 +4,9 @@ import { ForgotPasswordView } from "@/modules/system/views/auth/forgot-password-
 import { HOME_ROUTES } from "@/modules/home/constants/routes";
 import { createPageMetadata } from "@/shares/lib/seo";
 
+/**
+ * Hàm tạo metadata của trang, dùng khóa tiêu đề i18n `system.auth.forgotPassword.title`.
+ */
 export const generateMetadata = createPageMetadata({
   title: "system.auth.forgotPassword.title",
   index: false,

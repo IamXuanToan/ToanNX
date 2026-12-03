@@ -19,6 +19,9 @@ import {
 import { Skeleton } from "@/shares/components/ui/skeleton";
 import { formatVndText } from "@/shares/lib/number-format";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho giao dịch quyên góp.
+ */
 export type PortalDonationGiftChartProps = {
   byGift?: Array<{
     giftType: string;
@@ -33,6 +36,8 @@ export type PortalDonationGiftChartProps = {
  * Biểu đồ cơ cấu quà tặng quy đổi (Ly cà phê, Gói mì tôm, Bữa sáng...).
  *
  * @param props - Dữ liệu cơ cấu quà tặng.
+ * @param props.byGift - Số lượt và số tiền quyên góp được nhóm theo loại quà tặng. Mặc định `[]`.
+ * @param props.isLoading - Cờ truy vấn dữ liệu đang tải.
  * @returns Thẻ biểu đồ cột quà tặng.
  */
 export function PortalDonationGiftChart({ byGift = [], isLoading }: PortalDonationGiftChartProps) {

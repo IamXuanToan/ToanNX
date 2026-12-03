@@ -5,6 +5,8 @@ import { APP_NUMBER_LOCALE, formatVndText } from "@/shares/lib/number-format";
  *
  * @param opt - Số tiền và nhãn mốc ủng hộ.
  * @param numberLocale - Locale dùng để định dạng số tiền.
+ * @param opt.amount - Số tiền dùng trong phép tính thu nhập hoặc khấu trừ.
+ * @param opt.label - Nhãn hiển thị của trường hoặc thao tác.
  * @returns Nhãn riêng nếu có và số tiền đã định dạng.
  */
 export function parsePresetAmount(

@@ -61,6 +61,9 @@ export type AttachmentImageEditorProps = {
  * Bộ công cụ chỉnh sửa hình ảnh trực quan: cắt ảnh theo tỉ lệ tự do, vuông, tròn; thu phóng; xoay và chèn watermark bản quyền.
  *
  * @param props - Thuộc tính `AttachmentImageEditorProps`.
+ * @param props.file - Tệp ảnh cần chỉnh sửa.
+ * @param props.onSaved - Callback khi lưu tệp ảnh mới thành công.
+ * @param props.onCancel - Callback khi bấm hủy chỉnh sửa.
  * @returns Giao diện chỉnh sửa ảnh thời gian thực chất lượng cao.
  */
 export function AttachmentImageEditor({ file, onSaved, onCancel }: AttachmentImageEditorProps) {
@@ -97,6 +100,9 @@ export function AttachmentImageEditor({ file, onSaved, onCancel }: AttachmentIma
   } = useAttachmentImageEditor({ file, onSaved, onCancel });
 
   useEffect(() => {
+    /**
+     * Cập nhật vùng cắt ảnh cho file đính kèm.
+     */
     const updateCropArea = () => {
       if (containerRef.current) {
         const el = containerRef.current.querySelector<HTMLElement>(".attachment-crop-area");
@@ -110,6 +116,12 @@ export function AttachmentImageEditor({ file, onSaved, onCancel }: AttachmentIma
     return () => clearTimeout(timer);
   }, [cropAreaEl, selectedRatioId, aspect, cropShape, cropSize]);
 
+  /**
+   * Xử lý sự kiện `resize-start` trong thao tác tương tác của file đính kèm.
+   *
+   * @param e - Sự kiện tương tác cần xử lý.
+   * @param dir - Hướng kéo cạnh hoặc thay đổi kích thước.
+   */
   const handleResizeStart = (e: React.PointerEvent, dir: string) => {
     e.stopPropagation();
     e.preventDefault();
@@ -122,6 +134,11 @@ export function AttachmentImageEditor({ file, onSaved, onCancel }: AttachmentIma
     const maxW = (containerRect?.width ?? 600) - 24;
     const maxH = (containerRect?.height ?? 600) - 24;
 
+    /**
+     * Cập nhật vị trí hoặc kích thước khi con trỏ đang di chuyển.
+     *
+     * @param moveEvt - Sự kiện con trỏ của bước kéo hoặc thay đổi kích thước.
+     */
     const onPointerMove = (moveEvt: PointerEvent) => {
       const deltaX = moveEvt.clientX - startX;
       const deltaY = moveEvt.clientY - startY;
@@ -140,6 +157,9 @@ export function AttachmentImageEditor({ file, onSaved, onCancel }: AttachmentIma
       setCropSize({ width: nextW, height: nextH });
     };
 
+    /**
+     * Kết thúc thao tác kéo và dọn trạng thái tương tác con trỏ.
+     */
     const onPointerUp = () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);

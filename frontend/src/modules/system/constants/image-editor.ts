@@ -36,19 +36,40 @@ export const CROP_ZOOM_STEP = 0.1;
 export const WATERMARK_FONT_SCALE = 500;
 /** Cỡ chữ watermark: nhỏ nhất, lớn nhất, bước, mặc định (đơn vị theo `WATERMARK_FONT_SCALE`). */
 export const WATERMARK_FONT_MIN = 10;
+/**
+ * Giới hạn của trình soạn thảo dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const WATERMARK_FONT_MAX = 100;
+/**
+ * Bước điều chỉnh `WATERMARK_FONT_STEP` khi người dùng thay đổi cấu hình hiển thị.
+ */
 export const WATERMARK_FONT_STEP = 2;
+/**
+ * Giá trị mặc định của trình soạn thảo khi người dùng chưa cấu hình riêng.
+ */
 export const WATERMARK_FONT_DEFAULT = 28;
 /** Cỡ chữ tối thiểu (px) trên ảnh xuất và trên xem trước, để chữ luôn đọc được. */
 export const WATERMARK_MIN_OUTPUT_PX = 14;
+/**
+ * Giới hạn của trình soạn thảo dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const WATERMARK_MIN_PREVIEW_PX = 8;
 /** Độ mờ watermark (%): nhỏ nhất, lớn nhất, bước. */
 export const WATERMARK_OPACITY_MIN = 10;
+/**
+ * Giới hạn của trình soạn thảo dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const WATERMARK_OPACITY_MAX = 100;
+/**
+ * Bước điều chỉnh `WATERMARK_OPACITY_STEP` khi người dùng thay đổi cấu hình hiển thị.
+ */
 export const WATERMARK_OPACITY_STEP = 5;
 
 /** Màu chữ watermark mặc định và hai màu chọn nhanh (dữ liệu người dùng chọn, không phải màu giao diện). */
 export const WATERMARK_COLOR_DEFAULT = "#FFFFFF";
+/**
+ * Bảng màu trình soạn thảo dùng nhất quán giữa các phần hiển thị.
+ */
 export const WATERMARK_COLOR_PRESETS = [
   { value: "#FFFFFF", labelKey: "watermarkColorWhite" },
   { value: "#000000", labelKey: "watermarkColorBlack" },

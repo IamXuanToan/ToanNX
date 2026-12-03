@@ -16,7 +16,13 @@ EXTRA: dict[str, Any] = {"kind": "ASSET_CATEGORY", "semantic_code": "OTHER"}
 
 
 def test_list_shared_catalog(user: Any, login: Any, client: Any) -> None:
-    """Danh mục dùng chung chỉ cần quyền đọc; không cần manage_all."""
+    """Danh mục dùng chung chỉ cần quyền đọc; không cần manage_all.
+
+    Args:
+        user: Người dùng test được cấp đúng quyền CRUD của case.
+        login: Helper tạo client xác thực bằng endpoint đăng nhập.
+        client: Client chưa đăng nhập để xác nhận nhánh 401.
+    """
     own = WorkspaceOption.objects.create(owner=user, name="Của tôi", **EXTRA)
     foreign = WorkspaceOption.objects.create(owner=cast(User, UserFactory()), name="Người khác", **EXTRA)
     assert client.get(URL).status_code == 401
@@ -31,7 +37,12 @@ def test_list_shared_catalog(user: Any, login: Any, client: Any) -> None:
 
 
 def test_list_only_page_badges_from_shared_catalog(user: Any, login: Any) -> None:
-    """Lọc đúng nhóm nhãn, gồm mẫu do người khác tạo, không ghép danh mục nhóm khác."""
+    """Lọc đúng nhóm nhãn, gồm mẫu do người khác tạo, không ghép danh mục nhóm khác.
+
+    Args:
+        user: Người dùng test được cấp đúng quyền CRUD của case.
+        login: Helper tạo client xác thực bằng endpoint đăng nhập.
+    """
     entry = WorkspaceOption.objects.create(
         owner=cast(User, UserFactory()), kind="PAGE_BADGE", name="Nhãn chung"
     )

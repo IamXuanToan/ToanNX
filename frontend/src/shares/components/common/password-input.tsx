@@ -14,6 +14,8 @@ import { usePasswordInput } from "./hooks/use-password-input";
  * Dùng được với `form.register(...)`; truyền `autoComplete="new-password"` ở form tạo/đổi mật khẩu.
  *
  * @param props - Thuộc tính input HTML (trừ `type`).
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.disabled - Cờ khóa tương tác của control.
  * @returns Ô nhập mật khẩu.
  */
 export function PasswordInput({

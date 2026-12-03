@@ -16,6 +16,7 @@ import { useTelegramBotCard } from "./hooks/use-telegram-bot-card";
  * Cho phép thành viên mở chat với bot; quản trị có quyền `system.setting.update` có thể kiểm tra webhook.
  *
  * @param props - Quyền kiểm tra/đồng bộ webhook.
+ * @param props.canCheck - Cờ quyền `canCheck` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Khối thông tin Bot Telegram hệ thống.
  */
 export function TelegramBotCard({ canCheck }: { canCheck: boolean }) {

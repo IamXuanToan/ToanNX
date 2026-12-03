@@ -42,6 +42,9 @@ export function useAppErrorContent(error: unknown) {
   const errorStack = error instanceof Error ? (error.stack ?? null) : null;
   const isDev = !env.isProduction;
 
+  /**
+   * Sao chép nội dung hiện tại và phản hồi kết quả thao tác cho người dùng.
+   */
   const handleCopy = () => {
     const fullDetails = [
       `[URL]: ${typeof window !== "undefined" ? window.location.href : "N/A"}`,

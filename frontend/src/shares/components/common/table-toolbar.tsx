@@ -21,6 +21,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/shares/components/ui/
  * Toolbar của bảng: ô tìm bên trái; bên phải là control thêm, Tải lại và menu ẩn/hiện cột.
  *
  * @param props - Ô tìm, control thêm, tải lại, danh sách cột ẩn được.
+ * @param props.search - Từ khóa tìm kiếm hiện tại.
+ * @param props.toolbar - Nội dung thanh công cụ được caller ghép vào khung.
+ * @param props.filters - Điều kiện tìm kiếm, lọc, sắp xếp và phân trang của request.
+ * @param props.onClearFilters - Callback cho tương tác `onClearFilters`, do component cha cung cấp.
+ * @param props.onReload - Callback cho tương tác `onReload`, do component cha cung cấp.
+ * @param props.hideableColumns - Các cột được phép bật/tắt hiển thị, gồm định danh và nhãn.
+ * @param props.isColumnVisible - Callback `isColumnVisible` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.onColumnVisibilityChange - Callback cho tương tác `onColumnVisibilityChange`, do component cha cung cấp.
+ * @param props.onShowAllColumns - Callback cho tương tác `onShowAllColumns`, do component cha cung cấp.
+ * @param props.onResetColumnWidths - Callback cho tương tác `onResetColumnWidths`, do component cha cung cấp.
+ * @param props.hasColumnWidths - Cờ đã có cấu hình độ rộng cột riêng.
  * @returns Toolbar.
  */
 export function TableToolbar({

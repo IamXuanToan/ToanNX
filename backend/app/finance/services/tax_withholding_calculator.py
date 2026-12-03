@@ -44,7 +44,17 @@ class TaxWithholdingCalculator:
     def manual(
         self, amount: Decimal | None, withheld: bool, rate: Decimal, tax_amount: Decimal | None
     ) -> TaxResult:
-        """Người dùng tự nhập (ví dụ theo chứng từ); thiếu tiền thuế thì tính từ %."""
+        """Tính khấu trừ nhập tay, ưu tiên tiền thuế người dùng cung cấp.
+
+        Args:
+            amount: VNĐ thực nhận; None khi chưa rõ số tiền.
+            withheld: Có khấu trừ thuế hay không.
+            rate: Phần trăm khấu trừ đã được caller validate dưới 100.
+            tax_amount: Tiền thuế nhập tay; None để suy ra từ phần trăm.
+
+        Returns:
+            Snapshot trạng thái, phần trăm, tiền thuế và thu nhập trước khấu trừ.
+        """
         if amount is None:
             return TaxResult(TaxStatus.PENDING, withheld, rate, tax_amount, None)
         if not withheld:
@@ -53,5 +63,16 @@ class TaxWithholdingCalculator:
         return TaxResult(TaxStatus.WITHHELD, True, rate, tax, amount + tax)
 
     def tax_amount(self, amount: Decimal, rate: Decimal) -> Decimal:
-        """T = làm_tròn(N × r / (100 − r))."""
+        """Tính tiền thuế từ thực nhận, làm tròn HALF_UP tới đồng.
+
+        Args:
+            amount: VNĐ thực nhận sau khấu trừ.
+            rate: Phần trăm thuế hợp lệ trong khoảng từ 0 tới dưới 100.
+
+        Returns:
+            Tiền thuế bằng N × r / (100 − r), làm tròn tới đồng.
+
+        Raises:
+            ArithmeticError: Phần trăm bằng 100 hoặc phép tính vượt độ chính xác Decimal.
+        """
         return (amount * rate / (Decimal(PERCENT) - rate)).quantize(VND_STEP, rounding=ROUND_HALF_UP)

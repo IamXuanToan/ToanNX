@@ -34,6 +34,9 @@ export type User = {
 
 /** Loại truy cập dùng để lọc (BE `access`). */
 export const USER_ACCESS_VALUES = ["superuser", "staff", "novel"] as const;
+/**
+ * Cấu trúc dữ liệu `UserAccess` dùng cho người dùng theo các trường được khai báo.
+ */
 export type UserAccess = (typeof USER_ACCESS_VALUES)[number];
 
 /** Bộ lọc danh sách người dùng. */

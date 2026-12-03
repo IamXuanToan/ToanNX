@@ -123,12 +123,20 @@ class ModuleRegistry:
         return [callback for module in self.all() for callback in module.callbacks]
 
     def register_telegram_update_handler(self, handler: TelegramUpdateHandler) -> None:
-        """Đăng ký hàm xử lý webhook Telegram từ module khác (tránh `system` import vòng)."""
+        """Đăng ký hàm xử lý webhook Telegram từ module khác, bỏ qua handler đã có để tránh lặp.
+
+        Args:
+            handler: Hàm nhận dict update Telegram, được module nền gọi theo hợp đồng registry.
+        """
         if handler not in self._telegram_update_handlers:
             self._telegram_update_handlers.append(handler)
 
     def telegram_update_handlers(self) -> list[TelegramUpdateHandler]:
-        """Danh sách handler xử lý update Telegram đã đăng ký."""
+        """Đọc các handler Telegram theo thứ tự đăng ký mà không lộ danh sách nội bộ có thể sửa.
+
+        Returns:
+            Bản sao danh sách handler đã đăng ký.
+        """
         return list(self._telegram_update_handlers)
 
 

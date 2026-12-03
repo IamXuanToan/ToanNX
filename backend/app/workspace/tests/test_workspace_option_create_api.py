@@ -13,7 +13,13 @@ EXTRA: dict[str, Any] = {"kind": "ASSET_CATEGORY", "semantic_code": "OTHER"}
 
 
 def test_create_validation_and_permissions(user: Any, client: Any, login: Any) -> None:
-    """Đủ/tối thiểu/sai dữ liệu và các nhánh 401/403; owner do server quyết định."""
+    """Đủ/tối thiểu/sai dữ liệu và các nhánh 401/403; owner do server quyết định.
+
+    Args:
+        user: Người dùng test được cấp đúng quyền CRUD của case.
+        client: Client chưa đăng nhập để xác nhận nhánh 401.
+        login: Helper tạo client xác thực bằng endpoint đăng nhập.
+    """
     assert client.post(URL, {}, format="json").status_code == 401
     assert login(user).post(URL, {}, format="json").status_code == 403
     grant(user, P.CREATE)
@@ -30,7 +36,13 @@ def test_create_validation_and_permissions(user: Any, client: Any, login: Any) -
 
 
 def test_page_badge_name_limit(user: Any, login: Any, client: Any) -> None:
-    """Nhãn dùng cùng quyền CRUD, giới hạn khớp nội dung sản phẩm 40 ký tự."""
+    """Nhãn dùng cùng quyền CRUD, giới hạn khớp nội dung sản phẩm 40 ký tự.
+
+    Args:
+        user: Người dùng test được cấp đúng quyền CRUD của case.
+        login: Helper tạo client xác thực bằng endpoint đăng nhập.
+        client: Client chưa đăng nhập để xác nhận nhánh 401.
+    """
     payload = {"kind": "PAGE_BADGE", "name": "Nhãn mới"}
     assert client.post(URL, payload, format="json").status_code == 401
     assert login(user).post(URL, payload, format="json").status_code == 403

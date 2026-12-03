@@ -23,6 +23,11 @@ export function useAssistantQuickInput(
   const trimmed = value.trim();
   const canSubmit = isNumber ? /^\d+$/.test(trimmed) && Number(trimmed) > 0 : trimmed.length > 0;
 
+  /**
+   * Gửi dữ liệu biểu mẫu sau khi kiểm tra các điều kiện của thao tác.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   function submit(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     if (!canSubmit) return;
@@ -37,6 +42,9 @@ export function useAssistantQuickInput(
     value,
     setValue,
     revealed,
+    /**
+     * Đổi trạng thái hiển thị giá trị bí mật trong ô nhập nhanh.
+     */
     toggleRevealed: () => setRevealed((prev) => !prev),
     isSecret,
     isNumber,

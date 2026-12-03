@@ -5,6 +5,13 @@ import { cn } from "cn";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
+/**
+ * Hiển thị phần giao diện `accordion` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `accordion` theo dữ liệu và trạng thái hiện tại.
+ */
 function Accordion({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
   return (
     <AccordionPrimitive.Root
@@ -15,6 +22,13 @@ function Accordion({ className, ...props }: React.ComponentProps<typeof Accordio
   );
 }
 
+/**
+ * Hiển thị phần giao diện `accordion` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `accordion` theo dữ liệu và trạng thái hiện tại.
+ */
 function AccordionItem({
   className,
   ...props
@@ -28,6 +42,14 @@ function AccordionItem({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `accordion` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị `accordion` theo dữ liệu và trạng thái hiện tại.
+ */
 function AccordionTrigger({
   className,
   children,
@@ -57,6 +79,14 @@ function AccordionTrigger({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `accordion` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị `accordion` theo dữ liệu và trạng thái hiện tại.
+ */
 function AccordionContent({
   className,
   children,

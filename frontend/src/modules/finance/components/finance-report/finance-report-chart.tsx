@@ -6,7 +6,13 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/shares/comp
 import { formatCompactDisplayNumber, getNumberLocale } from "@/shares/lib/number-format";
 import type { ReportSummary } from "../../types/finance-report.types";
 
-/** Biểu đồ toàn chiều ngang, trục tự bỏ nhãn khi màn hẹp. */
+/**
+ * Biểu đồ toàn chiều ngang, trục tự bỏ nhãn khi màn hẹp.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `data`.
+ * @param props.data - Dữ liệu đã được caller hoặc request cung cấp.
+ * @returns Cây React hiển thị báo cáo thu nhập theo dữ liệu và trạng thái hiện tại.
+ */
 export function FinanceReportChart({ data }: { data: ReportSummary }) {
   const t = useTranslations("finance.report");
   const format = useFormatter();

@@ -111,10 +111,17 @@ class Novel(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Novel."""
+
         db_table = "novel_novel"
         verbose_name = "Truyện"
         verbose_name_plural = "Truyện"
         ordering = ("-created_at", "-pk")
 
     def __str__(self) -> str:
+        """Tạo nhãn văn bản nhận diện bản ghi Novel.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.title

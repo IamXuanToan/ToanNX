@@ -16,6 +16,10 @@ import { useUserRolePicker } from "./hooks/use-user-role-picker";
  * khi nhiều vai trò), đếm đã chọn/tổng ở đầu card, tick để chọn, lưu cùng form.
  *
  * @param props - Id người dùng đang sửa / nguồn sao chép, quyền đọc và gán vai trò.
+ * @param props.userId - Khóa chính người dùng liên quan.
+ * @param props.copyFrom - Khóa chính bản ghi nguồn dùng khi tạo bản sao.
+ * @param props.canRead - Cờ quyền `canRead` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canAssign - Cờ quyền `canAssign` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Card vai trò.
  */
 export function UserRolePicker(props: {

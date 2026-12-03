@@ -92,7 +92,16 @@ class AttachmentPurgeService:
         return removed
 
     def _walk(self, storage: Storage, directory: str) -> list[str]:
-        """Mọi file dưới thư mục (đường dẫn tương đối trong storage)."""
+        """Mọi file dưới thư mục (đường dẫn tương đối trong storage).
+
+        Args:
+            storage: Storage chứa file hoặc thư mục cần xử lý.
+            directory: Đường dẫn thư mục chứa tài nguyên cần quét.
+
+        Returns:
+            Đường dẫn tương đối của mọi file trong directory và các thư mục con; rỗng nếu thư mục không tồn
+                tại hoặc storage không hỗ trợ liệt kê.
+        """
         try:
             folders, files = storage.listdir(directory)
         except (FileNotFoundError, NotImplementedError):
@@ -103,7 +112,17 @@ class AttachmentPurgeService:
         return names
 
     def _older_than(self, storage: Storage, name: str, before: Any) -> bool:
-        """File sửa lần cuối trước mốc; storage không hỗ trợ thì coi như chưa đủ cũ."""
+        """File sửa lần cuối trước mốc; storage không hỗ trợ thì coi như chưa đủ cũ.
+
+        Args:
+            storage: Storage chứa file hoặc thư mục cần xử lý.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            before: Mốc hoặc trạng thái trước thay đổi dùng để đối chiếu.
+
+        Returns:
+            True khi thời gian sửa file cũ hơn mốc before; False nếu không cũ hơn hoặc storage không đọc
+                được mốc.
+        """
         try:
             return bool(storage.get_modified_time(name) < before)
         except (NotImplementedError, OSError):

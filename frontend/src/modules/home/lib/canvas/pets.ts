@@ -44,6 +44,7 @@ interface DrawParams {
 }
 /**
  * Vẽ chó và mèo theo cùng mặt đất, đường đi và thời gian của nhân vật.
+ *
  * @param params - Snapshot của renderer và hàm vẽ lời thoại theo locale.
  */
 export function drawPets(params: DrawParams): void {
@@ -324,10 +325,10 @@ export function drawPets(params: DrawParams): void {
 
     /**
      * Nội suy chuyển tiếp tư thế bằng smoothstep có clamp.
+     *
      * @param p - Tiến độ chuyển tiếp từ 0 đến 1.
      * @returns Tiến độ mượt trong khoảng 0 đến 1.
      */
-
     const pDogEase = (p: number) => {
       const clamped = Math.max(0, Math.min(1, p));
       return clamped * clamped * (3 - 2 * clamped);
@@ -1182,10 +1183,10 @@ export function drawPets(params: DrawParams): void {
 
     /**
      * Nội suy chuyển tiếp tư thế bằng smoothstep có clamp.
+     *
      * @param p - Tiến độ chuyển tiếp từ 0 đến 1.
      * @returns Tiến độ mượt trong khoảng 0 đến 1.
      */
-
     const pCatEase = (p: number) => {
       const clamped = Math.max(0, Math.min(1, p));
       return clamped * clamped * (3 - 2 * clamped);

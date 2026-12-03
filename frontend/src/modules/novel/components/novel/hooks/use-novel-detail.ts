@@ -23,6 +23,9 @@ export function useNovelDetail(slug: string) {
   );
   const toggleFavorite = useToggleFavorite();
 
+  /**
+   * Đổi trạng thái yêu thích truyện và đồng bộ số liệu hiển thị.
+   */
   const handleToggleFavorite = () => {
     if (novelQuery.data?.id) {
       toggleFavorite.mutate({

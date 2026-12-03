@@ -36,7 +36,19 @@ class NotificationPreferenceService:
         registry: ModuleRegistry | None = None,
         telegram_bot_service: TelegramBotService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo
+                `NotificationPreferenceRepository` mặc định.
+            telegram_chat_repository: Repository `TelegramChatRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi tạo `TelegramChatRepository` mặc định.
+            push_device_service: Service `PushDeviceService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `PushDeviceService` mặc định.
+            registry: Registry descriptor và sự kiện đã đăng ký của các module. Mặc định None.
+            telegram_bot_service: Service `TelegramBotService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `TelegramBotService` mặc định.
+        """
         self.repository = repository or NotificationPreferenceRepository()
         self.telegram_chat_repository = telegram_chat_repository or TelegramChatRepository()
         self.push_device_service = push_device_service or PushDeviceService()
@@ -45,7 +57,14 @@ class NotificationPreferenceService:
 
     # ------------------------------------------------------------------ đọc
     def events_for(self, actor: Any) -> list[NotificationEventDefinition]:
-        """Sự kiện actor được nhận (có quyền của sự kiện, hoặc sự kiện không cần quyền)."""
+        """Sự kiện actor được nhận (có quyền của sự kiện, hoặc sự kiện không cần quyền).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Các định nghĩa sự kiện không yêu cầu quyền hoặc actor có quyền nhận.
+        """
         return [
             event
             for event in self.registry.notification_event_definitions()
@@ -53,7 +72,15 @@ class NotificationPreferenceService:
         ]
 
     def available_channels(self, actor: Any) -> list[str]:
-        """Kênh actor dùng được: PUSH khi đã cấu hình Firebase, TELEGRAM khi có quyền + chat đã xác minh."""
+        """Kênh actor dùng được: PUSH khi đã cấu hình Firebase, TELEGRAM khi có quyền + chat đã xác minh.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Các mã kênh khả dụng: luôn có IN_APP, EMAIL; thêm PUSH hoặc TELEGRAM khi đủ cấu hình và điều
+                kiện của actor.
+        """
         channels = [Channel.IN_APP.value, Channel.EMAIL.value]
         if self.push_device_service.is_configured():
             channels.insert(1, Channel.PUSH.value)
@@ -66,7 +93,15 @@ class NotificationPreferenceService:
         return channels
 
     def matrix(self, actor: Any) -> list[dict[str, Any]]:
-        """Ma trận sự kiện × kênh đang áp dụng cho actor (đã gộp mặc định)."""
+        """Ma trận sự kiện × kênh đang áp dụng cho actor (đã gộp mặc định).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Mỗi dòng gồm event, trạng thái in_app/push/email, telegram_chat_ids và cờ khóa in_app cho sự
+                kiện ERROR.
+        """
         events = self.events_for(actor)
         resolved = {event.code: self._resolve_one(actor.pk, event) for event in events}
         return [
@@ -85,6 +120,13 @@ class NotificationPreferenceService:
     @transaction.atomic
     def update(self, actor: Any, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Đồng bộ tùy chọn của actor theo danh sách gửi lên (mỗi sự kiện một mục).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            items: Các phần tử dữ liệu cần xử lý.
+
+        Returns:
+            Ma trận tùy chọn đã phân giải lại sau khi lưu, cùng cấu trúc với matrix(actor).
 
         Raises:
             BusinessRuleError: Sự kiện không có quyền, tắt IN_APP của sự kiện ERROR, chat không hợp lệ.
@@ -142,7 +184,16 @@ class NotificationPreferenceService:
     def resolve(
         self, users: list[Any], event: NotificationEventDefinition, level: str
     ) -> dict[Any, ResolvedChannels]:
-        """Kênh của từng người cho một sự kiện (chia lô `NOTIFICATION_BULK_BATCH`)."""
+        """Kênh của từng người cho một sự kiện (chia lô `NOTIFICATION_BULK_BATCH`).
+
+        Args:
+            users: Danh sách người dùng cần phân giải cấu hình hoặc tạo thông báo.
+            event: Sự kiện thông báo hoặc sự kiện từ dịch vụ ngoài cần xử lý.
+            level: Mức thông báo hoặc cấp tiêu đề cần biểu diễn.
+
+        Returns:
+            Bản đồ ID người dùng sang ResolvedChannels đã hợp nhất với mặc định sự kiện.
+        """
         result: dict[Any, ResolvedChannels] = {}
         for start in range(0, len(users), NOTIFICATION_BULK_BATCH):
             result.update(self._resolve_batch(users[start : start + NOTIFICATION_BULK_BATCH], event, level))
@@ -151,6 +202,16 @@ class NotificationPreferenceService:
     def _resolve_batch(
         self, users: list[Any], event: NotificationEventDefinition, level: str
     ) -> dict[Any, ResolvedChannels]:
+        """Phân giải cấu hình kênh thông báo cho một lô người dùng.
+
+        Args:
+            users: Danh sách người dùng cần phân giải cấu hình hoặc tạo thông báo.
+            event: Sự kiện thông báo hoặc sự kiện từ dịch vụ ngoài cần xử lý.
+            level: Mức thông báo hoặc cấp tiêu đề cần biểu diễn.
+
+        Returns:
+            Bản đồ ID người dùng trong lô sang cấu hình kênh nhận tin đã phân giải.
+        """
         user_ids = [user.pk for user in users]
         if not user_ids:
             return {}
@@ -179,6 +240,15 @@ class NotificationPreferenceService:
         return result
 
     def _resolve_one(self, user_id: Any, event: NotificationEventDefinition) -> ResolvedChannels:
+        """Phân giải cấu hình kênh thông báo và chat mặc định của một người dùng.
+
+        Args:
+            user_id: Khóa chính người dùng cần tra cứu.
+            event: Sự kiện thông báo hoặc sự kiện từ dịch vụ ngoài cần xử lý.
+
+        Returns:
+            ResolvedChannels của người dùng, gồm lựa chọn email/push và các chat Telegram được phép nhận.
+        """
         rows = list(self.repository.for_users([user_id], event.code))
         chats = (
             [chat.pk for chat in self._verified_chats(user_id)]
@@ -193,10 +263,28 @@ class NotificationPreferenceService:
     def _merge(
         self, event: NotificationEventDefinition, rows: list[NotificationPreference], default_chats: list[Any]
     ) -> ResolvedChannels:
+        """Hợp nhất cấu hình kênh người dùng với mặc định của sự kiện.
+
+        Args:
+            event: Sự kiện thông báo hoặc sự kiện từ dịch vụ ngoài cần xử lý.
+            rows: Các dòng dữ liệu nguồn cần xử lý theo lô.
+            default_chats: Các chat Telegram mặc định khi không có cấu hình ghi đè.
+
+        Returns:
+            ResolvedChannels sau khi áp dụng ưu tiên tùy chọn từng kênh và các chat Telegram được chọn.
+        """
         explicit = {row.channel: row.is_enabled for row in rows if row.channel != Channel.TELEGRAM}
         telegram_rows = [row for row in rows if row.channel == Channel.TELEGRAM]
 
         def enabled(channel: str) -> bool:
+            """Ưu tiên lựa chọn kênh đã lưu, dự phòng theo mặc định của sự kiện.
+
+            Args:
+                channel: Kênh gửi thông báo đang được đối chiếu.
+
+            Returns:
+                True khi kênh được bật theo tùy chọn người dùng, dự phòng mặc định của sự kiện.
+            """
             return explicit.get(channel, channel in event.default_channels)
 
         chat_ids = (
@@ -212,6 +300,14 @@ class NotificationPreferenceService:
         )
 
     def _verified_chats(self, user_id: Any) -> list[TelegramChat]:
+        """Lấy các liên kết Telegram đang hoạt động và đã xác minh của người dùng.
+
+        Args:
+            user_id: Khóa chính người dùng cần tra cứu.
+
+        Returns:
+            Các chat của user_id đang ACTIVE và is_active=True.
+        """
         return list(
             self.telegram_chat_repository.filter(
                 owner_id=user_id, status=TelegramChat.Status.ACTIVE, is_active=True

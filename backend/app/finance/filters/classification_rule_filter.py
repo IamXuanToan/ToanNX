@@ -15,5 +15,7 @@ class ClassificationRuleFilter(django_filters.FilterSet):
     is_active = CoreBooleanInFilter(help_text="Đang bật.")
 
     class Meta:
+        """Khai báo model ClassificationRule và các trường được phép lọc."""
+
         model = ClassificationRule
         fields = ("owner", "platform", "is_active")

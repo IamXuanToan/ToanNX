@@ -25,6 +25,10 @@ export type AttachmentVideoPlayerProps = {
  * Trình phát video chuyên dụng với thanh điều khiển tuỳ biến, nút phát, âm lượng lưu localStorage và toàn màn hình.
  *
  * @param props - Thuộc tính `AttachmentVideoPlayerProps`.
+ * @param props.src - Đường dẫn video.
+ * @param props.title - Tên hiển thị của video.
+ * @param props.onError - Callback khi xảy ra lỗi phát video.
+ * @param props.className - Class tùy biến ngoài.
  * @returns Trình phát video với giao diện hiện đại và trải nghiệm mượt mà.
  */
 export function AttachmentVideoPlayer({

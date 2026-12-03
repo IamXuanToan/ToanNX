@@ -9,6 +9,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Khung xem trước độc lập với layout quản trị và layout công khai có điều hướng.
+ *
  * @returns View nhận nháp xem trước, bọc Suspense để đọc query phía client.
  */
 export default function PagePreviewPage() {

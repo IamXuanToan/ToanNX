@@ -1,4 +1,4 @@
-"""Factory cho Novel."""
+"""Factory tạo dữ liệu Novel."""
 
 import factory
 
@@ -11,6 +11,8 @@ class NovelFactory(factory.django.DjangoModelFactory):
     """Factory tạo truyện tiểu thuyết."""
 
     class Meta:
+        """Chỉ định model Novel và tùy chọn tạo dữ liệu của factory test."""
+
         model = Novel
 
     title = factory.Sequence(lambda n: f"Tiểu Thuyết {n}")

@@ -113,18 +113,39 @@ class AssistantKnowledgeService:
         embedding_client: AssistantEmbeddingClient | None = None,
         spec_builder: AssistantToolSpecBuilder | None = None,
     ) -> None:
-        """Khởi tạo repository, client embedding và bộ đọc metadata model."""
+        """Khởi tạo repository, client embedding và bộ đọc metadata model.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo
+                `AssistantKnowledgeChunkRepository` mặc định.
+            embedding_client: Client `AssistantEmbeddingClient` dùng để gọi dịch vụ ngoài. None để khởi tạo
+                `AssistantEmbeddingClient` mặc định.
+            spec_builder: Bộ dựng đặc tả công cụ và trường hỏi đáp từ metadata model. None để khởi tạo
+                `AssistantToolSpecBuilder` mặc định.
+        """
         self.repository = repository or AssistantKnowledgeChunkRepository()
         self.embedding_client = embedding_client or AssistantEmbeddingClient()
         self.spec_builder = spec_builder or AssistantToolSpecBuilder()
 
     # ------------------------------------------------------------------ Nguồn
     def load_sources(self) -> list[dict[str, str]]:
-        """Toàn bộ đoạn từ file Markdown + đoạn trường dữ liệu sinh từ model."""
+        """Toàn bộ đoạn từ file Markdown + đoạn trường dữ liệu sinh từ model.
+
+        Returns:
+            Các chunk từ Markdown, metadata model rồi tài nguyên Portal; mỗi chunk có source, heading và
+                content.
+        """
         return [*self._markdown_chunks(), *self._model_chunks(), *self._resource_chunks()]
 
     def sync(self, *, embed: bool = True) -> dict[str, int]:
-        """Upsert đoạn theo mã băm, xóa đoạn thừa, nhúng vector đoạn thiếu (nếu bật và có Gemini)."""
+        """Upsert đoạn theo mã băm, xóa đoạn thừa, nhúng vector đoạn thiếu (nếu bật và có Gemini).
+
+        Args:
+            embed: Hàm chuyển nội dung văn bản thành vector embedding. Mặc định True.
+
+        Returns:
+            Dict kết quả gồm các khóa `created`, `updated`, `removed`, `embedded`.
+        """
         sources = self.load_sources()
         index = self.repository.list_index()
         created = updated = 0
@@ -152,6 +173,12 @@ class AssistantKnowledgeService:
         """Đồng bộ sau `migrate`: luôn nạp văn bản; chỉ nhúng vector Gemini khi không phải DB test.
 
         Lỗi (VD bảng chưa có khi migrate dở một app) chỉ ghi cảnh báo, không làm hỏng lệnh `migrate`.
+
+        Args:
+            using: Bí danh kết nối cơ sở dữ liệu dùng trong signal.
+
+        Returns:
+            Số liệu đồng bộ tri thức sau migrate, phân biệt bản ghi thêm, sửa, xóa và embedding.
         """
         database_name = str(connections[using].settings_dict.get("NAME") or "")
         embed = self.embedding_client.is_configured() and not database_name.startswith(TEST_DATABASE_PREFIX)
@@ -162,7 +189,14 @@ class AssistantKnowledgeService:
             return None
 
     def embed_missing(self, *, limit: int = ASSISTANT_EMBEDDING_BATCH_SIZE * 3) -> int:
-        """Nhúng vector cho đoạn chưa có/lệch model, gom theo lô ≤ 100; dừng khi Gemini lỗi."""
+        """Nhúng vector cho đoạn chưa có/lệch model, gom theo lô ≤ 100; dừng khi Gemini lỗi.
+
+        Args:
+            limit: Số phần tử tối đa cần lấy hoặc xử lý. Mặc định ASSISTANT_EMBEDDING_BATCH_SIZE * 3.
+
+        Returns:
+            Số đoạn tri thức thiếu embedding được xử lý thành công trong lượt đồng bộ.
+        """
         if not self.embedding_client.is_configured():
             return 0
         pending = self.repository.list_missing_embedding(self.embedding_client.model_name, limit)
@@ -182,7 +216,17 @@ class AssistantKnowledgeService:
     def search(
         self, query: str, *, limit: int = ASSISTANT_KNOWLEDGE_TOP_K, use_vector: bool = True
     ) -> list[dict]:
-        """Đoạn liên quan nhất: xếp hạng từ khóa + (nếu có) theo nghĩa, trộn Reciprocal Rank Fusion."""
+        """Đoạn liên quan nhất: xếp hạng từ khóa + (nếu có) theo nghĩa, trộn Reciprocal Rank Fusion.
+
+        Args:
+            query: Từ khóa tìm kiếm đã nhận từ caller.
+            limit: Số phần tử tối đa cần lấy hoặc xử lý. Mặc định ASSISTANT_KNOWLEDGE_TOP_K.
+            use_vector: Cờ bật tìm kiếm tri thức bằng vector embedding. Mặc định True.
+
+        Returns:
+            Tối đa limit chunk theo điểm hợp nhất lexical/vector giảm dần; dùng lexical khi không có vector,
+                rỗng nếu không có dữ liệu hoặc truy vấn trống.
+        """
         rows = self._cached_rows()
         if not rows or not query.strip():
             return []
@@ -204,7 +248,15 @@ class AssistantKnowledgeService:
         return [by_id[key] for key in ordered if key in by_id][:limit]
 
     def prompt_block(self, query: str, *, use_vector: bool = True) -> str:
-        """Khối "Tài liệu hướng dẫn" chèn vào system prompt (giới hạn ký tự để không vỡ ngân sách token)."""
+        """Khối "Tài liệu hướng dẫn" chèn vào system prompt (giới hạn ký tự để không vỡ ngân sách token).
+
+        Args:
+            query: Từ khóa tìm kiếm đã nhận từ caller.
+            use_vector: Cờ bật tìm kiếm tri thức bằng vector embedding. Mặc định True.
+
+        Returns:
+            Khối tri thức liên quan được ghép để đưa vào ngữ cảnh trả lời của LLM.
+        """
         chunks = self.search(query, use_vector=use_vector)
         if not chunks:
             return ""
@@ -226,6 +278,12 @@ class AssistantKnowledgeService:
 
     # ------------------------------------------------------------------ Nội bộ
     def _cached_rows(self) -> list[dict[str, Any]]:
+        """Đọc các đoạn tri thức từ cache tiến trình, nạp lại khi hết hạn.
+
+        Returns:
+            Bản sao list chunk có tokens và heading_tokens từ cache còn hạn hoặc repository; nếu chưa có dữ
+                liệu, đồng bộ nguồn trước khi đọc lại.
+        """
         now = time.monotonic()
         rows = _CHUNK_CACHE.get("rows")
         if rows is not None and now - float(_CHUNK_CACHE["at"]) < ASSISTANT_KNOWLEDGE_CACHE_TTL_SECONDS:
@@ -242,6 +300,16 @@ class AssistantKnowledgeService:
         return list(rows)
 
     def _lexical_rank(self, query: str, rows: list[dict[str, Any]]) -> list[Any]:
+        """Xếp hạng đoạn tri thức theo các token trùng với truy vấn.
+
+        Args:
+            query: Từ khóa tìm kiếm đã nhận từ caller.
+            rows: Các dòng dữ liệu nguồn cần xử lý theo lô.
+
+        Returns:
+            ID chunk có điểm từ khóa dương theo điểm giảm dần; rỗng nếu truy vấn không còn token sau khi bỏ
+                stopword.
+        """
         query_tokens = [token for token in self._tokens(query) if token not in _STOPWORDS]
         if not query_tokens:
             return []
@@ -275,24 +343,62 @@ class AssistantKnowledgeService:
         return [chunk_id for _, chunk_id in scored]
 
     def _tokens(self, text: str) -> set[str]:
+        """Tạo tập token chuẩn hóa để so độ trùng từ khóa.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Tập từ khóa không trùng sau khi bỏ dấu và chuẩn hóa văn bản.
+        """
         return set(self._token_list(text))
 
     def _token_list(self, text: str) -> list[str]:
+        """Tách danh sách token đã chuẩn hóa từ văn bản.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Danh sách từ khóa đã chuẩn hóa để tính điểm truy vấn tri thức.
+        """
         lowered = to_ascii(text or "").lower()
         cleaned = "".join(char if char.isalnum() else " " for char in lowered)
         return [token for token in cleaned.split() if len(token) > 1 or token.isdigit()]
 
     def _hash(self, item: dict[str, str]) -> str:
+        """Tạo mã băm nội dung để nhận diện thay đổi tri thức.
+
+        Args:
+            item: Một phần tử dữ liệu cần chuẩn hóa hoặc tuần tự hóa.
+
+        Returns:
+            Mã băm nội dung dùng để nhận diện phiên bản, không dùng làm bí mật hoặc token xác thực.
+        """
         return hashlib.sha256(f"{item['heading']}\n{item['content']}".encode()).hexdigest()
 
     def _markdown_chunks(self) -> list[dict[str, str]]:
+        """Tách tài liệu Markdown thành các đoạn tri thức có giới hạn.
+
+        Returns:
+            Các đoạn tri thức kèm nội dung và thông tin vị trí trong tài liệu Markdown.
+        """
         chunks: list[dict[str, str]] = []
         for path in sorted(KNOWLEDGE_DIR.glob("*.md")):
             chunks.extend(self._split_markdown(path.name, path.read_text(encoding="utf-8")))
         return chunks
 
     def _split_markdown(self, source: str, text: str) -> list[dict[str, str]]:
-        """Tách tài liệu theo heading `##`; mỗi đoạn kèm tiêu đề `#` của tài liệu làm ngữ cảnh."""
+        """Tách tài liệu theo heading `##`; mỗi đoạn kèm tiêu đề `#` của tài liệu làm ngữ cảnh.
+
+        Args:
+            source: Nguồn dữ liệu hoặc nội dung cần chuyển đổi.
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Các mục Markdown có tiêu đề cấp hai và nội dung không rỗng, gồm source, heading tối đa 200 ký tự
+                và content ghép tiêu đề tài liệu.
+        """
         title = ""
         sections: list[tuple[str, list[str]]] = []
         for raw in text.splitlines():
@@ -312,7 +418,12 @@ class AssistantKnowledgeService:
         return result
 
     def _resource_chunks(self) -> list[dict[str, str]]:
-        """Một đoạn cho mỗi tài nguyên của tool chung (`ASSISTANT_RECORD_RESOURCES`): xem/sửa/xóa được gì."""
+        """Một đoạn cho mỗi tài nguyên của tool chung (`ASSISTANT_RECORD_RESOURCES`): xem/sửa/xóa được gì.
+
+        Returns:
+            Các chunk mô tả thao tác đọc/sửa/xóa và trang Portal của từng tài nguyên trong
+                ASSISTANT_RECORD_RESOURCES.
+        """
         chunks: list[dict[str, str]] = []
         for key, resource in ASSISTANT_RECORD_RESOURCES.items():
             model = resource.model
@@ -352,7 +463,11 @@ class AssistantKnowledgeService:
         return chunks
 
     def _model_chunks(self) -> list[dict[str, str]]:
-        """Một đoạn "trường dữ liệu" cho mỗi model gắn tool, sinh từ `verbose_name`/`help_text`/`choices`."""
+        """Một đoạn "trường dữ liệu" cho mỗi model gắn tool, sinh từ `verbose_name`/`help_text`/`choices`.
+
+        Returns:
+            Các chunk mô tả trường model, lựa chọn enum và câu hỏi bắt buộc của các tool đã đăng ký.
+        """
         tools_by_model: dict[type[models.Model], list[str]] = {}
         for tool, model in ASSISTANT_TOOL_MODELS.items():
             if tool in _MODEL_CHUNK_EXCLUDED_TOOLS:

@@ -14,6 +14,14 @@ import { assistantConfigService } from "../services/assistant-config.service";
 export function useAssistantThread(enabled = true) {
   return useQuery({
     queryKey: workspaceKeys.assistantThread(1),
+    /**
+     * Thực hiện `assistantConfigService.getThread` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `assistantConfigService.getThread`; lỗi API được chuyển tới cơ chế xử
+     * lý lỗi của React Query.
+     */
     queryFn: ({ signal }) => assistantConfigService.getThread({ page: 1, pageSize: 50 }, signal),
     enabled,
   });

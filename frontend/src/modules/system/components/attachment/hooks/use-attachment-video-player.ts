@@ -80,6 +80,9 @@ export function useAttachmentVideoPlayer() {
   }, [volume, isMuted]);
 
   // Tự động ẩn thanh điều khiển khi không di chuột
+  /**
+   * Xử lý sự kiện `mouse-move` trong thao tác tương tác của file đính kèm.
+   */
   const handleMouseMove = () => {
     setShowControls(true);
     if (controlsTimeoutRef.current) {
@@ -92,6 +95,9 @@ export function useAttachmentVideoPlayer() {
     }, 2500);
   };
 
+  /**
+   * Đảo trạng thái phát hoặc tạm dừng của video.
+   */
   const togglePlay = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -103,6 +109,11 @@ export function useAttachmentVideoPlayer() {
     }
   };
 
+  /**
+   * Chuyển vị trí phát video theo giá trị người dùng chọn.
+   *
+   * @param newTimePercent - Vị trí phát mới theo tỷ lệ thời lượng video.
+   */
   const handleSeek = (newTimePercent: number) => {
     const video = videoRef.current;
     if (!video || !duration) return;
@@ -112,6 +123,11 @@ export function useAttachmentVideoPlayer() {
     setCurrentTime(targetTime);
   };
 
+  /**
+   * Cập nhật âm lượng phát video.
+   *
+   * @param newVolume - Mức âm lượng mới của video.
+   */
   const handleVolumeChange = (newVolume: number) => {
     const clamped = Math.max(0, Math.min(1, newVolume));
     setVolumeState(clamped);
@@ -129,6 +145,9 @@ export function useAttachmentVideoPlayer() {
     }
   };
 
+  /**
+   * Đảo trạng thái tắt tiếng của video.
+   */
   const toggleMute = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -144,6 +163,9 @@ export function useAttachmentVideoPlayer() {
     }
   };
 
+  /**
+   * Chuyển video vào hoặc ra chế độ toàn màn hình.
+   */
   const toggleFullscreen = () => {
     const container = containerRef.current;
     if (!container) return;
@@ -158,6 +180,9 @@ export function useAttachmentVideoPlayer() {
   };
 
   useEffect(() => {
+    /**
+     * Đồng bộ trạng thái control sau khi chế độ toàn màn hình thay đổi.
+     */
     const handleFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
     };

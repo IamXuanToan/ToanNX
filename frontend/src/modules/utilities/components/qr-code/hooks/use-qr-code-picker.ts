@@ -8,6 +8,7 @@ import { useQrCodes } from "../../../hooks/use-qr-codes";
  * Hook quản lý tìm kiếm và truy vấn danh sách mã QR cho component QrCodePicker.
  *
  * @param open - Trạng thái mở của dialog picker.
+ * @param open.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
  * @returns Trạng thái tìm kiếm, danh sách mã QR và cờ đang tải.
  */
 export function useQrCodePicker({ open }: { open: boolean }) {

@@ -18,6 +18,7 @@ import { useVerifyEmail } from "./hooks/use-verify-email";
  * - Trạng thái 3: Thất bại hoặc hết hạn (Alert đỏ, nút Thử lại / Về trang chủ).
  *
  * @param props - Đường dẫn trang chủ.
+ * @param props.homeHref - Đường dẫn trang đích dùng cho thao tác về trang chủ.
  * @returns Giao diện xác minh email.
  */
 export function VerifyEmailStatus({ homeHref }: { homeHref: AppPathname }) {

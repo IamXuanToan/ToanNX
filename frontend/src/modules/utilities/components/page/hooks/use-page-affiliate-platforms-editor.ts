@@ -17,7 +17,18 @@ const empty: AffiliatePlatformDraft = {
   iconUrl: "",
 };
 
-/** Giữ toàn bộ nháp ở dòng, chỉ cập nhật form trang khi xác nhận; Hủy phục hồi đủ mọi trường. */
+/**
+ * Giữ toàn bộ nháp ở dòng, chỉ cập nhật form trang khi xác nhận; Hủy phục hồi đủ mọi trường.
+ *
+ * @param options - Các tham số của thao tác, gồm `platforms`, `onAdd`, `onUpdate`, `disabled`.
+ * @param options.platforms - Các nền tảng cần biểu diễn hoặc dùng làm lựa chọn.
+ * @param options.onAdd - Callback cho tương tác `onAdd`, do component cha cung cấp.
+ * @param options.onUpdate - Callback: đồng bộ nội dung hoặc thống kê khi tài liệu editor thay đổi.
+ * @param options.disabled - Cờ khóa tương tác của control.
+ * @returns Trạng thái và các thao tác trang tùy chỉnh, gồm `adding`, `editingId`, `draft`, `error`,
+ * `patch`, `save`, `cancel`, `start`, `deleting`, `setDeleting`, `testUrl`, `setTestUrl`, `formRef`,
+ * `editButtons`, `addButtonRef`.
+ */
 export function usePageAffiliatePlatformsEditor({
   platforms,
   onAdd,
@@ -59,6 +70,12 @@ export function usePageAffiliatePlatformsEditor({
       returnToAdd.current = false;
     }
   }, [adding, editingId]);
+  /**
+   * Hợp nhất các trường mới vào trạng thái hoặc bản ghi hiện tại.
+   *
+   * @param key - Khóa dữ liệu hoặc cấu hình cần đọc.
+   * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+   */
   const patch = (key: keyof AffiliatePlatformDraft, value: string) => {
     setDraft((current) => ({
       ...current,
@@ -70,6 +87,9 @@ export function usePageAffiliatePlatformsEditor({
     if (key === "code") setCodeTouched(true);
     setError("");
   };
+  /**
+   * Kiểm điều kiện `cancel` trước khi dùng giá trị hoặc cho phép thao tác trang tùy chỉnh.
+   */
   const cancel = () => {
     if (disabled) return;
     returnId.current = editingId;
@@ -79,6 +99,9 @@ export function usePageAffiliatePlatformsEditor({
     setError("");
     setDraft({ ...empty });
   };
+  /**
+   * Lưu dữ liệu hiện tại qua luồng cập nhật được cấu hình.
+   */
   const save = () => {
     if (disabled) return;
     const value = {
@@ -104,6 +127,11 @@ export function usePageAffiliatePlatformsEditor({
     else onAdd(value);
     cancel();
   };
+  /**
+   * Khởi tạo luồng liên kết hoặc xác minh cho cấu hình hiện tại.
+   *
+   * @param platform - Nền tảng hiện tại cần chọn hoặc chỉnh sửa.
+   */
   const start = (platform?: AffiliatePlatformConfig) => {
     if (disabled) return;
     setError("");

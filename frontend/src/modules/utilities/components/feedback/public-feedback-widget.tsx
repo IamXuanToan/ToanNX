@@ -20,6 +20,10 @@ import { usePublicFeedbackWidget } from "./hooks/use-public-feedback-widget";
  * Khi bấm mở popup form góp ý / báo lỗi ẩn danh và thông báo tới hồ sơ chủ trang.
  *
  * @param props - Thông tin đối tượng (`PAGE` hoặc `SHORT_LINK`) để định tuyến đúng chủ sở hữu.
+ * @param props.targetType - Giá trị loại đối tượng của phần giao diện hiện tại.
+ * @param props.targetId - Khóa chính tài nguyên đích của thao tác.
+ * @param props.slug - Slug công khai dùng để tra cứu tài nguyên.
+ * @param props.targetTitle - Giá trị trang / Liên kết của phần giao diện hiện tại.
  * @returns Nút tròn kéo-thả và popup góp ý.
  */
 export function PublicFeedbackWidget({

@@ -86,11 +86,17 @@ class AuthSession(models.Model):
     )
 
     class Meta:
+        """Khai bảng và index tra phiên của một user theo trạng thái thu hồi."""
+
         db_table = "system_auth_session"
         verbose_name = "Phiên đăng nhập"
         verbose_name_plural = "Phiên đăng nhập"
         indexes = [models.Index(fields=["user", "revoked_at"], name="idx_auth_session_user")]
 
     def __str__(self) -> str:
-        """Biểu diễn bằng id."""
+        """Tạo nhãn nhận diện phiên mà không đưa token vào nội dung hiển thị.
+
+        Returns:
+            UUID của phiên đăng nhập.
+        """
         return str(self.id)

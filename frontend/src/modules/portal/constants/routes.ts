@@ -6,18 +6,36 @@ export const PORTAL_ROUTES = {
   dashboard: "/portal",
   pages: "/portal/pages",
   pageCreate: "/portal/pages/new",
+  /**
+   * Dựng đường dẫn `pageDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/portal/pages/[id]` và params chứa định danh được truyền vào.
+   */
   pageDetail: (id: string) => ({
     pathname: "/portal/pages/[id]" as const,
     params: { id },
   }),
   shortLinks: "/portal/short-links",
   shortLinkCreate: "/portal/short-links/new",
+  /**
+   * Dựng đường dẫn `shortLinkDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/portal/short-links/[id]` và params chứa định danh được truyền vào.
+   */
   shortLinkDetail: (id: string) => ({
     pathname: "/portal/short-links/[id]" as const,
     params: { id },
   }),
   qrCodes: "/portal/qr-codes",
   qrCodeCreate: "/portal/qr-codes/new",
+  /**
+   * Dựng đường dẫn `qrCodeDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/portal/qr-codes/[id]` và params chứa định danh được truyền vào.
+   */
   qrCodeDetail: (id: string) => ({
     pathname: "/portal/qr-codes/[id]" as const,
     params: { id },
@@ -27,12 +45,24 @@ export const PORTAL_ROUTES = {
   profile: "/portal/profile",
   donations: "/portal/donations",
   feedbacks: "/portal/feedbacks",
+  /**
+   * Dựng đường dẫn `feedbackDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/portal/feedbacks/[id]` và params chứa định danh được truyền vào.
+   */
   feedbackDetail: (id: string) => ({
     pathname: "/portal/feedbacks/[id]" as const,
     params: { id },
   }),
   emailTemplates: "/portal/email-templates",
   emailTemplateCreate: "/portal/email-templates/new",
+  /**
+   * Dựng đường dẫn `emailTemplateDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/portal/email-templates/[id]` và params chứa định danh được truyền vào.
+   */
   emailTemplateDetail: (id: string) => ({
     pathname: "/portal/email-templates/[id]" as const,
     params: { id },
@@ -43,18 +73,36 @@ export const PORTAL_ROUTES = {
   financeDashboard: "/portal/finance",
   financeIncomes: "/portal/finance/incomes",
   financeIncomeCreate: "/portal/finance/incomes/new",
+  /**
+   * Dựng đường dẫn `financeIncomeDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/portal/finance/incomes/[id]` và params chứa định danh được truyền vào.
+   */
   financeIncomeDetail: (id: string) => ({
     pathname: "/portal/finance/incomes/[id]" as const,
     params: { id },
   }),
   financeInvoices: "/portal/finance/invoices",
   financeInvoiceCreate: "/portal/finance/invoices/new",
+  /**
+   * Dựng đường dẫn `financeInvoiceDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/portal/finance/invoices/[id]` và params chứa định danh được truyền vào.
+   */
   financeInvoiceDetail: (id: string) => ({
     pathname: "/portal/finance/invoices/[id]" as const,
     params: { id },
   }),
   financePlatforms: "/portal/finance/platforms",
   financePlatformCreate: "/portal/finance/platforms/new",
+  /**
+   * Dựng đường dẫn `financePlatformDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/portal/finance/platforms/[id]` và params chứa định danh được truyền vào.
+   */
   financePlatformDetail: (id: string) => ({
     pathname: "/portal/finance/platforms/[id]" as const,
     params: { id },

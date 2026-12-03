@@ -29,12 +29,28 @@ class NovelListResponseSerializer(serializers.ModelSerializer[Novel]):
 
     @extend_schema_field(AttachmentSummaryResponseSerializer(allow_null=True))
     def get_thumbnail(self, obj: Novel) -> dict[str, object] | None:
+        """Biểu diễn ảnh bìa còn tồn tại bằng serializer tóm tắt file.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Dữ liệu file qua AttachmentSummaryResponseSerializer, hoặc None khi ảnh thiếu hay đã xóa mềm.
+        """
         if obj.thumbnail is None or obj.thumbnail.deleted_at is not None:
             return None
         return dict(AttachmentSummaryResponseSerializer(obj.thumbnail, context=self.context).data)
 
     @extend_schema_field(serializers.IntegerField())
     def get_chapters_count(self, obj: Novel) -> int:
+        """Lấy số chương đã annotate, dự phòng đếm chương chưa xóa mềm.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Số chương từ annotation, dự phòng đếm chương chưa xóa; bằng 0 nếu không có dữ liệu.
+        """
         annotated = getattr(obj, "chapters_count_annotated", None)
         if annotated is not None:
             return int(annotated)
@@ -44,6 +60,8 @@ class NovelListResponseSerializer(serializers.ModelSerializer[Novel]):
         return 0
 
     class Meta:
+        """Khai báo model Novel và các trường biểu diễn dữ liệu."""
+
         model = Novel
         fields: tuple[str, ...] = (
             "id",

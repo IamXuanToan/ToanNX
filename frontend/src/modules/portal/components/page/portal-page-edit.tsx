@@ -17,6 +17,12 @@ import { PORTAL_ROUTES } from "../../constants/routes";
  * Chuẩn hóa dùng FormPage như trang Admin, đưa tiêu đề và thanh action cố định (sticky) lên đầu trang.
  *
  * @param props - Id trang và quyền thao tác.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canManageAll - Cờ quyền `canManageAll` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canCreatePath - Cờ quyền `canCreatePath` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdatePath - Cờ quyền `canUpdatePath` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện xem / sửa trang.
  */
 export function PortalPageEdit({

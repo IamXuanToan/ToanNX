@@ -14,6 +14,13 @@ const INVALIDATE = [pageKeys.all, pagePathKeys.all];
  */
 export function useDuplicatePage() {
   return useResourceMutation({
+    /**
+     * Thực hiện `pageService.duplicate` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     * @returns Dữ liệu phản hồi của `pageService.duplicate`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (id: string) => pageService.duplicate(id),
     invalidate: INVALIDATE,
   });

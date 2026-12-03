@@ -12,5 +12,7 @@ class CurrencyFilter(django_filters.FilterSet):
     is_active = CoreBooleanInFilter(help_text="Đang dùng; nhiều giá trị.")
 
     class Meta:
+        """Khai báo model Currency và các trường được phép lọc."""
+
         model = Currency
         fields = ("is_active",)

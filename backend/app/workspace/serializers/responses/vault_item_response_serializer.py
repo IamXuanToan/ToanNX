@@ -45,6 +45,8 @@ class VaultItemResponseSerializer(serializers.ModelSerializer[VaultItem]):
     category_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
 
     class Meta:
+        """Khai báo model VaultItem và các trường biểu diễn dữ liệu."""
+
         model = VaultItem
         fields = (
             "id",

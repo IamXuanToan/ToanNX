@@ -30,6 +30,13 @@ import { useRoleForm } from "./hooks/use-role-form";
  * đáy. Quyền lưu cùng nút Tạo/Lưu. Mã chỉ nhập khi tạo.
  *
  * @param props - Vai trò (khi sửa), khoá sửa, quyền xem/gán quyền, điền sẵn (sao chép), callback sau lưu.
+ * @param props.role - Vai trò được chọn để hiển thị hoặc thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.canReadPermissions - Cờ quyền `canReadPermissions` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canAssignPermissions - Cờ quyền `canAssignPermissions` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.defaults - Các giá trị mặc định dùng khởi tạo hoặc đặt lại biểu mẫu.
+ * @param props.defaultPermissionIds - Các ID quyền được chọn sẵn khi tạo hoặc sao chép vai trò.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
  * @returns Form vai trò.
  */
 export function RoleForm({

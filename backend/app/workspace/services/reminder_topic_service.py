@@ -1,4 +1,4 @@
-"""Nghiệp vụ Chủ đề nhắc việc (mặc định hệ thống + cá nhân)."""
+"""CRUD và phân giải chủ đề nhắc việc dùng chung; quyền thao tác do API kiểm tra."""
 
 import unicodedata
 from typing import Any
@@ -24,12 +24,27 @@ class ReminderTopicService(CoreCrudService[ReminderTopic, ReminderTopicRepositor
     manage_all_permission = ReminderTopicPermission.MANAGE_ALL.code
 
     def __init__(self, repository: ReminderTopicRepository | None = None) -> None:
-        """Khởi tạo repository chủ đề nhắc việc."""
+        """Khởi tạo phụ thuộc dữ liệu chủ đề.
+
+        Args:
+            repository: Repository tùy chọn cho kiểm thử hoặc luồng dùng chung.
+        """
         super().__init__(repository or ReminderTopicRepository())
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> ReminderTopic:
-        """Tạo chủ đề dùng chung, giữ người tạo để truy vết."""
+        """Tạo chủ đề dùng chung, giữ người tạo và sinh code khi chưa được cấp.
+
+        Args:
+            actor: Người tạo, chỉ ghi nguồn tạo/audit.
+            data: Dữ liệu tên/màu/thứ tự đã được serializer kiểm tra.
+
+        Returns:
+            Chủ đề đã lưu trong transaction và ghi lịch sử.
+
+        Raises:
+            ConflictError: Khi vi phạm ràng buộc tên; chi tiết lỗi gắn đúng field name.
+        """
         payload = dict(data)
         payload["name"] = str(payload["name"]).strip()
         if not payload.get("code"):
@@ -51,7 +66,20 @@ class ReminderTopicService(CoreCrudService[ReminderTopic, ReminderTopicRepositor
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> ReminderTopic:
-        """Sửa chủ đề dùng chung sau khi API đã kiểm quyền UPDATE."""
+        """Khóa và sửa chủ đề dùng chung sau khi API đã kiểm quyền UPDATE.
+
+        Args:
+            actor: Người sửa, được dùng để ghi audit/lịch sử.
+            pk: UUID chủ đề, không cần trùng người tạo.
+            data: Các trường được serializer cho phép cập nhật.
+
+        Returns:
+            Chủ đề sau cập nhật trong transaction.
+
+        Raises:
+            NotFoundError: Khi không còn chủ đề tương ứng.
+            ConflictError: Khi tên vi phạm ràng buộc hiện có.
+        """
         topic = self.get_for_write(actor, pk)
         payload = dict(data)
         if "name" in payload:
@@ -67,10 +95,26 @@ class ReminderTopicService(CoreCrudService[ReminderTopic, ReminderTopicRepositor
 
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
-        """Xóa chủ đề dùng chung sau khi API đã kiểm quyền DELETE."""
+        """Xóa mềm chủ đề sau khi API đã kiểm quyền DELETE.
+
+        Args:
+            actor: Người xóa, được dùng để ghi audit/lịch sử.
+            pk: UUID chủ đề cần xóa, không giới hạn theo nguồn tạo.
+
+        Raises:
+            NotFoundError: Khi chủ đề không còn tồn tại.
+        """
         topic = self.get_for_write(actor, pk)
         self.repository.delete(topic, actor=actor)
 
     def resolve_for_actor(self, actor: Any, topic_name: str) -> ReminderTopic | None:
-        """Tìm chủ đề theo tên cho AI tool; trả None nếu không khớp."""
+        """Phân giải tên danh mục dùng chung cho tool Trợ lý của người dùng.
+
+        Args:
+            actor: Caller được truyền theo contract; dữ liệu Nhắc việc vẫn lọc owner ở service riêng.
+            topic_name: Tên/cụm từ chủ đề cần tìm.
+
+        Returns:
+            Chủ đề khớp hoặc None khi không có kết quả.
+        """
         return self.repository.find_by_name_for_actor(actor.pk, topic_name)

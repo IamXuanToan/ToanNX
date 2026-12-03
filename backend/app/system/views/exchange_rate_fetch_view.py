@@ -21,7 +21,11 @@ class ExchangeRateFetchView(CoreApiView):
     """Ghi đè dòng đệm API của ngày đó."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.exchange_rate_service = ExchangeRateService()
 
@@ -29,7 +33,15 @@ class ExchangeRateFetchView(CoreApiView):
     @require_permission(ExchangeRatePermission.CREATE)
     @validate_request(ExchangeRateFetchValidateSerializer)
     def post(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Dòng tỷ giá sau khi lấy."""
+        """Dòng tỷ giá sau khi lấy.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua ExchangeRateResponseSerializer.
+        """
         rate = self.exchange_rate_service.refetch(
             self.get_actor(request), validated_data["currency_id"], validated_data["date"]
         )

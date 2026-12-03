@@ -35,6 +35,11 @@ import { PageTypographyLayoutEditor } from "./page-typography-layout-editor";
  * Trình biên tập giao diện, nền trang, đầu trang, hiệu ứng thẻ và phông chữ cho trang template.
  *
  * @param props - Control form, setValue, loại trang, cờ khóa và hàm chọn preset nhanh.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường.
+ * @param props.setValue - Hàm cập nhật trạng thái `value` của caller.
+ * @param props.pageType - Giá trị loại trang của phần giao diện hiện tại. Mặc định `"BIO"`.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.onApplyPreset - Callback cho tương tác `onApplyPreset`, do component cha cung cấp.
  * @returns Trình biên tập theme 4 nhóm trực quan.
  */
 export function PageThemeEditor({
@@ -92,6 +97,12 @@ export function PageThemeEditor({
     [filteredPresets],
   );
 
+  /**
+   * Dựng thẻ xem trước một cấu hình giao diện gợi ý.
+   *
+   * @param p - Thành phần trung gian p của phép chuyển HSL sang RGB.
+   * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
+   */
   const renderPresetCard = (p: ThemePreset) => {
     const presetKey = p.name.toLowerCase().replace(/\s+/g, "_");
     const isMatchValues =

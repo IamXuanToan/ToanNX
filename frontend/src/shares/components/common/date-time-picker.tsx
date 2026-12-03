@@ -28,6 +28,21 @@ import { TimePickerPopover } from "./time-picker-popover";
  * Chưa chọn ngày thì khoá phần giờ.
  *
  * @param props - Giá trị, callback, giới hạn ngày, bước phút và trạng thái.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.dateValue - Phần ngày hiện tại theo contract chuỗi của control.
+ * @param props.timeValue - Phần giờ hiện tại theo contract chuỗi của control.
+ * @param props.onDateChange - Callback cho tương tác `onDateChange`, do component cha cung cấp.
+ * @param props.onTimeChange - Callback cho tương tác `onTimeChange`, do component cha cung cấp.
+ * @param props.dateRequired - Cờ bắt buộc có ngày khi sử dụng control ngày giờ. Mặc định `false`.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.clearable - Cờ cho phép xóa lựa chọn hiện tại. Mặc định `true`.
+ * @param props.fromDate - Ngày bắt đầu của khoảng được chọn.
+ * @param props.toDate - Ngày kết thúc của khoảng được chọn.
+ * @param props.minuteStep - Bước phút dùng tạo các lựa chọn thời gian. Mặc định `1`.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Ô chọn ngày giờ gọn trong một field.
  */
 export function DateTimePicker({
@@ -74,10 +89,27 @@ export function DateTimePicker({
   const minute = isSplit ? (splitTime?.minute ?? 0) : (combinedDate?.getMinutes() ?? 0);
   const hasTime = isSplit ? Boolean(splitTime) : Boolean(combinedDate);
 
+  /**
+   * Ghép phần ngày và giờ hiện tại thành giá trị datetime mới.
+   *
+   * @param date - Ngày hoặc mốc thời gian cần xử lý.
+   * @param nextHour - Giờ mới cần ghép vào giá trị ngày giờ.
+   * @param nextMinute - Phút mới cần ghép vào giá trị ngày giờ.
+   */
   const updateCombined = (date: Date, nextHour: number, nextMinute: number) =>
     onChange?.(formatDateTimeLocal(mergeDateAndTime(date, nextHour, nextMinute)));
+  /**
+   * Chọn mốc ngày cơ sở để ghép giá trị ngày và giờ.
+   *
+   * @returns Date cơ sở: ưu tiên combinedDate, sau đó activeDate parse được, cuối cùng thời điểm hiện tại.
+   */
   const combinedBase = () => combinedDate ?? parseIsoDate(activeDate) ?? new Date();
 
+  /**
+   * Cập nhật phần ngày và ghép lại giá trị ngày giờ.
+   *
+   * @param next - Giá trị kế tiếp cần áp dụng vào trạng thái hiện tại.
+   */
   const handleDateChange = (next: string) => {
     if (isSplit) {
       onDateChange?.(next);
@@ -87,6 +119,11 @@ export function DateTimePicker({
     else onChange?.("");
   };
 
+  /**
+   * Cập nhật phần giờ và ghép lại giá trị ngày giờ.
+   *
+   * @param nextHour - Giờ mới cần ghép vào giá trị ngày giờ.
+   */
   const handleHourChange = (nextHour: number) => {
     const snappedMinute = snapMinuteToStep(minute, minuteStep);
     if (isSplit) {
@@ -96,6 +133,11 @@ export function DateTimePicker({
     updateCombined(combinedBase(), nextHour, snappedMinute);
   };
 
+  /**
+   * Cập nhật phần phút và ghép lại giá trị ngày giờ.
+   *
+   * @param nextMinute - Phút mới cần ghép vào giá trị ngày giờ.
+   */
   const handleMinuteChange = (nextMinute: number) => {
     const snapped = snapMinuteToStep(nextMinute, minuteStep);
     if (isSplit) {
@@ -105,6 +147,9 @@ export function DateTimePicker({
     updateCombined(combinedBase(), hour, snapped);
   };
 
+  /**
+   * Xóa phần giờ được chọn theo contract của control ngày giờ.
+   */
   const handleClearTime = () => {
     if (isSplit) {
       onTimeChange?.("");
@@ -113,6 +158,9 @@ export function DateTimePicker({
     onChange?.("");
   };
 
+  /**
+   * Xóa giá trị control theo thao tác người dùng.
+   */
   const handleClearButton = () => {
     if (isSplit && dateRequired) {
       onTimeChange?.("");

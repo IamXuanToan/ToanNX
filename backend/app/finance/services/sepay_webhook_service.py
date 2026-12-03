@@ -42,7 +42,17 @@ class SepayWebhookService:
         income_service: IncomeService | None = None,
         notification_service: NotificationService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            connection_service: Service `SepayConnectionService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo
+                `SepayConnectionService` mặc định.
+            income_service: Service `IncomeService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `IncomeService` mặc định.
+            notification_service: Service `NotificationService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NotificationService` mặc định.
+        """
         self.connection_service = connection_service or SepayConnectionService()
         self.income_service = income_service or IncomeService()
         self.notification_service = notification_service or NotificationService()
@@ -50,6 +60,15 @@ class SepayWebhookService:
 
     def verify(self, public_id: Any, raw_body: bytes, signature: str, timestamp: str) -> SepayConnection:
         """Kết nối đang bật + chữ ký đúng + còn hạn.
+
+        Args:
+            public_id: Mã công khai để định vị tài nguyên trong URL tích hợp.
+            raw_body: Nội dung HTTP dạng byte trước khi phân tích JSON.
+            signature: Chữ ký webhook cần xác minh.
+            timestamp: Timestamp đi kèm payload để kiểm cửa sổ hợp lệ.
+
+        Returns:
+            Kết nối SePay đang hoạt động sau khi chữ ký và timestamp webhook được xác minh.
 
         Raises:
             AuthenticationError: Sai bất kỳ điều kiện nào.
@@ -80,6 +99,13 @@ class SepayWebhookService:
     def handle(self, connection: SepayConnection, raw_body: bytes) -> Income | None:
         """Ghi giao dịch tiền vào cho chủ kết nối; tiền ra hoặc trùng thì không tạo.
 
+        Args:
+            connection: Kết nối SePay của người dùng, chứa cấu hình và token đã mã hóa.
+            raw_body: Nội dung HTTP dạng byte trước khi phân tích JSON.
+
+        Returns:
+            Bản ghi Income phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+
         Raises:
             ValidationError: Body không phải JSON hoặc thiếu `id` (không có khóa chống trùng).
         """
@@ -95,6 +121,17 @@ class SepayWebhookService:
 
     @staticmethod
     def _parse(raw_body: bytes) -> dict[str, Any]:
+        """Phân tích payload webhook JSON và từ chối giao dịch thiếu định danh.
+
+        Args:
+            raw_body: Nội dung HTTP dạng byte trước khi phân tích JSON.
+
+        Returns:
+            Object payload JSON có id giao dịch hợp lệ để tiếp tục xác minh và tiếp nhận.
+
+        Raises:
+            ValidationError: Payload thiếu id.
+        """
         try:
             payload = json.loads(raw_body)
         except (ValueError, UnicodeDecodeError) as exc:
@@ -104,7 +141,12 @@ class SepayWebhookService:
         return payload
 
     def _report_auth_failure(self, connection: SepayConnection, reason: str) -> None:
-        """Log lý do (không log body), báo chủ kết nối gom theo giờ; lỗi ở đây không làm hỏng phản hồi 401."""
+        """Log lý do (không log body), báo chủ kết nối gom theo giờ; lỗi ở đây không làm hỏng phản hồi 401.
+
+        Args:
+            connection: Kết nối SePay của người dùng, chứa cấu hình và token đã mã hóa.
+            reason: Lý do xử lý lỗi, từ chối hoặc chuyển trạng thái.
+        """
         logger.warning("Webhook SePay %s bị từ chối: %s", connection.public_id, reason)
         now = timezone.now()
         self.notification_service.notify(

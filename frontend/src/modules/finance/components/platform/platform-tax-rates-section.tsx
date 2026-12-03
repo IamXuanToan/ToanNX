@@ -24,6 +24,8 @@ import { usePlatformTaxRatesSection } from "./hooks/use-platform-tax-rates-secti
  * chụp, sửa mốc thì hỏi có cập nhật các giao dịch bị ảnh hưởng không.
  *
  * @param props - Nền tảng, quyền sửa.
+ * @param props.platformId - Khóa chính nền tảng thu nhập liên quan.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Section.
  */
 export function PlatformTaxRatesSection({

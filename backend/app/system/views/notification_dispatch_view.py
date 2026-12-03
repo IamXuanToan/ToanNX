@@ -35,7 +35,11 @@ class NotificationDispatchView(CoreApiView):
     permission_classes: list[type[BasePermission]] = [AllowAny]
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.notification_service = NotificationService()
         self.qstash_client = QstashClient()
@@ -43,6 +47,12 @@ class NotificationDispatchView(CoreApiView):
     @extend_schema(request=None, responses=NotificationDispatchResponseSerializer)
     def post(self, request: Request) -> CoreResponse:
         """Gửi một lô bản đến hạn.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua NotificationDispatchResponseSerializer.
 
         Raises:
             NotFoundError: Không phải QStash, chưa cấu hình hoặc sai bí mật cron.

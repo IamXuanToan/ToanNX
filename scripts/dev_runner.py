@@ -31,6 +31,8 @@ CTRL_SHUTDOWN_EVENT = 6
 
 
 class _IoCounters(ctypes.Structure):
+    """Ánh xạ bộ đếm thao tác I/O Win32 với đúng thứ tự và kích thước trường ctypes."""
+
     _fields_ = [
         ("ReadOperationCount", ctypes.c_uint64),
         ("WriteOperationCount", ctypes.c_uint64),
@@ -42,6 +44,8 @@ class _IoCounters(ctypes.Structure):
 
 
 class _JobObjectBasicLimitInformation(ctypes.Structure):
+    """Ánh xạ giới hạn cơ bản của Win32 Job Object, gồm cờ hủy tiến trình khi đóng handle."""
+
     _fields_ = [
         ("PerProcessUserTimeLimit", ctypes.c_int64),
         ("PerJobUserTimeLimit", ctypes.c_int64),
@@ -56,6 +60,8 @@ class _JobObjectBasicLimitInformation(ctypes.Structure):
 
 
 class _JobObjectExtendedLimitInformation(ctypes.Structure):
+    """Ghép giới hạn Job Object, bộ đếm I/O và giới hạn bộ nhớ theo cấu trúc Win32."""
+
     _fields_ = [
         ("BasicLimitInformation", _JobObjectBasicLimitInformation),
         ("IoInfo", _IoCounters),
@@ -75,14 +81,26 @@ def _configure_stdio() -> None:
 
 
 def _write_line(message: str, *, error: bool = False) -> None:
-    """Ghi một dòng thông báo ra stdout/stderr và flush ngay."""
+    """Ghi một dòng thông báo ra stdout/stderr và flush ngay.
+
+    Args:
+        message: Tin nhắn hoặc đối tượng thông điệp đang xử lý.
+        error: Cờ chọn stderr thay cho stdout khi ghi thông báo. Mặc định False.
+    """
     stream = sys.stderr if error else sys.stdout
     stream.write(f"{message}\n")
     stream.flush()
 
 
 def _create_kill_on_close_job(kernel32: Any) -> int | None:
-    """Tạo Win32 Job Object tự hủy toàn bộ tiến trình con khi handle đóng."""
+    """Tạo Win32 Job Object tự hủy toàn bộ tiến trình con khi handle đóng.
+
+    Args:
+        kernel32: Đối tượng WinDLL cung cấp các hàm Job Object của Windows.
+
+    Returns:
+        Handle Win32 Job Object đã bật KILL_ON_JOB_CLOSE, hoặc None khi tạo/cấu hình không thành công.
+    """
     job_handle = kernel32.CreateJobObjectW(None, None)
     if not job_handle:
         return None
@@ -101,7 +119,16 @@ def _create_kill_on_close_job(kernel32: Any) -> int | None:
 
 
 def _free_ports(root_dir: Path, ports: list[int], frontend_dir: Path) -> bool:
-    """Gọi script PowerShell giải phóng các cổng dev còn bận và xóa lock Next cũ."""
+    """Gọi script PowerShell giải phóng các cổng dev còn bận và xóa lock Next cũ.
+
+    Args:
+        root_dir: Đường dẫn tuyệt đối tới thư mục gốc repository.
+        ports: Các cổng dev cần giải phóng trước khi khởi động server.
+        frontend_dir: Thư mục frontend chứa cấu hình và tiến trình Next.js local.
+
+    Returns:
+        True khi script giải phóng cổng kết thúc thành công, ngược lại False.
+    """
     ps_exe = shutil.which("powershell") or "powershell.exe"
     script_path = root_dir / "scripts" / "free-port.ps1"
     cmd = [
@@ -121,7 +148,11 @@ def _free_ports(root_dir: Path, ports: list[int], frontend_dir: Path) -> bool:
 
 
 def _kill_pid_tree(pid: int) -> None:
-    """Tắt cưỡng bức cây tiến trình theo PID như lớp dự phòng."""
+    """Tắt cưỡng bức cây tiến trình theo PID như lớp dự phòng.
+
+    Args:
+        pid: PID gốc của cây tiến trình cần kết thúc.
+    """
     subprocess.run(  # noqa: S603
         ["taskkill.exe", "/PID", str(pid), "/T", "/F"],  # noqa: S607
         stdout=subprocess.DEVNULL,
@@ -131,7 +162,11 @@ def _kill_pid_tree(pid: int) -> None:
 
 
 def _remove_stale_next_lock(frontend_dir: Path) -> None:
-    """Xóa file lock của Next.js nếu đã được nhả để lần chạy sau khởi động ngay."""
+    """Xóa file lock của Next.js nếu đã được nhả để lần chạy sau khởi động ngay.
+
+    Args:
+        frontend_dir: Thư mục frontend chứa cấu hình và tiến trình Next.js local.
+    """
     lock_file = frontend_dir / ".next" / "dev" / "lock"
     with contextlib.suppress(OSError):
         lock_file.unlink(missing_ok=True)
@@ -149,6 +184,15 @@ class _DevSupervisor:
         backend_port: int,
         frontend_port: int,
     ) -> None:
+        """Chuẩn bị Win32 Job Object, cổng dev và các cơ chế đồng bộ dừng tiến trình.
+
+        Args:
+            root_dir: Đường dẫn tuyệt đối tới thư mục gốc repository.
+            backend_dir: Thư mục backend chứa manage.py và môi trường Python local.
+            frontend_dir: Thư mục frontend chứa cấu hình và tiến trình Next.js local.
+            backend_port: Cổng local dùng khi chạy backend Django.
+            frontend_port: Cổng local dùng khi chạy frontend Next.js.
+        """
         self._root_dir = root_dir
         self._backend_dir = backend_dir
         self._frontend_dir = frontend_dir
@@ -164,7 +208,11 @@ class _DevSupervisor:
         self._ctrl_handler_ref: Any = None
 
     def _assign_to_job(self, process: subprocess.Popen[bytes]) -> None:
-        """Gán tiến trình con vào Job Object để luôn chết cùng supervisor."""
+        """Gán tiến trình con vào Job Object để luôn chết cùng supervisor.
+
+        Args:
+            process: Tiến trình con cần gán vào Win32 Job Object.
+        """
         if self._job_handle is None:
             return
         handle = int(getattr(process, "_handle", 0))
@@ -179,6 +227,17 @@ class _DevSupervisor:
         handler_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.DWORD)
 
         def _on_ctrl(ctrl_type: int) -> bool:
+            """Kết thúc các tiến trình dev theo sự kiện console và báo Windows có tiếp tục xử lý sự kiện hay
+                không.
+
+            Args:
+                ctrl_type: Mã sự kiện console Windows đang được xử lý.
+
+            Returns:
+                True với Ctrl+C/Ctrl+Break để đánh dấu đã xử lý; False với sự kiện đóng console hoặc loại
+                    không nhận
+                diện.
+            """
             if ctrl_type in (CTRL_C_EVENT, CTRL_BREAK_EVENT):
                 self.shutdown()
                 return True
@@ -193,13 +252,30 @@ class _DevSupervisor:
         self._kernel32.SetConsoleCtrlHandler(self._ctrl_handler_ref, True)
 
         def _on_signal(_signum: int, _frame: Any) -> None:
+            """Kích hoạt shutdown khi nhận SIGINT hoặc SIGTERM.
+
+            Args:
+                _signum: Mã signal nhận được; handler chỉ dùng để kích hoạt shutdown.
+                _frame: Frame Python tại thời điểm nhận signal, không được handler sử dụng.
+            """
             self.shutdown()
 
         signal.signal(signal.SIGINT, _on_signal)
         signal.signal(signal.SIGTERM, _on_signal)
 
-    def _start_processes(self) -> tuple[subprocess.Popen[bytes], subprocess.Popen[bytes]]:
-        """Khởi chạy đồng thời backend Django và frontend Next.js."""
+    def _start_processes(
+        self,
+    ) -> tuple[subprocess.Popen[bytes], subprocess.Popen[bytes]]:
+        """Khởi chạy đồng thời backend Django và frontend Next.js.
+
+        Returns:
+            Tuple (tiến trình backend, tiến trình frontend) đã khởi động, được supervisor theo dõi để dừng
+                cùng
+            nhau.
+
+        Raises:
+            FileNotFoundError: Không tìm thấy pnpm trong PATH.
+        """
         pnpm_path = shutil.which("pnpm")
         if not pnpm_path:
             raise FileNotFoundError("Không tìm thấy pnpm trong PATH.")
@@ -213,7 +289,9 @@ class _DevSupervisor:
         if venv_dir.is_dir():
             backend_env["VIRTUAL_ENV"] = str(venv_dir)
             scripts_dir = str(venv_dir / "Scripts")
-            backend_env["PATH"] = f"{scripts_dir}{os.pathsep}{backend_env.get('PATH', '')}"
+            backend_env["PATH"] = (
+                f"{scripts_dir}{os.pathsep}{backend_env.get('PATH', '')}"
+            )
 
         backend_proc = subprocess.Popen(  # noqa: S603
             [sys.executable, "manage.py", "runserver", str(self._backend_port)],
@@ -271,7 +349,11 @@ class _DevSupervisor:
             sys.stdout.flush()
 
     def run(self) -> int:
-        """Chạy cặp server cho đến khi người dùng dừng hoặc một server tự thoát."""
+        """Chạy cặp server cho đến khi người dùng dừng hoặc một server tự thoát.
+
+        Returns:
+            Mã thoát của tiến trình dev sau khi vòng giám sát kết thúc và các tiến trình con được dừng.
+        """
         if not _free_ports(
             self._root_dir,
             [self._backend_port, self._frontend_port],
@@ -308,9 +390,15 @@ class _DevSupervisor:
 
 
 def _parse_args() -> argparse.Namespace:
-    """Đọc tham số thư mục và cổng dev từ dòng lệnh."""
+    """Đọc tham số thư mục và cổng dev từ dòng lệnh.
+
+    Returns:
+        Namespace argparse chứa root_dir, backend_port và frontend_port đã phân giải từ dòng lệnh.
+    """
     root_default = Path(__file__).resolve().parent.parent
-    parser = argparse.ArgumentParser(description="Chạy và quản lý backend/frontend dev server.")
+    parser = argparse.ArgumentParser(
+        description="Chạy và quản lý backend/frontend dev server."
+    )
     parser.add_argument("--backend-dir", type=Path, default=root_default / "backend")
     parser.add_argument("--frontend-dir", type=Path, default=root_default / "frontend")
     parser.add_argument("--backend-port", type=int, default=8001)
@@ -319,7 +407,11 @@ def _parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    """Điểm vào chính của supervisor dev server."""
+    """Điểm vào chính của supervisor dev server.
+
+    Returns:
+        Mã thoát của chương trình điều phối server dev, được chuyển tới sys.exit.
+    """
     _configure_stdio()
     args = _parse_args()
     root_dir = Path(__file__).resolve().parent.parent

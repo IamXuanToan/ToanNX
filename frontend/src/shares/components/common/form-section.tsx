@@ -7,6 +7,10 @@ import { Card } from "@/shares/components/ui/card";
  * Một nhóm trường có tiêu đề (card trắng, viền mảnh, không bóng).
  *
  * @param props - Tiêu đề, phần bên phải tiêu đề và các trường.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.headerAction - Thao tác bổ sung hiển thị ở phần đầu trang hoặc form.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Card nhóm trường.
  */
 export function FormSection({

@@ -59,7 +59,11 @@ class NotificationEventDefinition:
 
     @property
     def module(self) -> str:
-        """Mã module (phần đầu của mã sự kiện)."""
+        """Đọc module sở hữu sự kiện từ mã khai báo.
+
+        Returns:
+            Phân đoạn trước dấu chấm đầu tiên của code.
+        """
         return self.code.split(".", 1)[0]
 
     def validate(self) -> None:

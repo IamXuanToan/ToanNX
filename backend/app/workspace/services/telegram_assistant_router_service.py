@@ -38,7 +38,29 @@ class TelegramAssistantRouterService:
         reply_service: TelegramAssistantReplyService | None = None,
         result_card_builder: AssistantResultCardBuilder | None = None,
     ) -> None:
-        """Khởi tạo toàn bộ phụ thuộc định tuyến Telegram & xử lý AI."""
+        """Khởi tạo toàn bộ phụ thuộc định tuyến Telegram & xử lý AI.
+
+        Args:
+            telegram_chat_service: Service `TelegramChatService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo
+                `TelegramChatService` mặc định.
+            telegram_bot_service: Service `TelegramBotService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `TelegramBotService` mặc định.
+            qstash_client: Client `QstashClient` dùng để gọi dịch vụ ngoài. None để khởi tạo `QstashClient`
+                mặc
+                định.
+            assistant_service: Service `AssistantService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantService` mặc định.
+            config_service: Service `AssistantConfigService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantConfigService` mặc định.
+            slash_service: Service `AssistantSlashService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantSlashService` mặc định.
+            reply_service: Service `TelegramAssistantReplyService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo `TelegramAssistantReplyService` mặc định.
+            result_card_builder: Bộ dựng thẻ kết quả có liên kết và số liệu từ dữ liệu server. None để khởi
+                tạo
+                `AssistantResultCardBuilder` mặc định.
+        """
         self.config_service = config_service or AssistantConfigService()
         self.telegram_bot_service = telegram_bot_service or TelegramBotService()
         self.telegram_chat_service = telegram_chat_service or TelegramChatService(
@@ -53,14 +75,37 @@ class TelegramAssistantRouterService:
         self.result_card_builder = result_card_builder or AssistantResultCardBuilder()
 
     def handle_webhook_update(self, update: dict[str, Any]) -> dict[str, Any]:
-        """Điểm vào đăng ký trên `module_registry`: xử lý sync Slash/DM hoặc đẩy 1-hop QStash."""
+        """Điểm vào đăng ký trên `module_registry`: xử lý sync Slash/DM hoặc đẩy 1-hop QStash.
+
+        Args:
+            update: Update Telegram nhận từ webhook hoặc polling.
+
+        Returns:
+            Trạng thái tiếp nhận update và thông tin chuyển xử lý bất đồng bộ nếu được cấu hình.
+        """
         return self._route_update(update, allow_qstash_offload=True)
 
     def process_async_update(self, update: dict[str, Any]) -> dict[str, Any]:
-        """Điểm vào từ endpoint QStash `/workspace/assistant/telegram-process`: chạy thẳng LLM."""
+        """Điểm vào từ endpoint QStash `/workspace/assistant/telegram-process`: chạy thẳng LLM.
+
+        Args:
+            update: Update Telegram nhận từ webhook hoặc polling.
+
+        Returns:
+            Kết quả định tuyến và phản hồi sau khi xử lý update Telegram trong tác vụ bất đồng bộ.
+        """
         return self._route_update(update, allow_qstash_offload=False)
 
     def _route_update(self, update: dict[str, Any], *, allow_qstash_offload: bool) -> dict[str, Any]:
+        """Phân giải tin nhắn hoặc callback Telegram rồi chuyển tới luồng Trợ lý phù hợp.
+
+        Args:
+            update: Update Telegram nhận từ webhook hoặc polling.
+            allow_qstash_offload: Cờ cho phép chuyển việc xử lý sang hàng đợi QStash.
+
+        Returns:
+            Dict kết quả gồm các khóa `handled`, `queued`, `replied_in_dm`, `reason`.
+        """
         callback = update.get("callback_query")
         choice: dict[str, Any] | None = None
         if isinstance(callback, dict):
@@ -302,7 +347,14 @@ class TelegramAssistantRouterService:
     def _message_from_callback(
         self, callback: dict[str, Any]
     ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
-        """Đổi lần bấm nút inline (`aqr:<n>`) thành tin nhắn văn bản bằng nhãn nút, chạy luồng chat chung."""
+        """Đổi lần bấm nút inline (`aqr:<n>`) thành tin nhắn văn bản bằng nhãn nút, chạy luồng chat chung.
+
+        Args:
+            callback: Callback cần đăng ký hoặc thực thi sau commit.
+
+        Returns:
+            Tuple theo thứ tự (synthetic, choice).
+        """
         data = str(callback.get("data") or "")
         origin = callback.get("message") or {}
         if not data.startswith(QUICK_REPLY_CALLBACK_PREFIX) or not isinstance(origin, dict):
@@ -345,7 +397,16 @@ class TelegramAssistantRouterService:
         is_group: bool,
         sender_tg_id: int | None,
     ) -> tuple[Any | None, bool, int | None]:
-        """Định tuyến chủ sở hữu theo `system.TelegramChat` đang bật ở Hồ sơ → Thông báo."""
+        """Định tuyến chủ sở hữu theo `system.TelegramChat` đang bật ở Hồ sơ → Thông báo.
+
+        Args:
+            active_chats: Các chat đang hoạt động và đã được xác minh.
+            is_group: Cờ cho biết tin nhắn đến từ chat nhóm.
+            sender_tg_id: Định danh Telegram của người gửi update.
+
+        Returns:
+            Tuple theo thứ tự (linked[0], True, sender_tg_id).
+        """
         if not active_chats:
             return None, False, None
         if sender_tg_id is None:
@@ -365,6 +426,15 @@ class TelegramAssistantRouterService:
         return linked[0], True, sender_tg_id
 
     def _is_bot_mentioned(self, message: dict[str, Any], text: str) -> bool:
+        """Kiểm tin nhắn có nhắc Bot dùng chung hoặc trả lời trực tiếp Bot.
+
+        Args:
+            message: Tin nhắn hoặc đối tượng thông điệp đang xử lý.
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            True khi có tên Bot hoặc phản hồi trực tiếp tin nhắn của Bot, ngược lại False.
+        """
         info = self.telegram_bot_service.bot_info()
         username = str(info.get("username") or "").lstrip("@").lower()
         lowered = text.lower()
@@ -383,7 +453,14 @@ class TelegramAssistantRouterService:
         return False
 
     def _strip_bot_mention(self, text: str) -> str:
-        """Gỡ `@bot_username` ở đầu câu để nhận diện chính xác cả `@bot /hom_nay` lẫn `@bot hôm nay có gì`."""
+        """Gỡ `@bot_username` ở đầu câu để nhận diện chính xác cả `@bot /hom_nay` lẫn `@bot hôm nay có gì`.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Nội dung còn lại sau khi bỏ phần nhắc tên Bot ở đầu câu.
+        """
         info = self.telegram_bot_service.bot_info()
         username = str(info.get("username") or "").lstrip("@").strip()
         if not username:

@@ -1,4 +1,4 @@
-"""Validate POST /utilities/pages."""
+"""Serializer kiểm dữ liệu POST /utilities/pages."""
 
 from rest_framework import serializers
 

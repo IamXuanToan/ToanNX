@@ -13,6 +13,8 @@ import { NovelReader } from "../../components/reader/novel-reader";
  * Giao diện đọc truyện cho độc giả.
  *
  * @param props - Đối tượng chứa `novelSlug` và `chapterNumber`.
+ * @param props.novelSlug - Slug công khai của truyện chứa chương.
+ * @param props.chapterNumber - Số thứ tự chương trong truyện.
  * @returns Khối giao diện đọc truyện được bọc NovelGuard.
  */
 export function NovelReaderView({

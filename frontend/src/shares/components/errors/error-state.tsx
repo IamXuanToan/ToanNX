@@ -12,6 +12,10 @@ import { Card, CardContent } from "@/shares/components/ui/card";
  * Khối báo lỗi trong trang (Dùng Card và Button chuẩn Shadcn UI).
  *
  * @param props - Tiêu đề, thông báo chi tiết, hàm thử lại và className tùy biến.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.message - Nội dung thông báo hoặc văn bản cần hiển thị.
+ * @param props.onRetry - Callback: thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Khối hiển thị trạng thái lỗi.
  */
 export function ErrorState({

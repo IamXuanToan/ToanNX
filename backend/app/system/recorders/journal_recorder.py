@@ -51,7 +51,14 @@ class JournalRecorder(ChangeRecorder):
         return self.repository.for_object(resource, object_id)
 
     def _actor_label(self, actor_id: Any) -> str:
-        """Email người thực hiện; dùng người dùng của request nếu khớp để không tốn query."""
+        """Email người thực hiện; dùng người dùng của request nếu khớp để không tốn query.
+
+        Args:
+            actor_id: Khóa chính người thực hiện thao tác.
+
+        Returns:
+            Email người thực hiện; tận dụng user trong request khi trùng ID để tránh truy vấn bổ sung.
+        """
         if actor_id is None:
             return ""
         current = get_current_user()

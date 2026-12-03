@@ -42,7 +42,23 @@ class PageFeedbackService(CoreCrudService[PageFeedback, PageFeedbackRepository])
         email_template_service: EmailTemplateService | None = None,
         email_service: EmailService | None = None,
     ) -> None:
-        """Khởi tạo các repository và service thông báo/email."""
+        """Khởi tạo các repository và service thông báo/email.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. Mặc định None.
+            page_repository: Repository `PageRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `PageRepository` mặc định.
+            short_link_repository: Repository `ShortLinkRepository` truy cập dữ liệu phụ thuộc. None để khởi
+                tạo
+                `ShortLinkRepository` mặc định.
+            notification_service: Service `NotificationService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NotificationService` mặc định.
+            email_template_service: Service `EmailTemplateService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo `EmailTemplateService` mặc định.
+            email_service: Service `EmailService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `EmailService`
+                mặc định.
+        """
         super().__init__(repository=repository)
         self.page_repository = page_repository or PageRepository()
         self.short_link_repository = short_link_repository or ShortLinkRepository()
@@ -51,7 +67,19 @@ class PageFeedbackService(CoreCrudService[PageFeedback, PageFeedbackRepository])
         self.email_service = email_service or EmailService()
 
     def submit_public(self, data: dict[str, Any], *, client_ip: str = "") -> PageFeedback:
-        """Tiếp nhận góp ý ẩn danh từ khách và bắn thông báo tới hồ sơ chủ trang."""
+        """Tiếp nhận góp ý ẩn danh từ khách và bắn thông báo tới hồ sơ chủ trang.
+
+        Args:
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+            client_ip: Địa chỉ IP người gửi để kiểm và ghi nhận yêu cầu. Mặc định ''.
+
+        Returns:
+            Bản ghi góp ý mới sau khi kiểm mục tiêu và ghi thông báo tới chủ sở hữu.
+
+        Raises:
+            NotFoundError: Không tìm thấy bản ghi trong phạm vi dữ liệu được phép.
+            BusinessRuleError: Yêu cầu không hợp lệ.
+        """
         if str(data.get("website") or "").strip():
             raise BusinessRuleError(
                 "Yêu cầu không hợp lệ.", code=UtilitiesErrorCode.FEEDBACK_TARGET_NOT_FOUND
@@ -131,7 +159,16 @@ class PageFeedbackService(CoreCrudService[PageFeedback, PageFeedbackRepository])
         return feedback
 
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> PageFeedback:
-        """Cập nhật trạng thái / ghi chú xử lý; tự ghi dấu thời điểm xử lý xong."""
+        """Cập nhật trạng thái / ghi chú xử lý; tự ghi dấu thời điểm xử lý xong.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi PageFeedback sau khi thao tác được lưu thành công.
+        """
         payload = dict(data)
         if payload.get("status") == PageFeedback.Status.RESOLVED:
             payload["resolved_at"] = timezone.now()
@@ -139,7 +176,19 @@ class PageFeedbackService(CoreCrudService[PageFeedback, PageFeedbackRepository])
         return super().update(actor, pk, payload)
 
     def thank_sender(self, actor: Any, pk: Any, data: dict[str, Any]) -> dict[str, Any]:
-        """Trộn mẫu email cảm ơn và gửi tới người đã góp ý; đánh dấu đã xử lý & cảm ơn."""
+        """Trộn mẫu email cảm ơn và gửi tới người đã góp ý; đánh dấu đã xử lý & cảm ơn.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Dict kết quả gồm các khóa `sent`, `thanked_at`, `recipient`.
+
+        Raises:
+            BusinessRuleError: Góp ý này không có địa chỉ email của người gửi để cảm ơn.
+        """
         feedback = self.get_by_id_for(actor, pk)
         if not feedback.sender_email:
             raise BusinessRuleError(

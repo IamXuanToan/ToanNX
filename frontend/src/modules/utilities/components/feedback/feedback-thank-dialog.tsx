@@ -25,6 +25,9 @@ import { useFeedbackThankDialog } from "./hooks/use-feedback-thank-dialog";
  * và cho phép chỉnh sửa trực tiếp bằng `TiptapEditor` trước khi gửi.
  *
  * @param props - Bản ghi góp ý, trạng thái mở dialog và callback đóng/mở.
+ * @param props.feedback - Dữ liệu góp ý được cung cấp cho phần hiển thị.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
  * @returns Dialog gửi email cảm ơn.
  */
 export function FeedbackThankDialog({

@@ -12,25 +12,28 @@ import type { WeatherInfo } from "./use-weather-widget";
 
 /**
  * Không đăng ký sự kiện vì snapshot chỉ phân biệt server/client.
+ *
  * @returns Hàm hủy đăng ký rỗng.
  */
-
 const subscribeNoop = () => () => {};
 
 /**
  * Xác nhận snapshot đang chạy ở client.
+ *
  * @returns True.
  */
 const getClientSnapshot = () => true;
 
 /**
  * Giữ snapshot ổn định khi prerender server.
+ *
  * @returns False.
  */
 const getServerSnapshot = () => false;
 
 /**
  * Kiểm tra chất lượng được lưu trên thiết bị.
+ *
  * @param value - Giá trị storage không tin cậy.
  * @returns True khi là profile hỗ trợ.
  */
@@ -39,6 +42,7 @@ function isSceneQuality(value: unknown): value is SceneQuality {
 }
 /**
  * Kiểm tra cờ dừng cảnh trong storage.
+ *
  * @param value - Giá trị storage không tin cậy.
  * @returns True khi là boolean.
  */
@@ -66,6 +70,10 @@ export function useHomeHero() {
 
   const [thunderTrigger, setThunderTrigger] = useState(0);
 
+  /**
+   * Cập nhật thông tin thời tiết của hero; giữ tham chiếu cũ khi các trường dùng hiển thị không đổi.
+   * @param info - Thông tin thời tiết mới từ widget, gồm hiệu ứng, nhiệt độ và gợi ý âm thanh.
+   */
   const handleWeatherChange = useCallback((info: WeatherInfo) => {
     setWeatherState((prev) => {
       if (
@@ -86,6 +94,9 @@ export function useHomeHero() {
     });
   }, []);
 
+  /**
+   * Tăng bộ đếm kích hoạt hiệu ứng tia sét trên hero.
+   */
   const handleThunderStrike = useCallback(() => {
     setThunderTrigger((prev) => prev + 1);
   }, []);

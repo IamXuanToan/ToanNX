@@ -14,6 +14,9 @@ export type Currency = {
   updatedAt: string;
 };
 
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác tiền tệ tới API.
+ */
 export type CurrencyInput = {
   code?: string;
   name?: string;
@@ -37,6 +40,9 @@ export type ExchangeRate = {
   updatedAt: string;
 };
 
+/**
+ * Tham số lọc, tìm kiếm hoặc phân trang của tiền tệ.
+ */
 export type ExchangeRateFilters = ListParams & {
   currency?: string;
   source?: string;
@@ -44,6 +50,9 @@ export type ExchangeRateFilters = ListParams & {
   dateTo?: string;
 };
 
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác tiền tệ tới API.
+ */
 export type ExchangeRateInput = {
   currencyId?: string;
   rateDate?: string;

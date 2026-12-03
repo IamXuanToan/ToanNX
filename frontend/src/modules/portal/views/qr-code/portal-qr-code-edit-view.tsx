@@ -14,6 +14,8 @@ import { PortalQrCodeEdit } from "../../components/qr-code/portal-qr-code-edit";
  * View chi tiết và chỉnh sửa mã QR trong Client Portal.
  *
  * @param props - ID mã QR cần xem hoặc sửa và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns View chi tiết / chỉnh sửa mã QR.
  */
 export function PortalQrCodeEditView({ id, history }: { id: string; history?: ReactNode }) {

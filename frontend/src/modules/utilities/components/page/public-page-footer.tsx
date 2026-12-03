@@ -8,7 +8,9 @@ import { LogoMark } from "@/shares/components/layout/logo-mark";
 
 /**
  * Chân trang chung cho trang công khai và liên kết rút gọn.
+ *
  * @param props - Kiểu chân trang variant: minimal mặc định, pill có nền/viền, hidden để ẩn.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"minimal"`.
  * @returns Chân trang có thương hiệu, liên kết trang chủ và năm hiện tại; null khi hidden.
  */
 export function PublicPageFooter({

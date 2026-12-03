@@ -12,6 +12,9 @@ import { useFormId } from "./hooks/use-form-id";
  * (thanh nút ở đầu `FormPage`); đang gửi thì hiện vòng quay.
  *
  * @param props - Props của `Button` cộng cờ đang gửi.
+ * @param props.isSubmitting - Cờ biểu mẫu đang gửi dữ liệu.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.disabled - Cờ khóa tương tác của control.
  * @returns Nút submit.
  */
 export function FormSubmitButton({

@@ -1,8 +1,16 @@
 import { z } from "zod";
 
+/**
+ * Các giá trị hợp lệ của tiền tệ: `required`, `code`.
+ */
 type Translate = (key: "required" | "code") => string;
 
-/** @param t - Hàm dịch `system.currencies.validation`. @returns Schema form tiền tệ. */
+/**
+ * Dựng schema tiền tệ với các thông báo kiểm tra đã dịch.
+ *
+ * @param t - Hàm dịch `system.currencies.validation`.
+ * @returns Schema form tiền tệ.
+ */
 export function currencySchema(t: Translate) {
   return z.object({
     code: z
@@ -17,4 +25,7 @@ export function currencySchema(t: Translate) {
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `CurrencyFormValues` dùng cho tiền tệ theo các trường được khai báo.
+ */
 export type CurrencyFormValues = z.infer<ReturnType<typeof currencySchema>>;

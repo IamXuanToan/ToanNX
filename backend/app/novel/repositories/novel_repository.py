@@ -45,7 +45,16 @@ class NovelRepository(CoreRepository[Novel]):
         return self.find_one(slug=slug)
 
     def list_stale_for_owner(self, owner_id: Any, cutoff: Any, *, limit: int = 15) -> list[Novel]:
-        """Truyện cá nhân chưa cập nhật trước `cutoff`."""
+        """Truyện cá nhân chưa cập nhật trước `cutoff`.
+
+        Args:
+            owner_id: Khóa chính chủ sở hữu dùng để giới hạn dữ liệu.
+            cutoff: Mốc thời gian cận trên để chọn bản ghi cũ hơn.
+            limit: Số phần tử tối đa cần lấy hoặc xử lý. Mặc định 15.
+
+        Returns:
+            Tối đa limit truyện của owner_id cập nhật trước cutoff, theo updated_at cũ nhất trước.
+        """
         return list(
             self.get_queryset()
             .filter(owner_id=owner_id, updated_at__lt=cutoff)

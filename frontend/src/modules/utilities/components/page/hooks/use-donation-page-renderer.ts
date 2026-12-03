@@ -108,6 +108,7 @@ export function useDonationPageRenderer(
 
   /**
    * Chọn hoặc bỏ mức tiền, giữ nguyên lời nhắn đã nhập tay.
+   *
    * @param amount - Số tiền gợi ý.
    * @param presetTitle - Nhãn thay lời nhắn khi khách chưa nhập tay.
    */
@@ -129,6 +130,7 @@ export function useDonationPageRenderer(
 
   /**
    * Định dạng số tiền, chỉ áp dụng khi đạt mức tối thiểu.
+   *
    * @param raw - Giá trị đang nhập.
    */
   const handleCustomAmountChange = (raw: string) => {
@@ -155,6 +157,7 @@ export function useDonationPageRenderer(
 
   /**
    * Ghi nhận lời nhắn tay; xóa hết để dùng lại nội dung mặc định.
+   *
    * @param text - Lời nhắn khách vừa nhập.
    */
   const handleCustomNoteChange = (text: string) => {

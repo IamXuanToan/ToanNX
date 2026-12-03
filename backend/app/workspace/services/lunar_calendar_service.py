@@ -14,7 +14,18 @@ class LunarCalendarService:
     """Chuyển đổi hai chiều và kiểm tra ngày âm bằng phép đổi ngược."""
 
     def convert(self, data: dict[str, Any]) -> dict[str, Any]:
-        """Xác thực ngày nguồn và trả đủ cặp âm/dương."""
+        """Xác thực ngày nguồn và trả đủ cặp âm/dương.
+
+        Args:
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Dict kết quả gồm các khóa `due_date`, `lunar_day`, `lunar_month`, `lunar_year`,
+            `lunar_is_leap_month`.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         if data["calendar_type"] == Reminder.CalendarType.SOLAR:
             if "due_date" not in data:
                 raise ValidationError(details={"due_date": ["Vui lòng nhập ngày dương."]})
@@ -43,7 +54,17 @@ class LunarCalendarService:
         }
 
     def _first_recurring_date(self, data: dict[str, Any]) -> date:
-        """Tìm kỳ đầu từ ngày tham chiếu, tính cả tháng thường và nhuận mà không hỏi người dùng."""
+        """Tìm kỳ đầu từ ngày tham chiếu, tính cả tháng thường và nhuận mà không hỏi người dùng.
+
+        Args:
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Ngày dương đầu tiên phù hợp quy tắc lặp của sự kiện âm lịch.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         start = data.get("due_date") or timezone.localdate(timezone=timezone.get_fixed_timezone(420))
         _, first_month, first_year, _ = self.to_lunar(start)
         monthly = data.get("recurrence") == Reminder.Recurrence.MONTHLY
@@ -64,7 +85,14 @@ class LunarCalendarService:
         raise ValidationError(details={"lunar_day": ["Không tìm được kỳ âm lịch trong phạm vi 1900–2100."]})
 
     def resolve_date(self, data: dict[str, Any]) -> date:
-        """Áp dụng chính sách lặp đã chọn, không tự đổi ngày âm nhập sai ở việc một lần."""
+        """Áp dụng chính sách lặp đã chọn, không tự đổi ngày âm nhập sai ở việc một lần.
+
+        Args:
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Ngày dương tương ứng dữ liệu lịch đầu vào đã được kiểm tra.
+        """
         day, month, year = (int(data[name]) for name in ("lunar_day", "lunar_month", "lunar_year"))
         leap = bool(data.get("lunar_is_leap_month", False))
         recurring = data.get("recurrence") in (Reminder.Recurrence.MONTHLY, Reminder.Recurrence.YEARLY)
@@ -84,7 +112,17 @@ class LunarCalendarService:
         return self.to_solar(day, month, year, leap)
 
     def to_lunar(self, solar: date) -> tuple[int, int, int, bool]:
-        """Giao việc chuyển đổi UTC+7 cho thư viện, không truy cập mạng."""
+        """Giao việc chuyển đổi UTC+7 cho thư viện, không truy cập mạng.
+
+        Args:
+            solar: Cờ chọn lịch dương thay cho lịch âm.
+
+        Returns:
+            Tuple theo thứ tự (lunar.day, lunar.month, lunar.year, lunar.leap).
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         try:
             lunar = solar_to_lunar(solar, time_zone=7.0)
         except ValueError as exc:
@@ -94,7 +132,21 @@ class LunarCalendarService:
         return lunar.day, lunar.month, lunar.year, lunar.leap
 
     def to_solar(self, day: int, month: int, year: int, leap: bool = False) -> date:
-        """Đổi bằng thư viện và kiểm tra ngược để không chấp nhận ngày âm không tồn tại."""
+        """Đổi bằng thư viện và kiểm tra ngược để không chấp nhận ngày âm không tồn tại.
+
+        Args:
+            day: Ngày trong tháng theo loại lịch đầu vào đang xử lý.
+            month: Tháng theo loại lịch đầu vào, kết hợp cờ tháng nhuận khi dùng lịch âm.
+            year: Năm theo loại lịch của dữ liệu đầu vào đang xử lý.
+            leap: Cờ xác định tháng nhuận âm lịch. Mặc định False.
+
+        Returns:
+            Đối tượng date dương lịch tương ứng ngày âm và trạng thái tháng nhuận đã chọn.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+            ValueError: Ngày âm không tồn tại
+        """
         try:
             result = lunar_to_solar(LunarDate(day, month, year, leap), time_zone=7.0)
             lunar = solar_to_lunar(result, time_zone=7.0)

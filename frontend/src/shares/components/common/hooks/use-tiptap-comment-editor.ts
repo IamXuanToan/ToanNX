@@ -14,6 +14,27 @@ const EMPTY_COMMENT_DOC: TiptapDocument = { type: "doc", content: [{ type: "para
 /**
  * Hook quản lý `TiptapCommentEditor` (bộ chuyên dụng cho bình luận): hỗ trợ phím tắt `Ctrl/Cmd+Enter`
  * để gửi nhanh, kiểm tra rỗng/vượt độ dài và tự làm sạch khung nhập sau khi gửi.
+ *
+ * Thuộc tính `options["aria-invalid"]`: Trạng thái giá trị không hợp lệ để công cụ hỗ trợ nhận diện lỗi.
+ *
+ * Thuộc tính `options["aria-describedby"]`: ID các phần tử mô tả hoặc lỗi liên quan tới control.
+ *
+ * @param options - Các tham số của thao tác, gồm `value`, `onChange`, `onSubmit`, `disabled`,
+ * `isSubmitting` = false, `label`, `id`, `placeholder`, `maxLength`, `clearOnSubmit` = true,
+ * `contentClassName`, `"aria-invalid"`, `"aria-describedby"`.
+ * @param options.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param options.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param options.onSubmit - Callback nhận dữ liệu đã kiểm tra khi người dùng gửi biểu mẫu.
+ * @param options.disabled - Cờ khóa tương tác của control.
+ * @param options.isSubmitting - Cờ biểu mẫu đang gửi dữ liệu. Mặc định `false`.
+ * @param options.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param options.id - Khóa chính bản ghi cần thao tác.
+ * @param options.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param options.maxLength - Số ký tự tối đa control cho phép nhập.
+ * @param options.clearOnSubmit - Tự xóa trắng sau khi gửi thành công (mặc định true khi dùng làm ô bình luận mới). Mặc định `true`.
+ * @param options.contentClassName - Các class bổ sung cho phần `content` của giao diện.
+ * @returns Trạng thái và các thao tác trình soạn thảo, gồm `editor`, `active`, `textLength`, `isEmpty`,
+ * `overLimit`, `linkError`, `clearLinkError`, `setLink`, `handleSubmit`.
  */
 export function useTiptapCommentEditor({
   value,
@@ -52,12 +73,31 @@ export function useTiptapCommentEditor({
       content: value ?? EMPTY_COMMENT_DOC,
       immediatelyRender: false,
       editable: !(disabled || isSubmitting),
+      /**
+       * Đồng bộ trạng thái khi editor được khởi tạo.
+       *
+       * @param options - Các tham số của thao tác, gồm `editor`.
+       * @param options.editor - Instance Tiptap editor phát sinh sự kiện hoặc đang được chọn trạng thái.
+       */
       onCreate: ({ editor: current }) => setTextLength(current.getText().trim().length),
+      /**
+       * Đồng bộ nội dung hoặc thống kê khi tài liệu editor thay đổi.
+       *
+       * @param options - Các tham số của thao tác, gồm `editor`.
+       * @param options.editor - Instance Tiptap editor phát sinh sự kiện hoặc đang được chọn trạng thái.
+       */
       onUpdate: ({ editor: current }) => {
         setTextLength(current.getText().trim().length);
         onChangeRef.current?.(current.getJSON());
       },
       editorProps: {
+        /**
+         * Xử lý phím bấm theo các thao tác bàn phím của control.
+         *
+         * @param _ - Tham số của callback không được dùng trực tiếp trong nhánh xử lý hiện tại.
+         * @param event - Sự kiện tương tác cần xử lý.
+         * @returns `true` khi Ctrl/Meta+Enter đã được chặn mặc định và gọi submitRef; phím khác trả `false`.
+         */
         handleKeyDown: (_, event) => {
           if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
             event.preventDefault();
@@ -112,6 +152,13 @@ export function useTiptapCommentEditor({
 
   const active = useEditorState({
     editor,
+    /**
+     * Chọn phần trạng thái editor cần theo dõi để cập nhật toolbar.
+     *
+     * @param options - Các tham số của thao tác, gồm `editor`.
+     * @param options.editor - Đối tượng editor Tiptap hiện tại.
+     * @returns Các cờ định dạng nội tuyến, liên kết, trích dẫn và danh sách đang bật; false khi editor chưa sẵn sàng.
+     */
     selector: ({ editor: current }) => ({
       bold: current?.isActive("bold") ?? false,
       italic: current?.isActive("italic") ?? false,
@@ -127,6 +174,11 @@ export function useTiptapCommentEditor({
   const isEmpty = textLength === 0;
   const overLimit = Boolean(maxLength && textLength > maxLength);
 
+  /**
+   * Gửi JSON bình luận khi editor sẵn sàng, hợp lệ và chưa bận; xóa nội dung sau khi gửi thành công nếu clearOnSubmit bật.
+   * @returns Promise hoàn tất sau callback onSubmit, hoặc ngay khi điều kiện gửi chưa thỏa.
+   * @throws {Error} Khi callback onSubmit thất bại; nội dung editor được giữ lại.
+   */
   const handleSubmit = useCallback(async () => {
     if (!editor || disabled || isSubmitting || isEmpty || overLimit) return;
     const json = editor.getJSON();
@@ -143,6 +195,13 @@ export function useTiptapCommentEditor({
     };
   }, [handleSubmit]);
 
+  /**
+   * Cập nhật liên kết cho trình soạn thảo.
+   *
+   * @param href - Đường dẫn nội bộ hoặc URL đích của liên kết.
+   * @param invalidMessage - Thông báo i18n khi giá trị không hợp lệ.
+   * @returns `true` khi xóa liên kết hoặc URL hợp lệ đã được áp dụng; `false` khi chưa có editor hoặc URL bị từ chối, kèm lỗi hiển thị.
+   */
   const setLink = (href: string, invalidMessage: string) => {
     if (!editor) return false;
     if (!href) {
@@ -166,6 +225,9 @@ export function useTiptapCommentEditor({
     isEmpty,
     overLimit,
     linkError,
+    /**
+     * Xóa lỗi URL đang hiển thị trước lần nhập tiếp theo.
+     */
     clearLinkError: () => setLinkError(""),
     setLink,
     handleSubmit,

@@ -17,6 +17,9 @@ export function useReadingHistory() {
   const deleteItem = useDeleteHistoryItem();
   const clearAllMutation = useClearHistory();
 
+  /**
+   * Yêu cầu xóa toàn bộ dữ liệu trong phạm vi danh sách hiện tại.
+   */
   const handleClearAll = () => {
     clearAllMutation.mutate();
     setClearDialogOpen(false);
@@ -26,6 +29,11 @@ export function useReadingHistory() {
     historyList: query.data || [],
     isLoading: query.isLoading,
     isError: query.isError,
+    /**
+     * Xóa phần tử được chọn cho lịch sử đọc truyện.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     deleteItem: (id: string) => deleteItem.mutate(id),
     isDeletingItem: deleteItem.isPending,
     clearAll: handleClearAll,

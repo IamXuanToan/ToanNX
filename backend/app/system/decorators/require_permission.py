@@ -49,8 +49,27 @@ def require_permission(
     rule = PermissionRule(permissions=permissions, require_all=require_all, check=check, allow_if=allow_if)
 
     def decorator(view_method: ViewMethod[ResponseT]) -> ViewMethod[ResponseT]:
+        """Gắn quy tắc quyền vào method và bọc bước thực thi quyền trước handler.
+
+        Args:
+            view_method: Method HTTP gốc cần được decorator bọc.
+
+        Returns:
+            Wrapper đã gắn metadata quy tắc quyền để DRF và OpenAPI có thể đối chiếu.
+        """
+
         @wraps(view_method)
         def wrapper(self: Any, request: Request, *args: Any, **kwargs: Any) -> ResponseT:
+            """Thực thi quy tắc quyền của request trước khi gọi method HTTP gốc.
+
+            Args:
+                request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+                *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+                **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+
+            Returns:
+                Giá trị phản hồi của method HTTP gốc sau khi quy tắc quyền được thực thi thành công.
+            """
             rule.enforce(request, self)
             return view_method(self, request, *args, **kwargs)
 

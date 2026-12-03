@@ -36,7 +36,14 @@ class EmailTemplateListResponseSerializer(serializers.ModelSerializer[EmailTempl
         )
 
     def get_available_locales(self, obj: EmailTemplate) -> list[str]:
-        """Trả danh sách mã ngôn ngữ đã có nội dung trong mẫu."""
+        """Trả danh sách mã ngôn ngữ đã có nội dung trong mẫu.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Các mã ngôn ngữ trong translations; nếu không có bản dịch, trả một mã obj.locale hoặc vi.
+        """
         if isinstance(obj.translations, dict) and obj.translations:
             return [str(k) for k in obj.translations]
         return [obj.locale or "vi"]

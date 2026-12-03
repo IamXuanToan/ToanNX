@@ -2,8 +2,17 @@ import type { AttachmentVisibility } from "@/modules/system/types/attachment.typ
 
 import type { AssistantLauncherSize, TELEGRAM_GROUP_TOOL_POLICIES } from "../constants/defaults";
 
+/**
+ * Các giá trị hợp lệ của Trợ lý AI: `WEB`, `TELEGRAM_DM`, `TELEGRAM_GROUP`.
+ */
 export type AssistantChannel = "WEB" | "TELEGRAM_DM" | "TELEGRAM_GROUP";
+/**
+ * Các giá trị hợp lệ của Trợ lý AI: `USER`, `ASSISTANT`, `TOOL`, `SYSTEM`.
+ */
 export type AssistantRole = "USER" | "ASSISTANT" | "TOOL" | "SYSTEM";
+/**
+ * Cấu trúc dữ liệu `TelegramGroupToolPolicy` dùng cho Trợ lý AI theo các trường được khai báo.
+ */
 export type TelegramGroupToolPolicy = (typeof TELEGRAM_GROUP_TOOL_POLICIES)[number];
 
 /** Tóm tắt ảnh công khai đính kèm (khớp `AttachmentSummaryResponse`). */

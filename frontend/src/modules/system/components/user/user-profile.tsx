@@ -17,6 +17,11 @@ import { useUserProfile } from "./hooks/use-user-profile";
  * phần của module khác (vai trò từ IAM) cắm qua `extensions` và lưu cùng nút Lưu.
  *
  * @param props - Id người dùng, quyền sửa, slot mở rộng và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canEdit - Cờ quyền `canEdit` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdateInfo - Cờ quyền `canUpdateInfo` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `canEdit`.
+ * @param props.extensions - Nội dung mở rộng do nơi sử dụng cung cấp cho form hoặc khung giao diện.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Trang chi tiết người dùng.
  */
 export function UserProfile({

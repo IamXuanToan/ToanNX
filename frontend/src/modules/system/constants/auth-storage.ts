@@ -5,6 +5,9 @@ export const OAUTH_STORAGE_KEYS = {
   next: "oauth_next",
 } as const;
 
+/**
+ * Cấu hình đăng nhập và xác thực gồm `login`, `link`.
+ */
 export const OAUTH_MODE = {
   login: "login",
   link: "link",

@@ -39,6 +39,10 @@ const AFFILIATE_LAYOUTS = ["grid", "list", "links", "carousel_featured"] as cons
  * Trình biên tập Bề mặt thẻ, Hiệu ứng Hover/Xuất hiện và Bố cục khối nội dung.
  *
  * @param props - Control form, setValue, loại trang và cờ khóa.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường.
+ * @param props.setValue - Hàm cập nhật trạng thái `value` của caller.
+ * @param props.pageType - Giá trị loại trang của phần giao diện hiện tại.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Khu vực cấu hình thẻ & hiệu ứng.
  */
 export function PageBlockStyleEditor({
@@ -82,6 +86,7 @@ export function PageBlockStyleEditor({
 
   /**
    * Gộp các token giao diện vừa đổi vào cấu hình và thông báo cho form cha.
+   *
    * @param patch - Các token giao diện cần gộp, giữ nguyên token khác.
    */
   const patchStyle = (patch: Record<string, unknown>) => {

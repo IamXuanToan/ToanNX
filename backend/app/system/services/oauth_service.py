@@ -34,6 +34,22 @@ class OAuthService:
         github_oauth_service: GitHubOAuthService | None = None,
         setting_service: SettingService | None = None,
     ) -> None:
+        """Khởi tạo OAuthService và các phụ thuộc dùng trong nghiệp vụ.
+
+        Args:
+            user_social_account_repository: Repository `UserSocialAccountRepository` truy cập dữ liệu phụ
+                thuộc.
+                None để khởi tạo `UserSocialAccountRepository` mặc định.
+            auth_service: Service `AuthService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo `AuthService`
+                mặc
+                định.
+            google_oauth_service: Service `GoogleOAuthService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `GoogleOAuthService` mặc định.
+            github_oauth_service: Service `GitHubOAuthService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `GitHubOAuthService` mặc định.
+            setting_service: Service `SettingService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `SettingService` mặc định.
+        """
         self.user_social_account_repository = user_social_account_repository or UserSocialAccountRepository()
         self.auth_service = auth_service or AuthService()
         self.google_oauth_service = google_oauth_service or GoogleOAuthService()

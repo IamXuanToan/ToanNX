@@ -44,7 +44,7 @@ def detect_content_type(stream: File) -> str | None:
     """Đọc vài byte đầu để xác định MIME type; trả con trỏ về đầu file.
 
     Args:
-        stream: File upload (Django File).
+        stream: File đầu vào cần đọc chữ ký; helper có thể thay đổi vị trí con trỏ khi kiểm nội dung.
 
     Returns:
         MIME type hoặc None nếu không nhận diện được.
@@ -74,7 +74,15 @@ def detect_content_type(stream: File) -> str | None:
 
 
 def _detect_data_document(stream: File, header: bytes) -> str | None:
-    """Nhận diện XLSX/XML/CSV; trả con trỏ về đầu file."""
+    """Nhận diện XLSX/XML/CSV; trả con trỏ về đầu file.
+
+    Args:
+        stream: File đầu vào cần đọc chữ ký; helper có thể thay đổi vị trí con trỏ khi kiểm nội dung.
+        header: Tiêu đề hoặc dòng đầu cần ghi vào báo cáo.
+
+    Returns:
+        Loại tài liệu dữ liệu đã nhận diện từ nội dung, hoặc None nếu không khớp định dạng hỗ trợ.
+    """
     suffix = PurePath(stream.name or "").suffix.lower()
     try:
         if header.startswith(_ZIP_HEADER):
@@ -89,7 +97,14 @@ def _detect_data_document(stream: File, header: bytes) -> str | None:
 
 
 def _is_xlsx(stream: File) -> bool:
-    """Zip có cấu trúc Office Open XML của bảng tính."""
+    """Zip có cấu trúc Office Open XML của bảng tính.
+
+    Args:
+        stream: File đầu vào cần đọc chữ ký; helper có thể thay đổi vị trí con trỏ khi kiểm nội dung.
+
+    Returns:
+        True khi byte dữ liệu có cấu trúc tệp XLSX hợp lệ, ngược lại False.
+    """
     stream.seek(0)
     try:
         with zipfile.ZipFile(stream) as archive:
@@ -100,7 +115,14 @@ def _is_xlsx(stream: File) -> bool:
 
 
 def _is_safe_xml(stream: File) -> bool:
-    """XML hợp lệ, không DTD/entity."""
+    """XML hợp lệ, không DTD/entity.
+
+    Args:
+        stream: File đầu vào cần đọc chữ ký; helper có thể thay đổi vị trí con trỏ khi kiểm nội dung.
+
+    Returns:
+        True khi dữ liệu là XML được phép đọc và không chứa DTD/entity bị cấm.
+    """
     stream.seek(0)
     try:
         SafeElementTree.fromstring(stream.read(), forbid_dtd=True)
@@ -110,7 +132,14 @@ def _is_safe_xml(stream: File) -> bool:
 
 
 def _is_utf8_text(stream: File) -> bool:
-    """Toàn bộ nội dung là UTF-8 (cho phép BOM) và không có byte NUL."""
+    """Toàn bộ nội dung là UTF-8 (cho phép BOM) và không có byte NUL.
+
+    Args:
+        stream: File đầu vào cần đọc chữ ký; helper có thể thay đổi vị trí con trỏ khi kiểm nội dung.
+
+    Returns:
+        True khi byte dữ liệu giải mã được thành văn bản UTF-8, ngược lại False.
+    """
     stream.seek(0)
     content = stream.read()
     if _NUL in content:

@@ -15,6 +15,7 @@ import type { User } from "../../types/account.types";
  * nhất, ngày tham gia, kèm thông tin xác minh email. Chỉ đọc.
  *
  * @param props - Người dùng.
+ * @param props.user - Thông tin người dùng cần hiển thị hoặc thao tác.
  * @returns Card hoạt động và xác thực.
  */
 export function UserActivitySection({ user }: { user: User }) {

@@ -42,6 +42,11 @@ export function useLoginForm(redirectTo: AppPathname) {
     mode: "onTouched",
   });
 
+  /**
+   * Khởi tạo OAuth, lưu state và đích quay lại trước khi mở URL provider an toàn.
+   *
+   * @param provider - Provider đã được cấu hình trên form đăng nhập.
+   */
   const handleSocialLogin = async (provider: string) => {
     if (socialLoading) return;
     setSocialLoading(provider);

@@ -23,14 +23,25 @@ class SepayConnectionView(CoreApiView):
     """Token chỉ ghi; trạng thái gồm URL webhook và secret riêng."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.sepay_connection_service = SepayConnectionService()
 
     @extend_schema(responses=SepayStatusResponseSerializer)
     @require_permission(SepayPermission.MANAGE)
     def get(self, request: Request) -> CoreResponse:
-        """Trạng thái."""
+        """Trạng thái.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua SepayStatusResponseSerializer.
+        """
         return CoreResponse(
             SepayStatusResponseSerializer(self.sepay_connection_service.status(self.get_actor(request))).data
         )
@@ -40,7 +51,15 @@ class SepayConnectionView(CoreApiView):
     @rate_limit(FinanceRateLimitKey.SEPAY_CALL)
     @validate_request(SepayConnectionValidateSerializer)
     def put(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Lưu token (kiểm trước) / bật tắt."""
+        """Lưu token (kiểm trước) / bật tắt.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua SepayStatusResponseSerializer.
+        """
         actor = self.get_actor(request)
         self.sepay_connection_service.save(
             actor, validated_data.get("token") or None, validated_data.get("is_active")
@@ -50,6 +69,13 @@ class SepayConnectionView(CoreApiView):
     @extend_schema(responses={204: None})
     @require_permission(SepayPermission.MANAGE)
     def delete(self, request: Request) -> CoreResponse:
-        """Xóa kết nối."""
+        """Xóa kết nối.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+        """
         self.sepay_connection_service.delete(self.get_actor(request))
         return CoreResponse(None, status=204)

@@ -37,6 +37,12 @@ vi.mock("@/modules/utilities/components/page/donation-public-feed", () => ({
   DonationPublicFeed: () => createElement("div", { "data-testid": "donation-public-feed" }),
 }));
 
+/**
+ * Tạo trang đủ contract cho các renderer, không dùng dữ liệu người dùng.
+ * @param theme - Cấu hình theme cần kiểm; mặc định rỗng.
+ * @param pageType - Loại renderer cần dựng; mặc định AFFILIATE.
+ * @returns Trang giả có nội dung rỗng và URL không gọi mạng.
+ */
 function makePage(
   theme: Record<string, unknown> = {},
   pageType: PublicPage["pageType"] = "AFFILIATE",

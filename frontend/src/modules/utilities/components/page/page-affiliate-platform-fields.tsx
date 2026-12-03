@@ -17,7 +17,11 @@ import type { AffiliatePlatformDraft } from "../../types/page.types";
 
 /**
  * Một form đầy đủ cho thêm/sửa nền tảng; mã và regex nằm trong phần nhận diện nâng cao.
+ *
  * @param props - Bản nháp draft, callback onChange theo khóa và cờ disabled khóa các ô nhập.
+ * @param props.draft - Giá trị bản nháp / Ẩn của phần giao diện hiện tại.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control.
  * @returns Các trường cấu hình nơi bán để nhúng vào biểu mẫu.
  */
 export function PageAffiliatePlatformFields({

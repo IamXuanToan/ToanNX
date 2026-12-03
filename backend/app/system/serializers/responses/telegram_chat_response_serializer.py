@@ -9,6 +9,8 @@ class TelegramChatResponseSerializer(serializers.ModelSerializer[TelegramChat]):
     """Nơi nhận (không trả mã đăng ký sau khi xác minh)."""
 
     class Meta:
+        """Khai báo model TelegramChat và các trường biểu diễn dữ liệu."""
+
         model = TelegramChat
         fields = (
             "id",

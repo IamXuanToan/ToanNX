@@ -13,7 +13,11 @@ import { PortalDonationTrendChart } from "../dashboard/portal-donation-trend-cha
 import { PortalDonationGiftChart } from "./portal-donation-gift-chart";
 import { usePortalDonationDashboard } from "./hooks/use-portal-donation-dashboard";
 
-/** Tổng quan quyên góp cá nhân, khoảng ngày, biểu đồ và bảng quản lý bình luận. */
+/**
+ * Tổng quan quyên góp cá nhân, khoảng ngày, biểu đồ và bảng quản lý bình luận.
+ *
+ * @returns Cây React hiển thị giao dịch quyên góp theo dữ liệu và trạng thái hiện tại.
+ */
 export function PortalDonationDashboard() {
   const t = useTranslations("portal.donations");
   const state = usePortalDonationDashboard();

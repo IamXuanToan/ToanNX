@@ -15,15 +15,31 @@ class PageRepository(CoreRepository[Page]):
     model = Page
 
     def indexable_queryset(self) -> QuerySet[Page]:
-        """Trang công khai với đường dẫn chưa xóa; dùng chung metadata và sitemap."""
+        """Chọn trang công khai với đường dẫn chưa xóa cho metadata và sitemap.
+
+        Returns:
+            QuerySet trang đã xuất bản và chưa xóa mềm, có đường dẫn còn hiệu lực.
+        """
         return self.get_queryset().filter(status=Page.Status.PUBLISHED, path__deleted_at__isnull=True)
 
     def sitemap_count(self) -> int:
-        """Số URL đủ điều kiện lập sitemap."""
+        """Đếm số URL đủ điều kiện lập sitemap.
+
+        Returns:
+            Số trang trong tập indexable_queryset, thực hiện truy vấn đếm tại DB.
+        """
         return self.indexable_queryset().count()
 
     def sitemap_rows(self, offset: int, limit: int) -> list[dict[str, Any]]:
-        """Một phần sitemap có giới hạn cố định, không tải nội dung trang."""
+        """Đọc một phần sitemap có giới hạn, không tải nội dung trang.
+
+        Args:
+            offset: Vị trí bắt đầu, tính từ 0 trong danh sách sắp theo khóa chính.
+            limit: Số trang tối đa cần lấy.
+
+        Returns:
+            Danh sách dict gồm path__segment, slug và updated_at để tạo URL sitemap.
+        """
         return [
             dict(row)
             for row in (
@@ -34,19 +50,43 @@ class PageRepository(CoreRepository[Page]):
         ]
 
     def get_queryset(self) -> QuerySet[Page]:
-        """Trang còn tồn tại."""
+        """Chọn trang chưa xóa mềm kèm các quan hệ phục vụ hiển thị.
+
+        Returns:
+            QuerySet có select_related đường dẫn, chủ sở hữu và các ảnh của trang.
+        """
         return super().get_queryset().select_related("path", "owner", "avatar", "cover", "background_image")
 
     def list_active_donation_pages(self) -> QuerySet[Page]:
-        """Danh sách trang DONATION chưa xóa mềm dùng để tra cứu webhook token."""
+        """Chọn trang DONATION chưa xóa mềm dùng để tra cứu webhook token.
+
+        Returns:
+            QuerySet trang quyên góp chưa xóa, không lọc theo trạng thái xuất bản.
+        """
         return self.filter(page_type=Page.PageType.DONATION)
 
     def find_published_by_id(self, page_id: Any) -> Page | None:
-        """Trang đang công khai theo UUID."""
+        """Tìm trang đã xuất bản theo UUID.
+
+        Args:
+            page_id: Khóa chính của trang cần tìm.
+
+        Returns:
+            Trang đã xuất bản và chưa xóa mềm, hoặc None nếu không tìm thấy.
+        """
         return self.find_one(id=page_id, status=Page.Status.PUBLISHED)
 
     def list_stale_for_owner(self, owner_id: Any, cutoff: Any, *, limit: int = 15) -> list[Page]:
-        """Trang cá nhân chưa cập nhật trước mốc `cutoff`."""
+        """Lấy các trang của một chủ sở hữu được cập nhật trước mốc cutoff.
+
+        Args:
+            owner_id: Khóa chính người sở hữu trang.
+            cutoff: Mốc thời gian cập nhật dùng làm cận trên, không gồm chính mốc đó.
+            limit: Số trang tối đa cần lấy, mặc định 15.
+
+        Returns:
+            Danh sách trang chưa xóa mềm, cũ nhất trước, không lọc trạng thái xuất bản.
+        """
         return list(
             self.get_queryset()
             .filter(owner_id=owner_id, updated_at__lt=cutoff)

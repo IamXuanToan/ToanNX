@@ -31,6 +31,9 @@ import { useEmailTemplateForm } from "./hooks/use-email-template-form";
 import { getMergeFieldsForCategory, hydrateMergeFieldsInDoc } from "./merge-field-helpers";
 import { MergeFieldNode } from "./merge-field-node";
 
+/**
+ * Giá trị context chia sẻ dữ liệu và thao tác mẫu email trong cây component.
+ */
 type RouteContext = "admin" | "portal";
 
 const EMAIL_EDITOR_EXTENSIONS = [MergeFieldNode];
@@ -40,6 +43,11 @@ const EMAIL_EDITOR_EXTENSIONS = [MergeFieldNode];
  * tích hợp TiptapEditor, badge trường trộn, nút chèn nhanh và Viết bằng AI.
  *
  * @param props - Dữ liệu ban đầu, quyền `manageAll`, ngữ cảnh điều hướng và callback sau khi lưu.
+ * @param props.initial - Dữ liệu khởi tạo của bản ghi hoặc biểu mẫu.
+ * @param props.canManageAll - Cờ quyền `canManageAll` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canEdit - Cờ quyền `canEdit` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `true`.
+ * @param props.routeContext - Ngữ cảnh Admin hoặc Client Portal để chọn đường dẫn và cách hiển thị. Mặc định `"admin"`.
+ * @param props.onSuccess - Callback sau khi thao tác hoàn tất thành công.
  * @returns Biểu mẫu mẫu email đa ngôn ngữ.
  */
 export function EmailTemplateForm({
@@ -78,6 +86,11 @@ export function EmailTemplateForm({
     return map;
   }, [mergeFields, t]);
 
+  /**
+   * Chèn node mergeField và một dấu cách vào editor tại vùng chọn; bỏ qua nếu chưa có editor.
+   * @param editor - Instance editor đích; null thì không thực hiện.
+   * @param key - Khóa trường trộn để tra nhãn và ghi vào thuộc tính node.
+   */
   const insertMergeFieldIntoEditor = useCallback(
     (editor: Editor | null, key: string) => {
       if (!editor) return;
@@ -100,6 +113,11 @@ export function EmailTemplateForm({
         key: `merge_${field.key}`,
         label: `${labelByKey.get(field.key) ?? field.key} ({{${field.key}}})`,
         icon: Braces,
+        /**
+         * Thực hiện tác vụ đã chuẩn bị trong luồng hiện tại.
+         *
+         * @param editor - Đối tượng editor Tiptap hiện tại.
+         */
         run: (editor) => insertMergeFieldIntoEditor(editor, field.key),
       })),
     [insertMergeFieldIntoEditor, labelByKey, mergeFields],
@@ -121,6 +139,12 @@ export function EmailTemplateForm({
     return data;
   }, [mergeFields]);
 
+  /**
+   * Chèn trường trộn vào tiêu đề email tại vị trí người dùng đang soạn.
+   *
+   * @param lang - Mã ngôn ngữ của nội dung cần hiển thị.
+   * @param key - Khóa dữ liệu hoặc cấu hình cần đọc.
+   */
   const appendToSubject = (lang: string, key: string) => {
     const current = state.translations[lang]?.subject ?? "";
     const token = `{{${key}}}`;

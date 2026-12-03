@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { BILLING_CYCLES, SUBSCRIPTION_CATEGORIES } from "../constants/defaults";
 
+/** Bộ dịch lỗi validation gói, hỗ trợ tham số giới hạn số ký tự. */
 type Translate = (
   key:
     | "required"
@@ -116,4 +117,5 @@ export function subscriptionSchema(t: Translate) {
     });
 }
 
+/** Nháp form gói: tiền/tỷ giá giữ chuỗi và FK tách khỏi snapshot. */
 export type SubscriptionFormValues = z.infer<ReturnType<typeof subscriptionSchema>>;

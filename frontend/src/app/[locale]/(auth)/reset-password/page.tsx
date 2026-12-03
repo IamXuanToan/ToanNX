@@ -4,6 +4,9 @@ import { ResetPasswordView } from "@/modules/system/views/auth/reset-password-vi
 import { HOME_ROUTES } from "@/modules/home/constants/routes";
 import { createPageMetadata } from "@/shares/lib/seo";
 
+/**
+ * Hàm tạo metadata của trang, dùng khóa tiêu đề i18n `system.auth.resetPassword.title`.
+ */
 export const generateMetadata = createPageMetadata({
   title: "system.auth.resetPassword.title",
   index: false,

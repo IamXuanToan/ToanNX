@@ -12,6 +12,7 @@ import { createQueryClient } from "@/shares/lib/query-client";
  * Provider dùng chung: theme, React Query, tooltip, toast.
  *
  * @param props - Nội dung con.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
  * @returns Cây provider.
  */
 export function AppProviders({ children }: { children: ReactNode }) {

@@ -88,6 +88,9 @@ export function getLinkPlatformIcon(url: string, title: string) {
   return { icon: Globe, color: "text-primary", bg: "bg-primary/10" };
 }
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho trang tùy chỉnh.
+ */
 export interface BioLinkIconProps {
   /** Đường dẫn đích của liên kết. */
   url?: string;
@@ -109,6 +112,16 @@ export interface BioLinkIconProps {
  * 1. URL icon tùy chỉnh do người dùng chỉ định.
  * 2. Tự động lấy Google Favicon V2 API từ domain của liên kết (như short link).
  * 3. Fallback về Vector Icon Lucide chuẩn của nền tảng nếu ảnh không tải được.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `url` = "", `title` = "", `iconUrl`, `size` = 24,
+ * `className`, `fallbackClassName`.
+ * @param props.url - Đường dẫn đích của liên kết. Mặc định `""`.
+ * @param props.title - Tiêu đề của liên kết (dùng cho alt và gợi ý nền tảng). Mặc định `""`.
+ * @param props.iconUrl - URL ảnh icon tùy chỉnh người dùng dán hoặc tải lên.
+ * @param props.size - Kích thước px hiển thị của icon (mặc định 24). Mặc định `24`.
+ * @param props.className - Class bổ sung cho thẻ ảnh.
+ * @param props.fallbackClassName - Class bổ sung cho icon vector dự phòng.
+ * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
  */
 export function BioLinkIcon({
   url = "",

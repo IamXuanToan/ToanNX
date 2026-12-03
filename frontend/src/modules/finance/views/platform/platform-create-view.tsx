@@ -10,7 +10,11 @@ import { PlatformForm } from "../../components/platform/platform-form";
 import { PLATFORM_PERMISSIONS } from "../../permissions/platform-permission";
 import { RULE_PERMISSIONS } from "../../permissions/rule-permission";
 
-/** Trang tạo (finance.platforms). */
+/**
+ * Trang tạo (finance.platforms).
+ *
+ * @returns Cây React hiển thị nền tảng thu nhập theo dữ liệu và trạng thái hiện tại.
+ */
 export function PlatformCreateView() {
   const t = useTranslations("finance.platforms");
   const canCreatePlatform = usePermission(PLATFORM_PERMISSIONS.create);

@@ -18,7 +18,11 @@ import {
   type AnnouncementFormValues,
 } from "../../../schemas/announcement.schema";
 
-/** @returns Form gửi thông báo hệ thống + lựa chọn vai trò (khi có quyền xem vai trò). */
+/**
+ * Quản lý dữ liệu, kiểm tra và thao tác lưu biểu mẫu thông báo chung.
+ *
+ * @returns Form gửi thông báo hệ thống + lựa chọn vai trò (khi có quyền xem vai trò).
+ */
 export function useAnnouncementForm() {
   const t = useTranslations("system.notifications.announcements.validation");
   const router = useRouter();

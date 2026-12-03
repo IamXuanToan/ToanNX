@@ -8,6 +8,25 @@ import type { InlineLookupEntry } from "../inline-lookup-select.types";
  * Gửi form tại dòng đang sửa và khôi phục focus sau khi sửa hoặc đóng popup.
  *
  * @param props - Contract điều khiển popup quản lý danh mục.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.triggerTestId - Định danh kiểm thử của phần tử mở hộp thoại.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
+ * @param props.can - Các quyền cập nhật/xóa dùng để khóa nút thao tác theo bản ghi.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.pending - Cờ thao tác đang chờ hoàn tất để khóa tương tác phù hợp.
+ * @param props.isLoading - Cờ truy vấn dữ liệu đang tải.
+ * @param props.onRetry - Tải lại danh sách tại chỗ sau lỗi; giữ form và dòng đang sửa.
+ * @param props.onCreate - Callback: đồng bộ trạng thái khi editor được khởi tạo.
+ * @param props.onEdit - Callback mở chế độ sửa bản ghi đã chọn.
+ * @param props.onDelete - Callback yêu cầu xóa bản ghi đã chọn.
+ * @param props.onSelect - Callback nhận phần tử người dùng chọn.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.editingId - Khóa chính phần tử hiện đang được chỉnh sửa.
+ * @param props.dialogTestId - Định danh kiểm thử của hộp thoại.
+ * @param props.entries - Các mục danh mục hoặc bản ghi cần hiển thị trong danh sách hiện tại.
+ * @param props.selectedId - Khóa chính mục hiện được chọn.
+ * @param props.loadError - Cờ tải dữ liệu danh mục thất bại để hiển thị trạng thái lỗi.
  * @returns Ref nội dung, thao tác mở/sửa/lưu và callback trả focus.
  */
 export function useInlineLookupManager(props: InlineLookupManagerProps) {
@@ -53,6 +72,7 @@ export function useInlineLookupManager(props: InlineLookupManagerProps) {
   };
   /**
    * Gửi form sửa bằng Enter khi trình duyệt không có nút submit trong form nhiều ô nhập.
+   *
    * @param event - Sự kiện bàn phím từ vùng popup; bỏ qua IME, textarea và form con khác.
    */
   const onEditorKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -82,6 +102,7 @@ export function useInlineLookupManager(props: InlineLookupManagerProps) {
   };
   /**
    * Chuyển đúng dòng danh mục sang chế độ sửa.
+   *
    * @param entry - Dòng danh mục được người dùng chọn sửa.
    */
   const edit = (entry: InlineLookupEntry) => {
@@ -89,6 +110,7 @@ export function useInlineLookupManager(props: InlineLookupManagerProps) {
   };
   /**
    * Ngăn focus mặc định của dialog và trả về nút mở danh mục.
+   *
    * @param event - Sự kiện đóng dialog từ primitive Radix.
    */
   const restoreFocus = (event: Event) => {

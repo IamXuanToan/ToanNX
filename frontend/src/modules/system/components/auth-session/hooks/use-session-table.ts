@@ -35,28 +35,74 @@ export function useSessionTable() {
   const bulkMutation = useBulkRevokeAdminSessions();
   const [pendingSession, setPendingSession] = useState<AdminSession | null>(null);
 
+  /**
+   * Thu hồi phiên được chọn sau khi người dùng xác nhận.
+   */
   const confirmRevoke = () => {
     if (!pendingSession) return;
-    mutation.mutate(pendingSession.id, { onSuccess: () => setPendingSession(null) });
+    mutation.mutate(pendingSession.id, {
+      /**
+       * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+       */
+      onSuccess: () => setPendingSession(null),
+    });
   };
 
   return {
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+     * @returns Số bản ghi được thao tác xóa xử lý thành công.
+     */
     remove: (session: AdminSession) => remove.mutateAsync([session.id]),
+    /**
+     * Yêu cầu xóa các bản ghi được chọn qua thao tác hàng loạt.
+     *
+     * @param sessions - Các phiên đăng nhập được chọn để xử lý hàng loạt.
+     * @returns Số bản ghi đã được xóa thành công.
+     */
     bulkDelete: (sessions: AdminSession[]) =>
       remove.mutateAsync(sessions.map((session) => session.id)),
+    /**
+     * Kiểm điều kiện `canDeleteSession` trước khi dùng giá trị hoặc cho phép thao tác phiên đăng nhập.
+     *
+     * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+     * @returns `true` nếu phiên không phải phiên hiện tại và tài khoản đủ điều kiện thao tác phiên của superuser.
+     */
     canDeleteSession: (session: AdminSession) =>
       !session.isCurrent && (!session.userIsSuperuser || Boolean(current?.user.isSuperuser)),
     query,
     users,
+    /**
+     * Tải lại dữ liệu hiện tại sau thao tác hoặc yêu cầu của người dùng.
+     *
+     * @returns Tuple kết quả các truy vấn được tải lại để đồng bộ danh sách hiện tại.
+     */
     reload: () => Promise.all([query.refetch(), users.refetch()]),
     table,
     pendingSession,
     isRevoking: mutation.isPending,
     requestRevoke: setPendingSession,
+    /**
+     * Đóng hộp thoại thu hồi phiên và dọn bản ghi đang chọn.
+     */
     closeRevoke: () => setPendingSession(null),
     confirmRevoke,
+    /**
+     * Thu hồi các phiên đăng nhập được chọn qua thao tác hàng loạt.
+     *
+     * @param sessions - Các phiên đăng nhập được chọn để xử lý hàng loạt.
+     * @returns Số bản ghi được cập nhật thành công trong thao tác hàng loạt.
+     */
     bulkRevoke: (sessions: AdminSession[]) =>
       bulkMutation.mutateAsync(sessions.map((session) => session.id)),
+    /**
+     * Kiểm điều kiện `canRevokeSession` trước khi dùng giá trị hoặc cho phép thao tác phiên đăng nhập.
+     *
+     * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+     * @returns `true` nếu phiên đang ACTIVE, không phải phiên hiện tại và tài khoản đủ điều kiện thao tác phiên của superuser.
+     */
     canRevokeSession: (session: AdminSession) =>
       session.status === "ACTIVE" &&
       !session.isCurrent &&

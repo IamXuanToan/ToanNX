@@ -20,8 +20,19 @@ import { AttachmentVisibilityToggle } from "./attachment-visibility-toggle";
 import { useAttachmentUpload } from "./hooks/use-attachment-upload";
 
 /**
- * @param props - Loại file nhận (`accept`; `imageOnly` là bí danh của `accept={["IMAGE"]}`), chế độ xem của file
- *   mới (`visibility`, `lockVisibility` để nơi dùng bắt buộc một chế độ), callback sau upload.
+ * Hiển thị phần giao diện file đính kèm và kết nối các tương tác của component.
+ *
+ * @param props - Loại file nhận (`accept`; `imageOnly` là bí danh của `accept={["IMAGE"]}`), chế độ xem
+ * của file
+ * mới (`visibility`, `lockVisibility` để nơi dùng bắt buộc một chế độ), callback sau upload.
+ * @param props.imageOnly - Cờ chỉ cho phép chọn hoặc hiển thị file ảnh. Mặc định `false`.
+ * @param props.accept - Các nhóm MIME hoặc loại file mà nơi sử dụng cho phép chọn.
+ * @param props.visibility - Chế độ file công khai hoặc riêng tư theo contract của nơi sử dụng. Mặc định `"public"`.
+ * @param props.lockVisibility - Cờ khóa thay đổi chế độ công khai/riêng tư. Mặc định `false`.
+ * @param props.multiple - Cờ cho phép chọn nhiều phần tử. Mặc định `true`.
+ * @param props.onUploaded - Callback cho tương tác `onUploaded`, do component cha cung cấp.
+ * @param props.onBusyChange - Callback cho tương tác `onBusyChange`, do component cha cung cấp.
+ * @param props.folders - Quyền và thao tác được phép trên thư mục file.
  * @returns Khu kéo thả và kết quả từng file, không nuốt lỗi.
  */
 export function AttachmentUpload({

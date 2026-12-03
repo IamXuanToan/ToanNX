@@ -14,7 +14,11 @@ import { QrCodeTable } from "../../components/qr-code/qr-code-table";
 import { QR_CODE_PERMISSIONS } from "../../permissions/qr-code-permission";
 import { UTILITIES_ROUTES } from "../../constants/routes";
 
-/** Trang danh sách mã QR. */
+/**
+ * Trang danh sách mã QR.
+ *
+ * @returns Cây React hiển thị mã QR theo dữ liệu và trạng thái hiện tại.
+ */
 export function QrCodeListView() {
   const t = useTranslations("utilities.qrCodes");
   const canRead = usePermission(QR_CODE_PERMISSIONS.read);

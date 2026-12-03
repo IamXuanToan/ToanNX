@@ -43,7 +43,11 @@ class StepTimer:
         self.last = now
 
     def total_ms(self) -> float:
-        """Tổng thời gian từ lúc bắt đầu (ms)."""
+        """Đo thời gian đã qua từ khi khởi tạo, không thay đổi mốc của các bước.
+
+        Returns:
+            Số mili giây từ started tới thời điểm hiện tại, đo bằng perf_counter.
+        """
         return (time.perf_counter() - self.started) * 1000
 
     def log(self, level: int = logging.INFO) -> None:

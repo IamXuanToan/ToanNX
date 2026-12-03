@@ -13,6 +13,11 @@ import type { ResolvedAppearance } from "../../lib/page-theme";
  * Thông tin liên hệ Bio/Portfolio dùng chung ở đầu hoặc cuối trang theo cấu hình.
  *
  * @param props - Địa điểm, email, website đã kiểm URL, kiểu hiển thị và cách căn hàng.
+ * @param props.location - Vị trí địa lý dùng khi tra hoặc lưu dữ liệu thời tiết.
+ * @param props.email - Giá trị email của phần giao diện hiện tại.
+ * @param props.website - URL website cần hiển thị hoặc mở.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ.
+ * @param props.alignStart - Cờ căn phần hiển thị theo mép đầu của vùng chứa.
  * @returns Nhóm liên hệ có nhãn đầy đủ, hoặc rỗng khi chưa có dữ liệu.
  */
 export function BioProfileContacts({

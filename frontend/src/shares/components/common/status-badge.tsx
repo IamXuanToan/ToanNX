@@ -19,6 +19,9 @@ const TONE_CLASS: Record<StatusTone, string> = {
  * thành công, cảnh báo, nguy hiểm. Mọi cột/ô trạng thái chỉ đọc dùng component này.
  *
  * @param props - Nội dung, sắc thái và class thêm.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.tone - Mức sắc thái hiển thị hoặc giọng văn cần áp dụng. Mặc định `"neutral"`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Badge trạng thái.
  */
 export function StatusBadge({

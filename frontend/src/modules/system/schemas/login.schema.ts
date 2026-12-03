@@ -2,6 +2,9 @@ import { z } from "zod";
 
 import { passwordField } from "@/shares/lib/field-schemas";
 
+/**
+ * Các giá trị hợp lệ của `login.schema`: `identifierRequired`, `passwordRequired`.
+ */
 type Translate = (key: "identifierRequired" | "passwordRequired") => string;
 
 /**
@@ -17,4 +20,7 @@ export function createLoginSchema(t: Translate) {
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `LoginFormValues` dùng cho `login.schema` theo các trường được khai báo.
+ */
 export type LoginFormValues = z.infer<ReturnType<typeof createLoginSchema>>;

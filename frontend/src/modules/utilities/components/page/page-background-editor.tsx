@@ -34,6 +34,9 @@ const AMBIENT_MOTIONS = ["none", "gradient_flow", "floating_orbs"] as const;
  * Trình biên tập Nền & Hiệu ứng môi trường (Solid, Gradient, Ảnh nền toàn trang, Pattern, Ambient Motion).
  *
  * @param props - Control form, setValue và cờ khóa.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường.
+ * @param props.setValue - Hàm cập nhật trạng thái `value` của caller.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Khu vực cấu hình nền trang.
  */
 export function PageBackgroundEditor({
@@ -65,6 +68,11 @@ export function PageBackgroundEditor({
   const overlayOpacity = Number(styleConfig.overlayOpacity ?? 35);
   const ambientMotion = (styleConfig.ambientMotion as string) ?? "none";
 
+  /**
+   * Hợp nhất các thuộc tính giao diện vào cấu hình style của trang.
+   *
+   * @param patch - Các trường cần cập nhật lên trạng thái hoặc bản ghi hiện tại.
+   */
   const patchStyle = (patch: Record<string, unknown>) => {
     setValue(
       "styleConfig",
@@ -79,6 +87,11 @@ export function PageBackgroundEditor({
   const currentBgColor = (useWatch({ control, name: "backgroundColor" }) ?? "").toUpperCase();
   const currentTextColor = useWatch({ control, name: "textColor" }) ?? "";
 
+  /**
+   * Đổi loại nền và điều chỉnh các thuộc tính giao diện phụ thuộc.
+   *
+   * @param nextType - Loại nội dung hoặc cấu hình mới cần áp dụng.
+   */
   const handleBackgroundTypeChange = (nextType: string) => {
     if (nextType === "image") {
       const darkOverlay = !isLightHexColor(overlayColor);
@@ -90,6 +103,11 @@ export function PageBackgroundEditor({
     patchStyle({ backgroundType: nextType });
   };
 
+  /**
+   * Áp dụng cấu hình nền có màu từ lựa chọn gợi ý.
+   *
+   * @param preset - Bộ giá trị gợi ý người dùng chọn để áp dụng.
+   */
   const applyColoredBackdrop = (preset: ColoredBackdropPreset) => {
     setValue("themeMode", preset.mode, { shouldDirty: true, shouldValidate: true });
     setValue("backgroundColor", preset.bg, { shouldDirty: true, shouldValidate: true });

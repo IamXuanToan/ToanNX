@@ -12,6 +12,8 @@ import type { ReaderSettings } from "../../../types/reader-settings.types";
  * - Xác định CSS class cho độ rộng trang đọc (narrow, wide, normal).
  *
  * @param props - Chi tiết chương và cài đặt đọc của người dùng.
+ * @param props.chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+ * @param props.settings - Cấu hình hiện tại đã được phân giải cho phần giao diện sử dụng.
  * @returns Danh sách đoạn văn, fontClass và widthClass.
  */
 export function useReaderContent({

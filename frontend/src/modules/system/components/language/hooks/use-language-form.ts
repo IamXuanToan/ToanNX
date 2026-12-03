@@ -18,6 +18,8 @@ import type { LanguageItem } from "../../../types/language.types";
  * State form tạo/cập nhật Ngôn ngữ (`Language`).
  *
  * @param options - Ngôn ngữ hiện có (nếu sửa) và callback sau khi lưu.
+ * @param options.initial - Dữ liệu khởi tạo của bản ghi hoặc biểu mẫu.
+ * @param options.onSuccess - Callback sau khi thao tác hoàn tất thành công.
  * @returns Form RHF và handler submit.
  */
 export function useLanguageForm({

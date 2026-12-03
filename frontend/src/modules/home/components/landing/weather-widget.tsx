@@ -10,6 +10,9 @@ import { useWeatherWidget, type WeatherInfo } from "./hooks/use-weather-widget";
 import { WeatherIcon } from "./weather-icon";
 export type { LocationKey, WeatherData } from "../../store/weather-store";
 export type { WeatherInfo } from "./hooks/use-weather-widget";
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho `weather-widget`.
+ */
 interface WeatherWidgetProps {
   onWeatherChange: (info: WeatherInfo) => void;
   isDay?: boolean;
@@ -17,7 +20,10 @@ interface WeatherWidgetProps {
 
 /**
  * Hiển thị số đo thật và trạng thái nguồn, điều khiển mô phỏng ở vùng riêng.
+ *
  * @param props - Callback cảnh và palette do Home quản lý.
+ * @param props.onWeatherChange - Callback cho tương tác `onWeatherChange`, do component cha cung cấp.
+ * @param props.isDay - Cờ điều kiện ban ngày của hiệu ứng thời tiết. Mặc định `true`.
  * @returns Widget thời tiết có nhãn stale/fallback và điều khiển dùng được trên mobile.
  */
 export function WeatherWidget({ onWeatherChange, isDay = true }: WeatherWidgetProps) {

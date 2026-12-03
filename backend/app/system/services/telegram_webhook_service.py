@@ -23,7 +23,19 @@ class TelegramWebhookService:
         cache_service: CacheService | None = None,
         registry: ModuleRegistry | None = None,
     ) -> None:
-        """Khởi tạo các service hệ thống và registry."""
+        """Khởi tạo các service hệ thống và registry.
+
+        Args:
+            telegram_bot_service: Service `TelegramBotService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `TelegramBotService` mặc định.
+            telegram_chat_service: Service `TelegramChatService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo
+                `TelegramChatService` mặc định.
+            cache_service: Service `CacheService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `CacheService`
+                mặc định.
+            registry: Registry descriptor và sự kiện đã đăng ký của các module. Mặc định None.
+        """
         self.telegram_bot_service = telegram_bot_service or TelegramBotService()
         self.telegram_chat_service = telegram_chat_service or TelegramChatService(
             telegram_bot_service=self.telegram_bot_service
@@ -34,6 +46,13 @@ class TelegramWebhookService:
     def process(self, header_secret: str, update: dict[str, Any]) -> dict[str, Any]:
         """Xác thực header secret rồi xử lý một bản tin Telegram update.
 
+        Args:
+            header_secret: Bí mật xác thực đọc từ header của webhook.
+            update: Update Telegram nhận từ webhook hoặc polling.
+
+        Returns:
+            Dữ liệu phản hồi sau khi định tuyến webhook tới handler của module đã đăng ký.
+
         Raises:
             NotFoundError: Sai secret token hoặc hệ thống chưa cấu hình bot.
         """
@@ -42,7 +61,14 @@ class TelegramWebhookService:
         return self.dispatch_update(update)
 
     def dispatch_update(self, update: dict[str, Any]) -> dict[str, Any]:
-        """Xử lý bản tin update (dùng chung cho cả Webhook và command polling local)."""
+        """Xử lý bản tin update (dùng chung cho cả Webhook và command polling local).
+
+        Args:
+            update: Update Telegram nhận từ webhook hoặc polling.
+
+        Returns:
+            Dict kết quả gồm các khóa `ok`, `duplicate`.
+        """
         if not isinstance(update, dict):
             return {"ok": True, "duplicate": False}
 

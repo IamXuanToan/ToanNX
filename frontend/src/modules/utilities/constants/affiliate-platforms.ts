@@ -57,6 +57,7 @@ export const DEFAULT_AFFILIATE_PLATFORMS: AffiliatePlatformConfig[] = [
 
 /**
  * Lấy danh sách nơi bán riêng của trang (trang cũ chưa có thì dùng bộ mặc định).
+ *
  * @param config - Cấu hình nội dung trang, gồm danh sách nơi bán nếu chủ trang đã khai báo.
  * @returns Danh sách nơi bán của trang hoặc danh sách mặc định khi chưa khai báo.
  */
@@ -71,6 +72,7 @@ export function resolvePageAffiliatePlatforms(
 
 /**
  * Kiểm tra biểu thức regex nơi bán có hợp lệ về mặt cú pháp hay không.
+ *
  * @param pattern - Biểu thức nhận diện nơi bán; chuỗi rỗng được coi là hợp lệ.
  * @returns True khi regex rỗng hoặc biên dịch thành công; false khi sai cú pháp.
  */
@@ -87,6 +89,7 @@ export function isValidPlatformRegex(pattern: string): boolean {
 
 /**
  * Dùng website chính khi chủ trang không khai báo quy tắc riêng.
+ *
  * @param platform - Cấu hình nơi bán gồm mã, tên, website và biểu thức nhận diện.
  * @returns Regex riêng hoặc regex domain website; chuỗi rỗng nếu không tạo được.
  */
@@ -104,6 +107,7 @@ export function getAffiliatePlatformPattern(platform: AffiliatePlatformConfig): 
 
 /**
  * Khớp URL với danh sách nơi bán (regex hoặc danh sách domain phân cách dấu phẩy) của chính trang đó.
+ *
  * @param url - URL đích cần khớp với danh sách nơi bán.
  * @param platforms - Danh sách nơi bán riêng của trang, theo thứ tự ưu tiên nhận diện.
  * @returns Mã nơi bán đầu tiên khớp URL, hoặc custom khi không có kết quả.
@@ -139,6 +143,7 @@ export function matchAffiliatePlatformByUrl(
 
 /**
  * Lấy tên hiển thị của nơi bán theo shortcode trên trang.
+ *
  * @param code - Mã nơi bán cần phân giải từ cấu hình trang hoặc danh mục mặc định.
  * @param platforms - Danh sách nơi bán riêng của trang, theo thứ tự ưu tiên nhận diện.
  * @param customLabel - Nhãn dự phòng khi mã nơi bán trống hoặc là custom.

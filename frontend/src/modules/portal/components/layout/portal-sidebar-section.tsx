@@ -25,9 +25,15 @@ export type ResolvedPortalNavItem = {
  * Một cụm mục menu trong Sidebar Portal.
  * - Cụm `hideHeader` (Tổng quan) chỉ render nút đơn gọn trên cùng.
  * - Các cụm chức năng (`Cá nhân`, `Tiện ích`, `Tài chính`) hỗ trợ thu gọn/mở rộng có lưu trạng thái;
- *   nhóm chứa trang đang mở luôn tự động mở; ở chế độ dải icon thì ẩn chữ, hiện vạch ngăn và tooltip `"Cụm › Mục"`.
+ * nhóm chứa trang đang mở luôn tự động mở; ở chế độ dải icon thì ẩn chữ, hiện vạch ngăn và tooltip `"Cụm › Mục"`.
  *
  * @param props - Mã cụm, nhãn cụm, cờ ẩn tiêu đề, thứ tự cụm, danh sách mục và hàm đóng drawer mobile.
+ * @param props.sectionKey - Khóa nhóm sidebar hoặc mục cấu hình đang được xử lý.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.hideHeader - Cờ bỏ phần đầu khi giao diện được ghép trong một khung khác. Mặc định `false`.
+ * @param props.index - Chỉ số phần tử, tính từ 0.
+ * @param props.items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
+ * @param props.onNavigate - Callback cho tương tác `onNavigate`, do component cha cung cấp.
  * @returns Khối cụm Sidebar.
  */
 export function PortalSidebarSection({

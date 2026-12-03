@@ -28,6 +28,8 @@ class ReminderResponseSerializer(serializers.ModelSerializer[Reminder]):
     )
 
     class Meta:
+        """Khai báo model Reminder và các trường biểu diễn dữ liệu."""
+
         model = Reminder
         fields = (
             "id",

@@ -32,7 +32,11 @@ SEED_DIRTY_KEY = pytest.StashKey[bool]()
 
 
 def pytest_sessionstart(session: pytest.Session) -> None:
-    """Dừng ngay nếu `DATABASE_URL` không trỏ về PostgreSQL local (xem `backend/.env.local`)."""
+    """Dừng ngay nếu `DATABASE_URL` không trỏ về PostgreSQL local (xem `backend/.env.local`).
+
+    Args:
+        session: Phiên chạy pytest hiện tại được hook nhận từ framework.
+    """
     host = django_settings.DATABASES["default"].get("HOST") or "localhost"
     if host not in LOCAL_DB_HOSTS:
         pytest.exit(
@@ -47,6 +51,9 @@ def _no_external_services(settings: Any) -> None:
     """Không gọi dịch vụ ngoài trong test (R2 Usage API, R2, Firebase, Upstash) dù `.env` có khóa thật.
 
     Cloudflare R2 dùng gói miễn phí giới hạn lượt gọi; test cần thì tự đặt lại setting trong test đó.
+
+    Args:
+        settings: Fixture settings cho phép thay cấu hình Django trong phạm vi test hiện tại.
     """
     settings.CLOUDFLARE_API_TOKEN = ""
     settings.CLOUDFLARE_R2_ACCOUNT_ID = ""
@@ -69,13 +76,22 @@ def _no_external_services(settings: Any) -> None:
 
 @pytest.fixture(autouse=True)
 def _fast_hasher(settings: Any) -> None:
-    """Hasher nhanh cho test (cấu hình thật dùng Argon2, có test riêng)."""
+    """Hasher nhanh cho test (cấu hình thật dùng Argon2, có test riêng).
+
+    Args:
+        settings: Fixture settings cho phép thay cấu hình Django trong phạm vi test hiện tại.
+    """
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 
 @pytest.fixture(autouse=True)
 def _isolated_media(settings: Any, tmp_path: Any) -> None:
-    """Mỗi test ghi file vào thư mục tạm, không đụng `backend/media` của dev."""
+    """Mỗi test ghi file vào thư mục tạm, không đụng `backend/media` của dev.
+
+    Args:
+        settings: Fixture settings cho phép thay cấu hình Django trong phạm vi test hiện tại.
+        tmp_path: Thư mục tạm riêng của test để lưu file công khai và riêng tư.
+    """
     media_dir = str(tmp_path / "media")
     private_dir = str(tmp_path / "private_media")
     settings.MEDIA_ROOT = media_dir
@@ -97,7 +113,14 @@ def _isolated_media(settings: Any, tmp_path: Any) -> None:
 
 @pytest.fixture(scope="session")
 def django_db_createdb(request: pytest.FixtureRequest) -> bool:
-    """Tạo lại DB test khi có `--create-db`, hoặc khi DB `--reuse-db` đã mất dữ liệu seed lần chạy trước."""
+    """Tạo lại DB test khi có `--create-db`, hoặc khi DB `--reuse-db` đã mất dữ liệu seed lần chạy trước.
+
+    Args:
+        request: FixtureRequest của pytest để đọc cấu hình và trạng thái phiên test.
+
+    Returns:
+        True khi phải tạo lại DB test do create-db hoặc DB reuse bị mất seed, ngược lại False.
+    """
     if request.config.getvalue("create_db"):
         return True
     return bool(request.config.getvalue("reuse_db")) and reused_test_db_lost_seed()
@@ -111,6 +134,15 @@ def django_db_setup(
 
     Test transactional cuối phiên được nạp lại seed ở đây, trước khi pytest-django trả kết nối về DB thật,
     nên DB `--reuse-db` luôn còn nguyên seed cho lần chạy sau.
+
+    Args:
+        django_db_setup: Fixture gốc pytest-django bảo đảm DB test đã sẵn sàng trước khi chụp seed.
+        django_db_blocker: Bộ chặn DB của pytest-django, chỉ mở truy cập trong đoạn sao lưu hoặc khôi phục
+            seed.
+        request: FixtureRequest của pytest để đọc cấu hình và trạng thái phiên test.
+
+    Yields:
+        None để nhường quyền chạy test sau khi đã chụp seed; seed được khôi phục ở bước teardown nếu cần.
     """
     config = request.config
     if any(uses_transactional_db(item) for item in request.session.items):
@@ -130,6 +162,13 @@ def pytest_runtest_teardown(
     """Nạp lại snapshot seed ngay sau khi test transactional `flush` DB (flush chạy trong teardown).
 
     Test cuối phiên (`nextitem is None`) để fixture `django_db_setup` nạp lại vì lúc này fixture phiên đã gỡ.
+
+    Args:
+        item: Ca kiểm thử pytest hiện tại cần đối chiếu marker và fixture.
+        nextitem: Test tiếp theo trong phiên; None khi đây là test cuối và fixture phiên sẽ khôi phục seed.
+
+    Yields:
+        Nhường quyền chạy teardown gốc, sau đó khôi phục seed khi còn test tiếp theo.
     """
     config = item.config
     transactional = SEED_SNAPSHOT_KEY in config.stash and uses_transactional_db(item)
@@ -145,13 +184,24 @@ def pytest_runtest_teardown(
 
 @pytest.fixture(autouse=True)
 def _sync_email(settings: Any) -> None:
-    """Gửi email đồng bộ trong test để kiểm tra mail.outbox tức thì."""
+    """Gửi email đồng bộ trong test để kiểm tra mail.outbox tức thì.
+
+    Args:
+        settings: Fixture settings cho phép thay cấu hình Django trong phạm vi test hiện tại.
+    """
     settings.EMAIL_ASYNC = False
 
 
 @pytest.fixture
 def fake_redis(settings: Any) -> FakeRedis:
-    """Bật `CacheService` với Redis giả trong bộ nhớ (đếm được số lệnh)."""
+    """Bật `CacheService` với Redis giả trong bộ nhớ (đếm được số lệnh).
+
+    Args:
+        settings: Fixture settings cho phép thay cấu hình Django trong phạm vi test hiện tại.
+
+    Returns:
+        FakeRedis trong bộ nhớ đã gắn vào CacheService, có thể đếm số lệnh cache của test.
+    """
     fake = FakeRedis()
     settings.REDIS_URL = "redis://fake"
     CacheService.use_client(fake, "redis://fake")
@@ -160,21 +210,43 @@ def fake_redis(settings: Any) -> FakeRedis:
 
 @pytest.fixture
 def client() -> APIClient:
-    """API client không kiểm tra CSRF (test CSRF dùng `csrf_client`)."""
+    """API client không kiểm tra CSRF (test CSRF dùng `csrf_client`).
+
+    Returns:
+        APIClient mới không kiểm CSRF để dùng trong các test API thông thường.
+    """
     return APIClient()
 
 
 @pytest.fixture
 def csrf_client() -> APIClient:
-    """API client có kiểm tra CSRF như trình duyệt thật."""
+    """API client có kiểm tra CSRF như trình duyệt thật.
+
+    Returns:
+        APIClient mới có enforce_csrf_checks=True để kiểm request như trình duyệt.
+    """
     return APIClient(enforce_csrf_checks=True)
 
 
 @pytest.fixture
 def login() -> Callable[..., APIClient]:
-    """Đăng nhập qua API thật và trả về client đã có cookie."""
+    """Đăng nhập qua API thật và trả về client đã có cookie.
+
+    Returns:
+        Callable đăng nhập user với mật khẩu và client tùy chọn, trả APIClient đã có cookie.
+    """
 
     def _login(user: User, password: str = DEFAULT_PASSWORD, client: APIClient | None = None) -> APIClient:
+        """Đăng nhập tài khoản test qua API và kiểm phản hồi thành công trước khi trả client có cookie.
+
+        Args:
+            user: Người dùng cần đọc hoặc cập nhật thông tin.
+            password: Mật khẩu dùng để gọi API đăng nhập của tài khoản test. Mặc định DEFAULT_PASSWORD.
+            client: APIClient của test; None để helper tạo client mới trước khi đăng nhập.
+
+        Returns:
+            APIClient đã đăng nhập thành công, giữ cookie do endpoint xác thực trả về.
+        """
         api = client or APIClient()
         response = api.post(
             "/api/v1/system/auth/login", {"identifier": user.email, "password": password}, format="json"
@@ -187,27 +259,63 @@ def login() -> Callable[..., APIClient]:
 
 @pytest.fixture
 def user(db: Any) -> User:
-    """Người dùng thường."""
+    """Người dùng thường.
+
+    Args:
+        db: Fixture kích hoạt quyền truy cập DB test cho việc tạo dữ liệu.
+
+    Returns:
+        User thường được tạo bởi UserFactory trong DB test.
+    """
     return UserFactory()
 
 
 @pytest.fixture
 def staff(db: Any) -> User:
-    """Người dùng is_staff, chưa có quyền."""
+    """Người dùng is_staff, chưa có quyền.
+
+    Args:
+        db: Fixture kích hoạt quyền truy cập DB test cho việc tạo dữ liệu.
+
+    Returns:
+        User có is_staff nhưng chưa được cấp các quyền nghiệp vụ.
+    """
     return StaffFactory()
 
 
 @pytest.fixture
 def superuser(db: Any) -> User:
-    """Superuser."""
+    """Tạo tài khoản superuser trong cơ sở dữ liệu test.
+
+    Args:
+        db: Fixture kích hoạt quyền truy cập DB test cho việc tạo dữ liệu.
+
+    Returns:
+        User có quyền superuser trong DB test.
+    """
     return SuperuserFactory()
 
 
 @pytest.fixture
 def staff_with(db: Any) -> Callable[..., User]:
-    """Tạo staff có các quyền chỉ định."""
+    """Tạo staff có các quyền chỉ định.
+
+    Args:
+        db: Fixture kích hoạt quyền truy cập DB test cho việc tạo dữ liệu.
+
+    Returns:
+        Callable tạo staff mới và gán các mã quyền mà test truyền vào.
+    """
 
     def _make(*codes: str) -> User:
+        """Tạo staff và cấp các mã quyền IAM được yêu cầu trong DB test.
+
+        Args:
+            *codes: Các mã quyền IAM cần cấp cho tài khoản staff mới của test.
+
+        Returns:
+            User staff mới đã được gán các quyền IAM cần cho test.
+        """
         member = StaffFactory()
         grant(member, *codes)
         return member
@@ -217,9 +325,21 @@ def staff_with(db: Any) -> Callable[..., User]:
 
 @pytest.fixture
 def refresh_cookie() -> Callable[[APIClient], str]:
-    """Lấy refresh token thô từ cookie jar của client."""
+    """Lấy refresh token thô từ cookie jar của client.
+
+    Returns:
+        Callable đọc giá trị refresh token thô trong cookie jar của APIClient.
+    """
 
     def _get(api: APIClient) -> str:
+        """Đọc refresh token thô từ cookie jar của APIClient đã đăng nhập.
+
+        Args:
+            api: APIClient chứa cookie cần đọc.
+
+        Returns:
+            Refresh token thô dạng chuỗi, chỉ dùng để kiểm luồng xoay hoặc thu hồi token.
+        """
         return str(api.cookies[django_settings.AUTH_REFRESH_COOKIE_NAME].value)
 
     return _get

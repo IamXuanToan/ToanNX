@@ -26,7 +26,11 @@ class SepayWebhookView(CoreApiView):
     permission_classes: list[type[BasePermission]] = [AllowAny]
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.sepay_webhook_service = SepayWebhookService()
 
@@ -41,7 +45,15 @@ class SepayWebhookView(CoreApiView):
     )
     @rate_limit(FinanceRateLimitKey.SEPAY_WEBHOOK)
     def post(self, request: Request, public_id: Any) -> JsonResponse:
-        """Kiểm chữ ký rồi ghi tiền vào."""
+        """Kiểm chữ ký rồi ghi tiền vào.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            public_id: Mã công khai để định vị tài nguyên trong URL tích hợp.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+        """
         raw_body = request._request.body
         try:
             connection = self.sepay_webhook_service.verify(

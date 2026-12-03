@@ -1,4 +1,4 @@
-"""API POST /auth/send-verification-email."""
+"""Endpoint HTTP POST /auth/send-verification-email."""
 
 from typing import Any
 

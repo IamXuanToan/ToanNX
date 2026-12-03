@@ -105,6 +105,8 @@ class AssistantMessage(CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model AssistantMessage."""
+
         db_table = "workspace_assistant_message"
         indexes = (
             models.Index(
@@ -117,5 +119,9 @@ class AssistantMessage(CoreModel):
         verbose_name_plural = "Tin nhắn Trợ lý AI"
 
     def __str__(self) -> str:
-        """Tóm tắt tin nhắn."""
+        """Tóm tắt tin nhắn.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.role}: {self.content[:40]}"

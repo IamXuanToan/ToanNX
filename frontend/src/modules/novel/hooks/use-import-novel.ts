@@ -27,7 +27,19 @@ export function useImportNovel(onSuccessCallback?: () => void) {
   const t = useTranslations("novel");
 
   return useMutation<NovelImportResult, Error, NovelImportPayload>({
+    /**
+     * Thực hiện `novelService.importNovel` cho thao tác ghi dữ liệu.
+     *
+     * @param payload - Payload đã chuẩn bị cho request hoặc callback.
+     * @returns Dữ liệu phản hồi của `novelService.importNovel`; lỗi API được chuyển tới cơ chế xử lý lỗi
+     * của React Query.
+     */
     mutationFn: (payload: NovelImportPayload) => novelService.importNovel(payload),
+    /**
+     * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+     *
+     * @param result - Kết quả xử lý cần chuyển đổi hoặc hiển thị.
+     */
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: novelKeys.novel.all });
       toast.success(
@@ -35,6 +47,11 @@ export function useImportNovel(onSuccessCallback?: () => void) {
       );
       onSuccessCallback?.();
     },
+    /**
+     * Chuyển lỗi thao tác thành trạng thái hoặc thông báo giao diện.
+     *
+     * @param error - Lỗi nhận được từ request hoặc bước xử lý trước.
+     */
     onError: (error) => {
       toast.error(error.message || t("errors.novel_import_invalid_data"));
     },

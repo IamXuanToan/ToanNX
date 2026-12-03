@@ -26,11 +26,21 @@ PAYLOAD = NotificationPayload(title="Tiêu đề", body="Nội dung", link="/adm
 
 @pytest.fixture(autouse=True)
 def _firebase(settings: Any) -> None:
+    """Bật Firebase giả cho test tạo outbox, không dùng cấu hình production.
+
+    Args:
+        settings: Cấu hình Django cô lập cho test, gồm secret và kênh provider giả.
+    """
     settings.FIREBASE_PROJECT_ID = "test"
     settings.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64 = "e30="
 
 
 def test_owner_event_creates_bell_and_push(user: Any) -> None:
+    """Một sự kiện tạo chuông và chốt hai thiết bị; dedup không tạo thêm bản.
+
+    Args:
+        user: Người nhận và chủ thiết bị của ca kiểm.
+    """
     PushDevice.objects.create(user=user, fcm_token="a")
     PushDevice.objects.create(user=user, fcm_token="b")
     service = NotificationService()
@@ -46,11 +56,13 @@ def test_owner_event_creates_bell_and_push(user: Any) -> None:
 
 
 def test_owner_event_without_recipient_is_programming_error() -> None:
+    """Sự kiện OWNER thiếu người nhận phải báo lỗi lập trình."""
     with pytest.raises(ImproperlyConfigured):
         NotificationService().notify("system.auth.login", dedup_key="k", payload=PAYLOAD)
 
 
 def test_permission_is_required() -> None:
+    """Chỉ người có quyền sự kiện được tạo thông báo cá nhân."""
     owner = UserFactory()
     assert (
         NotificationService().notify(
@@ -69,12 +81,22 @@ def test_permission_is_required() -> None:
 
 
 def test_subscribers_only_users_with_permission(superuser: Any) -> None:
+    """Thông báo hệ thống chỉ tới người đăng ký có quyền phù hợp.
+
+    Args:
+        superuser: Tài khoản có đủ quyền để kiểm người đăng ký/cảnh báo hệ thống.
+    """
     UserFactory()
     NotificationService().notify("system.notification.delivery_failed", dedup_key="h", payload=PAYLOAD)
     assert list(Notification.objects.values_list("recipient_id", flat=True)) == [superuser.pk]
 
 
 def test_preference_disables_push_and_error_forces_in_app(user: Any) -> None:
+    """Tùy chọn tắt push được giữ; mức ERROR vẫn bắt buộc hiện trong chuông.
+
+    Args:
+        user: Người nhận và chủ thiết bị của ca kiểm.
+    """
     PushDevice.objects.create(user=user, fcm_token="a")
     NotificationPreference.objects.create(
         user=user, event_code="system.announcement.published", channel="PUSH", is_enabled=False
@@ -94,6 +116,11 @@ def test_preference_disables_push_and_error_forces_in_app(user: Any) -> None:
 
 
 def test_failure_never_breaks_caller(user: Any) -> None:
+    """Lỗi lưu thông báo không phá vỡ nghiệp vụ đang phát sự kiện.
+
+    Args:
+        user: Người nhận và chủ thiết bị của ca kiểm.
+    """
     with patch(
         "app.system.repositories.notification_repository.NotificationRepository.bulk_create",
         side_effect=RuntimeError,
@@ -105,6 +132,11 @@ def test_failure_never_breaks_caller(user: Any) -> None:
 
 
 def test_rollback_removes_everything(user: Any) -> None:
+    """Rollback giao dịch nghiệp vụ xóa cả chuông và outbox vừa tạo.
+
+    Args:
+        user: Người nhận và chủ thiết bị của ca kiểm.
+    """
     with pytest.raises(ValueError), transaction.atomic():
         NotificationService().notify("system.auth.login", recipient=user, dedup_key="k", payload=PAYLOAD)
         raise ValueError
@@ -112,6 +144,12 @@ def test_rollback_removes_everything(user: Any) -> None:
 
 
 def test_push_retry_backoff_and_permanent_failure(user: Any, django_capture_on_commit_callbacks: Any) -> None:
+    """Lỗi tạm hẹn retry; token hết hạn làm lần gửi thất bại và tắt thiết bị.
+
+    Args:
+        user: Người nhận và chủ thiết bị của ca kiểm.
+        django_capture_on_commit_callbacks: Fixture thu và thực thi callback sau commit khi test yêu cầu.
+    """
     device = PushDevice.objects.create(user=user, fcm_token="a")
     with (
         patch(
@@ -141,6 +179,11 @@ def test_push_retry_backoff_and_permanent_failure(user: Any, django_capture_on_c
 
 
 def test_revoked_permission_is_skipped(django_capture_on_commit_callbacks: Any) -> None:
+    """Quyền bị thu hồi sau enqueue làm lần gửi bị bỏ qua.
+
+    Args:
+        django_capture_on_commit_callbacks: Fixture thu và thực thi callback sau commit khi test yêu cầu.
+    """
     owner = UserFactory()
     role = grant(owner, "finance.income.read")
     NotificationPreference.objects.create(
@@ -153,7 +196,12 @@ def test_revoked_permission_is_skipped(django_capture_on_commit_callbacks: Any) 
 
 
 def test_expired_push_token_does_not_alert_admins(user: Any, superuser: Any) -> None:
-    """Token trình duyệt hết hạn là chuyện bình thường (thiết bị tự tắt): không sinh cảnh báo gửi thất bại."""
+    """Token trình duyệt hết hạn là chuyện bình thường (thiết bị tự tắt): không sinh cảnh báo gửi thất bại.
+
+    Args:
+        user: Người nhận và chủ thiết bị của ca kiểm.
+        superuser: Tài khoản có đủ quyền để kiểm người đăng ký/cảnh báo hệ thống.
+    """
     PushDevice.objects.create(user=user, fcm_token="cu")
     with patch(
         "app.system.services.fcm_client.FcmClient.send",
@@ -170,7 +218,12 @@ def test_expired_push_token_does_not_alert_admins(user: Any, superuser: Any) -> 
 def test_notify_kick_false_batches_until_flush_kick(
     user: Any, django_capture_on_commit_callbacks: Any
 ) -> None:
-    """`kick=False` gom các lượt tạo thông báo rồi chỉ gọi QStash đúng 1 lần khi `flush_kick()`."""
+    """`kick=False` gom các lượt tạo thông báo rồi chỉ gọi QStash đúng 1 lần khi `flush_kick()`.
+
+    Args:
+        user: Người nhận và chủ thiết bị của ca kiểm.
+        django_capture_on_commit_callbacks: Fixture thu và thực thi callback sau commit khi test yêu cầu.
+    """
     PushDevice.objects.create(user=user, fcm_token="a")
     service = NotificationService()
     with (

@@ -19,7 +19,19 @@ export type MoneyInputProps = Omit<
   viewMode?: boolean;
 };
 
-/** Ô nhập tiền dùng thư viện xử lý caret, paste và phần lẻ: VND nguyên, USD hai số lẻ. */
+/**
+ * Ô nhập tiền dùng thư viện xử lý caret, paste và phần lẻ: VND nguyên, USD hai số lẻ.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `value`, `onChange`, `currency` =
+ * DEFAULT_CURRENCY, `viewMode`, `className`, `ref`, `props`.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.currency - Tiền tệ dùng khi kiểm tra hoặc định dạng số tiền. Mặc định `DEFAULT_CURRENCY`.
+ * @param props.viewMode - Cờ chỉ xem dữ liệu trong giao diện biểu mẫu.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.ref - Ref chuyển tiếp tới instance của control; khi unmount, React đặt ref.current về null hoặc gọi callback ref với null.
+ * @returns Cây React hiển thị `money-input` theo dữ liệu và trạng thái hiện tại.
+ */
 export function MoneyInput({
   value,
   onChange,

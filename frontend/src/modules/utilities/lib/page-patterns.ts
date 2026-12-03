@@ -1,5 +1,8 @@
 import type { CSSProperties } from "react";
 
+/**
+ * Các khóa định danh trang tùy chỉnh dùng chung để tránh lệch giữa các nơi sử dụng.
+ */
 export const PAGE_PATTERN_KEYS = [
   "dots",
   "grid",
@@ -23,8 +26,14 @@ export const PAGE_PATTERN_KEYS = [
   "duotone_corner",
 ] as const;
 
+/**
+ * Cấu trúc dữ liệu `PagePatternKey` dùng cho trang tùy chỉnh theo các trường được khai báo.
+ */
 export type PagePatternKey = (typeof PAGE_PATTERN_KEYS)[number];
 
+/**
+ * Dữ liệu gồm `id`, `mode`, `bg`, `text`, `primary`, `patternKey`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface ColoredBackdropPreset {
   id: string;
   mode: "light" | "dark";

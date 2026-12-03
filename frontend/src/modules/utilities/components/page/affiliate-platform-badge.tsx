@@ -18,7 +18,14 @@ import type { ProductBadgeEffect } from "../../types/page.types";
 
 /**
  * Nhận diện nơi bán: badge cho biên tập hoặc dòng logo/tên nhẹ trong thông tin sản phẩm.
+ *
  * @param props - Mã/config nơi bán, className, iconOnly mặc định false, variant mặc định badge và effect mặc định none.
+ * @param props.code - Mã định danh cần tra cứu hoặc đối chiếu.
+ * @param props.config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.iconOnly - Cờ chỉ hiển thị biểu tượng cho thao tác. Mặc định `false`.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"badge"`.
+ * @param props.effect - Hiệu ứng hiển thị được chọn cho nhãn hoặc nội dung. Mặc định `"none"`.
  * @returns Nhãn nơi bán với logo, tên và tooltip khi chỉ hiển thị icon.
  */
 export function AffiliatePlatformBadge({

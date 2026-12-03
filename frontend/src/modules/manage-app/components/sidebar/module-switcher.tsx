@@ -26,6 +26,8 @@ import { MANAGE_APP_ROUTES } from "../../constants/routes";
  * Đầu sidebar: nhóm module đang đứng + menu chuyển sang nhóm khác hoặc về màn chọn module.
  *
  * @param props - Nhóm đang đứng (có thể không có khi không có quyền) và các nhóm vào được.
+ * @param props.activeGroup - Nhóm module đang được chọn trong điều hướng.
+ * @param props.groups - Các nhóm module hoặc lựa chọn cần hiển thị theo cấu trúc đã khai báo.
  * @returns Nút chuyển nhóm.
  */
 export function ModuleSwitcher({
@@ -37,6 +39,9 @@ export function ModuleSwitcher({
 }) {
   const t = useTranslations("common.nav");
   const { isMobile, setOpenMobile } = useSidebar();
+  /**
+   * Đóng giao diện hiện tại và cập nhật trạng thái đi kèm.
+   */
   const close = () => setOpenMobile(false);
 
   return (

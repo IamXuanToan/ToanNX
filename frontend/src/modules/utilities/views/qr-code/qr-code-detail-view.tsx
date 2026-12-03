@@ -15,6 +15,8 @@ import { QR_CODE_PERMISSIONS } from "../../permissions/qr-code-permission";
  * Trang chi tiết mã QR.
  *
  * @param props - Id và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện chi tiết.
  */
 export function QrCodeDetailView({ id, history }: { id: string; history?: ReactNode }) {

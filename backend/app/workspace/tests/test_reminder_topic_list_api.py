@@ -14,6 +14,13 @@ URL = "/api/v1/workspace/reminder-topics"
 
 
 def test_shared_topics_require_read(user: Any, login: Any, client: Any) -> None:
+    """Có READ nhìn thấy danh mục do người khác tạo; ẩn danh/thiếu quyền bị từ chối.
+
+    Args:
+        user: Caller được cấp riêng quyền READ.
+        login: Helper cấp client đã xác thực.
+        client: Client ẩn danh để kiểm 401.
+    """
     other = ReminderTopic.objects.create(owner=UserFactory(), name="Chủ đề dùng chung")
     assert client.get(URL).status_code == 401
     assert login(user).get(URL).status_code == 403

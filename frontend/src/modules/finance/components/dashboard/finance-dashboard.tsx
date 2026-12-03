@@ -34,6 +34,11 @@ export function FinanceDashboard() {
   const router = useRouter();
   const state = useFinanceDashboard();
   const routes = useFinanceRoutes();
+  /**
+   * Mở tháng được chọn cho tổng quan số liệu.
+   *
+   * @param month - Tháng dương lịch cần hiển thị hoặc lọc dữ liệu.
+   */
   const openMonth = (month: number) =>
     router.push({
       pathname: routes.reports,
@@ -43,6 +48,12 @@ export function FinanceDashboard() {
         ...(!routes.isPortal && state.owner.length ? { owner: state.owner.join(",") } : {}),
       },
     });
+  /**
+   * Định dạng tên tháng theo ngôn ngữ đang sử dụng.
+   *
+   * @param month - Tháng dương lịch cần hiển thị hoặc lọc dữ liệu.
+   * @returns Tên tháng đã định dạng theo locale hiện tại.
+   */
   const monthLabel = (month: number) =>
     format.dateTime(new Date(state.year, month - 1, 1), { month: "short" });
   return (

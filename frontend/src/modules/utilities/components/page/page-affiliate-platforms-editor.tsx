@@ -28,7 +28,19 @@ import { AffiliatePlatformBadge } from "./affiliate-platform-badge";
 import { usePageAffiliatePlatformsEditor } from "./hooks/use-page-affiliate-platforms-editor";
 import { PageAffiliatePlatformFields } from "./page-affiliate-platform-fields";
 
-/** Danh sách nền tảng riêng của trang; thêm và sửa dùng cùng một form nháp. */
+/**
+ * Danh sách nền tảng riêng của trang; thêm và sửa dùng cùng một form nháp.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `platforms`, `onAddPlatform`, `onUpdatePlatform`,
+ * `onRemovePlatform`, `onReorderPlatforms`, `disabled` = false.
+ * @param props.platforms - Các nền tảng cần biểu diễn hoặc dùng làm lựa chọn.
+ * @param props.onAddPlatform - Callback cho tương tác `onAddPlatform`, do component cha cung cấp.
+ * @param props.onUpdatePlatform - Callback cho tương tác `onUpdatePlatform`, do component cha cung cấp.
+ * @param props.onRemovePlatform - Callback cho tương tác `onRemovePlatform`, do component cha cung cấp.
+ * @param props.onReorderPlatforms - Callback cho tương tác `onReorderPlatforms`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
+ */
 export function PageAffiliatePlatformsEditor({
   platforms,
   onAddPlatform,
@@ -75,6 +87,11 @@ export function PageAffiliatePlatformsEditor({
     disabled,
   });
   const matched = testUrl.trim() ? matchAffiliatePlatformByUrl(testUrl, platforms) : "";
+  /**
+   * Xử lý sự kiện `keys` trong thao tác tương tác của trang tùy chỉnh.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();

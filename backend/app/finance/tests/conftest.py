@@ -11,16 +11,37 @@ from app.finance.tests.helpers.finance_test_helper import FAKE_RATES
 
 @pytest.fixture(autouse=True)
 def _finance_settings(settings: Any) -> None:
-    """Môi trường sandbox SePay (Firebase/R2 đã tắt ở `backend/conftest.py`)."""
+    """Đặt SePay sandbox, Firebase/R2 đã tắt tại conftest gốc.
+
+    Args:
+        settings: Fixture settings được pytest hoàn lại sau ca kiểm.
+    """
     settings.SEPAY_ENV = "sandbox"
 
 
 @pytest.fixture(autouse=True)
 def _fake_vietcombank(monkeypatch: Any) -> dict[date, Decimal]:
-    """Tỷ giá Vietcombank giả: chỉ các ngày trong FAKE_RATES có số."""
+    """Thay client tỷ giá ngoài bằng bảng dữ liệu riêng của mỗi test.
+
+    Args:
+        monkeypatch: Fixture thay method và phục hồi sau ca kiểm.
+
+    Returns:
+        Bảng tỷ giá mutable để ca kiểm thêm/bớt dữ liệu giả.
+    """
     rates = dict(FAKE_RATES)
 
     def fake(self: Any, currency_code: str, day: date) -> Decimal | None:
+        """Đọc tỷ giá USD giả cho ngày được fixture khai.
+
+        Args:
+            self: Instance client bị thay method, không gọi mạng.
+            currency_code: Mã tiền tệ cần tra.
+            day: Ngày tra tỷ giá.
+
+        Returns:
+            Tỷ giá có trong bảng giả hoặc None khi không có dữ liệu/không phải USD.
+        """
         return rates.get(day) if currency_code == "USD" else None
 
     monkeypatch.setattr(
@@ -31,7 +52,11 @@ def _fake_vietcombank(monkeypatch: Any) -> dict[date, Decimal]:
 
 @pytest.fixture(autouse=True)
 def _without_seed_platforms(db: Any) -> None:
-    """Bỏ nền tảng mẫu của migration để mỗi test tự dựng dữ liệu."""
+    """Bỏ nền tảng seed trong transaction test để từng ca tự dựng dữ liệu độc lập.
+
+    Args:
+        db: Fixture cho phép truy cập DB test local và rollback sau ca kiểm.
+    """
     from app.finance.models.platform import Platform
 
     Platform.objects.all().delete()

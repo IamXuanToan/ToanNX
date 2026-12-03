@@ -167,5 +167,9 @@ class EmailTemplate(JournalTracker, CoreModel):
         verbose_name_plural = "Danh sách Mẫu Email"
 
     def __str__(self) -> str:
-        """Tên hiển thị kèm scope và ngôn ngữ."""
+        """Tên hiển thị kèm scope và ngôn ngữ.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.name} [{self.scope}/{self.locale}]"

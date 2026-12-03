@@ -38,6 +38,8 @@ const THEME_CLASSES: Record<ReaderSettings["theme"], string> = {
  * Trình đọc truyện: hiển thị nội dung chương, thanh điều hướng và công cụ tùy biến.
  *
  * @param props - Nhận `novelSlug` và `chapterNumber`.
+ * @param props.novelSlug - Slug công khai của truyện chứa chương.
+ * @param props.chapterNumber - Số thứ tự chương trong truyện.
  * @returns Khối trình đọc truyện.
  */
 export function NovelReader({

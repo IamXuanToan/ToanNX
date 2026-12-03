@@ -35,15 +35,27 @@ export function useSepayImportState() {
     setDateTo,
     rows,
     selected,
+    /**
+     * Đảo trạng thái bật/tắt của phần tử đang thao tác.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     * @param checked - Trạng thái chọn hoặc bật mới của control.
+     */
     toggle: (row: SepayPreviewRow, checked: boolean) =>
       setSelected((current) =>
         checked ? [...current, row.sepayId] : current.filter((id) => id !== row.sepayId),
       ),
+    /**
+     * Tải dữ liệu theo tham số hiện tại và cập nhật trạng thái chờ/kết quả.
+     */
     load: async () => {
       const result = await preview.mutateAsync({ dateFrom, dateTo });
       setRows(result);
       setSelected(result.filter((row) => row.status === "NEW").map((row) => row.sepayId));
     },
+    /**
+     * Gửi dữ liệu biểu mẫu sau khi kiểm tra các điều kiện của thao tác.
+     */
     submit: async () => {
       const result = await importer.mutateAsync({ dateFrom, dateTo, ids: selected });
       toast.success(t("done", result));

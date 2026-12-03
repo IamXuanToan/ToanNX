@@ -29,7 +29,14 @@ class DonationContentFilter:
 
     @staticmethod
     def _normalize(text: str) -> str:
-        """Loại bỏ dấu thanh Unicode và ký tự rác ngắt quãng chữ."""
+        """Loại bỏ dấu thanh Unicode và ký tự rác ngắt quãng chữ.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Văn bản chữ thường không dấu đã chuẩn hóa để so từ khóa kiểm duyệt.
+        """
         # Chuyển về dạng chuẩn NFD
         normalized = unicodedata.normalize("NFD", text.lower())
         # Loại bỏ ký tự phân cách giữa chữ (d_k_m -> dkm)
@@ -37,7 +44,14 @@ class DonationContentFilter:
         return compressed
 
     def is_censored(self, text: str) -> bool:
-        """Kiểm tra xem nội dung có chứa từ ngữ vi phạm không."""
+        """Kiểm tra xem nội dung có chứa từ ngữ vi phạm không.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            True khi lời nhắn khớp các mẫu nội dung cần kiểm duyệt.
+        """
         if not text or not text.strip():
             return False
 
@@ -50,7 +64,14 @@ class DonationContentFilter:
         return False
 
     def sanitize_message(self, text: str) -> str:
-        """Trả về nội dung an toàn; nếu vi phạm thì ẩn đi."""
+        """Trả về nội dung an toàn; nếu vi phạm thì ẩn đi.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Lời nhắn được lọc nội dung theo các mẫu kiểm duyệt của hệ thống.
+        """
         if self.is_censored(text):
             return ""
         return text.strip()

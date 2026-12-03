@@ -31,6 +31,8 @@ import { useAssetForm } from "./hooks/use-asset-form";
  * Form Tạo / Chi tiết Thiết bị cá nhân: định danh, giá mua + quy đổi tiền tệ, bảo hành và chứng từ riêng tư.
  *
  * @param props - Bản ghi thiết bị (khi sửa) và trạng thái chỉ xem/khóa.
+ * @param props.asset - Dữ liệu thiết bị được cung cấp cho phần hiển thị.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form hoàn chỉnh gắn `FormActions`.
  */
 export function AssetForm({ asset, disabled = false }: { asset?: Asset; disabled?: boolean }) {

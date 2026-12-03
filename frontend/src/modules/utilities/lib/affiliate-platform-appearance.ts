@@ -7,8 +7,13 @@ import { getContrastingTextColor } from "./page-theme";
 
 /**
  * Ưu tiên nhận diện chủ trang đã đặt; bổ sung màu/logo mặc định theo sàn hoặc domain chính xác.
+ *
  * @param code - Mã nơi bán cần phân giải từ cấu hình trang hoặc danh mục mặc định.
  * @param config - Cấu hình nội dung trang, gồm danh sách nơi bán nếu chủ trang đã khai báo.
+ * @param config.profile - Dữ liệu hồ sơ được cung cấp cho phần hiển thị.
+ * @param config.categories - Các danh mục dùng để nhóm hoặc chọn phần tử.
+ * @param config.platforms - Các nền tảng cần biểu diễn hoặc dùng làm lựa chọn.
+ * @param config.items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
  * @returns Màu, màu chữ tương phản, URL icon/dự phòng và website đã kiểm an toàn.
  */
 export function resolveAffiliatePlatformAppearance(

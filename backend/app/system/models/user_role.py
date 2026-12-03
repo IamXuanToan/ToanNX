@@ -28,11 +28,17 @@ class UserRole(CoreModel):
     )
 
     class Meta:
+        """Ánh xạ bảng và ràng buộc duy nhất cho một lần gán vai trò."""
+
         db_table = "system_user_role"
         verbose_name = "Vai trò của người dùng"
         verbose_name_plural = "Vai trò của người dùng"
         constraints = [models.UniqueConstraint(fields=["user", "role"], name="uniq_system_user_role")]
 
     def __str__(self) -> str:
-        """Biểu diễn dạng user → role."""
+        """Biểu diễn liên kết bằng ID, không tải thêm đối tượng liên quan.
+
+        Returns:
+            Chuỗi ID người dùng → ID vai trò.
+        """
         return f"{self.user_id} → {self.role_id}"

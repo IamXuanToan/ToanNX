@@ -32,6 +32,14 @@ export type ChoiceGroup = {
  * nút Chọn cả nhóm / Bỏ chọn cả nhóm; mục bên trong là `ChoiceList`.
  *
  * @param props - Nhóm, giá trị, callback, kiểu control/bố cục, hàng công cụ trái/phải.
+ * @param props.groups - Các nhóm module hoặc lựa chọn cần hiển thị theo cấu trúc đã khai báo.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Không truyền = chỉ xem.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường. Mặc định `"checkbox"`.
+ * @param props.layout - Dữ liệu bố cục trang được cung cấp cho phần hiển thị. Mặc định `"grid"`.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.toolbar - Bên trái hàng công cụ (ô tìm, bộ lọc).
+ * @param props.actions - Bên phải hàng công cụ, trước Mở/Thu gọn tất cả.
  * @returns Danh sách chọn chia nhóm.
  */
 export function ChoiceGroups({

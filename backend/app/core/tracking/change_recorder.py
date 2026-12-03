@@ -16,6 +16,9 @@ class ChangeRecorder:
 
         Args:
             change: Thay đổi.
+
+        Raises:
+            NotImplementedError: Lớp con chưa triển khai nơi lưu lịch sử.
         """
         raise NotImplementedError
 
@@ -28,5 +31,8 @@ class ChangeRecorder:
 
         Returns:
             Queryset/danh sách có các thuộc tính của `CoreJournalEntryResponseSerializer`.
+
+        Raises:
+            NotImplementedError: Lớp con chưa triển khai đọc lịch sử.
         """
         raise NotImplementedError

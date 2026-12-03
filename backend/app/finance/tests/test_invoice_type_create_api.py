@@ -13,7 +13,13 @@ EXTRA: dict[str, Any] = {"semantic_code": "OTHER"}
 
 
 def test_create_validation_and_permissions(user: Any, client: Any, login: Any) -> None:
-    """Đủ/tối thiểu/sai dữ liệu và các nhánh 401/403; owner do server quyết định."""
+    """Kiểm dữ liệu đủ/tối thiểu/sai và nguồn tạo do server quyết định.
+
+    Args:
+        user: Tài khoản thường dùng kiểm quyền tạo.
+        client: Client chưa đăng nhập để kiểm 401.
+        login: Hàm trả client đã đăng nhập.
+    """
     assert client.post(URL, {}, format="json").status_code == 401
     assert login(user).post(URL, {}, format="json").status_code == 403
     grant(user, P.CREATE)

@@ -1,5 +1,6 @@
 /** Giới hạn độ dài và số từ tìm kiếm bảng khớp `CoreSearchFilter` ở backend. */
 export const SEARCH_MAX_LENGTH = 100;
+/** Số từ tìm kiếm tối đa, sau khi tách theo dấu phẩy và khoảng trắng. */
 export const SEARCH_MAX_TERMS = 5;
 
 /**

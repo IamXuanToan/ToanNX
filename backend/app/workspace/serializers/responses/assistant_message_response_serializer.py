@@ -31,6 +31,8 @@ class AssistantMessageResponseSerializer(serializers.ModelSerializer[AssistantMe
     cards = serializers.SerializerMethodField(help_text="Thẻ kết quả do server dựng từ dữ liệu thật.")
 
     class Meta:
+        """Khai báo model AssistantMessage và các trường biểu diễn dữ liệu."""
+
         model = AssistantMessage
         fields = (
             "id",
@@ -54,21 +56,44 @@ class AssistantMessageResponseSerializer(serializers.ModelSerializer[AssistantMe
 
     @extend_schema_field(AssistantQuickReplyResponseSerializer(many=True))
     def get_quick_replies(self, obj: AssistantMessage) -> list[dict[str, Any]]:
-        """Danh sách `{caption, text}` lưu trong `metadata.quick_replies`."""
+        """Danh sách `{caption, text}` lưu trong `metadata.quick_replies`.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Các object trả lời nhanh trong metadata; bỏ phần tử không phải dict và trả rỗng nếu metadata
+                không chứa list hợp lệ.
+        """
         metadata = obj.metadata if isinstance(obj.metadata, dict) else {}
         items = metadata.get("quick_replies")
         return [item for item in items if isinstance(item, dict)] if isinstance(items, list) else []
 
     @extend_schema_field(AssistantQuickInputResponseSerializer(allow_null=True))
     def get_quick_input(self, obj: AssistantMessage) -> dict[str, Any] | None:
-        """`metadata.quick_input` nếu câu hỏi cho phép gõ giá trị trực tiếp."""
+        """`metadata.quick_input` nếu câu hỏi cho phép gõ giá trị trực tiếp.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Cấu hình trả lời nhanh lưu trong metadata của tin nhắn, hoặc giá trị dự phòng theo serializer.
+        """
         metadata = obj.metadata if isinstance(obj.metadata, dict) else {}
         value = metadata.get("quick_input")
         return value if isinstance(value, dict) else None
 
     @extend_schema_field(AssistantResultCardResponseSerializer(many=True))
     def get_cards(self, obj: AssistantMessage) -> list[dict[str, Any]]:
-        """Danh sách thẻ kết quả lưu trong `metadata.cards`."""
+        """Danh sách thẻ kết quả lưu trong `metadata.cards`.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Các object thẻ trong metadata, bổ sung kind_label và view_url dự phòng từ url; rỗng khi cards
+                không phải list.
+        """
         metadata = obj.metadata if isinstance(obj.metadata, dict) else {}
         items = metadata.get("cards")
         if not isinstance(items, list):
@@ -81,7 +106,14 @@ class AssistantMessageResponseSerializer(serializers.ModelSerializer[AssistantMe
         ]
 
     def to_representation(self, instance: AssistantMessage) -> dict[str, Any]:
-        """Tin cũ (trước khi link chỉ nằm ở thẻ) còn chép link "Xem chi tiết" trong nội dung: gỡ khi đọc."""
+        """Tin cũ (trước khi link chỉ nằm ở thẻ) còn chép link "Xem chi tiết" trong nội dung: gỡ khi đọc.
+
+        Args:
+            instance: Bản ghi hiện tại cần đối chiếu hoặc cập nhật.
+
+        Returns:
+            Dữ liệu bản ghi đã tuần tự hóa, có áp dụng các quy tắc hiển thị bổ sung của serializer.
+        """
         data = super().to_representation(instance)
         cards = data.get("cards") or []
         if cards and isinstance(data.get("content"), str):

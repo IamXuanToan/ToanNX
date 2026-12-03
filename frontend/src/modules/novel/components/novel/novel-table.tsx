@@ -33,6 +33,8 @@ const NOVEL_STATUS_BADGE_VARIANTS: Record<NovelStatus, "default" | "secondary" |
  * số chương, lượt xem, lượt thích, và các thao tác quản trị.
  *
  * @param props - Quyền sửa, quyền xóa.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
  * @returns DataTable tiểu thuyết.
  */
 export function NovelTable({
@@ -54,6 +56,12 @@ export function NovelTable({
       sortKey: "title",
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `title` của bảng truyện.
+       *
+       * @param novel - Truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (novel) => (
         <div className="flex min-w-0 items-center gap-3">
           {novel.thumbnail?.url ? (
@@ -91,6 +99,12 @@ export function NovelTable({
       id: "status",
       header: t("admin.table.status"),
       sortKey: "status",
+      /**
+       * Hiển thị phần giao diện truyện và kết nối các tương tác của component.
+       *
+       * @param novel - Truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (novel) => {
         const status = novel.status || "ONGOING";
         return <Badge variant={NOVEL_STATUS_BADGE_VARIANTS[status]}>{t(`status.${status}`)}</Badge>;
@@ -99,11 +113,23 @@ export function NovelTable({
     {
       id: "chaptersCount",
       header: t("admin.table.chapters"),
+      /**
+       * Hiển thị ô `chaptersCount` của bảng truyện.
+       *
+       * @param novel - Truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (novel) => <span className="font-mono text-sm">{novel.chaptersCount}</span>,
     },
     {
       id: "stats",
       header: t("admin.table.views"),
+      /**
+       * Hiển thị ô `stats` của bảng truyện.
+       *
+       * @param novel - Truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (novel) => (
         <div className="text-muted-foreground flex items-center gap-3 text-xs">
           <span className="flex items-center gap-1">
@@ -121,6 +147,12 @@ export function NovelTable({
       id: "createdAt",
       header: t("admin.table.actions"),
       sortKey: "created_at",
+      /**
+       * Hiển thị ô `createdAt` của bảng truyện.
+       *
+       * @param novel - Truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (novel) => (
         <span className="text-muted-foreground text-xs whitespace-nowrap">
           <TimestampText value={novel.createdAt} />
@@ -154,7 +186,18 @@ export function NovelTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách truyện.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("admin.noNovels") }}
       onReload={() => query.refetch()}
       pagination={

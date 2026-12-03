@@ -31,13 +31,21 @@ export function useSettingTable() {
   const [isReadOnly, setIsReadOnly] = useState(true);
   const allSettings = useSettings({});
 
-  /** Mở dialog giá trị: `readOnly` = Xem (không lưu được), ngược lại = Sửa. */
+  /**
+   * Mở dialog giá trị: `readOnly` = Xem (không lưu được), ngược lại = Sửa.
+   *
+   * @param setting - Bản ghi cấu hình đang được xử lý.
+   * @param readOnly - Cờ chỉ cho phép xem, không cho thay đổi dữ liệu.
+   */
   const openDialog = (setting: SystemSetting, readOnly: boolean) => {
     setSelectedSetting(setting);
     setIsReadOnly(readOnly);
     setIsEditDialogOpen(true);
   };
 
+  /**
+   * Đóng hộp thoại chỉnh sửa và dọn bản ghi đang chọn.
+   */
   const closeEditDialog = () => {
     setIsEditDialogOpen(false);
     setSelectedSetting(null);
@@ -50,7 +58,17 @@ export function useSettingTable() {
     selectedSetting,
     isEditDialogOpen,
     isReadOnly,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param setting - Bản ghi cấu hình đang được xử lý.
+     */
     view: (setting: SystemSetting) => openDialog(setting, true),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param setting - Bản ghi cấu hình đang được xử lý.
+     */
     edit: (setting: SystemSetting) => openDialog(setting, false),
     closeEditDialog,
   };

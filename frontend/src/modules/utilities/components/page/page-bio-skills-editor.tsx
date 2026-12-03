@@ -19,6 +19,9 @@ import { usePageBioSkillsEditor } from "./hooks/use-page-bio-skills-editor";
  * Danh sách kỹ năng với form thêm và sửa tại từng dòng, hỗ trợ phím Enter/Escape và kéo thả.
  *
  * @param props - Kỹ năng đang có, callback cập nhật nháp form cha và trạng thái chỉ xem.
+ * @param props.skills - Các mục kỹ năng trong trang hồ sơ.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Card kỹ năng có thể thao tác trên desktop/mobile.
  */
 export function PageBioSkillsEditor({

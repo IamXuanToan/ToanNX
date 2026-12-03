@@ -13,7 +13,12 @@ class Command(BaseCommand):
     help = "Tạo/chuẩn hóa ADMIN và vai trò quản lý/chỉ xem của từng module, gán quyền tương ứng."
 
     def handle(self, *args: Any, **options: Any) -> None:
-        """Chạy seed vai trò."""
+        """Chạy seed vai trò.
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **options: Tùy chọn theo tên đã được parser lệnh hoặc caller phân giải.
+        """
         result = RoleSeedService().seed()
         self.stdout.write(
             self.style.SUCCESS(

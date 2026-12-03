@@ -1,4 +1,4 @@
-"""Response GET /auth/csrf."""
+"""Serializer phản hồi cho GET /auth/csrf."""
 
 from typing import Any
 

@@ -16,7 +16,22 @@ import { type ChipItemParseResult, useChipListInput } from "./hooks/use-chip-lis
  * để thêm, dán danh sách nhiều dòng/có dấu phẩy để thêm hàng loạt, Backspace khi ô trống để xoá thẻ
  * cuối, bỏ trùng, kèm biểu tượng chấm than Tooltip giải thích phím Enter. Điều khiển (controlled).
  *
+ * Thuộc tính `props["aria-label"]`: Nhãn trợ năng của phần tử khi nội dung trực quan chưa đủ mô tả.
+ *
  * @param props - Danh sách thẻ, callback, placeholder, hướng dẫn và trạng thái.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.tooltip - Dữ liệu chú giải được cung cấp cho phần hiển thị.
+ * @param props.tooltipLabel - Nội dung chú giải của thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.parseItem - Callback `parseItem` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.sortItems - Callback `sortItems` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.formatItem - Callback `formatItem` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.maxLength - Số ký tự tối đa control cho phép nhập.
  * @returns Ô nhập thẻ.
  */
 export function TagsInput({

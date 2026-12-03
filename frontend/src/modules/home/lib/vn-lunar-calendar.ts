@@ -138,6 +138,9 @@ function getNationalDayAdjacentDay(year: number): 1 | 3 {
  * @param solarTerm - Tiết khí của ngày đang xét.
  * @param prevSolarTerm - Tiết khí của ngày hôm trước (để xác định đúng ngày đầu tiết Thanh Minh).
  * @param nextDayLunar - Thông tin âm lịch của ngày hôm sau (nhận diện Đêm Giao thừa kể cả năm 29 Tết).
+ * @param nextDayLunar.lunarDay - Giá trị ngày âm của phần giao diện hiện tại.
+ * @param nextDayLunar.lunarMonth - Giá trị tháng âm của phần giao diện hiện tại.
+ * @param nextDayLunar.lunarIsLeap - Cờ tháng nhuận âm lịch của ngày được chuyển đổi.
  * @returns Danh sách ngày lễ kèm phân loại, cờ nghỉ lễ hưởng lương và cờ Đêm Giao thừa.
  */
 function resolveDayHolidays(

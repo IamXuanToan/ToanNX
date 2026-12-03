@@ -20,7 +20,13 @@ export const subscriptionService = {
     Subscription
   >(WORKSPACE_API_ENDPOINTS.subscriptions),
 
-  /** Gia hạn dịch vụ, ghi nhận kỳ thanh toán và lùi `renew_date` nguyên tử. */
+  /**
+   * Gia hạn dịch vụ, ghi nhận kỳ thanh toán và lùi `renew_date` nguyên tử.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @param input - Dữ liệu đầu vào của thao tác.
+   * @returns Promise chứa bản ghi SubscriptionPayment được tạo khi gia hạn dịch vụ.
+   */
   async renew(id: string, input: SubscriptionRenewInput): Promise<SubscriptionPayment> {
     return (
       await apiClient.post<SubscriptionPayment>(

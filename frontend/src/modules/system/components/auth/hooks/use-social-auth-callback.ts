@@ -18,14 +18,29 @@ import { ACCOUNT_ERROR_CODES } from "../../../constants/error-codes";
 import { useSocialAuthExchange } from "../../../hooks/use-social-auth-exchange";
 import type { CurrentUser } from "../../../types/auth.types";
 
+/**
+ * Các giá trị hợp lệ của đăng nhập và xác thực: `processing`, `success`, `error`.
+ */
 type CallbackStatus = "processing" | "success" | "error";
 
+/**
+ * Đọc dữ liệu `getProviderDisplayName` phục vụ hiển thị hoặc thao tác đăng nhập và xác thực.
+ *
+ * @param provider - Nhà cung cấp được chọn cho thao tác hiện tại.
+ * @returns Tên GitHub/Google được viết chuẩn; nhà cung cấp khác được viết hoa chữ cái đầu và giữ phần còn lại.
+ */
 function getProviderDisplayName(provider: string): string {
   if (provider.toLowerCase() === "github") return "GitHub";
   if (provider.toLowerCase() === "google") return "Google";
   return provider.charAt(0).toUpperCase() + provider.slice(1);
 }
 
+/**
+ * Đọc dữ liệu `getProviderIconPath` phục vụ hiển thị hoặc thao tác đăng nhập và xác thực.
+ *
+ * @param provider - Nhà cung cấp được chọn cho thao tác hiện tại.
+ * @returns Đường dẫn icon GitHub hoặc Google; `null` với nhà cung cấp chưa được hỗ trợ.
+ */
 function getProviderIconPath(provider: string): string | null {
   const p = provider.toLowerCase();
   if (p === "github") return ICON_PATHS.github;
@@ -63,6 +78,9 @@ export function useSocialAuthCallback(provider: string) {
     if (executedRef.current) return;
     executedRef.current = true;
 
+    /**
+     * Đọc dữ liệu callback OAuth và hoàn tất trạng thái xác thực hoặc liên kết.
+     */
     async function processCallback() {
       const errorParam = searchParams.get("error");
       const errorDesc = searchParams.get("error_description");
@@ -165,6 +183,9 @@ export function useSocialAuthCallback(provider: string) {
     };
   }, [provider, searchParams, t, errorMessage, router, nextRouter, exchange, sanitizeNext]);
 
+  /**
+   * Mở URL đích theo lựa chọn của người dùng và trạng thái truy cập hiện tại.
+   */
   const handleRedirectNow = () => {
     if (redirectTarget) {
       nextRouter.replace(redirectTarget);

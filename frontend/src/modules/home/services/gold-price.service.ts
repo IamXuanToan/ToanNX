@@ -2,6 +2,9 @@ import { safeFetch } from "@/shares/lib/api/safe-fetch";
 
 import { HOME_EXTERNAL_APIS } from "../constants/api-endpoints";
 
+/**
+ * Dữ liệu gồm `code`, `name`, `buy`, `sell`, `changeBuy`, `changeSell`, `currency`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface GoldPriceEntry {
   code: string;
   name: string;
@@ -12,6 +15,9 @@ export interface GoldPriceEntry {
   currency: string;
 }
 
+/**
+ * Dữ liệu gồm `goldTime`, `goldDate`, `goldItems`, `goldError`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface GoldPriceSnapshot {
   goldTime: string | null;
   goldDate: string | null;

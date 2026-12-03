@@ -25,7 +25,11 @@ class CalendarConvertDateView(CoreApiView):
     """Tính toán thuần, không cần quyền sửa hoặc truy cập dữ liệu của người khác."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo dịch vụ lịch âm Việt Nam."""
+        """Khởi tạo dịch vụ lịch âm Việt Nam.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.lunar_calendar_service = LunarCalendarService()
 
@@ -34,7 +38,15 @@ class CalendarConvertDateView(CoreApiView):
     @rate_limit(CoreRateLimitKey.PUBLIC_READ)
     @validate_request(CalendarConvertDateValidateSerializer)
     def get(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Trả cặp ngày âm/dương; lịch âm luôn tính theo giờ Việt Nam."""
+        """Trả cặp ngày âm/dương; lịch âm luôn tính theo giờ Việt Nam.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua CalendarConvertDateResponseSerializer.
+        """
         return CoreResponse(
             CalendarConvertDateResponseSerializer(self.lunar_calendar_service.convert(validated_data)).data
         )

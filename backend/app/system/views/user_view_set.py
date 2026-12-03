@@ -66,7 +66,16 @@ class UserViewSet(CoreModelViewSet[User]):
     }
 
     def create(self, request: Request, *args: Any, **kwargs: Any) -> CoreResponse:
-        """Tạo người dùng mới (201). Hỗ trợ gửi email mời kích hoạt tài khoản."""
+        """Tạo người dùng mới (201). Hỗ trợ gửi email mời kích hoạt tài khoản.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+
+        Returns:
+            Bản ghi CoreResponse sau khi thao tác được lưu thành công.
+        """
         data = self._validate(self.create_serializer_class, request.data)
         instance = self.service.create(self.get_actor(request), data, request=request._request)
         return CoreResponse(self.serialize_detail(self.get_object_for_actor(instance.pk)), status=201)

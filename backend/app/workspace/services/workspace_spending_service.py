@@ -24,7 +24,21 @@ class WorkspaceSpendingService:
         subscription_repository: SubscriptionRepository | None = None,
         tz_service: WorkspaceTimezoneService | None = None,
     ) -> None:
-        """Khởi tạo các repository chi tiêu và dịch vụ múi giờ."""
+        """Khởi tạo các repository chi tiêu và dịch vụ múi giờ.
+
+        Args:
+            asset_repository: Repository `AssetRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `AssetRepository` mặc định.
+            claim_repository: Repository `AssetWarrantyClaimRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi
+                tạo `AssetWarrantyClaimRepository` mặc định.
+            payment_repository: Repository `SubscriptionPaymentRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi tạo `SubscriptionPaymentRepository` mặc định.
+            subscription_repository: Repository `SubscriptionRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi tạo `SubscriptionRepository` mặc định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+        """
         self.asset_repository = asset_repository or AssetRepository()
         self.claim_repository = claim_repository or AssetWarrantyClaimRepository()
         self.payment_repository = payment_repository or SubscriptionPaymentRepository()
@@ -39,7 +53,18 @@ class WorkspaceSpendingService:
         year: int | None = None,
         owner: Any | None = None,
     ) -> dict[str, Any]:
-        """Tổng hợp chi tiêu thực tế + dự kiến gia hạn theo tháng cho `owner` (mặc định `actor`)."""
+        """Tổng hợp chi tiêu thực tế + dự kiến gia hạn theo tháng cho `owner` (mặc định `actor`).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            month: Tháng dương lịch cần tra cứu; None biểu thị toàn năm khi được hỗ trợ. Mặc định None.
+            year: Năm dương lịch cần tra cứu hoặc tổng hợp. Mặc định None.
+            owner: Người sở hữu dữ liệu hoặc cấu hình đang được xử lý. Mặc định None.
+
+        Returns:
+            Dict kết quả gồm các khóa `year`, `month`, `subscription_paid_vnd`, `asset_purchase_vnd`,
+            `warranty_repair_vnd`, `projected_subscriptions_vnd`, `total_spent_vnd`.
+        """
         target_owner = owner or actor
         today_local = self.tz_service.local_today(DEFAULT_TIMEZONE)
         target_year = int(year or today_local.year)

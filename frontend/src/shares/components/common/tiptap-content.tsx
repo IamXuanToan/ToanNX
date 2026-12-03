@@ -17,6 +17,9 @@ import { TIPTAP_PROSE_CLASS } from "./hooks/use-tiptap-editor";
  * Module truyền node riêng qua `extensions`.
  *
  * @param props - Tài liệu, extension riêng, lớp thêm.
+ * @param props.content - Nội dung tài liệu hoặc phần tử cần xử lý.
+ * @param props.extensions - Nội dung mở rộng do nơi sử dụng cung cấp cho form hoặc khung giao diện.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Nội dung đã render.
  */
 export function TiptapContent({
@@ -35,6 +38,14 @@ export function TiptapContent({
         extensions: [...createBaseExtensions(), ...(extensions ?? [])],
         options: {
           nodeMapping: {
+            /**
+             * Chuyển node task item sang biểu diễn nội dung công khai.
+             *
+             * @param options - Các tham số của thao tác, gồm `node`, `children`.
+             * @param options.node - Node Tiptap hiện tại cần kết xuất.
+             * @param options.children - Nội dung con đã kết xuất của node hiện tại.
+             * @returns Cây React hiển thị `tiptap-content` theo dữ liệu và trạng thái hiện tại.
+             */
             taskItem: ({ node, children }) => (
               <li
                 data-type="taskItem"
@@ -55,6 +66,13 @@ export function TiptapContent({
                 <div className="min-w-0 flex-1 [&_p]:my-0">{children}</div>
               </li>
             ),
+            /**
+             * Chuyển node ảnh sang biểu diễn nội dung công khai với thuộc tính hiển thị phù hợp.
+             *
+             * @param options - Các tham số của thao tác, gồm `node`.
+             * @param options.node - Node Tiptap hiện tại cần kết xuất.
+             * @returns Cây React hiển thị `tiptap-content` theo dữ liệu và trạng thái hiện tại.
+             */
             image: ({ node }) => {
               const src = typeof node.attrs?.src === "string" ? node.attrs.src : "";
               if (!src) return null;

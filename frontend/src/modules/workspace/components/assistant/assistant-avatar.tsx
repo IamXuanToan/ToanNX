@@ -10,6 +10,11 @@ import { cn } from "cn";
  * tự lùi về biểu tượng Bot chuẩn trên nền màu nhấn khi chưa chọn ảnh.
  *
  * @param props - Đường dẫn ảnh, tên hiển thị, kích cỡ và class bổ sung.
+ * @param props.avatarUrl - URL ảnh đại diện được phép hiển thị.
+ * @param props.name - Tên trường hoặc phần tử dữ liệu cần đối chiếu.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"default"`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.iconClassName - Các class bổ sung cho phần `icon` của giao diện.
  * @returns Avatar Trợ lý AI.
  */
 export function AssistantAvatar({

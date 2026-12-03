@@ -16,7 +16,12 @@ pytestmark = pytest.mark.django_db
 
 
 def test_replace_checks_invoice_permission(user: Any, login: Any) -> None:
-    """Có quyền danh mục nhưng thiếu quyền hóa đơn phải rollback."""
+    """Thay loại cần quyền sửa hóa đơn, thiếu quyền không làm mất loại nguồn.
+
+    Args:
+        user: Chủ hóa đơn được cấp quyền theo từng bước.
+        login: Hàm trả client đã đăng nhập.
+    """
     old = InvoiceType.objects.create(owner=user, name="Loại cũ", semantic_code="OTHER")
     new = InvoiceType.objects.create(owner=user, name="Hợp đồng mới", semantic_code="CONTRACT")
     invoice = Invoice.objects.create(

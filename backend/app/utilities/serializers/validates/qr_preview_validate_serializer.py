@@ -18,7 +18,14 @@ class QrPreviewValidateSerializer(CoreValidateSerializer):
     logo_id = serializers.UUIDField(required=False, allow_null=True, help_text="Id ảnh logo trong Thư viện.")
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        """Kiểm `content`/`design` theo loại."""
+        """Kiểm `content`/`design` theo loại.
+
+        Args:
+            attrs: Các giá trị trường đã qua bước kiểm tra riêng lẻ của serializer.
+
+        Returns:
+            Các trường đã kiểm tra ràng buộc liên trường và chuẩn hóa theo contract serializer.
+        """
         attrs["content"], attrs["design"] = validate_qr_content(
             attrs["qr_type"], attrs["content"], attrs.get("design")
         )

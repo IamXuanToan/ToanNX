@@ -23,6 +23,18 @@ import { PageAffiliateItemRow } from "./page-affiliate-item-row";
  * Trình biên tập danh sách sản phẩm và liên kết affiliate hỗ trợ kéo thả sắp xếp thứ tự.
  *
  * @param props - Danh sách sản phẩm, hàm xóa sản phẩm, hàm sắp xếp lại, hàm mở modal thêm nhanh và trạng thái vô hiệu hóa.
+ * @param props.items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
+ * @param props.categories - Các danh mục dùng để nhóm hoặc chọn phần tử. Mặc định `[]`.
+ * @param props.platforms - Các nền tảng cần biểu diễn hoặc dùng làm lựa chọn. Mặc định `[]`.
+ * @param props.onRemoveItem - Callback cho tương tác `onRemoveItem`, do component cha cung cấp.
+ * @param props.onEditItem - Callback cho tương tác `onEditItem`, do component cha cung cấp.
+ * @param props.onReorderItems - Callback cho tương tác `onReorderItems`, do component cha cung cấp.
+ * @param props.onOpenAddManual - Callback cho tương tác `onOpenAddManual`, do component cha cung cấp.
+ * @param props.onOpenQuickAdd - Callback cho tương tác `onOpenQuickAdd`, do component cha cung cấp.
+ * @param props.onImportItems - Callback cho tương tác `onImportItems`, do component cha cung cấp.
+ * @param props.showPrice - Cờ hiển thị giá sản phẩm. Mặc định `true`.
+ * @param props.onToggleShowPrice - Callback cho tương tác `onToggleShowPrice`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Trình quản lý sản phẩm affiliate.
  */
 export function PageAffiliateItemsEditor({
@@ -60,6 +72,9 @@ export function PageAffiliateItemsEditor({
   const tPages = useTranslations("utilities.customPages.pages");
   const [importDialogOpen, setImportDialogOpen] = useState(false);
 
+  /**
+   * Xuất cấu hình hiện tại thành file JSON.
+   */
   const handleExportJson = () => {
     if (items.length === 0) {
       toast.error(t("exportEmpty"));

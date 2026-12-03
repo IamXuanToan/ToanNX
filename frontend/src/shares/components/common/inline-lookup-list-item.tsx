@@ -11,6 +11,17 @@ import type { InlineLookupEntry } from "./inline-lookup-select.types";
  * Một dòng danh mục: chọn, sửa và xóa theo quyền riêng của dòng.
  *
  * @param props - Dữ liệu dòng, trạng thái chọn, quyền và callback Sửa/Xóa.
+ * @param props.entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+ * @param props.selected - Tập giá trị hoặc bản ghi đang được chọn.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.pending - Cờ thao tác đang chờ hoàn tất để khóa tương tác phù hợp.
+ * @param props.onSelect - Callback nhận phần tử người dùng chọn.
+ * @param props.onEdit - Callback mở chế độ sửa bản ghi đã chọn.
+ * @param props.onDelete - Callback yêu cầu xóa bản ghi đã chọn.
+ * @param props.editor - Đối tượng editor Tiptap hiện tại.
+ * @param props.onSave - Callback lưu dữ liệu hiện tại.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
  * @returns Dòng danh mục có nhãn truy cập và nút theo quyền.
  */
 export function InlineLookupListItem({

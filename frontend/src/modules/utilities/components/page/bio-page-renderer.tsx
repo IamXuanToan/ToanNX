@@ -25,6 +25,7 @@ import { PageShareButton } from "./page-share-button";
  * tối ưu trải nghiệm trực quan, nhận diện mạng xã hội thông minh và hiệu ứng tương tác cao cấp.
  *
  * @param props - Dữ liệu trang công khai.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
  * @returns Giao diện Bio & Portfolio.
  */
 export function BioPageRenderer({ page }: { page: PublicPage }) {

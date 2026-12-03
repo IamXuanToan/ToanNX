@@ -19,13 +19,25 @@ class NotificationDeliveryRetryView(CoreApiView):
     """Đưa về PENDING rồi gửi ngay."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.notification_delivery_service = NotificationDeliveryService()
 
     @extend_schema(request=None, responses=NotificationDeliveryResponseSerializer)
     @require_permission(NotificationDeliveryPermission.UPDATE)
     def post(self, request: Request, pk: Any) -> CoreResponse:
-        """Kết quả sau khi gửi lại."""
+        """Kết quả sau khi gửi lại.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            pk: Khóa chính bản ghi cần xử lý.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua NotificationDeliveryResponseSerializer.
+        """
         delivery = self.notification_delivery_service.retry(self.get_actor(request), pk)
         return CoreResponse(NotificationDeliveryResponseSerializer(delivery).data)

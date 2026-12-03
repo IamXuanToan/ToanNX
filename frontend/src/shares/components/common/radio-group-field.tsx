@@ -26,6 +26,15 @@ export type RadioOption = {
  * thì dùng `SelectField`. Thẻ đang chọn viền + nền màu nhấn nhạt.
  *
  * @param props - Tiêu đề nhóm, lựa chọn, giá trị và callback.
+ * @param props.name - Tên trường hoặc phần tử dữ liệu cần đối chiếu.
+ * @param props.legend - Nội dung chú giải nhóm trường hoặc biểu đồ.
+ * @param props.description - Giá trị giới thiệu / Tóm tắt của phần giao diện hiện tại.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.options - Cấu hình tùy chọn cho thao tác hoặc hook.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.groupClassName - Các class bổ sung cho phần `group` của giao diện.
  * @returns Nhóm radio.
  */
 export function RadioGroupField({

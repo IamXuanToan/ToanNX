@@ -19,12 +19,27 @@ export function useRecordHistory(path: string, enabled = true) {
   const query = useInfiniteQuery({
     queryKey: [...journalKeys.record(path), "infinite"] as const,
     initialPageParam: 1,
+    /**
+     * Thực hiện `journalEntryService.forRecordPage` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `pageParam`, `signal`.
+     * @param options.pageParam - Số trang do truy vấn vô hạn cung cấp cho lần tải hiện tại.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `journalEntryService.forRecordPage`; lỗi API được chuyển tới cơ chế xử
+     * lý lỗi của React Query.
+     */
     queryFn: ({ pageParam, signal }) =>
       journalEntryService.forRecordPage(
         path,
         { page: pageParam, pageSize: RECORD_HISTORY_PAGE_SIZE },
         signal,
       ),
+    /**
+     * Đọc dữ liệu `getNextPageParam` phục vụ hiển thị hoặc thao tác `record-history`.
+     *
+     * @param lastPage - Trang dữ liệu cuối cùng đã tải để suy ra trang kế tiếp.
+     * @returns Số trang tiếp theo khi còn kết quả, hoặc undefined để React Query dừng tải thêm.
+     */
     getNextPageParam: (lastPage) =>
       lastPage.pagination.page < lastPage.pagination.totalPages
         ? lastPage.pagination.page + 1

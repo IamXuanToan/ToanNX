@@ -22,6 +22,13 @@ function normalizeMonthValue(value: unknown): string | undefined {
  * theo ngôn ngữ. Giá trị là số 1–12. Điều khiển (controlled).
  *
  * @param props - Giá trị, callback và trạng thái.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Ô chọn tháng.
  */
 export function MonthSelect({

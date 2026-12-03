@@ -66,7 +66,11 @@ class SubscriptionViewSet(CoreModelViewSet[Subscription]):
     }
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service riêng phục vụ action `@action renew`."""
+        """Khởi tạo service riêng phục vụ action `@action renew`.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.subscription_service = SubscriptionService()
 
@@ -76,7 +80,15 @@ class SubscriptionViewSet(CoreModelViewSet[Subscription]):
     )
     @action(detail=True, methods=["post"])
     def renew(self, request: Request, pk: Any = None) -> CoreResponse:
-        """Ghi nhận đã thanh toán gia hạn và đẩy `renew_date` sang chu kỳ tiếp theo."""
+        """Ghi nhận đã thanh toán gia hạn và đẩy `renew_date` sang chu kỳ tiếp theo.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+
+        Returns:
+            Phản hồi HTTP của gói định kỳ sau khi gia hạn.
+        """
         data = SubscriptionRenewValidateSerializer.validate_data(request.data)
         payment = self.subscription_service.renew(self.get_actor(request), pk, data)
         return CoreResponse(SubscriptionPaymentResponseSerializer(payment).data, status=201)

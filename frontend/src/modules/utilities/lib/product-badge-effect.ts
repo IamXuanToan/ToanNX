@@ -6,6 +6,7 @@ import type { ProductBadgeEffect } from "../types/page.types";
 
 /**
  * Chỉ cho phép hiệu ứng trong bộ class; kế thừa cấu hình nhấn mạnh cũ khi chưa có lựa chọn mới.
+ *
  * @param value - Giá trị hiệu ứng nhận từ cấu hình, có thể chưa đúng kiểu hoặc ngoài danh mục.
  * @param legacy - Hiệu ứng nhấn mạnh cũ, chỉ dùng khi chưa có hiệu ứng mới hợp lệ.
  * @returns Hiệu ứng được hỗ trợ sau khi áp cấu hình mới, legacy hoặc mặc định.

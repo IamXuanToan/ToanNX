@@ -22,6 +22,9 @@ const SOCIAL_POSITIONS = ["top", "bottom", "hidden"] as const;
  * Trình biên tập Đầu trang & Thương hiệu (Layout header, Avatar, Cover, Status pill, nút chia sẻ).
  *
  * @param props - Control form, setValue và cờ khóa.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường.
+ * @param props.setValue - Hàm cập nhật trạng thái `value` của caller.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Khu vực cấu hình đầu trang.
  */
 export function PageHeaderStyleEditor({
@@ -48,6 +51,11 @@ export function PageHeaderStyleEditor({
   const coverFade = styleConfig.coverFade !== false;
   const showShareButton = styleConfig.showShareButton !== false;
 
+  /**
+   * Hợp nhất các thuộc tính giao diện vào cấu hình style của trang.
+   *
+   * @param patch - Các trường cần cập nhật lên trạng thái hoặc bản ghi hiện tại.
+   */
   const patchStyle = (patch: Record<string, unknown>) => {
     setValue(
       "styleConfig",

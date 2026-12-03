@@ -18,9 +18,21 @@ import {
 import { useAssistantBotProfile } from "../../../hooks/use-assistant-bot-profile";
 import { ASSISTANT_PERMISSIONS } from "../../../permissions/assistant-permission";
 
+/**
+ * Dữ liệu gồm `xRatio`, `yRatio`, dùng trong phần xử lý tương ứng của module.
+ */
 type StoredRatio = { xRatio: number; yRatio: number };
+/**
+ * Dữ liệu gồm `x`, `y`, dùng trong phần xử lý tương ứng của module.
+ */
 type Point = { x: number; y: number };
+/**
+ * Dữ liệu gồm `width`, `height`, dùng trong phần xử lý tương ứng của module.
+ */
 type PopupSize = { width: number; height: number };
+/**
+ * Các giá trị hợp lệ của Trợ lý AI: `x`, `y`, `xy`.
+ */
 export type PopupResizeAxis = "x" | "y" | "xy";
 
 const DEFAULT_POPUP_SIZE: PopupSize = {
@@ -28,6 +40,12 @@ const DEFAULT_POPUP_SIZE: PopupSize = {
   height: ASSISTANT_POPUP_DIMENSIONS.height,
 };
 
+/**
+ * Kiểm kích thước popup từ storage trước khi phục hồi bố cục.
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` khi width/height là số hữu hạn không nhỏ hơn kích thước popup tối thiểu; ngược lại `false`.
+ */
 function isStoredPopupSize(value: unknown): value is PopupSize {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Record<string, unknown>;
@@ -48,10 +66,22 @@ const POPUP_GAP = 10;
 const DRAG_THRESHOLD_PX = 5;
 const DEFAULT_RATIO: StoredRatio = { xRatio: 1, yRatio: 1 };
 
+/**
+ * Chọn kích thước nút mở Trợ lý theo tùy chọn đã lưu và viewport.
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns Mã kích thước sm, md hoặc lg phù hợp cấu hình nút và vùng hiển thị.
+ */
 function resolveLauncherSize(value: unknown): AssistantLauncherSize {
   return value === "sm" || value === "md" || value === "lg" ? value : "md";
 }
 
+/**
+ * Kiểm tỷ lệ khung ảnh đọc từ storage có hợp lệ trước khi dùng.
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` khi object có xRatio/yRatio là số hữu hạn trong đoạn [0, 1]; ngược lại `false`.
+ */
 function isStoredRatio(value: unknown): value is StoredRatio {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Record<string, unknown>;
@@ -67,19 +97,45 @@ function isStoredRatio(value: unknown): value is StoredRatio {
   );
 }
 
+/**
+ * Đăng ký theo dõi thay đổi viewport và trả hàm cleanup.
+ *
+ * @param notify - Hàm thông báo thay đổi để React đọc lại snapshot.
+ * @returns Hàm cleanup gỡ listener theo dõi thay đổi viewport.
+ */
 function subscribeViewport(notify: () => void) {
   window.addEventListener("resize", notify);
   return () => window.removeEventListener("resize", notify);
 }
 
+/**
+ * Đọc kích thước viewport phía trình duyệt.
+ *
+ * @returns Kích thước viewport hiện tại dạng `widthxheight`, tính bằng pixel.
+ */
 function getViewportSnapshot() {
   return `${window.innerWidth}x${window.innerHeight}`;
 }
 
+/**
+ * Cung cấp kích thước viewport dự phòng ổn định ở server.
+ *
+ * @returns Chuỗi `1280x800` ổn định làm snapshot viewport phía server.
+ */
 function getServerViewportSnapshot() {
   return "1280x800";
 }
 
+/**
+ * Kẹp tọa độ nút nổi trong giới hạn vùng hiển thị.
+ *
+ * @param x - Tọa độ ngang cần kẹp hoặc quy đổi.
+ * @param y - Tọa độ dọc cần kẹp hoặc quy đổi.
+ * @param vw - Chiều rộng vùng xem hoặc khung hiển thị.
+ * @param vh - Chiều cao vùng xem hoặc khung hiển thị.
+ * @param buttonSize - Kích thước nút nổi cần tính khi kẹp vị trí trong viewport.
+ * @returns Tọa độ pixel x/y được kẹp theo viewport, kích thước nút và khoảng lề cho phép.
+ */
 function clampPoint(x: number, y: number, vw: number, vh: number, buttonSize: number): Point {
   const isMobile = vw < 768;
   const bottomPad = isMobile ? MOBILE_BOTTOM_NAV_CLEARANCE : EDGE_MARGIN;
@@ -91,7 +147,15 @@ function clampPoint(x: number, y: number, vw: number, vh: number, buttonSize: nu
   };
 }
 
-/** Kéo thả xong luôn hít nút tròn sát vào cạnh gần nhất trong 4 cạnh màn hình (chừa header trên). */
+/**
+ * Kéo thả xong luôn hít nút tròn sát vào cạnh gần nhất trong 4 cạnh màn hình (chừa header trên).
+ *
+ * @param point - Tọa độ hoặc điểm dữ liệu đang được xử lý.
+ * @param vw - Chiều rộng vùng xem hoặc khung hiển thị.
+ * @param vh - Chiều cao vùng xem hoặc khung hiển thị.
+ * @param buttonSize - Kích thước nút nổi cần tính khi kẹp vị trí trong viewport.
+ * @returns Tọa độ pixel của nút sau khi đưa về cạnh viewport gần nhất.
+ */
 function snapToNearestEdge(point: Point, vw: number, vh: number, buttonSize: number): Point {
   const isMobile = vw < 768;
   const bottomPad = isMobile ? MOBILE_BOTTOM_NAV_CLEARANCE : EDGE_MARGIN;
@@ -111,6 +175,15 @@ function snapToNearestEdge(point: Point, vw: number, vh: number, buttonSize: num
   return candidates[0]?.point ?? clamped;
 }
 
+/**
+ * Chuyển vị trí theo tỷ lệ thành tọa độ trong viewport hiện tại.
+ *
+ * @param ratio - Tỷ lệ khung hoặc vị trí theo tỷ lệ cần áp dụng.
+ * @param vw - Chiều rộng vùng xem hoặc khung hiển thị.
+ * @param vh - Chiều cao vùng xem hoặc khung hiển thị.
+ * @param buttonSize - Kích thước nút nổi cần tính khi kẹp vị trí trong viewport.
+ * @returns Tọa độ pixel từ tỷ lệ đã lưu, được kẹp theo viewport và kích thước nút hiện tại.
+ */
 function ratioToPoint(ratio: StoredRatio, vw: number, vh: number, buttonSize: number): Point {
   const isMobile = vw < 768;
   const bottomPad = isMobile ? MOBILE_BOTTOM_NAV_CLEARANCE : EDGE_MARGIN;
@@ -125,6 +198,15 @@ function ratioToPoint(ratio: StoredRatio, vw: number, vh: number, buttonSize: nu
   );
 }
 
+/**
+ * Chuyển tọa độ nút nổi thành tỷ lệ để lưu giữa các kích thước màn hình.
+ *
+ * @param point - Tọa độ hoặc điểm dữ liệu đang được xử lý.
+ * @param vw - Chiều rộng vùng xem hoặc khung hiển thị.
+ * @param vh - Chiều cao vùng xem hoặc khung hiển thị.
+ * @param buttonSize - Kích thước nút nổi cần tính khi kẹp vị trí trong viewport.
+ * @returns Tỷ lệ xRatio/yRatio trong vùng nút có thể di chuyển, để lưu vị trí độc lập kích thước viewport.
+ */
 function pointToRatio(point: Point, vw: number, vh: number, buttonSize: number): StoredRatio {
   const isMobile = vw < 768;
   const bottomPad = isMobile ? MOBILE_BOTTOM_NAV_CLEARANCE : EDGE_MARGIN;
@@ -200,6 +282,11 @@ export function useAssistantFloatingWidget() {
 
   useEffect(() => {
     if (!isOpen) return;
+    /**
+     * Xử lý sự kiện `key-down` trong thao tác tương tác của Trợ lý AI.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setIsOpen(false);
     }
@@ -260,6 +347,11 @@ export function useAssistantFloatingWidget() {
     Math.max(TOP_NAV_CLEARANCE, rawPopupTop),
   );
 
+  /**
+   * Xử lý sự kiện `pointer-down` trong thao tác tương tác của Trợ lý AI.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.button !== 0 && event.pointerType === "mouse") return;
     if (typeof event.currentTarget.setPointerCapture === "function") {
@@ -279,6 +371,11 @@ export function useAssistantFloatingWidget() {
     };
   }
 
+  /**
+   * Cập nhật vị trí hoặc kích thước khi con trỏ đang di chuyển.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   function onPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
     const meta = dragMetaRef.current;
     if (!meta || meta.pointerId !== event.pointerId) return;
@@ -289,6 +386,12 @@ export function useAssistantFloatingWidget() {
     setDragPoint(clampPoint(meta.originX + dx, meta.originY + dy, vw, vh, buttonSize));
   }
 
+  /**
+   * Chốt vị trí nút nổi và dọn pointer capture sau khi kéo.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   * @param cancelled - Cờ hủy thao tác kéo, tránh áp dụng thay đổi chưa chốt. Mặc định `false`.
+   */
   function finishPointer(event: ReactPointerEvent<HTMLButtonElement>, cancelled = false) {
     const meta = dragMetaRef.current;
     if (!meta || meta.pointerId !== event.pointerId) return;
@@ -319,6 +422,12 @@ export function useAssistantFloatingWidget() {
     }
   }
 
+  /**
+   * Xử lý sự kiện `resize-pointer-down` trong thao tác tương tác của Trợ lý AI.
+   *
+   * @param axis - Trục hoặc cạnh cho phép thay đổi kích thước.
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   function onResizePointerDown(axis: PopupResizeAxis, event: ReactPointerEvent<HTMLElement>) {
     if (event.button !== 0 && event.pointerType === "mouse") return;
     event.preventDefault();
@@ -343,6 +452,13 @@ export function useAssistantFloatingWidget() {
     setResizeSize({ width: popupWidth, height: popupHeight });
   }
 
+  /**
+   * Tính kích thước popup mới theo điểm kéo và giới hạn viewport.
+   *
+   * @param clientX - Tọa độ ngang của con trỏ trong viewport.
+   * @param clientY - Tọa độ dọc của con trỏ trong viewport.
+   * @returns PopupSize mới sau khi kẹp giới hạn viewport, hoặc null khi chưa thể tính kích thước.
+   */
   function computeResizedSize(clientX: number, clientY: number): PopupSize | null {
     const meta = resizeMetaRef.current;
     if (!meta) return null;
@@ -368,6 +484,11 @@ export function useAssistantFloatingWidget() {
     return { width: nextWidth, height: nextHeight };
   }
 
+  /**
+   * Xử lý sự kiện `resize-pointer-move` trong thao tác tương tác của Trợ lý AI.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   function onResizePointerMove(event: ReactPointerEvent<HTMLElement>) {
     const meta = resizeMetaRef.current;
     if (!meta || meta.pointerId !== event.pointerId) return;
@@ -375,6 +496,12 @@ export function useAssistantFloatingWidget() {
     if (next) setResizeSize(next);
   }
 
+  /**
+   * Chốt kích thước popup và dọn trạng thái sau khi kéo cạnh.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   * @param cancelled - Cờ hủy thao tác kéo, tránh áp dụng thay đổi chưa chốt. Mặc định `false`.
+   */
   function finishResizePointer(event: ReactPointerEvent<HTMLElement>, cancelled = false) {
     const meta = resizeMetaRef.current;
     if (!meta || meta.pointerId !== event.pointerId) return;
@@ -393,6 +520,9 @@ export function useAssistantFloatingWidget() {
     setResizeSize(null);
   }
 
+  /**
+   * Khôi phục kích thước popup cho Trợ lý AI.
+   */
   function resetPopupSize() {
     setResizeSize(null);
     setStoredPopupSize(DEFAULT_POPUP_SIZE);
@@ -433,11 +563,31 @@ export function useAssistantFloatingWidget() {
     },
     onPointerDown,
     onPointerMove,
+    /**
+     * Kết thúc thao tác kéo và dọn trạng thái tương tác con trỏ.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     onPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) => finishPointer(event, false),
+    /**
+     * Xử lý sự kiện `pointer-cancel` trong thao tác tương tác của Trợ lý AI.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     onPointerCancel: (event: ReactPointerEvent<HTMLButtonElement>) => finishPointer(event, true),
     onResizePointerDown,
     onResizePointerMove,
+    /**
+     * Xử lý sự kiện `resize-pointer-up` trong thao tác tương tác của Trợ lý AI.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     onResizePointerUp: (event: ReactPointerEvent<HTMLElement>) => finishResizePointer(event, false),
+    /**
+     * Xử lý sự kiện `resize-pointer-cancel` trong thao tác tương tác của Trợ lý AI.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     onResizePointerCancel: (event: ReactPointerEvent<HTMLElement>) =>
       finishResizePointer(event, true),
   };

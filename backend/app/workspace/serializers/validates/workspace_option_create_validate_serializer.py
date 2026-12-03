@@ -1,4 +1,4 @@
-"""Validate create danh mục cá nhân."""
+"""Validate tạo danh mục dùng chung, owner_id là đầu vào tương thích cũ."""
 
 from rest_framework import serializers
 

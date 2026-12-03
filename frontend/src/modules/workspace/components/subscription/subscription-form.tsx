@@ -33,6 +33,8 @@ import { useSubscriptionForm } from "./hooks/use-subscription-form";
  * Form Tạo / Sửa Dịch vụ định kỳ (chu kỳ, ngày gia hạn, nguyên tệ + tỷ giá, auto-renew).
  *
  * @param props - Bản ghi dịch vụ (khi sửa) và trạng thái chỉ xem/khóa.
+ * @param props.subscription - Dữ liệu gói định kỳ được cung cấp cho phần hiển thị.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form Dịch vụ định kỳ.
  */
 export function SubscriptionForm({

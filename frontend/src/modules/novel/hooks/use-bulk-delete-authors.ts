@@ -16,6 +16,13 @@ const INVALIDATE = [novelKeys.author.all, novelKeys.novel.all];
  */
 export function useBulkDeleteAuthors() {
   return useResourceMutation({
+    /**
+     * Thực hiện `authorService.bulkDelete` cho thao tác ghi dữ liệu.
+     *
+     * @param ids - Danh sách khóa chính các bản ghi được chọn.
+     * @returns Dữ liệu phản hồi của `authorService.bulkDelete`; lỗi API được chuyển tới cơ chế xử lý lỗi
+     * của React Query.
+     */
     mutationFn: (ids: string[]) => authorService.bulkDelete(ids),
     invalidate: INVALIDATE,
     success: "bulkDeleted",

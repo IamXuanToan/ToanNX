@@ -6,7 +6,21 @@ import { DEFAULT_TIMEZONE } from "@/shares/constants/locale";
 
 import { SelectField } from "./select-field";
 
-/** Chọn năm trong phạm vi của nghiệp vụ, có tìm kiếm và trả về giá trị số. */
+/**
+ * Chọn năm trong phạm vi của nghiệp vụ, có tìm kiếm và trả về giá trị số.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `id`, `value`, `onChange`, `minYear`, `maxYear`,
+ * `disabled`, `invalid`, `className`.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.minYear - Năm nhỏ nhất được phép chọn trong lịch.
+ * @param props.maxYear - Năm lớn nhất được phép chọn trong lịch.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `year-select` theo dữ liệu và trạng thái hiện tại.
+ */
 export function YearSelect({
   id,
   value,

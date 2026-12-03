@@ -14,7 +14,11 @@ import { PagePathTable } from "../../components/page-path/page-path-table";
 import { PAGE_PATH_PERMISSIONS } from "../../permissions/page-path-permission";
 import { UTILITIES_ROUTES } from "../../constants/routes";
 
-/** Trang danh sách đường dẫn giữa. */
+/**
+ * Trang danh sách đường dẫn giữa.
+ *
+ * @returns Cây React hiển thị đường dẫn trang theo dữ liệu và trạng thái hiện tại.
+ */
 export function PagePathListView() {
   const t = useTranslations("utilities.customPages.paths");
   const canRead = usePermission(PAGE_PATH_PERMISSIONS.read);

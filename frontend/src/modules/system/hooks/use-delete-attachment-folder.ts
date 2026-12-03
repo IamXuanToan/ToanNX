@@ -16,6 +16,11 @@ export function useDeleteAttachmentFolder() {
   return useResourceMutation({
     mutationFn: attachmentFolderService.delete,
     invalidate: [[]],
+    /**
+     * Tạo thông báo sau xóa nhánh.
+     *
+     * @returns Nội dung toast đã dịch.
+     */
     success: () => t("folderDeleted"),
   });
 }

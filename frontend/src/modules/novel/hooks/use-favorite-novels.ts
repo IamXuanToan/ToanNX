@@ -20,6 +20,14 @@ import type { FavoriteItem } from "../types/favorite.types";
 export function useFavoriteNovels() {
   return useQuery<FavoriteItem[]>({
     queryKey: novelKeys.favorites(),
+    /**
+     * Thực hiện `favoriteService.getFavorites` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `favoriteService.getFavorites`; lỗi API được chuyển tới cơ chế xử lý
+     * lỗi của React Query.
+     */
     queryFn: ({ signal }) => favoriteService.getFavorites(signal),
     staleTime: 30_000,
   });

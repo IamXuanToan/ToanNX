@@ -24,7 +24,14 @@ class DatabaseUsageService:
         database_repository: DatabaseRepository | None = None,
         notification_service: NotificationService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            database_repository: Repository `DatabaseRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `DatabaseRepository` mặc định.
+            notification_service: Service `NotificationService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NotificationService` mặc định.
+        """
         self.database_repository = database_repository or DatabaseRepository()
         self.notification_service = notification_service or NotificationService()
 

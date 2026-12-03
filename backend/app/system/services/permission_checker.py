@@ -12,7 +12,14 @@ PermissionLike = PermissionDefinition | str
 
 
 def _code(permission: PermissionLike) -> str:
-    """Nhận cả PermissionDefinition lẫn mã quyền dạng chuỗi."""
+    """Chuẩn hóa định nghĩa quyền hoặc mã có sẵn trước khi so tập quyền.
+
+    Args:
+        permission: Định nghĩa từ registry hoặc mã quyền của caller.
+
+    Returns:
+        Mã quyền không đổi nội dung.
+    """
     return permission.code if isinstance(permission, PermissionDefinition) else permission
 
 

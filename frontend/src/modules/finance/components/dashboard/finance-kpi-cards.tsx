@@ -13,6 +13,13 @@ import { formatDisplayMoney, formatDisplayNumber } from "@/shares/lib/number-for
  */
 type KpiKey = "total" | "withheld" | "notWithheld" | "tax" | "count";
 
+/**
+ * Hiển thị phần giao diện tổng quan số liệu và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `kpis`.
+ * @param props.kpis - Các chỉ số tổng quan, gồm giá trị hiện tại và phần trăm thay đổi khi có.
+ * @returns Cây React hiển thị tổng quan số liệu theo dữ liệu và trạng thái hiện tại.
+ */
 export function FinanceKpiCards({
   kpis,
 }: {

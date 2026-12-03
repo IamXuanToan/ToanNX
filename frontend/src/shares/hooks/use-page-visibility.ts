@@ -14,6 +14,9 @@ export function usePageVisibility(): boolean {
   );
 
   useEffect(() => {
+    /**
+     * Đồng bộ trạng thái trang đang hiển thị để điều khiển truy vấn và polling.
+     */
     const handleVisibility = () => {
       setIsVisible(document.visibilityState !== "hidden");
     };

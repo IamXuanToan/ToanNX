@@ -6,9 +6,11 @@ from app.finance.models.invoice_type import InvoiceType
 
 
 class InvoiceTypeResponseSerializer(serializers.ModelSerializer[InvoiceType]):
-    """Thông tin danh mục cá nhân, không chứa dữ liệu nhạy cảm."""
+    """Thông tin loại hóa đơn dùng chung; owner_id ghi nhận người tạo ban đầu."""
 
     class Meta:
+        """Contract danh mục loại hóa đơn chỉ đọc, gồm nguồn tạo cũ."""
+
         model = InvoiceType
         fields = (
             "id",

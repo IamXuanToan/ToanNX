@@ -66,7 +66,12 @@ class Command(BaseCommand):
 
     @staticmethod
     def _create_database(database: dict[str, Any], name: str) -> None:
-        """Tạo database qua database bảo trì `postgres` nếu chưa có."""
+        """Tạo database qua database bảo trì `postgres` nếu chưa có.
+
+        Args:
+            database: Tên kết nối cơ sở dữ liệu cần thao tác.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+        """
         options = database.get("OPTIONS", {})
         port = int(database["PORT"]) if database.get("PORT") else 5432
         with psycopg.connect(

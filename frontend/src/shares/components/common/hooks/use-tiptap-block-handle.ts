@@ -10,6 +10,9 @@ import {
   useState,
 } from "react";
 
+/**
+ * Dữ liệu gồm `index`, `top`, `height`, `totalBlocks`, dùng trong phần xử lý tương ứng của module.
+ */
 export type TiptapHoveredBlockInfo = {
   index: number;
   top: number;
@@ -17,6 +20,9 @@ export type TiptapHoveredBlockInfo = {
   totalBlocks: number;
 };
 
+/**
+ * Dữ liệu gồm `sourceIndex`, `sourceTop`, `sourceHeight`, `dropBeforeIndex`, `indicatorTop`, dùng trong phần xử lý tương ứng của module.
+ */
 export type TiptapDragBlockState = {
   sourceIndex: number;
   sourceTop: number;
@@ -25,7 +31,13 @@ export type TiptapDragBlockState = {
   indicatorTop: number;
 };
 
-/** Tìm phạm vi vị trí ProseMirror của khối cấp 1 (con trực tiếp của `doc`) theo chỉ số. */
+/**
+ * Tìm phạm vi vị trí ProseMirror của khối cấp 1 (con trực tiếp của `doc`) theo chỉ số.
+ *
+ * @param editor - Đối tượng editor Tiptap hiện tại.
+ * @param index - Chỉ số phần tử, tính từ 0.
+ * @returns Vị trí from/to và node block cấp cao nhất, hoặc null khi không xác định được block.
+ */
 function getTopLevelBlockRange(editor: Editor, index: number) {
   const { doc } = editor.state;
   if (index < 0 || index >= doc.childCount) return null;
@@ -40,6 +52,11 @@ function getTopLevelBlockRange(editor: Editor, index: number) {
 /**
  * Di chuyển khối cấp 1 từ `sourceIndex` sang vị trí chèn trước `dropBeforeIndex`
  * trong một transaction duy nhất (hoàn tác 1 bước bằng Ctrl+Z).
+ *
+ * @param editor - Đối tượng editor Tiptap hiện tại.
+ * @param sourceIndex - Chỉ số block nguồn cần di chuyển.
+ * @param dropBeforeIndex - Chỉ số vị trí đích mà block được chèn vào phía trước.
+ * @returns `true` sau khi chuyển block và cập nhật selection; `false` nếu chỉ số ngoài phạm vi, không có thay đổi vị trí hoặc không tìm thấy block.
  */
 export function moveTopLevelBlock(
   editor: Editor,
@@ -88,7 +105,15 @@ export function moveTopLevelBlock(
   return true;
 }
 
-/** Tính toán vị trí chèn giữa các khối khi kéo chuột/ngón tay dọc theo editor. */
+/**
+ * Tính toán vị trí chèn giữa các khối khi kéo chuột/ngón tay dọc theo editor.
+ *
+ * @param prose - Phần tử DOM chứa nội dung editor để xác định vị trí block.
+ * @param canvasRect - Hình chữ nhật của vùng editor dùng làm mốc tọa độ.
+ * @param clientY - Tọa độ dọc của con trỏ trong viewport.
+ * @returns Vị trí dropBeforeIndex và tọa độ indicatorTop để hiển thị dấu chèn; null nếu không có vị trí
+ * phù hợp.
+ */
 function resolveDropSlot(
   prose: HTMLElement,
   canvasRect: DOMRect,
@@ -118,6 +143,10 @@ function resolveDropSlot(
 /**
  * Hook quản lý thanh điều khiển khối (`+` và `⠿` giống Notion) có kéo thả sắp xếp lại vị trí dòng
  * trực tiếp bằng con trỏ chuột hoặc cảm ứng, kèm menu thao tác khi nhấp nhanh vào `⠿`.
+ *
+ * @param editor - Đối tượng editor Tiptap hiện tại.
+ * @param enabled - Cờ cho phép kích hoạt truy vấn hoặc thao tác.
+ * @returns Cây React hiển thị `tiptap-block-handle` theo dữ liệu và trạng thái hiện tại.
  */
 export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
   const [hoveredBlock, setHoveredBlock] = useState<TiptapHoveredBlockInfo | null>(null);
@@ -142,6 +171,9 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
   useEffect(() => {
     if (!editor || !enabled) return;
 
+    /**
+     * Đồng bộ block đang focus với selection hiện tại của editor.
+     */
     const syncFocusedBlock = () => {
       if (!editor.isEditable || !editor.isFocused || gripDragRef.current || menuOpen) return;
       const prose = editor.view.dom as HTMLElement;
@@ -175,6 +207,11 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     };
   }, [editor, enabled, menuOpen]);
 
+  /**
+   * Xử lý sự kiện `canvas-mouse-move` trong thao tác tương tác của `tiptap-block-handle`.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const handleCanvasMouseMove = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (!enabled || !editor || !editor.isEditable || menuOpen || gripDragRef.current) return;
     const container = event.currentTarget;
@@ -210,10 +247,18 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     );
   };
 
+  /**
+   * Xử lý sự kiện `canvas-mouse-leave` trong thao tác tương tác của `tiptap-block-handle`.
+   */
   const handleCanvasMouseLeave = () => {
     if (!menuOpen && !gripDragRef.current) setHoveredBlock(null);
   };
 
+  /**
+   * Xử lý sự kiện `grip-pointer-down` trong thao tác tương tác của `tiptap-block-handle`.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const handleGripPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (!enabled || !editor || !editor.isEditable || !hoveredBlock) return;
     if (event.button !== 0 && event.pointerType === "mouse") return;
@@ -250,6 +295,11 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
+  /**
+   * Xử lý sự kiện `grip-pointer-move` trong thao tác tương tác của `tiptap-block-handle`.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const handleGripPointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const drag = gripDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
@@ -277,6 +327,12 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     });
   };
 
+  /**
+   * Kết thúc thao tác kéo tay nắm block và dọn pointer capture.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   * @param cancelled - Cờ hủy thao tác kéo, tránh áp dụng thay đổi chưa chốt.
+   */
   const finishGripPointer = (event: ReactPointerEvent<HTMLButtonElement>, cancelled: boolean) => {
     const drag = gripDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
@@ -313,6 +369,11 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     }
   };
 
+  /**
+   * Chèn block mới ngay phía dưới block đang được chọn.
+   *
+   * @param index - Chỉ số phần tử, tính từ 0.
+   */
   const insertBlockBelow = (index: number) => {
     if (!editor) return;
     const info = getTopLevelBlockRange(editor, index);
@@ -326,6 +387,12 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     setMenuOpen(false);
   };
 
+  /**
+   * Di chuyển block đang chọn theo hướng yêu cầu.
+   *
+   * @param index - Chỉ số phần tử, tính từ 0.
+   * @param direction - Hướng di chuyển hoặc hướng căn chỉnh.
+   */
   const moveBlock = (index: number, direction: -1 | 1) => {
     if (!editor) return;
     const targetDropBefore = direction < 0 ? index - 1 : index + 2;
@@ -333,6 +400,11 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     setMenuOpen(false);
   };
 
+  /**
+   * Nhân bản block đang chọn và giữ cấu trúc nội dung.
+   *
+   * @param index - Chỉ số phần tử, tính từ 0.
+   */
   const duplicateBlock = (index: number) => {
     if (!editor) return;
     const info = getTopLevelBlockRange(editor, index);
@@ -341,6 +413,11 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     setMenuOpen(false);
   };
 
+  /**
+   * Xóa block đang chọn qua transaction của editor.
+   *
+   * @param index - Chỉ số phần tử, tính từ 0.
+   */
   const deleteBlock = (index: number) => {
     if (!editor) return;
     const info = getTopLevelBlockRange(editor, index);
@@ -354,6 +431,12 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     setHoveredBlock(null);
   };
 
+  /**
+   * Chuyển loại block đang chọn theo lệnh editor.
+   *
+   * @param index - Chỉ số phần tử, tính từ 0.
+   * @param kind - Loại tài nguyên hoặc biến thể hiển thị.
+   */
   const turnBlockInto = (
     index: number,
     kind: "paragraph" | "h1" | "h2" | "h3" | "bulletList" | "orderedList" | "blockquote",
@@ -398,8 +481,18 @@ export function useTiptapBlockHandle(editor: Editor | null, enabled: boolean) {
     handleCanvasMouseLeave,
     handleGripPointerDown,
     handleGripPointerMove,
+    /**
+     * Xử lý sự kiện `grip-pointer-up` trong thao tác tương tác của `tiptap-block-handle`.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     handleGripPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) =>
       finishGripPointer(event, false),
+    /**
+     * Xử lý sự kiện `grip-pointer-cancel` trong thao tác tương tác của `tiptap-block-handle`.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     handleGripPointerCancel: (event: ReactPointerEvent<HTMLButtonElement>) =>
       finishGripPointer(event, true),
     insertBlockBelow,

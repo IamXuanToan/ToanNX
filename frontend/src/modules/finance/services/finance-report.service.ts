@@ -5,7 +5,17 @@ import type { ReportFilters, ReportMonthly, ReportSummary } from "../types/finan
 
 /** Service báo cáo (BE `finance/services/finance_report_service.py`). */
 export const financeReportService = {
-  /** @param year - Năm. @param month - Tháng (null = cả năm). @param owner - Lọc theo người dùng. @returns Báo cáo. */
+  /**
+   * Thực hiện thao tác `summary` trên API báo cáo thu nhập, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param year - Năm.
+   * @param month - Tháng (null = cả năm).
+   * @param owner - Lọc theo người dùng.
+   * @param signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+   * @param filters - Điều kiện tìm kiếm, lọc, sắp xếp và phân trang của request. Mặc định `{}`.
+   * @returns
+   * Báo cáo.
+   */
   async summary(
     year: number,
     month: number | null,
@@ -21,6 +31,16 @@ export const financeReportService = {
     ).data;
   },
 
+  /**
+   * Thực hiện thao tác `export` trên API báo cáo thu nhập, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param year - Năm dương lịch cần hiển thị hoặc lọc dữ liệu.
+   * @param month - Tháng dương lịch cần hiển thị hoặc lọc dữ liệu.
+   * @param owner - Chủ sở hữu hoặc các ID chủ sở hữu được chọn trong bộ lọc.
+   * @param filters - Điều kiện tìm kiếm, lọc, sắp xếp và phân trang của request.
+   * @param exportFormat - Định dạng file xuất báo cáo được yêu cầu.
+   * @returns Promise chứa Blob của file báo cáo xuất từ API, để caller lưu hoặc tải xuống.
+   */
   async export(
     year: number,
     month: number | null,
@@ -34,7 +54,15 @@ export const financeReportService = {
     });
   },
 
-  /** @param year - Năm. @param owner - Lọc theo người dùng. @returns 12 tháng năm chọn + năm trước. */
+  /**
+   * Thực hiện thao tác `monthly` trên API báo cáo thu nhập, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param year - Năm.
+   * @param owner - Lọc theo người dùng.
+   * @param signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+   * @param filters - Điều kiện tìm kiếm, lọc, sắp xếp và phân trang của request. Mặc định `{}`.
+   * @returns 12 tháng năm chọn + năm trước.
+   */
   async monthly(
     year: number,
     owner?: string | null,

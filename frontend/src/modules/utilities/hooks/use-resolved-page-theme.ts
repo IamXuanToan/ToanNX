@@ -6,8 +6,23 @@ import { useSyncExternalStore } from "react";
 import { type ResolvedPageTheme, resolvePageTheme } from "../lib/page-theme";
 import type { PublicPage } from "../types/page.types";
 
+/**
+ * Trả hàm cleanup rỗng cho nguồn không cần theo dõi sự kiện.
+ *
+ * @returns Hàm cleanup rỗng theo contract useSyncExternalStore.
+ */
 const subscribeNoop = () => () => {};
+/**
+ * Đọc snapshot hiện tại của nguồn trạng thái phía trình duyệt.
+ *
+ * @returns Luôn `true` để nhận biết snapshot phía client.
+ */
 const getClientSnapshot = () => true;
+/**
+ * Cung cấp snapshot dự phòng ổn định khi khởi tạo ở server.
+ *
+ * @returns Luôn `false` để nhận biết snapshot phía server.
+ */
 const getServerSnapshot = () => false;
 
 /**

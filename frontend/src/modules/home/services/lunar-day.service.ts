@@ -2,12 +2,18 @@ import { safeFetch } from "@/shares/lib/api/safe-fetch";
 
 import { HOME_EXTERNAL_APIS } from "../constants/api-endpoints";
 
+/**
+ * Dữ liệu gồm `chi`, `khung`, `ten`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface LiuAuspiciousHour {
   chi: string;
   khung: string;
   ten: string;
 }
 
+/**
+ * Dữ liệu gồm `ngay_duong`, `thu`, `ngay_am`, `am_lich`, `can_chi`, `nap_am`, `truc`, `sao_28`, `hoang_dao`, `hac_dao`, `muc`, `danh_gia`, `gio_hoang_dao`, `viec_nen_lam`, `viec_nen_tranh`, `huong`, `tuoi_hop`, `tuoi_ky`, `ban_quyen`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface LiuDayDetail {
   ngay_duong: string;
   thu: string;

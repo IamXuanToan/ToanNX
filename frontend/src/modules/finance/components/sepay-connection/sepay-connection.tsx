@@ -127,6 +127,14 @@ export function SepayConnection() {
                 ? formatDateTimeWithRelative(status.lastWebhookAt, {
                     now,
                     locale,
+                    /**
+                     * Định dạng khoảng thời gian tương đối bằng bộ định dạng của locale hiện tại.
+                     *
+                     * @param date - Ngày hoặc mốc thời gian cần xử lý.
+                     * @param baseNow - Mốc hiện tại dùng để tính khoảng thời gian tương đối.
+                     * @returns Chuỗi khoảng thời gian tương đối được định dạng theo locale hiện tại và mốc
+                     * baseNow.
+                     */
                     relativeFormatter: (date, baseNow) => format.relativeTime(date, baseNow),
                   })
                 : "—",

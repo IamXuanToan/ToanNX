@@ -1,4 +1,6 @@
-/** @file Đường dẫn nội bộ, bản dịch URL và cấu hình menu của module Home. */
+/**
+ * @file Đường dẫn nội bộ, bản dịch URL và cấu hình menu của module Home.
+ */
 
 /** Segment gốc cho các trang tiện ích cá nhân không index. */
 const UTILITIES_VI_SEGMENT = "tien-ich" as const;

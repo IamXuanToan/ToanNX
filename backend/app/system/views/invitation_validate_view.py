@@ -1,4 +1,4 @@
-"""API GET /auth/invitation."""
+"""Endpoint HTTP GET /auth/invitation."""
 
 from typing import Any
 
@@ -46,6 +46,9 @@ class InvitationValidateView(CoreApiView):
 
         Returns:
             Thông tin người dùng được mời.
+
+        Raises:
+            ValidationError: Thiếu token lời mời tham gia.
         """
         token = request.query_params.get("token", "").strip()
         if not token:

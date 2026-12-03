@@ -27,5 +27,7 @@ class DonationTransactionFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model DonationTransaction và các trường được phép lọc."""
+
         model = DonationTransaction
         fields = ("page_id", "owner", "tier", "is_hidden", "is_censored", "date_from", "date_to")

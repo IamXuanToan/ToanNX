@@ -1,4 +1,4 @@
-"""Factory cho Chapter."""
+"""Factory tạo dữ liệu Chapter."""
 
 import factory
 
@@ -10,6 +10,8 @@ class ChapterFactory(factory.django.DjangoModelFactory):
     """Factory tạo chương tiểu thuyết."""
 
     class Meta:
+        """Chỉ định model Chapter và tùy chọn tạo dữ liệu của factory test."""
+
         model = Chapter
 
     novel = factory.SubFactory(NovelFactory)

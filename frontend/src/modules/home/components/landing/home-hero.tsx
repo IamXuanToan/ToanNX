@@ -14,6 +14,7 @@ const WeatherCanvas = dynamic(
 
 /**
  * Ghép nội dung phía trên background phủ toàn viewport, cảnh sân vườn neo ở đáy.
+ *
  * @returns Trang Home responsive với điều khiển cảnh và âm thanh độc lập.
  */
 export function HomeHero() {

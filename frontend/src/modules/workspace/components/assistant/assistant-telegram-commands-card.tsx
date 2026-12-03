@@ -17,6 +17,7 @@ import type { AssistantCommand } from "../../types/assistant.types";
  * trên Telegram, đặt trong cột phụ (`FormLayout aside`) theo chuẩn form Admin.
  *
  * @param props - Danh sách câu lệnh từ API cấu hình Chatbot AI.
+ * @param props.commands - Các lệnh được hỗ trợ trong giao diện hiện tại.
  * @returns Card `FormSection` liệt kê câu lệnh & nút sao chép.
  */
 export function AssistantTelegramCommandsCard({
@@ -30,6 +31,9 @@ export function AssistantTelegramCommandsCard({
 
   const botFatherText = buildBotFatherCommandsText(commands, locale);
 
+  /**
+   * Sao chép nội dung hiện tại và phản hồi kết quả thao tác cho người dùng.
+   */
   async function handleCopy() {
     if (!botFatherText) return;
     try {

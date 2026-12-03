@@ -9,6 +9,10 @@ import { AppTooltip } from "./app-tooltip";
  * Nút cộng duy nhất mở popup quản lý, dùng chung cho mọi ô chọn danh mục.
  *
  * @param props - Nhãn danh mục, trạng thái khóa và callback mở popup.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.onOpen - Callback cho tương tác `onOpen`, do component cha cung cấp.
+ * @param props.testId - Định danh dùng để tìm control trong kiểm thử giao diện.
  * @returns Duy nhất một nút icon cộng có tooltip.
  */
 export function InlineLookupActions({

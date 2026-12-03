@@ -99,11 +99,13 @@ class ShortLink(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai bảng, ràng buộc slug/trạng thái và index danh sách theo owner."""
+
         db_table = "utilities_short_link"
         verbose_name = "Liên kết rút gọn"
         verbose_name_plural = "Liên kết rút gọn"
         constraints = [
-            # Không điều kiện: slug đã xóa không dùng lại (tránh người khác chiếm URL đã in ra).
+            # Slug không phân biệt hoa/thường; CoreModel giải phóng giá trị khi xóa mềm.
             models.UniqueConstraint(Lower("slug"), name="utilities_short_link_slug_ci_unique"),
             models.CheckConstraint(
                 condition=models.Q(status__in=["ACTIVE", "INACTIVE"]),
@@ -124,5 +126,9 @@ class ShortLink(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Tên link (dùng làm nhãn trong lịch sử thay đổi)."""
+        """Tạo nhãn giữ tên và đường dẫn của link cho lịch sử thay đổi.
+
+        Returns:
+            Tên link kèm đường dẫn /s/<slug>, không chứa URL đích hay mật khẩu.
+        """
         return f"{self.name} (/s/{self.slug})"

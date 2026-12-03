@@ -14,6 +14,10 @@ import { useMessageScroller } from "./hooks/use-message-scroller";
  * và hiển thị nút tròn cuộn xuống dưới khi người dùng cuộn lên xem tin cũ.
  *
  * @param props - Danh sách tin nhắn, khóa theo dõi thay đổi & nhãn nút cuộn xuống đáy.
+ * @param props.watchValue - Giá trị theo dõi để cập nhật bố cục hoặc trạng thái liên quan.
+ * @param props.scrollToBottomLabel - Nhãn thao tác cuộn tới nội dung mới nhất.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Vùng cuộn tin nhắn kèm nút nhảy xuống cuối.
  */
 export function MessageScroller({

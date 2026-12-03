@@ -27,7 +27,13 @@ async function loadSafeImage(
       img.onerror = () => reject(new Error(IMAGE_LOAD_ERROR));
       img.src = blobUrl;
     });
-    return { image, cleanup: () => URL.revokeObjectURL(blobUrl) };
+    return {
+      image,
+      /**
+       * Hủy đăng ký theo dõi và dọn các tài nguyên tạm đã được tạo.
+       */
+      cleanup: () => URL.revokeObjectURL(blobUrl),
+    };
   } catch (error) {
     URL.revokeObjectURL(blobUrl);
     throw error;
@@ -94,6 +100,7 @@ function calculateRotatedSize(width: number, height: number, rotation: number) {
  * @param options.rotation - Góc xoay ảnh (độ).
  * @param options.watermark - Cấu hình watermark văn bản (nếu có).
  * @returns Blob, URL đối tượng, MIME và đuôi file của ảnh đã xuất (giữ nguyên độ phân giải vùng cắt).
+ * @throws `Error` khi điều kiện kiểm tra không đạt; `Error` khi điều kiện kiểm tra không đạt
  */
 export async function getCroppedImageCanvas({
   imageSrc,

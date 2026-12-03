@@ -13,6 +13,11 @@ import { TiptapImageNodeView } from "./tiptap-image-node-view";
  * và căn lề). Phần `tiptap-extensions.ts` vẫn giữ thuần server-safe để `TiptapContent` chạy được ở SSR.
  */
 export const InteractiveLibraryImage = LibraryImage.extend({
+  /**
+   * Đăng ký cách kết xuất giao diện tương tác của node Tiptap.
+   *
+   * @returns Bộ dựng NodeView cho node editor tương ứng.
+   */
   addNodeView() {
     return ReactNodeViewRenderer(TiptapImageNodeView);
   },
@@ -21,15 +26,31 @@ export const InteractiveLibraryImage = LibraryImage.extend({
 /**
  * Extension hiển thị placeholder nhẹ nhàng ở dòng trống đang đặt con trỏ (dùng chung cho Full, Basic,
  * Comment mà không cần cài thêm gói `@tiptap/extension-placeholder`).
+ *
+ * @param placeholderText - Chuỗi gợi ý hiển thị khi editor chưa có nội dung.
+ * @returns Extension Tiptap bổ sung decoration placeholder cho đoạn văn trống.
  */
 export function createTiptapPlaceholderExtension(placeholderText: string): AnyExtension {
   return Extension.create({
     name: "tiptapPlaceholder",
+    /**
+     * Đăng ký plugin ProseMirror của extension editor.
+     *
+     * @returns Danh sách chứa plugin ProseMirror đánh dấu đoạn văn trống bằng placeholder khi có một đoạn hoặc con trỏ nằm trong đoạn.
+     */
     addProseMirrorPlugins() {
       return [
         new Plugin({
           key: new PluginKey("tiptapPlaceholder"),
           props: {
+            /**
+             * Tính các decoration cần áp dụng cho nội dung editor hiện tại.
+             *
+             * @param options - Các tham số của thao tác, gồm `doc`, `selection`.
+             * @param options.doc - Tài liệu ProseMirror hiện tại cần tính decoration.
+             * @param options.selection - Vùng chọn hiện tại, dùng xác định đoạn văn đang có con trỏ.
+             * @returns DecorationSet đánh dấu các đoạn văn trống phù hợp vị trí con trỏ; rỗng nếu placeholderText trống.
+             */
             decorations: ({ doc, selection }) => {
               if (!placeholderText) return DecorationSet.empty;
               const decorations: Decoration[] = [];
@@ -56,7 +77,11 @@ export function createTiptapPlaceholderExtension(placeholderText: string): AnyEx
   });
 }
 
-/** Danh sách extension nền phía Client cho editor có đầy đủ NodeView ảnh tương tác. */
+/**
+ * Danh sách extension nền phía Client cho editor có đầy đủ NodeView ảnh tương tác.
+ *
+ * @returns Các extension nền, thay extension image bằng InteractiveLibraryImage dạng block và không nhận ảnh base64.
+ */
 export function createEditorBaseExtensions(): AnyExtension[] {
   return createBaseExtensions().map((extension) =>
     extension.name === "image"

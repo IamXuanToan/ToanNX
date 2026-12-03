@@ -1,4 +1,4 @@
-"""Helper functions and sample data for attachment tests."""
+"""Helper và dữ liệu mẫu cho kiểm thử file đính kèm."""
 
 import io
 import zipfile
@@ -46,7 +46,11 @@ XML_WITH_DTD = b'<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "b">]><x>&a;</x>'
 
 
 def build_xlsx_bytes() -> bytes:
-    """XLSX tối thiểu (zip có `[Content_Types].xml` và `xl/workbook.xml`)."""
+    """XLSX tối thiểu (zip có `[Content_Types].xml` và `xl/workbook.xml`).
+
+    Returns:
+        Byte ZIP tối thiểu có Content_Types và workbook để kiểm bước nhận diện XLSX.
+    """
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr("[Content_Types].xml", "<Types/>")
@@ -62,7 +66,19 @@ def upload_file(
     folder_id: str | None = None,
     visibility: str | None = None,
 ) -> Any:
-    """Upload helper gửi multipart/form-data lên /api/v1/system/attachments."""
+    """Upload helper gửi multipart/form-data lên /api/v1/system/attachments.
+
+    Args:
+        api: APIClient chứa cookie cần đọc.
+        name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+        content: Nội dung chuyển khoản hoặc nội dung văn bản cần phân tích.
+        content_type: MIME type khai báo cho file upload của test.
+        folder_id: Khóa chính thư mục sẽ chứa file; bỏ trống để không chọn thư mục. Mặc định None.
+        visibility: Chế độ công khai hoặc riêng tư của file gửi lên API. Mặc định None.
+
+    Returns:
+        Response HTTP của API upload multipart, giữ nguyên để test kiểm status và envelope.
+    """
     payload: dict[str, Any] = {"file": SimpleUploadedFile(name, content, content_type)}
     if folder_id:
         payload["folder_id"] = folder_id

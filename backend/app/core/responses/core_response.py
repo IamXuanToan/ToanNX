@@ -8,7 +8,7 @@ from app.core.responses.response_body import build_meta
 
 
 class CoreResponse(Response):
-    """`{"success": true, "data": ..., "meta": {"request_id", "timestamp"}}`."""
+    """Phản hồi API thành công theo envelope success, data và metadata của request."""
 
     def __init__(self, data: Any = None, status: int = 200) -> None:
         """Khởi tạo response thành công.

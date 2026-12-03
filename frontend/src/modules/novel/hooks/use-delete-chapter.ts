@@ -16,6 +16,11 @@ const INVALIDATE = [novelKeys.chapter.all, novelKeys.novel.all];
  */
 export function useDeleteChapter() {
   return useResourceMutation({
+    /**
+     * Thực hiện `chapterService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => chapterService.delete(id),
     invalidate: INVALIDATE,
     success: "deleted",

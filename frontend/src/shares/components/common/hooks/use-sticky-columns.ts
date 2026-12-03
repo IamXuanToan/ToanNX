@@ -24,6 +24,9 @@ export function useStickyColumns(
   useLayoutEffect(() => {
     const table = tableRef.current;
     if (!table || !present) return;
+    /**
+     * Đo kích thước các phần tử DOM để cập nhật bố cục.
+     */
     const measure = () => {
       const next: Record<string, number> = {};
       table.querySelectorAll<HTMLTableCellElement>("thead th[data-col]").forEach((cell) => {

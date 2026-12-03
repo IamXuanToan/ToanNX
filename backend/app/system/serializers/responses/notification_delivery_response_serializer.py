@@ -19,6 +19,8 @@ class NotificationDeliveryResponseSerializer(serializers.ModelSerializer[Notific
     )
 
     class Meta:
+        """Khai báo model NotificationDelivery và các trường biểu diễn dữ liệu."""
+
         model = NotificationDelivery
         fields = (
             "id",

@@ -4,6 +4,13 @@ import * as React from "react";
 import { cn } from "cn";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 
+/**
+ * Hiển thị phần giao diện `radio-group` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `radio-group` theo dữ liệu và trạng thái hiện tại.
+ */
 function RadioGroup({
   className,
   ...props
@@ -17,6 +24,13 @@ function RadioGroup({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `radio-group` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `radio-group` theo dữ liệu và trạng thái hiện tại.
+ */
 function RadioGroupItem({
   className,
   ...props

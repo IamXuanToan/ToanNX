@@ -38,11 +38,28 @@ class QrBankTransferDataValidateSerializer(CoreValidateSerializer):
     )
 
     def validate_account_name(self, value: str) -> str:
-        """In hoa, bỏ dấu, gộp khoảng trắng."""
+        """In hoa, bỏ dấu, gộp khoảng trắng.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Tên chủ tài khoản đã được chuẩn hóa theo contract tạo nội dung chuyển khoản.
+        """
         return " ".join(to_ascii(value).upper().split())
 
     def validate_message(self, value: str) -> str:
-        """Bỏ dấu; chỉ chữ, số, khoảng trắng; tối đa 25 ký tự (an toàn với mọi app ngân hàng)."""
+        """Bỏ dấu; chỉ chữ, số, khoảng trắng; tối đa 25 ký tự (an toàn với mọi app ngân hàng).
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Lời nhắn chuyển khoản sau bước chuẩn hóa nội dung được hỗ trợ.
+
+        Raises:
+            serializers.ValidationError: Giá trị trường không đáp ứng contract serializer.
+        """
         text = " ".join(to_ascii(value).split())
         if len(text) > MESSAGE_MAX_LENGTH or not _MESSAGE_PATTERN.fullmatch(text):
             raise serializers.ValidationError(
@@ -51,5 +68,12 @@ class QrBankTransferDataValidateSerializer(CoreValidateSerializer):
         return text
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        """Điền giá trị mặc định cho trường tùy chọn."""
+        """Điền giá trị mặc định cho trường tùy chọn.
+
+        Args:
+            attrs: Các giá trị trường đã qua bước kiểm tra riêng lẻ của serializer.
+
+        Returns:
+            Các trường đã kiểm tra ràng buộc liên trường và chuẩn hóa theo contract serializer.
+        """
         return {"amount": None, "message": "", **attrs}

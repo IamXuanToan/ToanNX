@@ -17,7 +17,13 @@ import {
 } from "../../../schemas/subscription-renew.schema";
 import type { Subscription } from "../../../types/subscription.types";
 
-/** @param subscription - Dịch vụ cần gia hạn. @returns State form modal Gia hạn. */
+/**
+ * Điều phối dữ liệu và các tương tác của giao diện gói định kỳ.
+ *
+ * @param subscription - Dịch vụ cần gia hạn.
+ * @param onSuccessClose - Callback được caller cung cấp cho sự kiện `onSuccessClose`.
+ * @returns State form modal Gia hạn.
+ */
 export function useSubscriptionRenewDialog(subscription: Subscription, onSuccessClose: () => void) {
   const tValidation = useTranslations("workspace.validation");
   const renew = useRenewSubscription(subscription.id);
@@ -64,11 +70,19 @@ export function useSubscriptionRenewDialog(subscription: Subscription, onSuccess
     onSubmit,
     isSubmitting: renew.isPending,
     receiptFiles,
+    /**
+     * Chọn chứng từ đính kèm cho gói định kỳ.
+     *
+     * @param selected - Tập giá trị hoặc bản ghi đang được chọn.
+     */
     selectReceipt: (selected: Attachment[]) => {
       const latest = selected.slice(-1);
       setReceiptFiles(latest);
       form.setValue("receiptAttachmentId", latest[0]?.id ?? "", { shouldDirty: true });
     },
+    /**
+     * Xóa trạng thái chứng từ đính kèm cho gói định kỳ.
+     */
     clearReceipt: () => {
       setReceiptFiles([]);
       form.setValue("receiptAttachmentId", "", { shouldDirty: true });

@@ -1,4 +1,4 @@
-"""API POST /auth/social/<provider>/link."""
+"""Endpoint HTTP POST /auth/social/<provider>/link."""
 
 from typing import Any
 

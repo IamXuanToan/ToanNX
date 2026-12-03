@@ -10,7 +10,14 @@ import { useEditMode } from "@/shares/hooks/use-edit-mode";
 import { VaultItemDetail } from "../../components/vault-item/vault-item-detail";
 import { VAULT_ITEM_PERMISSIONS } from "../../permissions/vault-item-permission";
 
-/** @param props - ID mục két sắt và slot lịch sử. @returns Trang chi tiết Két sắt. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang mục két sắt.
+ *
+ * @param props - ID mục két sắt và slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @returns Trang chi tiết Két sắt.
+ */
 export function VaultItemDetailView({ id, history }: { id: string; history?: ReactNode }) {
   const canRead = usePermission(VAULT_ITEM_PERMISSIONS.read);
   const canUpdate = usePermission(VAULT_ITEM_PERMISSIONS.update);

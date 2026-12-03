@@ -19,7 +19,11 @@ import type { Invoice } from "../../../types/invoice.types";
 const ADMIN_FILTER_KEYS = ["owner", "year", "docType", "platform"] as const;
 const PORTAL_FILTER_KEYS = ["year", "docType", "platform"] as const;
 
-/** @returns State bảng hóa đơn (lọc người dùng, năm, loại, nền tảng; Portal khóa theo user hiện tại). */
+/**
+ * Ghép bộ lọc, dữ liệu, phân trang và các thao tác của bảng chứng từ.
+ *
+ * @returns State bảng hóa đơn (lọc người dùng, năm, loại, nền tảng; Portal khóa theo user hiện tại).
+ */
 export function useInvoiceTable() {
   const router = useRouter();
   const routes = useFinanceRoutes();
@@ -60,9 +64,30 @@ export function useInvoiceTable() {
       value: platform.id,
       label: platform.name,
     })),
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+     */
     view: (invoice: Invoice) => router.push(routes.invoiceDetail(invoice.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+     */
     edit: (invoice: Invoice) => router.push(withEditMode(routes.invoiceDetail(invoice.id))),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+     */
     remove: (invoice: Invoice) => remove.mutateAsync(invoice.id),
+    /**
+     * Yêu cầu xóa các bản ghi được chọn qua thao tác hàng loạt.
+     *
+     * @param rows - Các bản ghi được chọn để thao tác hàng loạt.
+     * @returns Số bản ghi đã được xóa thành công.
+     */
     bulkDelete: (rows: Invoice[]) => bulkDelete.mutateAsync(rows.map((row) => row.id)),
   };
 }

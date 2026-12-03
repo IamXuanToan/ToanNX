@@ -7,7 +7,10 @@ import { PAGE_PREVIEW_DEVICES, type PagePreviewDevice } from "../../constants/pa
 
 /**
  * Bộ chọn thiết bị thống nhất giữa khung bên cạnh và cửa sổ phóng to.
+ *
  * @param props - Thiết bị đang chọn và callback nhận thiết bị mới khi người dùng chuyển viewport.
+ * @param props.device - Giá trị thiết bị của phần giao diện hiện tại.
+ * @param props.onDeviceChange - Callback cho tương tác `onDeviceChange`, do component cha cung cấp.
  * @returns Nhóm nút chọn viewport mobile, tablet hoặc desktop.
  */
 export function PagePreviewControls({

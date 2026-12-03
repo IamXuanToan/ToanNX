@@ -22,7 +22,11 @@ class WorkspaceCalendarView(CoreApiView):
     """Gom lịch gia hạn dịch vụ, nhắc việc, hạn BH thiết bị, phiếu sửa & sự cố monitor."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service Lịch tổng hợp."""
+        """Khởi tạo service Lịch tổng hợp.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.calendar_service = WorkspaceCalendarService()
 
@@ -61,7 +65,14 @@ class WorkspaceCalendarView(CoreApiView):
     )
     @require_permission(WorkspaceCalendarPermission.READ)
     def get(self, request: Request) -> CoreResponse:
-        """Lấy toàn bộ sự kiện trong khoảng ngày theo múi giờ cài đặt của user."""
+        """Lấy toàn bộ sự kiện trong khoảng ngày theo múi giờ cài đặt của user.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua WorkspaceCalendarResponseSerializer.
+        """
         raw_types = request.query_params.getlist("types")
         parsed_types = [t.strip() for item in raw_types for t in item.split(",") if t.strip()]
         params = WorkspaceCalendarQueryValidateSerializer.validate_data(

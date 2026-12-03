@@ -36,6 +36,9 @@ class RoleService(CoreCrudService[Role, RoleRepository]):
 
         Returns:
             Vai trò.
+
+        Raises:
+            NotFoundError: Vai trò không tồn tại, đã xóa hoặc ID không hợp lệ.
         """
         return self.repository.get_detail(pk)
 
@@ -67,6 +70,10 @@ class RoleService(CoreCrudService[Role, RoleRepository]):
 
         Returns:
             Vai trò sau cập nhật.
+
+        Raises:
+            NotFoundError: Vai trò không tồn tại hoặc đã xóa.
+            AuthorizationError: Actor không được sửa vai trò hệ thống.
         """
         role = self.get_editable_role(actor, pk)
         return self.repository.update(role, actor=actor, **data)

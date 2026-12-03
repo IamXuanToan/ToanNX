@@ -6,9 +6,20 @@ import { workspaceKeys } from "../constants/query-keys";
 import { reminderTopicService } from "../services/reminder-topic.service";
 import type { ReminderTopic, ReminderTopicInput } from "../types/reminder-topic.types";
 
-/** @param id - Có ID thì sửa, không thì tạo mới. */
+/**
+ * Lưu chủ đề dùng chung và làm mới danh mục cùng Nhắc việc liên quan.
+ *
+ * @param id - UUID để sửa, bỏ trống khi thêm.
+ * @returns Mutation báo thành công một lần; lỗi do editor hiển thị tại dòng.
+ */
 export function useSaveReminderTopic(id?: string) {
   return useResourceMutation<Partial<ReminderTopicInput>, ReminderTopic>({
+    /**
+     * Gửi đúng action theo UUID.
+     *
+     * @param input - Nháp tên/màu/thứ tự theo API.
+     * @returns Chủ đề API đã lưu.
+     */
     mutationFn: (input) =>
       id
         ? reminderTopicService.update(id, input)

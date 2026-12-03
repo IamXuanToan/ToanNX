@@ -1,4 +1,4 @@
-"""API GET /auth/csrf."""
+"""Endpoint HTTP GET /auth/csrf."""
 
 from typing import Any
 

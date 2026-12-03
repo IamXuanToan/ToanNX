@@ -25,6 +25,8 @@ class AttachmentSummaryResponseSerializer(serializers.ModelSerializer[Attachment
     )
 
     class Meta:
+        """Khai báo model Attachment và các trường biểu diễn dữ liệu."""
+
         model = Attachment
         fields: tuple[str, ...] = ("id", "url", "visibility")
 

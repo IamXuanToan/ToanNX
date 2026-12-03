@@ -16,5 +16,12 @@ class SettingKey(StrEnum):
 
     @classmethod
     def social_login(cls, provider: str) -> str:
-        """Khóa bật/tắt đăng nhập mạng xã hội theo provider (`google`, `github`)."""
+        """Khóa bật/tắt đăng nhập mạng xã hội theo provider (`google`, `github`).
+
+        Args:
+            provider: Nhà cung cấp OAuth hoặc dịch vụ bên ngoài.
+
+        Returns:
+            Khóa cấu hình bật/tắt đăng nhập tương ứng nhà cung cấp OAuth.
+        """
         return f"auth_{provider.lower()}_enabled"

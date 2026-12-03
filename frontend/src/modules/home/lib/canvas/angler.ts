@@ -40,6 +40,7 @@ interface DrawParams {
 }
 /**
  * Vẽ người câu cá theo chu kỳ sinh hoạt.
+ *
  * @param params - Snapshot của renderer và hàm vẽ lời thoại theo locale.
  */
 export function drawAngler(params: DrawParams): void {
@@ -84,10 +85,10 @@ export function drawAngler(params: DrawParams): void {
 
     /**
      * Nội suy chuyển tiếp tư thế bằng smoothstep có clamp.
+     *
      * @param p - Tiến độ chuyển tiếp từ 0 đến 1.
      * @returns Tiến độ mượt trong khoảng 0 đến 1.
      */
-
     const pEase = (p: number) => {
       const clamped = Math.max(0, Math.min(1, p));
       return clamped * clamped * (3 - 2 * clamped);

@@ -16,7 +16,11 @@ import { SidebarNavSection } from "./sidebar-nav-section";
  * nhãn IN HOA bấm để thu gọn; lúc sidebar thu về dải icon, nhãn mờ tại chỗ thay bằng gạch ngắn.
  *
  * @param props - Module (mục đã lọc quyền), có hiện nhãn module không, hàm kiểm mục đang mở, hàm đóng drawer
- *   mobile khi chọn.
+ * mobile khi chọn.
+ * @param props.module - Descriptor module frontend chứa menu và cấu hình điều hướng.
+ * @param props.showHeader - Cờ hiển thị phần đầu của khung giao diện.
+ * @param props.isActive - Trạng thái kích hoạt mới cần áp dụng.
+ * @param props.onNavigate - Callback cho tương tác `onNavigate`, do component cha cung cấp.
  * @returns Khối module.
  */
 export function SidebarModuleGroup({

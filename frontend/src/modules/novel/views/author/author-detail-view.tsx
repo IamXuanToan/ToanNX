@@ -18,6 +18,8 @@ import { AUTHOR_PERMISSIONS } from "../../permissions/author-permission";
  * Giao diện chi tiết và cập nhật tác giả: kiểm quyền rồi ghép hồ sơ.
  *
  * @param props - ID bản ghi và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Hồ sơ tác giả hoặc màn không có quyền.
  */
 export function AuthorDetailView({ id, history }: { id: string; history?: ReactNode }) {

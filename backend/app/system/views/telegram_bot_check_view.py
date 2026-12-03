@@ -22,7 +22,11 @@ class TelegramBotCheckView(CoreApiView):
     """Chỉ quản trị có quyền `system.setting.update`: getMe + setWebhook + getWebhookInfo."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.telegram_bot_service = TelegramBotService()
 
@@ -30,7 +34,14 @@ class TelegramBotCheckView(CoreApiView):
     @require_permission(SettingPermission.SETTING_UPDATE)
     @rate_limit(SystemRateLimitKey.TELEGRAM_CALL)
     def post(self, request: Request) -> CoreResponse:
-        """Kiểm tra token và đồng bộ webhook Bot Telegram chung."""
+        """Kiểm tra token và đồng bộ webhook Bot Telegram chung.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramBotCheckResponseSerializer.
+        """
         webhook_url = build_backend_url("/api/v1/system/telegram/webhook")
         result = self.telegram_bot_service.check(webhook_url)
         return CoreResponse(TelegramBotCheckResponseSerializer(result).data)

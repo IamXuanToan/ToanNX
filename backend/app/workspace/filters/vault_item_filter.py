@@ -25,5 +25,7 @@ class VaultItemFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model VaultItem và các trường được phép lọc."""
+
         model = VaultItem
         fields = ("category", "owner")

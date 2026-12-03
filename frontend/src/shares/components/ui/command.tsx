@@ -13,6 +13,13 @@ import {
   DialogTitle,
 } from "@/shares/components/ui/dialog";
 
+/**
+ * Hiển thị phần giao diện `command` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
@@ -26,6 +33,18 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
   );
 }
 
+/**
+ * Hiển thị hộp thoại `command` và chuyển tiếp tương tác tới luồng xử lý tương ứng.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `title` = "Command Palette", `description` =
+ * "Search for a command to run...", `children`, `className`, `showCloseButton` = false, `props`.
+ * @param props.title - Tiêu đề cần hiển thị. Mặc định `"Command Palette"`.
+ * @param props.description - Giá trị giới thiệu / Tóm tắt của phần giao diện hiện tại. Mặc định `"Search for a command to run..."`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.showCloseButton - Cờ hiển thị nút đóng của dialog hoặc panel. Mặc định `false`.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
@@ -55,6 +74,13 @@ function CommandDialog({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `command` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function CommandInput({
   className,
   ...props
@@ -74,6 +100,13 @@ function CommandInput({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `command` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
   return (
     <CommandPrimitive.List
@@ -87,6 +120,13 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
   );
 }
 
+/**
+ * Hiển thị phần giao diện `command` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function CommandEmpty({
   className,
   ...props
@@ -100,6 +140,13 @@ function CommandEmpty({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `command` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function CommandGroup({
   className,
   ...props
@@ -116,6 +163,13 @@ function CommandGroup({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `command` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function CommandSeparator({
   className,
   ...props
@@ -129,6 +183,14 @@ function CommandSeparator({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `command` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function CommandItem({
   className,
   children,
@@ -148,6 +210,13 @@ function CommandItem({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `command` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `command` theo dữ liệu và trạng thái hiện tại.
+ */
 function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span

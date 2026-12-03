@@ -16,7 +16,13 @@ EXTRA: dict[str, Any] = {"semantic_code": "OTHER"}
 
 
 def test_list_shared_catalog(user: Any, login: Any, client: Any) -> None:
-    """Danh mục dùng chung chỉ cần quyền đọc; không cần manage_all."""
+    """Quyền đọc trả danh mục của mọi người tạo, không cần manage_all.
+
+    Args:
+        user: Tài khoản thường được cấp quyền đọc sau nhánh 403.
+        login: Hàm trả client đã đăng nhập.
+        client: Client chưa đăng nhập để kiểm 401.
+    """
     own = InvoiceType.objects.create(owner=user, name="Của tôi", **EXTRA)
     foreign = InvoiceType.objects.create(owner=cast(User, UserFactory()), name="Người khác", **EXTRA)
     assert client.get(URL).status_code == 401

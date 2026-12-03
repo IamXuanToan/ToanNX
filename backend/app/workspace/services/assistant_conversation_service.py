@@ -29,13 +29,28 @@ class AssistantConversationService(CoreCrudService[AssistantConversation, Assist
         repository: AssistantConversationRepository | None = None,
         message_repository: AssistantMessageRepository | None = None,
     ) -> None:
-        """Khởi tạo repository hội thoại và repository tin nhắn."""
+        """Khởi tạo repository hội thoại và repository tin nhắn.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo
+                `AssistantConversationRepository` mặc định.
+            message_repository: Repository `AssistantMessageRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi
+                tạo `AssistantMessageRepository` mặc định.
+        """
         super().__init__(repository or AssistantConversationRepository())
         self.message_repository = message_repository or AssistantMessageRepository()
 
     @transaction.atomic
     def get_or_create_web_thread(self, owner: Any) -> AssistantConversation:
-        """Trả về đúng 1 hội thoại Web duy nhất của `owner` (tạo mới nếu chưa có)."""
+        """Trả về đúng 1 hội thoại Web duy nhất của `owner` (tạo mới nếu chưa có).
+
+        Args:
+            owner: Người sở hữu dữ liệu hoặc cấu hình đang được xử lý.
+
+        Returns:
+            Cuộc hội thoại web đang hoạt động của actor, tạo mới khi chưa có.
+        """
         existing = self.repository.find_web_thread(owner.pk)
         if existing is not None:
             return existing
@@ -57,7 +72,17 @@ class AssistantConversationService(CoreCrudService[AssistantConversation, Assist
         external_chat_id: str = "",
         title: str = "",
     ) -> AssistantConversation:
-        """Tìm hoặc mở phiên hội thoại phù hợp cho Web (1 luồng) hoặc kênh Telegram."""
+        """Tìm hoặc mở phiên hội thoại phù hợp cho Web (1 luồng) hoặc kênh Telegram.
+
+        Args:
+            owner: Người sở hữu dữ liệu hoặc cấu hình đang được xử lý.
+            channel: Kênh gửi thông báo đang được đối chiếu.
+            external_chat_id: Định danh chat do Telegram cấp. Mặc định ''.
+            title: Tiêu đề bản ghi hoặc thông báo. Mặc định ''.
+
+        Returns:
+            Cuộc hội thoại đang hoạt động tương ứng actor và ngữ cảnh liên kết đã yêu cầu.
+        """
         if channel == AssistantConversation.Channel.WEB:
             return self.get_or_create_web_thread(owner)
         if external_chat_id:
@@ -76,7 +101,16 @@ class AssistantConversationService(CoreCrudService[AssistantConversation, Assist
     def get_web_thread_messages(
         self, actor: Any, *, page: int = 1, page_size: int = AI_INITIAL_MESSAGES_LIMIT
     ) -> dict[str, Any]:
-        """Lấy lịch sử tin nhắn hiển thị trong đúng 1 luồng chat Web của `actor` (ẩn bước gọi Tool nội bộ)."""
+        """Lấy lịch sử tin nhắn hiển thị trong đúng 1 luồng chat Web của `actor` (ẩn bước gọi Tool nội bộ).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            page: Trang dữ liệu hoặc bản ghi trang tùy chỉnh đang xử lý. Mặc định 1.
+            page_size: Số bản ghi tối đa trên một trang kết quả. Mặc định AI_INITIAL_MESSAGES_LIMIT.
+
+        Returns:
+            Dict kết quả gồm các khóa `messages`, `has_more_messages`, `total_messages`.
+        """
         thread = self.repository.find_web_thread(actor.pk)
         if thread is None:
             return {"messages": [], "has_more_messages": False, "total_messages": 0}
@@ -96,14 +130,29 @@ class AssistantConversationService(CoreCrudService[AssistantConversation, Assist
 
     @transaction.atomic
     def clear_conversation(self, conversation: AssistantConversation, *, actor: Any) -> int:
-        """Xóa toàn bộ tin nhắn thuộc một hội thoại bất kỳ (Web hoặc Telegram)."""
+        """Xóa toàn bộ tin nhắn thuộc một hội thoại bất kỳ (Web hoặc Telegram).
+
+        Args:
+            conversation: Cuộc hội thoại hiện tại đã được giới hạn theo người dùng.
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Số bản ghi tin nhắn bị xóa cứng trong hội thoại; thời điểm hoạt động của hội thoại được cập nhật.
+        """
         deleted = self.message_repository.hard_delete_where(conversation_id=conversation.pk)
         self.repository.update(conversation, actor=actor, last_message_at=timezone.now())
         return deleted
 
     @transaction.atomic
     def clear_web_thread(self, actor: Any) -> int:
-        """Xóa toàn bộ tin nhắn trong luồng chat Web duy nhất của `actor` (bắt đầu lại màn sạch)."""
+        """Xóa toàn bộ tin nhắn trong luồng chat Web duy nhất của `actor` (bắt đầu lại màn sạch).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Số tin nhắn bị xóa trong hội thoại web của actor; 0 nếu chưa có hội thoại.
+        """
         thread = self.repository.find_web_thread(actor.pk)
         if thread is None:
             return 0
@@ -126,7 +175,25 @@ class AssistantConversationService(CoreCrudService[AssistantConversation, Assist
         is_error: bool = False,
         metadata: dict[str, Any] | None = None,
     ) -> AssistantMessage:
-        """Thêm tin nhắn vào hội thoại và cập nhật mốc `last_message_at`."""
+        """Thêm tin nhắn vào hội thoại và cập nhật mốc `last_message_at`.
+
+        Args:
+            conversation: Cuộc hội thoại hiện tại đã được giới hạn theo người dùng.
+            role: Vai trò của tin nhắn trong ngữ cảnh LLM.
+            content: Nội dung chuyển khoản hoặc nội dung văn bản cần phân tích. Mặc định ''.
+            sender_telegram_id: Định danh Telegram của người gửi tin nhắn. Mặc định None.
+            sender_name: Tên hiển thị người gửi tin nhắn. Mặc định ''.
+            tool_calls: Các lời gọi công cụ do LLM trả về. Mặc định None.
+            tool_call_id: Định danh lời gọi công cụ cần gắn với kết quả thực thi. Mặc định ''.
+            model_used: Tên mô hình AI đã được sử dụng để tạo phản hồi. Mặc định ''.
+            tokens_used: Số token sử dụng cần ghi nhận cho lượt hội thoại. Mặc định 0.
+            contains_private_data: Cờ đánh dấu nội dung chứa dữ liệu riêng tư. Mặc định False.
+            is_error: Cờ đánh dấu kết quả xử lý có lỗi. Mặc định False.
+            metadata: Metadata bổ sung cần lưu cùng bản ghi. Mặc định None.
+
+        Returns:
+            Tin nhắn mới được lưu vào cuộc hội thoại, có kèm metadata và thông tin dùng token.
+        """
         now = timezone.now()
         msg = self.message_repository.create(
             conversation=conversation,
@@ -151,12 +218,30 @@ class AssistantConversationService(CoreCrudService[AssistantConversation, Assist
     def recent_context_messages(
         self, conversation_id: Any, *, limit: int = 10, exclude_private: bool = False
     ) -> list[AssistantMessage]:
-        """Nạp tối đa `limit` lượt hỏi-đáp sạch gần nhất cho ngữ cảnh LLM (lọc private nếu ở Group)."""
+        """Nạp tối đa `limit` lượt hỏi-đáp sạch gần nhất cho ngữ cảnh LLM (lọc private nếu ở Group).
+
+        Args:
+            conversation_id: Khóa chính cuộc hội thoại cần đọc hoặc ghi trạng thái.
+            limit: Số phần tử tối đa cần lấy hoặc xử lý. Mặc định 10.
+            exclude_private: Cờ loại nội dung riêng tư khỏi dữ liệu trả về. Mặc định False.
+
+        Returns:
+            Tối đa limit tin nhắn cuối của tập ngữ cảnh; khi exclude_private=True, loại dữ liệu riêng tư
+                trước khi cắt giới hạn.
+        """
         rows = self.message_repository.list_recent_chat_turns(conversation_id, limit=limit * 2)
         if exclude_private:
             rows = [msg for msg in rows if not msg.contains_private_data]
         return rows[-limit:]
 
     def sum_tokens_since(self, owner_id: Any, since_dt: datetime) -> int:
-        """Tổng token AI mà `owner` đã sử dụng từ mốc `since_dt`."""
+        """Tổng token AI mà `owner` đã sử dụng từ mốc `since_dt`.
+
+        Args:
+            owner_id: Khóa chính chủ sở hữu dùng để giới hạn dữ liệu.
+            since_dt: Mốc thời gian bắt đầu cần thống kê token hoặc hoạt động.
+
+        Returns:
+            Tổng token được ghi nhận từ mốc thời gian đã yêu cầu.
+        """
         return self.message_repository.sum_tokens_since(owner_id, since_dt)

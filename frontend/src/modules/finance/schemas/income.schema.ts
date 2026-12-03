@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parseDateTimeLocal } from "@/shares/lib/date-time-input";
 
+/** Bộ dịch lỗi trường bắt buộc và giá trị số của khoản thu. */
 type Translate = (key: "required" | "positive") => string;
 
 /** Tên trường form giao dịch có thể nhận lỗi từ BE. */
@@ -21,7 +22,15 @@ export const INCOME_FORM_FIELDS = [
 
 const NUMBER = /^\d+(\.\d+)?$/;
 
-/** @param t - Hàm dịch `finance.validation`. @returns Schema form giao dịch (nhập tay/sửa). */
+/**
+ * Kiểm nháp khoản thu, chỉ bắt tỷ giá/thuế đang được dùng trong phép tính.
+ *
+ * @param t - Hàm dịch `finance.validation`.
+ * @param options - UUID tiền gốc và cờ cho phép bỏ số gốc của giao dịch ngân hàng; mặc định bắt số gốc.
+ * @param options.baseCurrencyId - Khóa chính tiền tệ gốc để phân biệt khoản ngoại tệ cần tỷ giá.
+ * @param options.amountOptional - Cờ cho phép để trống số tiền trong các luồng cần bổ sung hoặc xem lại.
+ * @returns Schema giữ tiền dạng chuỗi và kiểm thời điểm nhận/nghiệp vụ theo các lựa chọn.
+ */
 export function incomeSchema(
   t: Translate,
   options: { baseCurrencyId?: string; amountOptional?: boolean } = {},
@@ -77,4 +86,5 @@ export function incomeSchema(
     });
 }
 
+/** Nháp khoản thu từ schema, tiền và tỷ giá giữ dạng chuỗi. */
 export type IncomeFormValues = z.infer<ReturnType<typeof incomeSchema>>;

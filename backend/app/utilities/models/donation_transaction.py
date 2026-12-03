@@ -135,6 +135,8 @@ class DonationTransaction(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model DonationTransaction."""
+
         db_table = "utilities_donation_transaction"
         verbose_name = "Giao dịch quyên góp"
         verbose_name_plural = "Giao dịch quyên góp"
@@ -157,5 +159,9 @@ class DonationTransaction(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Mô tả giao dịch."""
+        """Mô tả giao dịch.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.donor_title} - {self.amount:,} ₫ ({self.page.title})"

@@ -9,6 +9,9 @@ import { DonationAmountIcon } from "./donation-amount-icon";
  * trả về trực tiếp JSX element và khai báo ngoài render body để tuân thủ React static components.
  *
  * @param props - Tiêu đề mốc, mã icon tùy chỉnh và class CSS.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.customIcon - Icon được cấu hình riêng cho phần tử.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Component icon hiển thị.
  */
 export function PresetAmountIcon({

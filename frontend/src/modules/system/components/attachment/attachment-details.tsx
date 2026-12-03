@@ -16,7 +16,20 @@ import { AttachmentEditDialog } from "./attachment-edit-dialog";
 import { AttachmentPreview } from "./attachment-preview";
 import { useAttachmentDetails } from "./hooks/use-attachment-details";
 
-/** @param props - File đang xem, callback đóng và quyền xóa/chuyển/sửa. @returns Panel thông tin file, không truy vấn API riêng. */
+/**
+ * Hiển thị phần giao diện file đính kèm và kết nối các tương tác của component.
+ *
+ * @param props - File đang xem, callback đóng và quyền xóa/chuyển/sửa.
+ * @param props.file - File người dùng chọn hoặc bản ghi file đang được xử lý.
+ * @param props.onDelete - Callback yêu cầu xóa bản ghi đã chọn.
+ * @param props.onMove - Callback cho tương tác `onMove`, do component cha cung cấp.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
+ * @param props.onUpdated - Callback cho tương tác `onUpdated`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.canEdit - Cờ quyền `canEdit` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `true`.
+ * @returns Panel thông tin file,
+ * không truy vấn API riêng.
+ */
 export function AttachmentDetails({
   file,
   onDelete,

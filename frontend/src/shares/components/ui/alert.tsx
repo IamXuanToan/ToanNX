@@ -18,6 +18,14 @@ const alertVariants = cva(
   },
 );
 
+/**
+ * Hiển thị phần giao diện `alert` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `variant`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ.
+ * @returns Cây React hiển thị `alert` theo dữ liệu và trạng thái hiện tại.
+ */
 function Alert({
   className,
   variant,
@@ -33,6 +41,13 @@ function Alert({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `alert` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `alert` theo dữ liệu và trạng thái hiện tại.
+ */
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -46,6 +61,13 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Hiển thị phần giao diện `alert` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `alert` theo dữ liệu và trạng thái hiện tại.
+ */
 function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -59,6 +81,13 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
+/**
+ * Hiển thị phần giao diện `alert` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `alert` theo dữ liệu và trạng thái hiện tại.
+ */
 function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div data-slot="alert-action" className={cn("absolute top-2 right-2", className)} {...props} />

@@ -32,7 +32,14 @@ const STATUS_TONE: Record<AssetStatus, StatusTone> = {
   BROKEN: "danger",
 };
 
-/** @param props - Quyền sửa/xóa. @returns Bảng Thiết bị & Tài sản cá nhân. */
+/**
+ * Hiển thị bảng thiết bị với các cột và thao tác được cấu hình.
+ *
+ * @param props - Quyền sửa/xóa.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @returns Bảng Thiết bị & Tài sản cá nhân.
+ */
 export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDelete: boolean }) {
   const t = useTranslations("workspace.assets");
   const tCommon = useTranslations("workspace.common");
@@ -46,6 +53,12 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
       sortKey: "name",
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `name` của bảng thiết bị.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thiết bị đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <div className="min-w-0">
           <Link
@@ -65,11 +78,23 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
     {
       id: "category",
       header: t("fields.category"),
+      /**
+       * Hiển thị ô `category` của bảng thiết bị.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thiết bị đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => item.categoryRef?.name || t(`categories.${item.category}`),
     },
     {
       id: "status",
       header: t("fields.status"),
+      /**
+       * Hiển thị ô `status` của bảng thiết bị.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thiết bị đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <StatusBadge tone={STATUS_TONE[item.status]}>
           {item.statusRef?.name || t(`statuses.${item.status}`)}
@@ -81,6 +106,12 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
       header: t("fields.purchasePriceVnd"),
       sortKey: "purchase_price_vnd",
       align: "end",
+      /**
+       * Hiển thị ô `purchasePriceVnd` của bảng thiết bị.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thiết bị đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <span className="tabular-nums">
           {formatDisplayMoney(item.purchasePriceVnd, { currency: DEFAULT_CURRENCY })}
@@ -92,6 +123,12 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
       header: t("fields.warrantyEndDate"),
       sortKey: "warranty_end_date",
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `warrantyEndDate` của bảng thiết bị.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thiết bị đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) =>
         item.warrantyEndDate ? (
           <span className="whitespace-nowrap tabular-nums">
@@ -106,6 +143,12 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
       header: t("fields.warrantyClaimCount"),
       align: "end",
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `claims` của bảng thiết bị.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thiết bị đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <Link
           href={
@@ -126,6 +169,12 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
             id: "owner",
             header: tCommon("owner"),
             hideBelow: "xl" as const,
+            /**
+             * Hiển thị ô `owner` của bảng thiết bị.
+             *
+             * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+             * @returns Nội dung ô bảng thiết bị đã áp dụng định dạng và quyền thao tác khi có.
+             */
             cell: (item: Asset) => {
               const ownerLabel = formatOwnerDisplayName(item);
               return (
@@ -214,7 +263,18 @@ export function AssetTable({ canUpdate, canDelete }: { canUpdate: boolean; canDe
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: tCommon("noData") }}
       onReload={() => query.refetch()}
       pagination={

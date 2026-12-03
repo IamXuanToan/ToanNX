@@ -17,6 +17,9 @@ import { Switch } from "@/shares/components/ui/switch";
 
 import { useSettingSocialAuthCard } from "./hooks/use-setting-social-auth-card";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho cấu hình hệ thống.
+ */
 interface SettingSocialAuthCardProps {
   canUpdate: boolean;
 }
@@ -26,6 +29,7 @@ interface SettingSocialAuthCardProps {
  * Cho phép quản trị viên gạt công tắc bật/tắt nhanh các provider OAuth.
  *
  * @param props - Quyền cập nhật cài đặt.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Thẻ quản lý OAuth settings.
  */
 export function SettingSocialAuthCard({ canUpdate }: SettingSocialAuthCardProps) {

@@ -38,6 +38,8 @@ class SubscriptionResponseSerializer(serializers.ModelSerializer[Subscription]):
     payment_method_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
 
     class Meta:
+        """Khai báo model Subscription và các trường biểu diễn dữ liệu."""
+
         model = Subscription
         fields = (
             "id",

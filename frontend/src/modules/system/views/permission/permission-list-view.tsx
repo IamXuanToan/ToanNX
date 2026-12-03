@@ -9,7 +9,11 @@ import { ForbiddenView } from "@/shares/components/errors/forbidden-view";
 import { PermissionCatalog } from "../../components/permission/permission-catalog";
 import { IAM_PERMISSIONS } from "../../permissions/iam-permission";
 
-/** @returns Trang danh mục quyền chỉ đọc, không có CRUD hoặc điều hướng vào chi tiết. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang quyền.
+ *
+ * @returns Trang danh mục quyền chỉ đọc, không có CRUD hoặc điều hướng vào chi tiết.
+ */
 export function PermissionListView() {
   const t = useTranslations("system.iam.permissions");
   return (

@@ -1,4 +1,4 @@
-"""Factory cho Genre."""
+"""Factory tạo dữ liệu Genre."""
 
 import factory
 
@@ -9,6 +9,8 @@ class GenreFactory(factory.django.DjangoModelFactory):
     """Factory tạo thể loại tiểu thuyết."""
 
     class Meta:
+        """Chỉ định model Genre và tùy chọn tạo dữ liệu của factory test."""
+
         model = Genre
 
     name = factory.Sequence(lambda n: f"Thể Loại {n}")

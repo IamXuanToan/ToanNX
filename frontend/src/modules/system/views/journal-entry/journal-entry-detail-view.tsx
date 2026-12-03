@@ -10,6 +10,7 @@ import { JOURNAL_ENTRY_PERMISSIONS } from "../../permissions/journal-entry-permi
  * Trang chi tiết một mục nhật ký: field nào đổi từ giá trị nào sang giá trị nào.
  *
  * @param props - Id mục nhật ký.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
  * @returns Giao diện chi tiết hoặc màn không có quyền.
  */
 export function JournalEntryDetailView({ id }: { id: string }) {

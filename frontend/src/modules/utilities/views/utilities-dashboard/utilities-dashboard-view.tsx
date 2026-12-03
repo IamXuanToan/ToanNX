@@ -12,6 +12,8 @@ import { SHORT_LINK_PERMISSIONS } from "../../permissions/short-link-permission"
 
 /**
  * View Dashboard trung tâm của module Tiện ích trong khu vực Quản trị Admin.
+ *
+ * @returns Cây React hiển thị tổng quan số liệu theo dữ liệu và trạng thái hiện tại.
  */
 export function UtilitiesDashboardView() {
   const canReadPages = usePermission(PAGE_PERMISSIONS.read);

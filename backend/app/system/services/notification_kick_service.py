@@ -31,7 +31,16 @@ class NotificationKickService:
     def __init__(
         self, cache_service: CacheService | None = None, qstash_client: QstashClient | None = None
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            cache_service: Service `CacheService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `CacheService`
+                mặc định.
+            qstash_client: Client `QstashClient` dùng để gọi dịch vụ ngoài. None để khởi tạo `QstashClient`
+                mặc
+                định.
+        """
         self.cache_service = cache_service or CacheService()
         self.qstash_client = qstash_client or QstashClient()
 
@@ -51,11 +60,19 @@ class NotificationKickService:
         )
 
     def read_marker(self) -> Any | None:
-        """Giá trị mốc hiện tại (để so trước khi ghi đè ở `remember_next_due`)."""
+        """Giá trị mốc hiện tại (để so trước khi ghi đè ở `remember_next_due`).
+
+        Returns:
+            Bản ghi Any phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         return self.cache_service.get_json(NEXT_DUE_KEY) if self.cache_service.enabled else None
 
     def has_due_work(self) -> bool:
-        """Có thể có bản cần gửi ngay không."""
+        """Có thể có bản cần gửi ngay không.
+
+        Returns:
+            True khi outbox có công việc đến hạn cần được tiến trình gửi xử lý.
+        """
         if not self.cache_service.enabled:
             return True
         marker = self.cache_service.get_json(NEXT_DUE_KEY)
@@ -82,6 +99,11 @@ class NotificationKickService:
         self.cache_service.set_json(NEXT_DUE_KEY, value, IDLE_RECHECK_SECONDS)
 
     def _lower_next_due(self, due: float) -> None:
+        """Hạ mốc đến hạn tiếp theo trong cache khi có công việc cần xử lý sớm hơn.
+
+        Args:
+            due: Timestamp đến hạn sớm nhất cần ghi vào cache.
+        """
         if not self.cache_service.enabled:
             return
         current = self.cache_service.get_json(NEXT_DUE_KEY)

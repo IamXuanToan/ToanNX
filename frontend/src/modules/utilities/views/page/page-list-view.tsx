@@ -12,7 +12,11 @@ import { PageTable } from "../../components/page/page-table";
 import { PAGE_PATH_PERMISSIONS } from "../../permissions/page-path-permission";
 import { PAGE_PERMISSIONS } from "../../permissions/page-permission";
 
-/** Trang danh sách trang công khai. */
+/**
+ * Trang danh sách trang công khai.
+ *
+ * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
+ */
 export function PageListView() {
   const t = useTranslations("utilities.customPages.pages");
   const canRead = usePermission(PAGE_PERMISSIONS.read);

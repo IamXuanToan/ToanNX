@@ -16,5 +16,7 @@ class WorkspaceOptionFilter(django_filters.FilterSet):
     kind = CoreChoiceInFilter(choices=WorkspaceOption.Kind.choices)
 
     class Meta:
+        """Khai báo model WorkspaceOption và các trường được phép lọc."""
+
         model = WorkspaceOption
         fields = ("owner", "is_active", "kind")

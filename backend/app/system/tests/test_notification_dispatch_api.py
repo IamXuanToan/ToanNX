@@ -17,6 +17,12 @@ URL = "/api/v1/system/notifications/dispatch"
 
 
 def test_requires_secret(client: Any, settings: Any) -> None:
+    """Endpoint cron ẩn khi thiếu/sai secret và nhận bearer đúng cấu hình.
+
+    Args:
+        client: Django test client gọi endpoint dispatch local.
+        settings: Cấu hình Django cô lập cho test, gồm secret và kênh provider giả.
+    """
     settings.CRON_SECRET = ""
     assert client.post(URL).status_code == 404
     settings.CRON_SECRET = "cron"
@@ -28,7 +34,14 @@ def test_requires_secret(client: Any, settings: Any) -> None:
 def test_cron_skips_db_when_nothing_due(
     client: Any, settings: Any, fake_redis: FakeRedis, django_assert_num_queries: Any
 ) -> None:
-    """Lưới an toàn chạy định kỳ không được đánh thức Neon khi không có việc."""
+    """Lưới an toàn chạy định kỳ không được đánh thức Neon khi không có việc.
+
+    Args:
+        client: Django test client gọi endpoint dispatch local.
+        settings: Cấu hình Django cô lập cho test, gồm secret và kênh provider giả.
+        fake_redis: Cache giả để kiểm mốc việc đến hạn mà không gọi Redis ngoài.
+        django_assert_num_queries: Bộ đếm SQL để chứng minh nhánh cron không đánh thức DB.
+    """
     settings.CRON_SECRET = "cron"
     NotificationKickService().remember_next_due(None, None)
     with django_assert_num_queries(0):
@@ -37,6 +50,13 @@ def test_cron_skips_db_when_nothing_due(
 
 
 def test_qstash_signature_forces_dispatch(client: Any, settings: Any, superuser: Any) -> None:
+    """Chữ ký QStash hợp lệ gọi dispatch cưỡng bức và trả số đã gửi.
+
+    Args:
+        client: Django test client gọi endpoint dispatch local.
+        settings: Cấu hình Django cô lập cho test, gồm secret và kênh provider giả.
+        superuser: Tài khoản có đủ quyền để kiểm người đăng ký/cảnh báo hệ thống.
+    """
     settings.QSTASH_CURRENT_SIGNING_KEY = "current-signing-key-0123456789abcdef"
     settings.FIREBASE_PROJECT_ID = "p"
     settings.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64 = "e30="
@@ -59,6 +79,12 @@ def test_qstash_signature_forces_dispatch(client: Any, settings: Any, superuser:
 
 
 def test_bad_qstash_signature_is_404(client: Any, settings: Any) -> None:
+    """Chữ ký QStash sai bị từ chối và không tạo lần gửi.
+
+    Args:
+        client: Django test client gọi endpoint dispatch local.
+        settings: Cấu hình Django cô lập cho test, gồm secret và kênh provider giả.
+    """
     settings.QSTASH_CURRENT_SIGNING_KEY = "current-signing-key-0123456789abcdef"
     response = client.post(
         URL,
@@ -73,7 +99,15 @@ def test_bad_qstash_signature_is_404(client: Any, settings: Any) -> None:
 def test_qstash_failure_still_dispatches_via_cron_fallback_without_duplicates(
     client: Any, settings: Any, superuser: Any, fake_redis: FakeRedis, django_capture_on_commit_callbacks: Any
 ) -> None:
-    """Khi QStash lỗi lúc notify(), cron fallback vẫn thấy việc ngay và chỉ gửi đúng 1 lần."""
+    """Khi QStash lỗi lúc notify(), cron fallback vẫn thấy việc ngay và chỉ gửi đúng 1 lần.
+
+    Args:
+        client: Django test client gọi endpoint dispatch local.
+        settings: Cấu hình Django cô lập cho test, gồm secret và kênh provider giả.
+        superuser: Tài khoản có đủ quyền để kiểm người đăng ký/cảnh báo hệ thống.
+        fake_redis: Cache giả để kiểm mốc việc đến hạn mà không gọi Redis ngoài.
+        django_capture_on_commit_callbacks: Fixture thu và thực thi callback sau commit khi test yêu cầu.
+    """
     settings.CRON_SECRET = "cron"
     settings.FIREBASE_PROJECT_ID = "p"
     settings.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64 = "e30="
@@ -111,7 +145,11 @@ def test_qstash_failure_still_dispatches_via_cron_fallback_without_duplicates(
 
 
 def test_multi_user_notification_processes_in_batches(monkeypatch: Any) -> None:
-    """Gửi nhiều người dùng phải chia lô `NOTIFICATION_BULK_BATCH` thay vì xử lý dồn 1 cục."""
+    """Gửi nhiều người dùng phải chia lô `NOTIFICATION_BULK_BATCH` thay vì xử lý dồn 1 cục.
+
+    Args:
+        monkeypatch: Fixture thay kích thước lô trong hai service của lượt test.
+    """
     from app.system.models.notification import Notification
     from app.system.models.notification_preference import NotificationPreference
     from app.system.repositories.notification_preference_repository import (
@@ -135,6 +173,15 @@ def test_multi_user_notification_processes_in_batches(monkeypatch: Any) -> None:
     orig_for_users = NotificationPreferenceRepository.for_users
 
     def tracked_for_users(self: Any, user_ids: list[Any], event_code: str) -> Any:
+        """Đếm cỡ lô rồi chuyển tiếp query phân giải tùy chọn thật.
+
+        Args:
+            user_ids: ID người dùng thuộc lô đang được phân giải.
+            event_code: Mã sự kiện dùng để lấy tùy chọn kênh.
+
+        Returns:
+            QuerySet tùy chọn của lô do repository gốc trả về.
+        """
         batch_sizes.append(len(user_ids))
         return orig_for_users(self, user_ids, event_code)
 

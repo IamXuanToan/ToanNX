@@ -3,7 +3,9 @@ import type { ListParams } from "@/shares/types/api.types";
 
 import type { CLAIM_STATUSES, CLAIM_TYPES } from "../constants/defaults";
 
+/** Loại phiếu bảo hành/sửa chữa theo enum API. */
 export type WarrantyClaimType = (typeof CLAIM_TYPES)[number];
+/** Trạng thái phiếu dùng đồng bộ trạng thái thiết bị cha. */
 export type WarrantyClaimStatus = (typeof CLAIM_STATUSES)[number];
 
 /** Phiếu bảo hành / sửa chữa thiết bị (khớp `AssetWarrantyClaimResponse`). */

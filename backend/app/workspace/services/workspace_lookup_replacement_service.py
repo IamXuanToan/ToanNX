@@ -35,7 +35,20 @@ class WorkspaceLookupReplacementService:
 
     @transaction.atomic
     def replace_option(self, actor: Any, pk: Any, replacement_id: Any) -> int:
-        """Thay thế danh mục cùng kind/owner, áp lại quy tắc bảo hành khi cần."""
+        """Thay thế danh mục cùng kind/owner, áp lại quy tắc bảo hành khi cần.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            replacement_id: Khóa chính danh mục thay thế các tham chiếu hiện tại.
+
+        Returns:
+            Số tham chiếu danh mục cá nhân đã được chuyển sang bản ghi thay thế.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+            AuthorizationError: Lỗi được phát sinh khi điều kiện kiểm tra trong thao tác không đạt.
+        """
         self.option_service.get_by_id_for(actor, pk)
         refs = self.option_repository.references(pk, LOOKUP_REPLACEMENT_LIMIT + 1)
         self._check_limit(len(refs))
@@ -69,7 +82,20 @@ class WorkspaceLookupReplacementService:
 
     @transaction.atomic
     def replace_provider(self, actor: Any, pk: Any, replacement_id: Any) -> int:
-        """Thay nhà cung cấp, giữ URL quản lý đã nhập của từng dịch vụ."""
+        """Thay nhà cung cấp, giữ URL quản lý đã nhập của từng dịch vụ.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            replacement_id: Khóa chính danh mục thay thế các tham chiếu hiện tại.
+
+        Returns:
+            Số gói định kỳ đã chuyển sang nhà cung cấp thay thế.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+            AuthorizationError: Lỗi được phát sinh khi điều kiện kiểm tra trong thao tác không đạt.
+        """
         self.provider_service.get_by_id_for(actor, pk)
         ids = self.provider_repository.reference_ids(pk, LOOKUP_REPLACEMENT_LIMIT + 1)
         self._check_limit(len(ids))
@@ -92,6 +118,14 @@ class WorkspaceLookupReplacementService:
         return len(ids)
 
     def _check_limit(self, count: int) -> None:
+        """Từ chối thay thế danh mục khi số tham chiếu vượt giới hạn xử lý.
+
+        Args:
+            count: Số phần tử hoặc tham chiếu cần đối chiếu với giới hạn.
+
+        Raises:
+            ConflictError: Quá nhiều tham chiếu cho một lần thay thế; có thể tắt danh mục để ngừng chọn mới.
+        """
         if count > LOOKUP_REPLACEMENT_LIMIT:
             raise ConflictError(
                 "Quá nhiều tham chiếu cho một lần thay thế; có thể tắt danh mục để ngừng chọn mới.",

@@ -15,6 +15,8 @@ import { SHORT_LINK_PERMISSIONS } from "../../permissions/short-link-permission"
  * Trang chi tiết link rút gọn.
  *
  * @param props - Id và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện chi tiết.
  */
 export function ShortLinkDetailView({ id, history }: { id: string; history?: ReactNode }) {

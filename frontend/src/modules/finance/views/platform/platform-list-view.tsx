@@ -12,7 +12,11 @@ import { PlatformTable } from "../../components/platform/platform-table";
 import { PLATFORM_PERMISSIONS } from "../../permissions/platform-permission";
 import { RULE_PERMISSIONS } from "../../permissions/rule-permission";
 
-/** Trang danh sách (finance.platforms). */
+/**
+ * Trang danh sách (finance.platforms).
+ *
+ * @returns Cây React hiển thị nền tảng thu nhập theo dữ liệu và trạng thái hiện tại.
+ */
 export function PlatformListView() {
   const t = useTranslations("finance.platforms");
   const canRead = usePermission(PLATFORM_PERMISSIONS.read);

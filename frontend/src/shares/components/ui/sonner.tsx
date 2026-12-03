@@ -11,6 +11,12 @@ import {
   Loader2Icon,
 } from "lucide-react";
 
+/**
+ * Hiển thị phần giao diện `sonner` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị `sonner` theo dữ liệu và trạng thái hiện tại.
+ */
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme();
   const t = useTranslations("common.actions");

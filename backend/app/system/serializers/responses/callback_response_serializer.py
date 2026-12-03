@@ -1,4 +1,4 @@
-"""Response GET /system/callbacks."""
+"""Serializer phản hồi cho GET /system/callbacks."""
 
 from typing import Any
 

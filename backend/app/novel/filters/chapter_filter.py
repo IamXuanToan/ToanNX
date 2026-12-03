@@ -18,5 +18,7 @@ class ChapterFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model Chapter và các trường được phép lọc."""
+
         model = Chapter
         fields = ("novel_id", "novel_slug", "is_published")

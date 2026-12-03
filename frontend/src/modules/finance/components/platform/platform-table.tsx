@@ -21,6 +21,13 @@ import { PlatformRulesDialog } from "./platform-rules-dialog";
  * Bảng nền tảng: tên, mã, tiền tệ mặc định, khấu trừ hiện tại, phím tắt quy tắc `+`, trạng thái.
  *
  * @param props - Quyền tạo/sửa/xóa nền tảng và quy tắc phân loại.
+ * @param props.canCreate - Cờ quyền `canCreate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canReadRules - Cờ quyền `canReadRules` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canCreateRule - Cờ quyền `canCreateRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canUpdateRule - Cờ quyền `canUpdateRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDeleteRule - Cờ quyền `canDeleteRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
  * @returns Bảng nền tảng với popup quy tắc gắn đúng nền tảng của từng dòng.
  */
 export function PlatformTable({
@@ -55,6 +62,7 @@ export function PlatformTable({
       className: "md:w-full",
       /**
        * Hiển thị tên và dấu màu nhận diện, mở chi tiết nền tảng theo ngữ cảnh hiện tại.
+       *
        * @param platform - Bản ghi nền tảng của dòng.
        * @returns Liên kết chi tiết kèm màu nhận diện nếu hợp lệ.
        */
@@ -79,6 +87,7 @@ export function PlatformTable({
       header: t("fields.code"),
       /**
        * Hiển thị mã kỹ thuật để phân biệt các nền tảng cùng tên.
+       *
        * @param platform - Bản ghi nền tảng của dòng.
        * @returns Mã nền tảng trong kiểu chữ code.
        */
@@ -89,6 +98,7 @@ export function PlatformTable({
       header: t("fields.defaultCurrency"),
       /**
        * Hiển thị mã tiền tệ mặc định của nền tảng.
+       *
        * @param platform - Bản ghi nền tảng của dòng.
        * @returns Mã tiền tệ do API trả về.
        */
@@ -99,6 +109,7 @@ export function PlatformTable({
       header: t("fields.currentTax"),
       /**
        * Phân biệt chưa cấu hình, có khấu trừ và không khấu trừ theo mốc thuế hiện tại.
+       *
        * @param platform - Nền tảng và mốc thuế có hiệu lực nếu đã khai báo.
        * @returns Nhãn trạng thái khấu trừ đã dịch.
        */
@@ -120,6 +131,7 @@ export function PlatformTable({
             header: t("manageRules"),
             /**
              * Gắn điểm mở popup vào đúng dòng, tránh trigger rời không có platformId.
+             *
              * @param platform - Nền tảng đích của popup quản lý quy tắc.
              * @returns Trigger và popup quy tắc theo quyền, trả focus về dòng này khi đóng.
              */
@@ -143,6 +155,7 @@ export function PlatformTable({
       header: t("fields.isActive"),
       /**
        * Hiển thị nền tảng đang dùng hoặc đã tắt.
+       *
        * @param platform - Bản ghi nền tảng của dòng.
        * @returns Nhãn trạng thái hoạt động đã dịch.
        */
@@ -192,6 +205,7 @@ export function PlatformTable({
             ? {
                 /**
                  * Tải lại danh sách sau lỗi truy vấn, giữ bộ lọc hiện tại.
+                 *
                  * @returns Promise kết quả refetch của React Query.
                  */
                 onRetry: () => query.refetch(),

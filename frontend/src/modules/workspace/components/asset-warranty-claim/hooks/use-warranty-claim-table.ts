@@ -18,6 +18,8 @@ import type { AssetWarrantyClaim } from "../../../types/asset-warranty-claim.typ
 const FILTER_KEYS = ["asset", "claimType", "status", "isCoveredByWarranty", "owner"] as const;
 
 /**
+ * Ghép bộ lọc, dữ liệu, phân trang và các thao tác của bảng yêu cầu bảo hành.
+ *
  * @param assetId - Khi truyền ID thiết bị (ở tab Bảo hành trong Thiết bị), bảng khóa lọc theo thiết bị đó.
  * @returns State bảng Phiếu bảo hành / sửa chữa.
  */
@@ -46,9 +48,24 @@ export function useWarrantyClaimTable(assetId?: string) {
     query,
     ...ownerFilter,
     assetOptions: assets.options,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     view: (item: AssetWarrantyClaim) => router.push(WORKSPACE_ROUTES.warrantyClaimDetail(item.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     edit: (item: AssetWarrantyClaim) =>
       router.push(withEditMode(WORKSPACE_ROUTES.warrantyClaimDetail(item.id))),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     remove: (item: AssetWarrantyClaim) => remove.mutateAsync(item.id),
     bulkDelete: bulk.bulkDelete,
   };

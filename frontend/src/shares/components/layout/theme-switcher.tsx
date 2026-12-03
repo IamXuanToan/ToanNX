@@ -14,6 +14,11 @@ const THEME_CYCLE: Record<string, "light" | "dark" | "system"> = {
   system: "light",
 };
 
+/**
+ * Trả hàm cleanup rỗng cho nguồn trạng thái chỉ cần đọc snapshot.
+ *
+ * @returns Hàm cleanup rỗng theo contract useSyncExternalStore.
+ */
 const emptySubscribe = () => () => {};
 
 /**
@@ -31,6 +36,9 @@ export function ThemeSwitcher() {
     () => false,
   );
 
+  /**
+   * Chuyển sang giao diện sáng, tối hoặc theo hệ thống tiếp theo.
+   */
   const handleCycle = () => {
     const nextTheme = THEME_CYCLE[theme ?? "system"] ?? "light";
     setTheme(nextTheme);
@@ -40,6 +48,11 @@ export function ThemeSwitcher() {
   const label =
     mounted && theme ? `${t("toggle")}: ${t(theme as "light" | "dark" | "system")}` : t("toggle");
 
+  /**
+   * Hiển thị phần giao diện bố cục trang và kết nối các tương tác của component.
+   *
+   * @returns Cây React hiển thị bố cục trang theo dữ liệu và trạng thái hiện tại.
+   */
   const renderIcon = () => {
     if (!mounted) {
       return <Sun className="size-4" />;

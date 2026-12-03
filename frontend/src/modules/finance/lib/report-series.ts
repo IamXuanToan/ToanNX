@@ -21,6 +21,13 @@ export type MonthPoint = {
 
 const PERCENT = 100;
 
+/**
+ * Đọc giá trị chỉ số của phần tử báo cáo, dùng mặc định khi thiếu.
+ *
+ * @param row - Dòng dữ liệu hiện tại của bảng.
+ * @param key - Khóa dữ liệu hoặc cấu hình cần đọc.
+ * @returns Giá trị chỉ số đã chọn; dùng giá trị dự phòng khi dữ liệu nguồn thiếu.
+ */
 function value(
   row: ReportMonth | undefined,
   key: "total" | "withheld" | "notWithheld" | "tax",
@@ -99,7 +106,13 @@ export function buildPlatformSeries(data: ReportMonthly, unclassified: string) {
   return { platforms, platformColors, rows };
 }
 
-/** @returns % thay đổi so với năm trước (null khi năm trước bằng 0). */
+/**
+ * Tính phần trăm thay đổi giữa giá trị hiện tại và giá trị đối chiếu.
+ *
+ * @param current - Giá trị hoặc bản ghi hiện tại dùng làm mốc so sánh.
+ * @param previous - Giá trị trước thay đổi hoặc cờ chọn kỳ so sánh trước.
+ * @returns % thay đổi so với năm trước (null khi năm trước bằng 0).
+ */
 export function changePercent(current: number, previous: number): number | null {
   return previous ? Math.round(((current - previous) / previous) * PERCENT) : null;
 }

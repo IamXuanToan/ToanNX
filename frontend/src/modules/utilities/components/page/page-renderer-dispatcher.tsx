@@ -10,6 +10,7 @@ import { LegacyTiptapPageRenderer } from "./legacy-tiptap-page-renderer";
  * Đảm bảo các trang Legacy Tiptap cũ tiếp tục hoạt động 100% trơn tru.
  *
  * @param props - Dữ liệu trang công khai.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
  * @returns Component renderer tương ứng.
  */
 export function PageRendererDispatcher({ page }: { page: PublicPage }) {

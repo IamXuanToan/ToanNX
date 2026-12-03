@@ -7,6 +7,9 @@ const LOGO_MARK_SRC = "/brand/logo-mark.png";
 /** Cạnh ảnh gốc của `logo-mark.png` (px); kích thước hiển thị do `className` quyết định. */
 const LOGO_MARK_SIZE = 256;
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho bố cục trang.
+ */
 type LogoMarkProps = {
   className?: string;
   /** Tiêu đề cho trình đọc màn hình; bỏ trống khi logo đi kèm chữ ToanNX. */
@@ -17,6 +20,8 @@ type LogoMarkProps = {
  * Biểu tượng cỏ bốn lá của ToanNX (ảnh PNG nền trong suốt, giữ nguyên màu thương hiệu ở cả hai theme).
  *
  * @param props - className (mặc định `size-8`) và tiêu đề truy cập.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.title - Tiêu đề cho trình đọc màn hình; bỏ trống khi logo đi kèm chữ ToanNX.
  * @returns Ảnh logo.
  */
 export function LogoMark({ className, title }: LogoMarkProps) {

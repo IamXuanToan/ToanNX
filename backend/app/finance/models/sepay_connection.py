@@ -78,10 +78,16 @@ class SepayConnection(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model SepayConnection."""
+
         db_table = "finance_sepay_connection"
         verbose_name = "Kết nối SePay"
         verbose_name_plural = "Kết nối SePay"
 
     def __str__(self) -> str:
-        """Mã công khai."""
+        """Mã công khai.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return str(self.public_id)

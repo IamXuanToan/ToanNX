@@ -59,7 +59,11 @@ class WorkspaceOptionViewSet(CoreModelViewSet[WorkspaceOption]):
     }
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service thay thế độc lập với service CRUD."""
+        """Khởi tạo service thay thế độc lập với service CRUD.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.replacement_service = WorkspaceLookupReplacementService()
 
@@ -67,7 +71,16 @@ class WorkspaceOptionViewSet(CoreModelViewSet[WorkspaceOption]):
     @action(detail=True, methods=["post"])
     @validate_request(CoreReplaceValidateSerializer)
     def replace(self, request: Request, validated_data: dict[str, Any], pk: Any = None) -> CoreResponse:
-        """Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi."""
+        """Thay thế tham chiếu qua service tài nguyên rồi xóa danh mục, rollback khi lỗi.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+            pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+
+        Returns:
+            Phản hồi HTTP chứa kết quả thay thế các tham chiếu sang danh mục mới.
+        """
         count = self.replacement_service.replace_option(
             self.get_actor(request), pk, validated_data["replacement_id"]
         )

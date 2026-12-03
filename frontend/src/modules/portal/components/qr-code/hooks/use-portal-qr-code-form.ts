@@ -42,6 +42,8 @@ const BACKEND_FIELDS: Record<string, keyof QrCodeFormValues> = {
  * Xem trước trực tiếp theo thời gian thực (debounce 300ms) và chuyển hướng về danh sách QR cá nhân khi thành công.
  *
  * @param params - Chi tiết mã QR (khi sửa) và cờ khóa form.
+ * @param params.code - Mã định danh cần tra cứu hoặc đối chiếu.
+ * @param params.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns State form, ngân hàng, xem trước trực tiếp và hàm submit.
  */
 export function usePortalQrCodeForm({

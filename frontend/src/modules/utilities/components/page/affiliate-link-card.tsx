@@ -11,7 +11,16 @@ import { toSafeHttpUrl, toSafeImageSrc } from "@/shares/lib/safe-url";
 import { getAffiliateItemKind } from "../../lib/affiliate-item-display";
 import type { AffiliateItem } from "../../types/page.types";
 
-/** Thẻ website/cửa hàng: ảnh giới thiệu, nội dung và liên kết truy cập theo cấu hình của trang. */
+/**
+ * Thẻ website/cửa hàng: ảnh giới thiệu, nội dung và liên kết truy cập theo cấu hình của trang.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `item`, `className`, `compact`, `showImage`.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.compact - Cờ dùng bố cục thu gọn của component.
+ * @param props.showImage - Cờ hiển thị ảnh minh họa hoặc ảnh sản phẩm.
+ * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
+ */
 export function AffiliateLinkCard({
   item,
   className,

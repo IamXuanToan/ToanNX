@@ -15,6 +15,7 @@ import { PublicPageFooter } from "./public-page-footer";
  * với `TiptapEditor`, mặc định ăn theo Light/Dark của hệ thống hoặc giữ chế độ riêng khi được cấu hình.
  *
  * @param props - Dữ liệu trang công khai.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
  * @returns Giao diện bài viết Tiptap đồng nhất với trình soạn thảo.
  */
 export function LegacyTiptapPageRenderer({ page }: { page: PublicPage }) {

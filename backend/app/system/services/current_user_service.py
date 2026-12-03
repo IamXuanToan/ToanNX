@@ -52,6 +52,9 @@ class CurrentUserService:
 
         Returns:
             Hồ sơ.
+
+        Raises:
+            NotFoundError: Người dùng không tồn tại, đã xóa hoặc ID sai định dạng.
         """
         return self.get_profile(self.user_service.get_by_id(user_id))
 

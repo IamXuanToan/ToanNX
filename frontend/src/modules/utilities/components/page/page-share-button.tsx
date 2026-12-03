@@ -12,6 +12,9 @@ import { Button } from "@/shares/components/ui/button";
  * Nút chia sẻ nhanh ở góc trên trang công khai: hỗ trợ Web Share API hoặc copy URL.
  *
  * @param props - Tiêu đề, URL công khai và preview mặc định false; bản nháp thiếu URL khóa chia sẻ.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.url - URL cần kiểm tra hoặc mở.
+ * @param props.preview - Dữ liệu xem trước đã được API hoặc caller dựng. Mặc định `false`.
  * @returns Nút chia sẻ nổi gọn.
  */
 export function PageShareButton({
@@ -28,6 +31,7 @@ export function PageShareButton({
 
   /**
    * Chia sẻ URL trang bằng Web Share hoặc sao chép khi trình duyệt không hỗ trợ.
+   *
    * @throws Lỗi URL không hợp lệ hoặc lỗi quyền ghi clipboard của trình duyệt.
    */
   const handleShare = async () => {

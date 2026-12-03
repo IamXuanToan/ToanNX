@@ -11,7 +11,16 @@ const HEX_COLOR_PATTERN = /^#[0-9A-F]{6}$/i;
  * Điều khiển (controlled).
  *
  * @param props - Giá trị HEX, màu mặc định, nhãn ô chọn, callback; `inputClassName` chỉnh ô mã HEX khi đặt trên
- *   nền khác nền trang (ví dụ khung tối của trình sửa ảnh: chữ trắng trên nền mờ).
+ * nền khác nền trang (ví dụ khung tối của trình sửa ảnh: chữ trắng trên nền mờ).
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.defaultColor - Màu dự phòng khi chưa có cấu hình người dùng. Mặc định `"#64748B"`.
+ * @param props.pickerLabel - Nhãn mở bộ chọn dữ liệu hoặc màu.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị. Mặc định `"#RRGGBB"`.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.inputClassName - Class thêm cho ô nhập mã HEX (ghép bằng `cn`).
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
  * @returns Ô chọn màu.
  */
 export function ColorInput({

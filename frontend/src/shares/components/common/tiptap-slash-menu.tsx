@@ -43,6 +43,10 @@ const ICON_MAP: Record<TiptapSlashCommandId, typeof Pilcrow> = {
 /**
  * Menu lệnh nổi Slash (`/`) dùng chung cho mọi editor bật chế độ Notion-like: hiển thị dưới con trỏ,
  * gộp cả khối cơ bản, media và mục mở rộng do module truyền vào.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `slash`.
+ * @param props.slash - Trạng thái lệnh slash và các lựa chọn trong editor.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
  */
 export function TiptapSlashMenu({ slash }: { slash: TiptapSlashState }) {
   const t = useTranslations("common.editor");

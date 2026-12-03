@@ -3,8 +3,11 @@ import type { ListParams } from "@/shares/types/api.types";
 
 /** Danh mục dùng chung có API contract sinh từ backend. */
 export type WorkspaceOption = ApiModel<"WorkspaceOptionResponse">;
+/** Payload thêm danh mục và nhóm nghiệp vụ theo serializer API. */
 export type WorkspaceOptionInput = ApiModel<"WorkspaceOptionCreateValidateRequest">;
+/** Payload cập nhật từng phần một mục trong danh mục. */
 export type WorkspaceOptionPatch = ApiModel<"PatchedWorkspaceOptionUpdateValidateRequest">;
+/** Bộ lọc và phân trang danh mục; adapter shortcut chỉ lọc nhóm/trạng thái. */
 export type WorkspaceOptionFilters = ListParams & {
   owner?: string;
   isActive?: boolean;

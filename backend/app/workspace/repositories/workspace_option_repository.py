@@ -1,4 +1,4 @@
-"""Repository danh mục cá nhân."""
+"""Repository danh mục dùng chung và các tham chiếu còn sống."""
 
 from typing import Any
 
@@ -15,7 +15,15 @@ class WorkspaceOptionRepository(CoreRepository[WorkspaceOption]):
     model = WorkspaceOption
 
     def references(self, pk: Any, limit: int = 1001) -> list[tuple[str, str, Any]]:
-        """Danh sách tham chiếu có giới hạn, theo thứ tự model/field/PK ổn định."""
+        """Lấy tham chiếu còn sống theo thứ tự model/field/PK ổn định.
+
+        Args:
+            pk: UUID danh mục nguồn.
+            limit: Số tham chiếu tối đa trả về; caller dùng ngưỡng để chia lô hoặc từ chối.
+
+        Returns:
+            Bộ ba resource, tên field và UUID bản ghi, tối đa limit mục.
+        """
         result: list[tuple[str, str, Any]] = []
         for resource, model, fields in (
             ("asset", Asset, ("brand", "category", "status", "purchase_channel", "warranty_type")),
@@ -34,7 +42,14 @@ class WorkspaceOptionRepository(CoreRepository[WorkspaceOption]):
         return result
 
     def reference_count(self, pk: Any) -> int:
-        """Đếm số tài nguyên còn sống dùng danh mục."""
+        """Đếm tham chiếu ở mọi tài nguyên còn sống, không giới hạn người tạo.
+
+        Args:
+            pk: UUID danh mục nguồn.
+
+        Returns:
+            Tổng tham chiếu qua các field thiết bị, dịch vụ và két sắt.
+        """
         return sum(
             model.objects.filter(deleted_at__isnull=True, **{f"{field}_ref_id": pk}).count()
             for model, fields in (

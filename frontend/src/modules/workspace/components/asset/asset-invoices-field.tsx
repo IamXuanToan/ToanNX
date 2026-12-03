@@ -16,6 +16,13 @@ import { useAssetInvoicesField } from "./hooks/use-asset-invoices-field";
  * Luôn ép `visibility="private"` (`lockVisibility`), chỉ xem qua URL API `/attachments/{id}/content`.
  *
  * @param props - Danh sách tệp hiện tại, callback thêm/gỡ, trạng thái khóa, thông báo lỗi.
+ * @param props.files - Các file người dùng vừa chọn để upload.
+ * @param props.onAdd - Callback cho tương tác `onAdd`, do component cha cung cấp.
+ * @param props.onRemove - Callback cho tương tác `onRemove`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.multiple - Cờ cho phép chọn nhiều phần tử. Mặc định `true`.
+ * @param props.buttonLabel - Nhãn nút thao tác đã dịch.
+ * @param props.error - Lỗi nhận được từ request hoặc bước xử lý trước.
  * @returns Khối danh sách tệp riêng tư kèm nút mở AttachmentPicker.
  */
 export function AssetInvoicesField({

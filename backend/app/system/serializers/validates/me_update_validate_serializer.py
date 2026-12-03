@@ -1,4 +1,4 @@
-"""Validate body PATCH /auth/me."""
+"""Serializer kiểm dữ liệu body PATCH /auth/me."""
 
 from rest_framework import serializers
 

@@ -121,6 +121,7 @@ const NEUTRAL_DEFAULT_TEXTS = new Set([
 
 /**
  * Chuẩn hóa màu HEX ba hoặc sáu chữ số thành mã sáu chữ số viết thường.
+ *
  * @param hex - Mã màu HEX cần chuẩn hóa hoặc tính độ tương phản.
  * @returns Mã HEX sáu chữ số hoặc null nếu thiếu/sai định dạng.
  */
@@ -137,6 +138,7 @@ function normalizeHexColor(hex?: string | null): string | null {
 
 /**
  * Trộn hai màu HEX theo trọng số đã giới hạn trong khoảng 0 đến 1.
+ *
  * @param baseHex - Màu nền gốc; được giữ lại nếu một trong hai màu không hợp lệ.
  * @param targetHex - Màu cần pha vào màu nền gốc.
  * @param targetWeight - Tỷ trọng màu đích, được chặn trong khoảng 0 đến 1.
@@ -176,6 +178,7 @@ export function isLightHexColor(hex?: string | null): boolean {
 
 /**
  * Chọn đen hoặc trắng có tỷ lệ tương phản WCAG tốt hơn trên nền HEX.
+ *
  * @param hex - Mã màu HEX cần chuẩn hóa hoặc tính độ tương phản.
  * @returns Mã đen hoặc trắng có tương phản cao hơn; màu sai dùng đen.
  */
@@ -210,6 +213,7 @@ export function getDefaultPageGradientColors(isDark: boolean): string[] {
 
 /**
  * Chuẩn hóa token giao diện và bổ sung giá trị dự phòng theo chế độ sáng tối.
+ *
  * @param raw - Object token giao diện chưa được chuẩn hóa.
  * @param isDark - Trang đang dùng chế độ tối để chọn token mặc định phù hợp.
  * @returns Cấu hình giao diện đầy đủ với token hợp lệ và giá trị mặc định.
@@ -218,6 +222,7 @@ function resolveAppearance(raw: Record<string, unknown>, isDark: boolean): Resol
   const s = raw as PageStyleConfig;
   /**
    * Chọn token hợp lệ trong danh mục, dùng giá trị dự phòng khi sai kiểu hoặc ngoài tập.
+   *
    * @param val - Token chưa được xác nhận kiểu hoặc giá trị.
    * @param allowed - Danh sách token chuỗi được hỗ trợ.
    * @param fallback - Token dùng khi giá trị đầu vào không thuộc danh sách hỗ trợ.

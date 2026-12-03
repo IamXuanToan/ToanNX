@@ -20,5 +20,7 @@ class InvoiceFilter(django_filters.FilterSet):
     doc_type_ref = CoreUUIDInFilter(field_name="doc_type_ref_id", help_text="Loại hóa đơn cá nhân.")
 
     class Meta:
+        """Khai báo model Invoice và các trường được phép lọc."""
+
         model = Invoice
         fields = ("year", "owner", "doc_type", "platform")

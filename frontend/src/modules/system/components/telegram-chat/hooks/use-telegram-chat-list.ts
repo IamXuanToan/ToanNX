@@ -13,7 +13,15 @@ import type {
   TelegramRegistration,
 } from "../../../types/notification.types";
 
-/** Khôi phục đăng ký từ API, theo dõi kết quả gửi thử và khóa thao tác trùng. */
+/**
+ * Khôi phục đăng ký từ API, theo dõi kết quả gửi thử và khóa thao tác trùng.
+ *
+ * @param enabled - Cờ cho phép kích hoạt truy vấn hoặc thao tác.
+ * @param kind - Loại tài nguyên hoặc biến thể hiển thị. Mặc định `"all"`.
+ * @returns Trạng thái và các thao tác liên kết Telegram, gồm `chats`, `bot`, `telegramUrl`, `pending`,
+ * `target`, `removingChat`, `setRemovingChat`, `confirmRemove`, `testStatus`, `busy`, `expired`, `start`,
+ * `verify`, `checkPermissions`, `test`, `setGroupReplyMode`, `remove`, `cancel`.
+ */
 export function useTelegramChatList(enabled: boolean, kind: "all" | "group" | "private" = "all") {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -64,14 +72,28 @@ export function useTelegramChatList(enabled: boolean, kind: "all" | "group" | "p
     target,
     removingChat,
     setRemovingChat,
+    /**
+     * Xóa thiết bị hoặc liên kết được chọn sau khi người dùng xác nhận.
+     */
     confirmRemove: () => {
-      if (removingChat) remove.mutate(removingChat.id, { onSuccess: () => setRemovingChat(null) });
+      if (removingChat)
+        remove.mutate(removingChat.id, {
+          /**
+           * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+           */
+          onSuccess: () => setRemovingChat(null),
+        });
     },
     testStatus,
     busy: register.isPending || action.isPending || update.isPending || remove.isPending,
     expired:
       !!activePending?.chat.registrationExpiresAt &&
       Date.parse(activePending.chat.registrationExpiresAt) <= now,
+    /**
+     * Khởi tạo luồng liên kết hoặc xác minh cho cấu hình hiện tại.
+     *
+     * @param kind - Loại tài nguyên hoặc biến thể hiển thị.
+     */
     start: async (kind: "group" | "private") => {
       try {
         setRegistration(await register.mutateAsync(kind));
@@ -79,6 +101,9 @@ export function useTelegramChatList(enabled: boolean, kind: "all" | "group" | "p
         /* Mutation hiển thị lỗi. */
       }
     },
+    /**
+     * Kiểm mã hoặc trạng thái xác minh và cập nhật liên kết.
+     */
     verify: async () => {
       if (!activePending) return;
       try {
@@ -88,7 +113,17 @@ export function useTelegramChatList(enabled: boolean, kind: "all" | "group" | "p
         /* Giữ liên kết khi xác minh chưa thành công. */
       }
     },
+    /**
+     * Đọc quyền của Bot hoặc tài nguyên tích hợp để hiển thị khả năng hoạt động.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     checkPermissions: (id: string) => action.mutate({ id, action: "verify" }),
+    /**
+     * Kiểm dữ liệu hoặc trạng thái kết nối và cập nhật kết quả hiển thị.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     test: async (id: string) => {
       try {
         const chat = await action.mutateAsync({
@@ -101,9 +136,24 @@ export function useTelegramChatList(enabled: boolean, kind: "all" | "group" | "p
         /* Mutation hiển thị lỗi. */
       }
     },
+    /**
+     * Cập nhật chế độ trả lời trong nhóm cho liên kết Telegram.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     * @param groupReplyMode - Chế độ phản hồi trong nhóm Telegram.
+     */
     setGroupReplyMode: (id: string, groupReplyMode: TelegramGroupReplyMode) =>
       update.mutate({ id, groupReplyMode }),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     * @param onSuccess - Callback sau khi thao tác hoàn tất thành công.
+     */
     remove: (id: string, onSuccess?: () => void) => remove.mutate(id, { onSuccess }),
+    /**
+     * Kiểm điều kiện `cancel` trước khi dùng giá trị hoặc cho phép thao tác liên kết Telegram.
+     */
     cancel: () => {
       setDismissed(activePending?.chat.id ?? null);
       setRegistration(null);

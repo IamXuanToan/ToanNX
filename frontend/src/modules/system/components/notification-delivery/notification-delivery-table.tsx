@@ -21,7 +21,14 @@ const STATUS_TONE = {
 const STATUSES = ["PENDING", "SENT", "FAILED", "SKIPPED"] as const;
 const CHANNELS = ["PUSH", "EMAIL", "TELEGRAM"] as const;
 
-/** @param props - Quyền gửi lại. @returns Bảng nhật ký gửi thông báo. */
+/**
+ * Hiển thị bảng nhật ký gửi thông báo với các cột và thao tác được cấu hình.
+ *
+ * @param props - Quyền gửi lại.
+ * @param props.canRetry - Cờ quyền `canRetry` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @returns Bảng nhật ký gửi thông báo.
+ */
 export function NotificationDeliveryTable({
   canRetry,
   canDelete,
@@ -38,24 +45,58 @@ export function NotificationDeliveryTable({
       header: t("columns.createdAt"),
       sortKey: "created_at",
       mobile: "title",
+      /**
+       * Hiển thị phần giao diện nhật ký gửi thông báo và kết nối các tương tác của component.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng nhật ký gửi thông báo đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (row) => <TimestampText value={row.createdAt} />,
     },
     {
       id: "title",
       header: t("columns.title"),
       className: "md:w-full",
+      /**
+       * Hiển thị ô `title` của bảng nhật ký gửi thông báo.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng nhật ký gửi thông báo đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (row) => <span className="block max-w-96 truncate">{row.title}</span>,
     },
     {
       id: "recipient",
       header: t("columns.recipient"),
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `recipient` của bảng nhật ký gửi thông báo.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng nhật ký gửi thông báo đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (row) => row.recipientName,
     },
-    { id: "channel", header: t("columns.channel"), cell: (row) => t(`channel.${row.channel}`) },
+    {
+      id: "channel",
+      header: t("columns.channel"),
+      /**
+       * Hiển thị ô `channel` của bảng nhật ký gửi thông báo.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng nhật ký gửi thông báo đã áp dụng định dạng và quyền thao tác khi có.
+       */
+      cell: (row) => t(`channel.${row.channel}`),
+    },
     {
       id: "status",
       header: t("columns.status"),
+      /**
+       * Hiển thị ô `status` của bảng nhật ký gửi thông báo.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng nhật ký gửi thông báo đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (row) => (
         <span className="flex flex-col gap-0.5">
           <StatusBadge tone={STATUS_TONE[row.status]}>{t(`status.${row.status}`)}</StatusBadge>
@@ -65,7 +106,18 @@ export function NotificationDeliveryTable({
         </span>
       ),
     },
-    { id: "attempts", header: t("columns.attempts"), align: "end", cell: (row) => row.attempts },
+    {
+      id: "attempts",
+      header: t("columns.attempts"),
+      align: "end",
+      /**
+       * Hiển thị ô `attempts` của bảng nhật ký gửi thông báo.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng nhật ký gửi thông báo đã áp dụng định dạng và quyền thao tác khi có.
+       */
+      cell: (row) => row.attempts,
+    },
   ];
   return (
     <DataTable
@@ -99,7 +151,18 @@ export function NotificationDeliveryTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("empty") }}
       onReload={() => query.refetch()}
       pagination={
@@ -122,6 +185,12 @@ export function NotificationDeliveryTable({
                 label: t("retry"),
                 icon: RotateCcw,
                 onClick: state.retry,
+                /**
+                 * Quyết định thao tác có được hiển thị cho bản ghi và quyền hiện tại.
+                 *
+                 * @param row - Dòng dữ liệu hiện tại của bảng.
+                 * @returns `true` khi lượt gửi có trạng thái SENT hoặc PENDING và cần ẩn thao tác tương ứng.
+                 */
                 hidden: (row) => row.status === "SENT" || row.status === "PENDING",
               },
             ]

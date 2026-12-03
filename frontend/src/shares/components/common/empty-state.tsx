@@ -10,6 +10,11 @@ import { LogoMark } from "@/shares/components/layout/logo-mark";
  * tiêu đề + mô tả ngắn, một hành động (lối ra: xoá tìm kiếm/xoá lọc, hoặc tạo mới).
  *
  * @param props - Tiêu đề, mô tả, icon, hành động và class thêm (ví dụ chiều cao khác).
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.description - Giá trị giới thiệu / Tóm tắt của phần giao diện hiện tại.
+ * @param props.icon - Biểu tượng cần kết xuất cho phần tử hiện tại.
+ * @param props.action - Mã thao tác cần thực hiện hoặc hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Khối empty state.
  */
 export function EmptyState({

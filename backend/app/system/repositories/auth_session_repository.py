@@ -19,11 +19,20 @@ class AuthSessionRepository(CoreRepository[AuthSession]):
     default_ordering = ("-last_used_at", "pk")
 
     def for_admin(self) -> QuerySet[AuthSession]:
-        """Danh sách quản trị kèm người dùng, không gây truy vấn bổ sung khi serialize."""
+        """Danh sách quản trị kèm người dùng, không gây truy vấn bổ sung khi serialize.
+
+        Returns:
+            QuerySet phiên chưa xóa mềm với hồ sơ người dùng đã select_related.
+        """
         return self.get_queryset().select_related("user")
 
     def user_choices(self) -> QuerySet[AuthSession, Mapping[str, Any]]:
-        """Danh mục duy nhất người có phiên chưa xóa; không nạp hồ sơ tài khoản hoặc token."""
+        """Danh mục duy nhất người có phiên chưa xóa; không nạp hồ sơ tài khoản hoặc token.
+
+        Returns:
+            QuerySet các hàng user_id, email, username và full_name duy nhất,
+            sắp theo ngày tạo người dùng giảm dần.
+        """
         return (
             self.get_queryset()
             .values("user_id", "user__email", "user__username", "user__full_name")
@@ -32,7 +41,17 @@ class AuthSessionRepository(CoreRepository[AuthSession]):
         )
 
     def lock_for_admin(self, session_id: Any) -> AuthSession:
-        """Khóa phiên và nạp người dùng để kiểm tra quyền thu hồi trong transaction."""
+        """Khóa phiên và nạp người dùng để kiểm tra quyền thu hồi trong transaction.
+
+        Args:
+            session_id: Khóa chính của phiên quản trị cần thao tác.
+
+        Returns:
+            Phiên chưa xóa mềm đã khóa dòng, kèm hồ sơ người dùng.
+
+        Raises:
+            NotFoundError: Phiên không tồn tại hoặc đã xóa mềm.
+        """
         try:
             return self.for_admin().select_for_update(of=("self",)).get(pk=session_id)
         except AuthSession.DoesNotExist as exc:
@@ -72,7 +91,18 @@ class AuthSessionRepository(CoreRepository[AuthSession]):
     def has_recent_device(
         self, user_id: Any, user_agent: str, ip_address: str | None, since: datetime, exclude_id: Any
     ) -> bool:
-        """Đã có phiên cùng trình duyệt + IP từ mốc `since` (không tính phiên `exclude_id`)."""
+        """Đã có phiên cùng trình duyệt + IP từ mốc `since` (không tính phiên `exclude_id`).
+
+        Args:
+            user_id: Người dùng sở hữu các phiên cần đối chiếu.
+            user_agent: Chuỗi trình duyệt; chỉ so 200 ký tự đầu như khi mở phiên.
+            ip_address: Địa chỉ IP; giá trị rỗng được xem như None.
+            since: Mốc tạo phiên sớm nhất được tính, có múi giờ.
+            exclude_id: Phiên mới cần loại khỏi kết quả đối chiếu.
+
+        Returns:
+            True nếu có phiên chưa xóa mềm đáp ứng mọi điều kiện.
+        """
         return (
             self.get_queryset()
             .filter(
@@ -86,7 +116,15 @@ class AuthSessionRepository(CoreRepository[AuthSession]):
         )
 
     def has_any_before(self, user_id: Any, exclude_id: Any) -> bool:
-        """Người dùng đã từng đăng nhập trước phiên này."""
+        """Kiểm tra người dùng có phiên chưa xóa nào khác phiên đang xét.
+
+        Args:
+            user_id: Người dùng sở hữu các phiên cần tìm.
+            exclude_id: Phiên hiện tại cần loại khỏi kết quả.
+
+        Returns:
+            True nếu còn ít nhất một phiên khác, kể cả phiên đã thu hồi hoặc hết hạn.
+        """
         return self.get_queryset().filter(user_id=user_id).exclude(pk=exclude_id).exists()
 
     def open(

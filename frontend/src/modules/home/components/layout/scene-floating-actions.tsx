@@ -27,6 +27,12 @@ export interface SceneFloatingActionsProps {
  * - Chuyển đổi chất lượng hoạt cảnh `Tự động` / `Nhẹ` (desktop).
  *
  * @param props - Trạng thái và callback điều khiển cảnh & card.
+ * @param props.paused - Cờ tạm dừng hoạt ảnh hoặc bộ đếm của phần hiển thị.
+ * @param props.onTogglePaused - Callback cho tương tác `onTogglePaused`, do component cha cung cấp.
+ * @param props.quality - Mức chất lượng hiệu ứng được chọn để điều chỉnh chi phí kết xuất.
+ * @param props.onToggleQuality - Callback cho tương tác `onToggleQuality`, do component cha cung cấp.
+ * @param props.cardsHidden - Cờ các thẻ nội dung đang được ẩn khỏi phần hiển thị.
+ * @param props.onToggleCardsHidden - Callback cho tương tác `onToggleCardsHidden`, do component cha cung cấp.
  * @returns Thanh công cụ nổi hoặc `null` nếu không thuộc 5 màn hình công khai.
  */
 export function SceneFloatingActions({

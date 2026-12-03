@@ -11,6 +11,8 @@ class PagePathResponseSerializer(serializers.ModelSerializer[PagePath]):
     page_count = serializers.IntegerField(read_only=True, help_text="Số trang còn tồn tại.")
 
     class Meta:
+        """Khai báo model PagePath và các trường biểu diễn dữ liệu."""
+
         model = PagePath
         fields = (
             "id",

@@ -32,7 +32,13 @@ class QrCodeService(CoreCrudService[QrCode, QrCodeRepository]):
     def __init__(
         self, repository: QrCodeRepository | None = None, attachment_service: AttachmentService | None = None
     ) -> None:
-        """Khởi tạo repository và service Thư viện."""
+        """Khởi tạo repository và service Thư viện.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. Mặc định None.
+            attachment_service: Service `AttachmentService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AttachmentService` mặc định.
+        """
         super().__init__(repository)
         self.attachment_service = attachment_service or AttachmentService()
 
@@ -140,7 +146,18 @@ class QrCodeService(CoreCrudService[QrCode, QrCodeRepository]):
         }
 
     def _get_logo(self, actor: Any, logo_id: Any) -> Attachment | None:
-        """Chỉ cho dùng ảnh raster trong Thư viện mà actor được phép đọc."""
+        """Chỉ cho dùng ảnh raster trong Thư viện mà actor được phép đọc.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            logo_id: Khóa chính ảnh logo trong Thư viện.
+
+        Returns:
+            Bản ghi Attachment phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         if logo_id is None:
             return None
         logo = self.attachment_service.get_image(logo_id, actor=actor)
@@ -150,7 +167,14 @@ class QrCodeService(CoreCrudService[QrCode, QrCodeRepository]):
 
     @staticmethod
     def _logo_bytes(logo: Attachment | None) -> bytes | None:
-        """Đọc logo từ storage khi dựng hoặc xem trước mã QR."""
+        """Đọc logo từ storage khi dựng hoặc xem trước mã QR.
+
+        Args:
+            logo: Ảnh logo đã được kiểm tra loại và quyền truy cập.
+
+        Returns:
+            Bản ghi bytes phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         if logo is None:
             return None
         with logo.file.open("rb") as source:
@@ -158,10 +182,25 @@ class QrCodeService(CoreCrudService[QrCode, QrCodeRepository]):
 
     @staticmethod
     def _design_for_logo(design: dict[str, Any], logo: Attachment | None) -> dict[str, Any]:
-        """Logo cần mức sửa lỗi H và quiet zone bốn mô đun của QR chuẩn."""
+        """Logo cần mức sửa lỗi H và quiet zone bốn mô đun của QR chuẩn.
+
+        Args:
+            design: Cấu hình kiểu dáng mã QR.
+            logo: Ảnh logo đã được kiểm tra loại và quyền truy cập.
+
+        Returns:
+            Cấu hình QR gốc nếu không có logo; có logo thì dùng sửa lỗi H và margin ít nhất 4 mô đun.
+        """
         return {**design, "error_correction": "H", "margin": max(4, design["margin"])} if logo else design
 
     @staticmethod
     def _file_name(name: str) -> str:
-        """Tên file ảnh theo tên mã QR."""
+        """Tên file ảnh theo tên mã QR.
+
+        Args:
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+
+        Returns:
+            Tên ảnh PNG từ slug tên mã QR, tối đa 60 ký tự cho phần tên; dùng tên mặc định khi rỗng.
+        """
         return f"{ascii_slug(name)[:60] or DEFAULT_FILE_NAME}.png"

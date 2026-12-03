@@ -23,13 +23,25 @@ class GitHubOAuthService(OAuthProviderService):
     SCOPES = "read:user user:email"
 
     def is_configured(self) -> bool:
-        """Kiểm tra cấu hình GitHub OAuth trong settings."""
+        """Kiểm tra cấu hình GitHub OAuth trong settings.
+
+        Returns:
+            True khi các biến cấu hình bắt buộc cho dịch vụ hiện tại có đủ giá trị.
+        """
         client_id = getattr(settings, "GITHUB_OAUTH_CLIENT_ID", "")
         client_secret = getattr(settings, "GITHUB_OAUTH_CLIENT_SECRET", "")
         return bool(client_id and client_secret)
 
     def get_authorization_url(self, state: str, redirect_uri: str) -> str:
-        """Tạo URL đăng nhập GitHub OAuth."""
+        """Tạo URL đăng nhập GitHub OAuth.
+
+        Args:
+            state: State OAuth hoặc trạng thái cần khôi phục sau callback.
+            redirect_uri: URL callback đã cấu hình cho luồng OAuth.
+
+        Returns:
+            URL đăng nhập OAuth chứa client ID, callback, scope và state được truyền vào.
+        """
         client_id = getattr(settings, "GITHUB_OAUTH_CLIENT_ID", "")
         params = {
             "client_id": client_id,
@@ -40,7 +52,18 @@ class GitHubOAuthService(OAuthProviderService):
         return f"{self.AUTH_URL}?{urlencode(params)}"
 
     def get_user_info(self, code: str, redirect_uri: str) -> OAuthUserInfo:
-        """Đổi authorization code lấy user info từ GitHub."""
+        """Đổi authorization code lấy user info từ GitHub.
+
+        Args:
+            code: Mã định danh hoặc mã xác minh cần đối chiếu.
+            redirect_uri: URL callback đã cấu hình cho luồng OAuth.
+
+        Returns:
+            OAuthUserInfo gồm danh tính, email và trạng thái email_verified từ dữ liệu nhà cung cấp.
+
+        Raises:
+            BusinessRuleError: Dữ liệu người dùng GitHub không hợp lệ (thiếu id).
+        """
         client_id = getattr(settings, "GITHUB_OAUTH_CLIENT_ID", "")
         client_secret = getattr(settings, "GITHUB_OAUTH_CLIENT_SECRET", "")
 

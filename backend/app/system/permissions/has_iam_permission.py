@@ -41,7 +41,15 @@ class HasIamPermission(BasePermission):
 
     @staticmethod
     def _get_rule(request: Request, view: Any) -> PermissionRule | None:
-        """Quy tắc của action (ViewSet) hoặc của method (APIView)."""
+        """Quy tắc của action (ViewSet) hoặc của method (APIView).
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            view: View đang xử lý request và chứa cấu hình quyền của endpoint.
+
+        Returns:
+            Bản ghi PermissionRule phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         action = getattr(view, "action", None)
         if action is not None:
             rules: dict[str, PermissionRule] = getattr(view, "action_permissions", {})

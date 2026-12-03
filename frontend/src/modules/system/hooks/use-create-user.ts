@@ -16,6 +16,13 @@ const INVALIDATE = [accountKeys.all, authKeys.me()];
  */
 export function useCreateUser() {
   return useResourceMutation({
+    /**
+     * Thực hiện `userService.create` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `userService.create`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (input: CreateUserInput) => userService.create(input),
     invalidate: INVALIDATE,
     toastError: false,

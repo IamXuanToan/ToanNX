@@ -38,21 +38,47 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> Setting:
-        """Xác thực cấu hình có ảnh trước khi tạo."""
+        """Xác thực cấu hình có ảnh trước khi tạo.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi Setting sau khi thao tác được lưu thành công.
+        """
         fields = dict(data)
         self._validate_setting(actor, fields.get("key"), fields)
         return super().create(actor, fields)
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> Setting:
-        """Ảnh FAB chỉ được gán từ file ảnh công khai người sửa có quyền đọc."""
+        """Ảnh FAB chỉ được gán từ file ảnh công khai người sửa có quyền đọc.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi Setting sau khi thao tác được lưu thành công.
+        """
         current = self.repository.get_for_update(pk)
         fields = dict(data)
         self._validate_setting(actor, current.key, fields)
         return super().update(actor, pk, fields)
 
     def _validate_setting(self, actor: Any, key: str | None, fields: dict[str, Any]) -> None:
-        """Không xuất ID hoặc dữ liệu cấu hình thô ra API công khai."""
+        """Không xuất ID hoặc dữ liệu cấu hình thô ra API công khai.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            key: Khóa cấu hình hoặc cache cần tra cứu.
+            fields: Bản đồ trường cần kiểm tra, chuẩn hóa hoặc áp dụng vào bản ghi.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         if key == SettingKey.WORKSPACE_AI_TIMEOUT_SECONDS:
             value = fields.get("value")
             if "value" in fields and (

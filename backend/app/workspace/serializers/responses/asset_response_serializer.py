@@ -70,6 +70,8 @@ class AssetResponseSerializer(serializers.ModelSerializer[Asset]):
     warranty_type_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
 
     class Meta:
+        """Khai báo model Asset và các trường biểu diễn dữ liệu."""
+
         model = Asset
         fields = (
             "id",

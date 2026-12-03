@@ -1,5 +1,6 @@
 /**
  * Tách danh sách thẻ theo dấu phẩy/xuống dòng, loại khoảng trắng và phần tử rỗng.
+ *
  * @param raw - Nội dung được nhập hoặc dán.
  * @returns Các thẻ chưa chuẩn hóa nghiệp vụ.
  */
@@ -12,6 +13,7 @@ export function splitTags(raw: string): string[] {
 
 /**
  * Gộp thẻ và bỏ trùng không phân biệt hoa thường, giữ thứ tự ban đầu.
+ *
  * @param current - Danh sách hiện tại.
  * @param items - Các thẻ mới.
  * @returns Danh sách không trùng.

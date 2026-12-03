@@ -1,4 +1,4 @@
-"""Repository Income."""
+"""Lớp truy cập dữ liệu cho Income."""
 
 from datetime import date
 from typing import Any
@@ -15,7 +15,11 @@ class IncomeRepository(CoreRepository[Income]):
     model = Income
 
     def get_queryset(self) -> QuerySet[Income]:
-        """Kèm chủ sở hữu, nền tảng, tiền tệ, quy tắc (không N+1 khi liệt kê)."""
+        """Nạp quan hệ cần cho danh sách và serializer thu nhập.
+
+        Returns:
+            QuerySet sống với owner/platform/currency/matched_rule và prefetch invoices.
+        """
         return (
             super()
             .get_queryset()
@@ -24,17 +28,42 @@ class IncomeRepository(CoreRepository[Income]):
         )
 
     def find_by_sepay_id(self, owner_id: Any, sepay_id: str) -> Income | None:
-        """Giao dịch đã có cùng id SePay."""
+        """Tìm giao dịch sống theo ID bên cung cấp trong cùng owner.
+
+        Args:
+            owner_id: Chủ sở hữu kết nối.
+            sepay_id: ID giao dịch SePay.
+
+        Returns:
+            Thu nhập khớp hoặc None.
+        """
         return self.find_one(owner_id=owner_id, sepay_id=sepay_id)
 
     def find_by_reference(self, owner_id: Any, reference_code: str, amount: Any, day: date) -> Income | None:
-        """Giao dịch cùng mã ngân hàng + số tiền + ngày (SePay gửi id khác cho cùng giao dịch)."""
+        """Tìm giao dịch cùng mã ngân hàng, số tiền và ngày khi ID SePay thay đổi.
+
+        Args:
+            owner_id: Chủ sở hữu cần giới hạn.
+            reference_code: Mã tham chiếu ngân hàng không rỗng do caller kiểm.
+            amount: VNĐ thực nhận.
+            day: Ngày nhận theo Việt Nam.
+
+        Returns:
+            Thu nhập sống khớp hoặc None.
+        """
         return self.find_one(
             owner_id=owner_id, reference_code=reference_code, amount=amount, received_date=day
         )
 
     def for_tax_recalculation(self, platform_id: Any) -> QuerySet[Income]:
-        """Giao dịch tự tính thuế, đã có số tiền, của một nền tảng."""
+        """Chọn giao dịch có thể tính lại thuế tự động của nền tảng.
+
+        Args:
+            platform_id: ID nền tảng vừa thay đổi mốc thuế.
+
+        Returns:
+            QuerySet thu nhập sống, đã có số tiền và không nhập tay thuế.
+        """
         return self.get_queryset().filter(
             platform_id=platform_id, is_tax_manual=False, amount_status=Income.AmountStatus.OK
         )

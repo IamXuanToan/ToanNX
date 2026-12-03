@@ -9,7 +9,11 @@ import { ForbiddenView } from "@/shares/components/errors/forbidden-view";
 import { QrCodeForm } from "../../components/qr-code/qr-code-form";
 import { QR_CODE_PERMISSIONS } from "../../permissions/qr-code-permission";
 
-/** Trang tạo mã QR. */
+/**
+ * Trang tạo mã QR.
+ *
+ * @returns Cây React hiển thị mã QR theo dữ liệu và trạng thái hiện tại.
+ */
 export function QrCodeCreateView() {
   const t = useTranslations("utilities.qrCodes");
   const canCreate = usePermission(QR_CODE_PERMISSIONS.create);

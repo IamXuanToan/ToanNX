@@ -18,6 +18,8 @@ import { useTagTable } from "./hooks/use-tag-table";
  * Bảng danh mục thẻ truyện.
  *
  * @param props - Quyền sửa, quyền xóa.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
  * @returns DataTable thẻ.
  */
 export function TagTable({
@@ -37,6 +39,12 @@ export function TagTable({
       header: t("fields.name"),
       sortKey: "name",
       mobile: "title",
+      /**
+       * Hiển thị ô `name` của bảng thẻ truyện.
+       *
+       * @param tag - Thẻ truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng thẻ truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (tag) => (
         <div>
           {canUpdate ? (
@@ -69,7 +77,18 @@ export function TagTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("noTags") }}
       onReload={() => query.refetch()}
       pagination={

@@ -68,7 +68,35 @@ class AssistantService:
         scope_guard: AssistantScopeGuard | None = None,
         knowledge_service: AssistantKnowledgeService | None = None,
     ) -> None:
-        """Khởi tạo service hội thoại, cấu hình Bot Admin, client AI và bộ tool."""
+        """Khởi tạo service hội thoại, cấu hình Bot Admin, client AI và bộ tool.
+
+        Args:
+            conversation_service: Service `AssistantConversationService` cung cấp nghiệp vụ phụ thuộc. None để
+                khởi tạo `AssistantConversationService` mặc định.
+            config_service: Service `AssistantConfigService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantConfigService` mặc định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+            xkiro_client: Client `XkiroClient` dùng để gọi dịch vụ ngoài. None để khởi tạo `XkiroClient` mặc
+                định.
+            tools_service: Service `AssistantToolsService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantToolsService` mặc định.
+            slash_service: Service `AssistantSlashService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantSlashService` mặc định.
+            draft_service: Service `AssistantDraftService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantDraftService` mặc định.
+            result_card_builder: Bộ dựng thẻ kết quả có liên kết và số liệu từ dữ liệu server. None để khởi
+                tạo
+                `AssistantResultCardBuilder` mặc định.
+            reply_guard: Bộ kiểm URL và dữ liệu trong phản hồi trước khi gửi cho người dùng. None để khởi tạo
+                `AssistantReplyGuard` mặc định.
+            tool_router: Bộ định tuyến tên công cụ tới nhóm thực thi phù hợp. None để khởi tạo
+                `AssistantToolRouter` mặc định.
+            scope_guard: Bộ từ chối các yêu cầu vượt phạm vi dữ liệu cá nhân của Trợ lý. None để khởi tạo
+                `AssistantScopeGuard` mặc định.
+            knowledge_service: Service `AssistantKnowledgeService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo `AssistantKnowledgeService` mặc định.
+        """
         self.conversation_service = conversation_service or AssistantConversationService()
         self.config_service = config_service or AssistantConfigService()
         self.tz_service = tz_service or WorkspaceTimezoneService()
@@ -99,7 +127,24 @@ class AssistantService:
         exclude_private_history: bool = False,
         hide_amounts: bool = False,
     ) -> dict[str, Any]:
-        """Xử lý 1 lượt trò chuyện vào luồng chat duy nhất của Web hoặc kênh Telegram."""
+        """Xử lý 1 lượt trò chuyện vào luồng chat duy nhất của Web hoặc kênh Telegram.
+
+        Args:
+            owner: Người sở hữu dữ liệu hoặc cấu hình đang được xử lý.
+            message_text: Nội dung tin nhắn của người dùng ở lượt hội thoại hiện tại.
+            channel: Kênh gửi thông báo đang được đối chiếu. Mặc định AssistantConversation.Channel.WEB.
+            external_chat_id: Định danh chat do Telegram cấp. Mặc định ''.
+            sender_telegram_id: Định danh Telegram của người gửi tin nhắn. Mặc định None.
+            sender_name: Tên hiển thị người gửi tin nhắn. Mặc định ''.
+            is_owner: Cờ cho biết người gửi là chủ sở hữu cấu hình hoặc cuộc hội thoại. Mặc định True.
+            allow_personal_tools: Cờ cho phép đưa công cụ thao tác dữ liệu cá nhân vào danh sách. Mặc định
+                True.
+            exclude_private_history: Cờ loại lịch sử có dữ liệu riêng tư khỏi ngữ cảnh LLM. Mặc định False.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi. Mặc định False.
+
+        Returns:
+            Phản hồi chat gồm tin nhắn đã lưu, nội dung trả lời, thông tin công cụ và các thẻ kết quả server.
+        """
         cleaned = (message_text or "").strip()
         cmd, _ = self.slash_service.parse_command(cleaned)
         canonical = SLASH_COMMAND_ALIASES.get(cmd, "")
@@ -427,7 +472,21 @@ class AssistantService:
         is_owner: bool,
         hide_amounts: bool,
     ) -> dict[str, Any]:
-        """Ghép câu trả lời vào nháp đang chờ: hỏi ô kế tiếp hoặc thực thi tool khi đã đủ (0 token)."""
+        """Ghép câu trả lời vào nháp đang chờ: hỏi ô kế tiếp hoặc thực thi tool khi đã đủ (0 token).
+
+        Args:
+            owner: Người sở hữu dữ liệu hoặc cấu hình đang được xử lý.
+            conversation: Cuộc hội thoại hiện tại đã được giới hạn theo người dùng.
+            cleaned: Nội dung đã được loại khoảng trắng hoặc phần bao không cần thiết.
+            draft_res: Kết quả xử lý bản nháp từ lượt trước.
+            sender_telegram_id: Định danh Telegram của người gửi tin nhắn.
+            sender_name: Tên hiển thị người gửi tin nhắn.
+            is_owner: Cờ cho biết người gửi là chủ sở hữu cấu hình hoặc cuộc hội thoại.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+
+        Returns:
+            Phản hồi của lượt tiếp tục bản nháp; None khi không có bản nháp cần xử lý tiếp.
+        """
         is_secret = bool(draft_res.get("secret"))
         user_msg = self.conversation_service.append_message(
             conversation,
@@ -479,7 +538,11 @@ class AssistantService:
         return response
 
     def cancel_pending(self, conversation_id: str) -> None:
-        """Bỏ nháp / yêu cầu xác nhận đang chờ của hội thoại (VD không thu mật khẩu trong nhóm Telegram)."""
+        """Bỏ nháp / yêu cầu xác nhận đang chờ của hội thoại (VD không thu mật khẩu trong nhóm Telegram).
+
+        Args:
+            conversation_id: Khóa chính cuộc hội thoại cần đọc hoặc ghi trạng thái.
+        """
         self.draft_service.confirmation_service.clear(conversation_id)
 
     def _draft_question_text(self, question: dict[str, Any], draft: Any) -> str:
@@ -487,6 +550,13 @@ class AssistantService:
         danh sách trong nội dung. Trả lời bằng số thứ tự hoặc gõ "N đơn vị" vẫn được hiểu.
 
         Phần tóm tắt nháp dùng nhãn `verbose_name` của model nên áp dụng chung cho mọi tool tạo mới.
+
+        Args:
+            question: Câu hỏi hoặc nội dung cần phản hồi cho người dùng.
+            draft: Bản nháp thao tác đang chờ người dùng bổ sung hoặc xác nhận.
+
+        Returns:
+            Câu hỏi của bản nháp sau khi ghép các lựa chọn cần người dùng quyết định.
         """
         lines: list[str] = []
         if isinstance(draft, dict) and draft.get("title"):
@@ -502,7 +572,14 @@ class AssistantService:
         return "\n".join(lines)
 
     def _question_metadata(self, question: dict[str, Any]) -> dict[str, Any]:
-        """Nút lựa chọn + ô nhập nhanh (số kèm đơn vị / chữ / bí mật) cho câu hỏi đang chờ."""
+        """Nút lựa chọn + ô nhập nhanh (số kèm đơn vị / chữ / bí mật) cho câu hỏi đang chờ.
+
+        Args:
+            question: Câu hỏi hoặc nội dung cần phản hồi cho người dùng.
+
+        Returns:
+            Metadata câu hỏi kèm lựa chọn hoặc cấu hình nhập nhanh để frontend dựng ô trả lời.
+        """
         metadata: dict[str, Any] = {"quick_replies": self._quick_replies(question)}
         quick_input = self._quick_input(question)
         if quick_input is not None:
@@ -510,7 +587,14 @@ class AssistantService:
         return metadata
 
     def _quick_input(self, question: dict[str, Any]) -> dict[str, Any] | None:
-        """Ô nhập trực tiếp: `secret` (mật khẩu), `text` (gõ tự do, ngày, giờ), `number` (số kèm đơn vị)."""
+        """Ô nhập trực tiếp: `secret` (mật khẩu), `text` (gõ tự do, ngày, giờ), `number` (số kèm đơn vị).
+
+        Args:
+            question: Câu hỏi hoặc nội dung cần phản hồi cho người dùng.
+
+        Returns:
+            Dict kết quả gồm các khóa `kind`, `unit`, `placeholder`.
+        """
         custom_placeholder = str(question.get("placeholder") or "")
         if question.get("free_text") or question.get("input_kind") in ("time", "date"):
             kind = "secret" if question.get("secret") else "text"
@@ -522,7 +606,14 @@ class AssistantService:
         return None
 
     def _quick_replies(self, question: dict[str, Any]) -> list[dict[str, str]]:
-        """Nút trả lời nhanh: bấm là gửi đúng nhãn lựa chọn."""
+        """Nút trả lời nhanh: bấm là gửi đúng nhãn lựa chọn.
+
+        Args:
+            question: Câu hỏi hoặc nội dung cần phản hồi cho người dùng.
+
+        Returns:
+            Các object caption/text lấy từ label của lựa chọn câu hỏi; rỗng khi không có options.
+        """
         return [
             {"caption": str(option.get("label") or ""), "text": str(option.get("label") or "")}
             for option in question.get("options") or []
@@ -534,7 +625,16 @@ class AssistantService:
         llm_messages: list[dict[str, Any]],
         executed_tools: list[tuple[str, dict[str, Any]]],
     ) -> tuple[str, dict[str, Any]]:
-        """Có thẻ kết quả → dùng nội dung server dựng; không thì gỡ URL không có trong ngữ cảnh lượt này."""
+        """Có thẻ kết quả → dùng nội dung server dựng; không thì gỡ URL không có trong ngữ cảnh lượt này.
+
+        Args:
+            reply_text: Nội dung phản hồi đang được kiểm và chuẩn hóa.
+            llm_messages: Danh sách thông điệp dùng làm ngữ cảnh cho mô hình AI.
+            executed_tools: Các kết quả công cụ đã được thực thi ở lượt hội thoại hiện tại.
+
+        Returns:
+            Tuple theo thứ tự (self._compose_with_cards(guarded, cards), {'cards': cards}).
+        """
         cards = self.result_card_builder.build(executed_tools)
         trusted = [
             str(msg.get("content") or "") for msg in llm_messages if isinstance(msg.get("content"), str)
@@ -551,6 +651,13 @@ class AssistantService:
 
         Link xem lại CHỈ nằm ở thẻ (Web vẽ nút, Telegram tự gắn một dòng khi gửi), nên mọi link Portal
         model tự chép vào lời dẫn đều bị gỡ để không lặp "Xem chi tiết".
+
+        Args:
+            lead: Câu mở đầu cần ghép vào phản hồi tổng hợp.
+            cards: Các thẻ kết quả được dựng từ dữ liệu server.
+
+        Returns:
+            Nội dung trả lời đã ghép với thông tin thẻ kết quả, tránh lặp liên kết xem lại.
         """
         if not cards:
             return lead
@@ -560,6 +667,15 @@ class AssistantService:
         return cleaned or self.result_card_builder.to_markdown(cards)
 
     def _normalize_tool_calls(self, raw_calls: list[Any], round_idx: int) -> list[dict[str, Any]]:
+        """Chuẩn hóa lời gọi công cụ từ các biến thể phản hồi của LLM.
+
+        Args:
+            raw_calls: Các lời gọi công cụ chưa được chuẩn hóa từ phản hồi LLM.
+            round_idx: Chỉ số vòng gọi mô hình hoặc thực thi công cụ hiện tại.
+
+        Returns:
+            Danh sách lời gọi đã chuẩn hóa gồm định danh, tên function và arguments cho từng công cụ.
+        """
         normalized: list[dict[str, Any]] = []
         for idx, call in enumerate(raw_calls):
             if not isinstance(call, dict):
@@ -594,6 +710,16 @@ class AssistantService:
         *,
         default_text: str,
     ) -> str:
+        """Chuẩn hóa phản hồi cuối và ngăn JSON công cụ bị hiển thị thô.
+
+        Args:
+            raw_text: Văn bản gốc từ mô hình hoặc đầu vào chưa được chuẩn hóa.
+            executed_tools: Các kết quả công cụ đã được thực thi ở lượt hội thoại hiện tại.
+            default_text: Nội dung thay thế khi nguồn hiện tại không dùng được.
+
+        Returns:
+            Phản hồi cuối đã làm sạch; cấu trúc JSON công cụ không được đưa thô ra chat.
+        """
         cleaned = self.reply_guard.strip_tool_markup(raw_text or "")
         if cleaned and not self._looks_like_leaked_tool_json(cleaned):
             return cleaned
@@ -602,6 +728,14 @@ class AssistantService:
         return default_text
 
     def _looks_like_leaked_tool_json(self, text: str) -> bool:
+        """Nhận diện phản hồi chứa cấu trúc JSON lời gọi công cụ.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            True khi phản hồi giống JSON lời gọi công cụ, ngược lại False.
+        """
         stripped = text.strip()
         if not (stripped.startswith("{") and stripped.endswith("}")):
             return False
@@ -614,6 +748,14 @@ class AssistantService:
         )
 
     def _synthesize_reply_from_tools(self, executed_tools: list[tuple[str, dict[str, Any]]]) -> str:
+        """Dựng phản hồi dự phòng từ kết quả công cụ đã thực thi.
+
+        Args:
+            executed_tools: Các kết quả công cụ đã được thực thi ở lượt hội thoại hiện tại.
+
+        Returns:
+            Phản hồi văn bản dựng từ các kết quả công cụ đã thực thi khi LLM không trả lời hữu ích.
+        """
         if not executed_tools:
             return "Mình đã ghi nhận yêu cầu."
         fn_name, result = executed_tools[-1]
@@ -661,7 +803,14 @@ class AssistantService:
         return "Mình đã tra cứu và xử lý xong yêu cầu của bạn."
 
     def _display_date(self, value: Any) -> str:
-        """Ngày ISO (`YYYY-MM-DD`) → `dd/MM/yyyy` theo chuẩn hiển thị; giá trị lạ giữ nguyên."""
+        """Ngày ISO (`YYYY-MM-DD`) → `dd/MM/yyyy` theo chuẩn hiển thị; giá trị lạ giữ nguyên.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Ngày được định dạng để người dùng đọc trong nội dung trả lời.
+        """
         raw = str(value or "")
         try:
             return date.fromisoformat(raw[:10]).strftime(DISPLAY_DATE_FORMAT)
@@ -669,6 +818,15 @@ class AssistantService:
             return raw
 
     def _tokens_used_today(self, owner_id: Any, tz_name: str) -> int:
+        """Tổng hợp số token đã sử dụng trong ngày của actor.
+
+        Args:
+            owner_id: Khóa chính chủ sở hữu dùng để giới hạn dữ liệu.
+            tz_name: Tên múi giờ IANA dùng trong phép chuyển đổi.
+
+        Returns:
+            Tổng token actor đã sử dụng trong ngày hiện tại theo dữ liệu lưu trữ.
+        """
         local_today = self.tz_service.local_today(tz_name)
         day_start_utc = self.tz_service.local_to_utc(local_today, dt_time.min, tz_name)
         return self.conversation_service.sum_tokens_since(owner_id, day_start_utc)
@@ -685,6 +843,22 @@ class AssistantService:
         query_text: str = "",
         history: list[AssistantMessage] | None = None,
     ) -> list[dict[str, Any]]:
+        """Ghép hướng dẫn, tri thức và lịch sử đã lọc vào ngữ cảnh mô hình.
+
+        Args:
+            conversation_id: Khóa chính cuộc hội thoại cần đọc hoặc ghi trạng thái.
+            tz_name: Tên múi giờ IANA dùng trong phép chuyển đổi.
+            exclude_private: Cờ loại nội dung riêng tư khỏi dữ liệu trả về.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi.
+            allow_tools: Cờ cho phép mô hình gọi công cụ trong lượt xử lý này.
+            custom_policy: Hướng dẫn bổ sung do cấu hình người dùng cung cấp. Mặc định ''.
+            query_text: Nội dung truy vấn dùng khi tìm tri thức liên quan. Mặc định ''.
+            history: Các tin nhắn lịch sử đã được chọn cho ngữ cảnh hội thoại. Mặc định None.
+
+        Returns:
+            Thông điệp system chứa chính sách, thời gian, RAG và bản ghi gần đây, tiếp theo là các lượt
+                user/assistant có nội dung, không lỗi và không chứa tool_calls.
+        """
         local_now = self.tz_service.local_now(tz_name)
         weekday = WEEKDAY_NAMES_VI[local_now.weekday()]
         prompt_parts = [
@@ -728,7 +902,14 @@ class AssistantService:
         return messages
 
     def _recent_cards(self, history: list[AssistantMessage]) -> list[dict[str, Any]]:
-        """Thẻ kết quả (bản ghi đã tạo/sửa) trong lịch sử gần, mới nhất trước, mỗi bản ghi một lần."""
+        """Thẻ kết quả (bản ghi đã tạo/sửa) trong lịch sử gần, mới nhất trước, mỗi bản ghi một lần.
+
+        Args:
+            history: Các tin nhắn lịch sử đã được chọn cho ngữ cảnh hội thoại.
+
+        Returns:
+            Các thẻ có ID trong lịch sử, duyệt từ tin nhắn và thẻ mới nhất; mỗi ID chỉ giữ một lần.
+        """
         seen: set[str] = set()
         cards: list[dict[str, Any]] = []
         for msg in reversed(history):
@@ -745,6 +926,12 @@ class AssistantService:
 
         Giúp model hiểu "đổi tên cái vừa tạo", "sửa giờ nhắc đó", "xóa link đó" mà không phải tra cứu lại hay
         tự xóa rồi tạo lại bản ghi.
+
+        Args:
+            history: Các tin nhắn lịch sử đã được chọn cho ngữ cảnh hội thoại.
+
+        Returns:
+            Khối ngữ cảnh bản ghi vừa tạo/sửa, gồm ID và công cụ sửa tiếp theo thứ tự mới nhất trước.
         """
         lines: list[str] = []
         for card in self._recent_cards(history)[:RECENT_RECORDS_LIMIT]:
@@ -771,6 +958,17 @@ class AssistantService:
     def _save_fallback(
         self, conversation: AssistantConversation, reason: str, *, code: str, attempts: int
     ) -> dict[str, Any]:
+        """Lưu phản hồi dự phòng cùng thông tin nguyên nhân và các lần thử.
+
+        Args:
+            conversation: Cuộc hội thoại hiện tại đã được giới hạn theo người dùng.
+            reason: Lý do xử lý lỗi, từ chối hoặc chuyển trạng thái.
+            code: Mã định danh hoặc mã xác minh cần đối chiếu.
+            attempts: Thông tin các lần thử request tới mô hình.
+
+        Returns:
+            Phản hồi chat đã lưu với nội dung dự phòng và thông tin các lần thử thất bại.
+        """
         cmds = ", ".join(SLASH_COMMAND_NAMES)
         body = f"{reason}\nBạn vẫn có thể dùng ngay các lệnh nhanh 0-token: {cmds}"
         saved = self.conversation_service.append_message(
@@ -799,6 +997,19 @@ class AssistantService:
         fallback_attempts: int,
         fallback_code: str = "",
     ) -> dict[str, Any]:
+        """Dựng dữ liệu phản hồi chat từ tin nhắn, kết quả công cụ và thẻ server.
+
+        Args:
+            conversation: Cuộc hội thoại hiện tại đã được giới hạn theo người dùng.
+            message: Tin nhắn hoặc đối tượng thông điệp đang xử lý.
+            is_fallback: Cờ đánh dấu kết quả dùng phương án dự phòng.
+            fallback_attempts: Thông tin các lần thử phương án dự phòng.
+            fallback_code: Mã nguyên nhân chuyển sang phản hồi dự phòng. Mặc định ''.
+
+        Returns:
+            Dict kết quả gồm các khóa `conversation_id`, `conversation`, `message`, `reply`, `model_used`,
+            `tokens_used`, `contains_private_data`, `is_fallback`, `fallback_attempts`, `fallback_code`.
+        """
         return {
             "conversation_id": str(conversation.pk),
             "conversation": conversation,

@@ -15,6 +15,15 @@ const INVALIDATE = [accountKeys.all, authKeys.me()];
  */
 export function useBulkSetUsersActive() {
   return useResourceMutation({
+    /**
+     * Thực hiện `userService.bulkSetActive` cho thao tác ghi dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `ids`, `isActive`.
+     * @param options.ids - Danh sách khóa chính các bản ghi được chọn.
+     * @param options.isActive - Trạng thái kích hoạt mới cần áp dụng.
+     * @returns Dữ liệu phản hồi của `userService.bulkSetActive`; lỗi API được chuyển tới cơ chế xử lý lỗi
+     * của React Query.
+     */
     mutationFn: ({ ids, isActive }: { ids: string[]; isActive: boolean }) =>
       userService.bulkSetActive(ids, isActive),
     invalidate: INVALIDATE,

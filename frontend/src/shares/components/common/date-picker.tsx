@@ -36,6 +36,17 @@ export type DatePickerProps = {
  * khi ghép chung bên trong `DateTimePicker` để tránh lặp khung viền.
  *
  * @param props - Xem `DatePickerProps`.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Ngày ISO `yyyy-MM-dd`, rỗng = chưa chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.clearable - Cờ cho phép xóa lựa chọn hiện tại. Mặc định `true`.
+ * @param props.invalid - Thông báo i18n khi giá trị không hợp lệ.
+ * @param props.inline - Cờ hiển thị control cùng dòng thay vì tách khối. Mặc định `false`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.fromDate - Ngày bắt đầu của khoảng được chọn.
+ * @param props.toDate - Ngày kết thúc của khoảng được chọn.
  * @returns Ô chọn ngày.
  */
 export function DatePicker({

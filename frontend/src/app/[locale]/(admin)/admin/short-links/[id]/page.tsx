@@ -3,12 +3,16 @@ import { UTILITIES_API_ENDPOINTS } from "@/modules/utilities/constants/api-endpo
 import { ShortLinkDetailView } from "@/modules/utilities/views/short-link/short-link-detail-view";
 import { createPageMetadata } from "@/shares/lib/seo";
 
+/**
+ * Hàm tạo metadata của trang, dùng khóa tiêu đề i18n `utilities.nav.shortLinks`.
+ */
 export const generateMetadata = createPageMetadata({ title: "utilities.nav.shortLinks" });
 
 /**
  * Trang chi tiết link rút gọn (Short Links) + lịch sử thay đổi (Journal) qua slot `history`.
  *
  * @param props - Tham số route.
+ * @param props.params - Tham số route Next.js, được phân giải trước khi dựng View.
  * @returns ShortLinkDetailView.
  */
 export default async function ShortLinkDetailPage({

@@ -1,5 +1,8 @@
 /** Loại media khớp hợp đồng IMAGE/VIDEO/DOCUMENT của backend. */
 export const MEDIA_KINDS = ["IMAGE", "VIDEO", "DOCUMENT"] as const;
+/**
+ * Cấu trúc dữ liệu `MediaKind` dùng cho `media-types` theo các trường được khai báo.
+ */
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 /** Định dạng đã xác minh theo nội dung, không dựa vào phần đuôi do người upload đặt. */
@@ -29,26 +32,53 @@ const ACCEPT_BY_KIND: Record<MediaKind, string> = {
   DOCUMENT: "application/pdf,.xlsx,.csv,.xml",
 };
 
-/** @param kinds - Loại media nơi dùng nhận. @returns Chuỗi `accept` cho input file (rỗng = mọi loại backend hỗ trợ). */
+/**
+ * Dựng giá trị accept của ô chọn file từ các nhóm loại được phép.
+ *
+ * @param kinds - Loại media nơi dùng nhận.
+ * @returns Chuỗi `accept` cho input file (rỗng = mọi loại backend
+ * hỗ trợ).
+ */
 export function acceptAttributeFor(kinds: readonly MediaKind[]) {
   return kinds.map((kind) => ACCEPT_BY_KIND[kind]).join(",") || undefined;
 }
 
-/** @param contentType - MIME đã xác minh. @param kinds - Loại nơi dùng nhận. @returns File thuộc một loại được nhận. */
+/**
+ * Kiểm điều kiện `isAcceptedKind` trước khi dùng giá trị hoặc cho phép thao tác `media-types`.
+ *
+ * @param contentType - MIME đã xác minh.
+ * @param kinds - Loại nơi dùng nhận.
+ * @returns File thuộc một loại
+ * được nhận.
+ */
 export function isAcceptedKind(contentType: string, kinds: readonly MediaKind[]) {
   return MEDIA_FORMATS.some(
     (format) => format.value === contentType && kinds.includes(format.kind),
   );
 }
 
+/**
+ * Các mã `media-types` được phép sử dụng: `UNFILED`.
+ */
 export const UNFILED_FOLDER = "UNFILED";
 
-/** @param kinds - Loại đang lọc. @returns Chỉ các định dạng tương ứng với loại đã chọn. */
+/**
+ * Lấy các định dạng media tương ứng nhóm loại file đã chọn.
+ *
+ * @param kinds - Loại đang lọc.
+ * @returns Chỉ các định dạng tương ứng với loại đã chọn.
+ */
 export function mediaFormatsFor(kinds: readonly string[]) {
   return MEDIA_FORMATS.filter((format) => !kinds.length || kinds.includes(format.kind));
 }
 
-/** @param kinds - Loại mới. @param values - Định dạng cũ. @returns Loại bỏ định dạng không còn tương thích. */
+/**
+ * Chuẩn hóa danh sách định dạng media và bỏ giá trị không hỗ trợ.
+ *
+ * @param kinds - Loại mới.
+ * @param values - Định dạng cũ.
+ * @returns Loại bỏ định dạng không còn tương thích.
+ */
 export function normalizeMediaFormats(kinds: readonly string[], values: readonly string[]) {
   const allowed = mediaFormatsFor(kinds).map((format) => format.value);
   return values.filter((value) => allowed.includes(value));

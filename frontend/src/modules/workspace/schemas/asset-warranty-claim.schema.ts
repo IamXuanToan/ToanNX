@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { CLAIM_STATUSES, CLAIM_TYPES } from "../constants/defaults";
 
+/** Bộ dịch lỗi bắt buộc, tiền/tỷ giá và thời hạn linh kiện. */
 type Translate = (key: "required" | "nonNegative" | "positive" | "months") => string;
 
 const NON_NEGATIVE = /^\d+(\.\d+)?$/;
@@ -79,4 +80,5 @@ export function assetWarrantyClaimSchema(t: Translate) {
     });
 }
 
+/** Nháp form phiếu, giữ tiền/tỷ giá dạng chuỗi và ngày dưới dạng ISO. */
 export type AssetWarrantyClaimFormValues = z.infer<ReturnType<typeof assetWarrantyClaimSchema>>;

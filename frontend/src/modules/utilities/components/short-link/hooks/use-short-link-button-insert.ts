@@ -31,12 +31,20 @@ export function useShortLinkButtonInsert() {
   const links = options.data ?? [];
   const selected = links.find((link) => link.id === linkId);
 
+  /**
+   * Đóng giao diện hiện tại và cập nhật trạng thái đi kèm.
+   */
   const close = () => {
     setEditor(null);
     setLinkId("");
     setLabel("");
   };
 
+  /**
+   * Áp dụng link được chọn vào nội dung đang chỉnh sửa.
+   *
+   * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+   */
   const handleSelectLink = (value: string) => {
     setLinkId(value);
     if (!label) {
@@ -44,6 +52,9 @@ export function useShortLinkButtonInsert() {
     }
   };
 
+  /**
+   * Chốt dữ liệu lựa chọn và chuyển kết quả cho caller.
+   */
   const handleConfirm = () => {
     if (!selected) return;
     editor

@@ -7,7 +7,6 @@ import { useStoredPreference } from "@/shares/hooks/use-stored-preference";
 /**
  * Các không gian âm thanh được tổng hợp nội bộ.
  */
-
 export type ChillTrack = "lofi" | "rain" | "storm" | "ocean";
 
 /**
@@ -27,19 +26,19 @@ const MUTED_STORAGE_KEY = "audio_muted";
 
 /**
  * Kiểm tra âm lượng lấy từ storage.
+ *
  * @param value - Giá trị chưa tin cậy.
  * @returns True khi là số hữu hạn trong khoảng 0–100.
  */
-
 const isValidVolume = (value: unknown): value is number =>
   typeof value === "number" && !Number.isNaN(value) && value >= 0 && value <= 100;
 
 /**
  * Kiểm tra lựa chọn tắt tiếng lấy từ storage.
+ *
  * @param value - Giá trị chưa tin cậy.
  * @returns True khi là boolean.
  */
-
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 
 /**
@@ -49,6 +48,8 @@ const isBoolean = (value: unknown): value is boolean => typeof value === "boolea
  * - Điều khiển Play/Pause, âm lượng và Mute kèm lưu vào LocalStorage.
  *
  * @param props - Thuộc tính `UseChillAudioProps`.
+ * @param props.suggestedTrack - Track âm thanh được hệ thống thời tiết gợi ý
+ * @param props.thunderTrigger - Tín hiệu kích hoạt tiếng sấm sét từ canvas
  * @returns Trạng thái phát nhạc, track đang chọn, âm lượng, trạng thái mute và các handler điều khiển.
  */
 export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioProps) {
@@ -85,6 +86,11 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   }, [isMuted]);
 
   // Khởi tạo và truy xuất AudioContext chuẩn bảo mật trình duyệt
+  /**
+   * Lấy AudioContext dùng chung; khởi tạo context và master gain theo âm lượng hiện tại nếu chưa có.
+   * @returns Object ctx/masterGain đang được giữ trong ref, nối tới đầu ra âm thanh.
+   * @throws {Error} Khi trình duyệt không hỗ trợ hoặc không khởi tạo được AudioContext.
+   */
   const getAudioContext = useCallback(() => {
     if (!audioCtxRef.current) {
       const AudioContextClass =
@@ -103,6 +109,9 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   }, []);
 
   // Mô phỏng âm thanh tiếng sấm sét điện ảnh chân thực 3 tầng
+  /**
+   * Phát hiệu ứng sấm qua master gain; bỏ qua khi đang tắt tiếng và tự bỏ qua lỗi Web Audio/autoplay.
+   */
   const playThunderSound = useCallback(() => {
     if (isMutedRef.current) return;
     try {
@@ -215,6 +224,12 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   }, [thunderTrigger, playThunderSound, isPlaying]);
 
   // 1. Synth Giai điệu Lofi Chill Hoài Niệm (Chords & Arpeggio)
+  /**
+   * Bắt đầu chuỗi hợp âm lofi bằng oscillator và timer lặp.
+   * @param ctx - AudioContext dùng tạo và lên lịch các node âm thanh.
+   * @param destination - AudioNode đầu ra để nối âm thanh của track.
+   * @returns Object có stop để dừng timer, các oscillator và xóa tập voice đang hoạt động.
+   */
   const playLofiMusic = useCallback((ctx: AudioContext, destination: AudioNode) => {
     const chords = [
       [261.63, 329.63, 392.0, 493.88], // Cmaj7
@@ -231,7 +246,6 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
     /**
      * Lên lịch hợp âm kế tiếp khi trình phát còn hoạt động.
      */
-
     const stepLofi = () => {
       if (!isRunning) return;
       const currentChord = chords[step % chords.length];
@@ -285,6 +299,12 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   }, []);
 
   // 2. Synth Tiếng Mưa Rơi Êm Dịu (Soft Pink Noise Rain)
+  /**
+   * Phát tiếng mưa stereo lặp với bộ lọc và hiệu ứng tăng âm lượng.
+   * @param ctx - AudioContext dùng tạo buffer, bộ lọc và gain của track.
+   * @param destination - AudioNode đầu ra của tiếng mưa.
+   * @returns Object có stop để giảm âm lượng rồi dừng nguồn sau 650 ms.
+   */
   const playRainSound = useCallback((ctx: AudioContext, destination: AudioNode) => {
     const bufferSize = ctx.sampleRate * 3;
     const buffer = ctx.createBuffer(2, bufferSize, ctx.sampleRate);
@@ -340,6 +360,12 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   }, []);
 
   // 3. Synth Tiếng Dông Bão & Sấm Sét (Heavy Rain, Wind Swells & Thunder)
+  /**
+   * Phát tiếng bão bằng cách ghép tiếng mưa với nguồn nhiễu mô phỏng gió.
+   * @param ctx - AudioContext dùng tạo các nguồn âm của track.
+   * @param destination - AudioNode đầu ra chung của tiếng mưa và gió.
+   * @returns Object có stop để dừng phần mưa và nguồn gió của track.
+   */
   const playStormSound = useCallback(
     (ctx: AudioContext, destination: AudioNode) => {
       const rain = playRainSound(ctx, destination);
@@ -385,6 +411,12 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   );
 
   // 4. Synth Tiếng Sóng Biển Vỗ Bờ (Ocean Waves Periodic Swells)
+  /**
+   * Phát tiếng sóng biển bằng nguồn nhiễu lặp và LFO điều chỉnh gain.
+   * @param ctx - AudioContext dùng tạo nguồn nhiễu và oscillator của track.
+   * @param destination - AudioNode đầu ra của track sóng biển.
+   * @returns Object có stop để dừng nguồn nhiễu và LFO.
+   */
   const playOceanSound = useCallback((ctx: AudioContext, destination: AudioNode) => {
     const bufferSize = ctx.sampleRate * 4;
     const buffer = ctx.createBuffer(2, bufferSize, ctx.sampleRate);
@@ -491,6 +523,10 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   ]);
 
   // Chuyển đổi track âm thanh
+  /**
+   * Chọn track mới; nếu đang phát, dừng nguồn cũ và khởi động nguồn âm tương ứng.
+   * @param track - Mã track cần chọn; trùng track hiện tại thì giữ nguyên.
+   */
   const switchTrack = useCallback(
     (track: ChillTrack) => {
       if (currentTrack === track) return;
@@ -541,6 +577,7 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
 
   /**
    * Đổi âm lượng và lưu lựa chọn trên thiết bị.
+   *
    * @param newVal - Mức âm lượng 0–100 từ Slider.
    */
   const handleVolumeChange = (newVal: number) => {
@@ -557,7 +594,6 @@ export function useChillAudio({ suggestedTrack, thunderTrigger }: UseChillAudioP
   /**
    * Đổi trạng thái tắt tiếng, không khởi tạo AudioContext mới.
    */
-
   const toggleMute = () => {
     if (isMuted) {
       const restored = volume === 0 ? 70 : volume;

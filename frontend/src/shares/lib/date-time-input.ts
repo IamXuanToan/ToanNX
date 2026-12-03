@@ -117,7 +117,9 @@ export function mergeDateAndTime(date: Date, hour: number, minute: number): Date
   return next;
 }
 
+/** Danh sách giờ 0–23 cho bộ chọn giờ theo chu kỳ 24 giờ. */
 export const HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => hour);
+/** Danh sách phút 0–59 cho bộ chọn thời gian. */
 export const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, minute) => minute);
 
 /**

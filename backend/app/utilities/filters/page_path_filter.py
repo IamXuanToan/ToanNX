@@ -12,5 +12,7 @@ class PagePathFilter(django_filters.FilterSet):
     is_active = CoreBooleanInFilter(help_text="Nhiều giá trị: `true,false`.")
 
     class Meta:
+        """Khai báo model PagePath và các trường được phép lọc."""
+
         model = PagePath
         fields = ("is_active",)

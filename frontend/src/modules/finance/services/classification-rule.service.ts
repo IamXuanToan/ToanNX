@@ -21,7 +21,13 @@ const crud = createCrudService<
 export const classificationRuleService = {
   ...crud,
 
-  /** @param content - Nội dung chuyển khoản. @param pattern - Regex muốn thử (trống = mọi quy tắc). */
+  /**
+   * Kiểm dữ liệu hoặc trạng thái kết nối và cập nhật kết quả hiển thị.
+   *
+   * @param content - Nội dung chuyển khoản.
+   * @param pattern - Regex muốn thử (trống = mọi quy tắc).
+   * @returns Promise chứa kết quả thử quy tắc: nội dung đã chuẩn hóa và thông tin quy tắc/nền tảng/đoạn khớp nếu có.
+   */
   async test(content: string, pattern?: string): Promise<RuleTestResult> {
     return (
       await apiClient.post<RuleTestResult>(FINANCE_API_ENDPOINTS.ruleTest, {

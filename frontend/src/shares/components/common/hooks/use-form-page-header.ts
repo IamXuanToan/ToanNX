@@ -37,6 +37,9 @@ export function useFormPageHeader() {
 
   useEffect(() => {
     if (!stickyBar) return;
+    /**
+     * Đồng bộ vị trí phần đầu form với bố cục sticky của trang.
+     */
     const syncTop = () => {
       const measured = Math.ceil(
         WORKSPACE_HEADER_HEIGHT + stickyBar.offsetHeight + STICKY_CLEARANCE_GAP,

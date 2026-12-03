@@ -9,6 +9,8 @@ class ReminderTopicSummaryResponseSerializer(serializers.ModelSerializer[Reminde
     """Thông tin rút gọn của chủ đề nhắc việc."""
 
     class Meta:
+        """Khai báo model ReminderTopic và các trường biểu diễn dữ liệu."""
+
         model = ReminderTopic
         fields = ("id", "name", "color", "is_system")
         read_only_fields = fields

@@ -1,7 +1,16 @@
 import type { ListParams } from "@/shares/types/api.types";
 
+/**
+ * Các giá trị hợp lệ của thông báo: `PERSONAL`, `SYSTEM`.
+ */
 export type NotificationScope = "PERSONAL" | "SYSTEM";
+/**
+ * Các giá trị hợp lệ của thông báo: `INFO`, `WARNING`, `ERROR`.
+ */
 export type NotificationLevel = "INFO" | "WARNING" | "ERROR";
+/**
+ * Các giá trị hợp lệ của thông báo: `IN_APP`, `PUSH`, `EMAIL`, `TELEGRAM`.
+ */
 export type NotificationChannel = "IN_APP" | "PUSH" | "EMAIL" | "TELEGRAM";
 
 /** Một thông báo trong chuông (BE `NotificationResponseSerializer`). */
@@ -21,6 +30,9 @@ export type AppNotification = {
   createdAt: string;
 };
 
+/**
+ * Dữ liệu gồm `personal`, `system`, dùng trong phần xử lý tương ứng của module.
+ */
 export type UnreadCount = { personal: number; system: number };
 
 /** Sự kiện người dùng được nhận. */
@@ -35,6 +47,9 @@ export type NotificationEvent = {
   kind: "business" | "technical";
 };
 
+/**
+ * Dữ liệu gồm `event`, `inApp`, `push`, `email`, `telegramChatIds`, `inAppLocked`, dùng trong phần xử lý tương ứng của module.
+ */
 export type NotificationPreferenceItem = {
   event: NotificationEvent;
   inApp: boolean;
@@ -44,11 +59,17 @@ export type NotificationPreferenceItem = {
   inAppLocked: boolean;
 };
 
+/**
+ * Dữ liệu gồm `channels`, `items`, dùng trong phần xử lý tương ứng của module.
+ */
 export type NotificationPreferences = {
   channels: NotificationChannel[];
   items: NotificationPreferenceItem[];
 };
 
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác thông báo tới API.
+ */
 export type NotificationPreferenceInput = {
   eventCode: string;
   inApp: boolean;
@@ -57,6 +78,9 @@ export type NotificationPreferenceInput = {
   telegramChatIds: string[];
 };
 
+/**
+ * Dữ liệu gồm `id`, `label`, `isActive`, `lastSeenAt`, `createdAt`, dùng trong phần xử lý tương ứng của module.
+ */
 export type PushDevice = {
   id: string;
   label: string;
@@ -65,6 +89,9 @@ export type PushDevice = {
   createdAt: string;
 };
 
+/**
+ * Dữ liệu gồm `configured`, `username`, `displayName`, `botUrl`, dùng trong phần xử lý tương ứng của module.
+ */
 export type TelegramBot = {
   configured: boolean;
   username: string;
@@ -72,6 +99,9 @@ export type TelegramBot = {
   botUrl: string;
 };
 
+/**
+ * Dữ liệu gồm `bot`, `webhookActive`, `webhookUrl`, `lastErrorCode`, dùng trong phần xử lý tương ứng của module.
+ */
 export type TelegramBotCheck = {
   bot: TelegramBot;
   webhookActive: boolean;
@@ -79,8 +109,14 @@ export type TelegramBotCheck = {
   lastErrorCode: string;
 };
 
+/**
+ * Các giá trị hợp lệ của thông báo: `mention_only`, `all_messages`.
+ */
 export type TelegramGroupReplyMode = "mention_only" | "all_messages";
 
+/**
+ * Dữ liệu gồm `botCanSendMessages`, `botCanReadAllMessages`, `id`, `chatId`, `title`, `chatType`, `status`, `isActive`, `groupReplyMode`, `registrationExpiresAt`, `registrationCode`, `registrationKind`, `deliveryId`, `deliveryStatus`, `lastVerifiedAt`, `lastErrorCode`, dùng trong phần xử lý tương ứng của module.
+ */
 export type TelegramChat = {
   botCanSendMessages?: boolean | null;
   botCanReadAllMessages?: boolean | null;
@@ -100,10 +136,19 @@ export type TelegramChat = {
   lastErrorCode: string;
 };
 
+/**
+ * Dữ liệu gồm `deliveryId`, `status`, `lastErrorCode`, dùng trong phần xử lý tương ứng của module.
+ */
 export type TelegramTestStatus = { deliveryId: string; status: string; lastErrorCode: string };
 
+/**
+ * Dữ liệu gồm `chat`, `code`, `link`, dùng trong phần xử lý tương ứng của module.
+ */
 export type TelegramRegistration = { chat: TelegramChat; code: string; link: string };
 
+/**
+ * Dữ liệu gồm `id`, `eventCode`, `title`, `level`, `recipientId`, `recipientName`, `channel`, `target`, `status`, `attempts`, `nextAttemptAt`, `lastErrorCode`, `sentAt`, `createdAt`, dùng trong phần xử lý tương ứng của module.
+ */
 export type NotificationDelivery = {
   id: string;
   eventCode: string;
@@ -121,8 +166,14 @@ export type NotificationDelivery = {
   createdAt: string;
 };
 
+/**
+ * Tham số lọc, tìm kiếm hoặc phân trang của thông báo.
+ */
 export type NotificationDeliveryFilters = ListParams & { status?: string; channel?: string };
 
+/**
+ * Dữ liệu gồm `id`, `title`, `body`, `level`, `link`, `target`, `roleIds`, `expiresAt`, `sentAt`, `recipientCount`, `createdAt`, dùng trong phần xử lý tương ứng của module.
+ */
 export type SystemAnnouncement = {
   id: string;
   title: string;
@@ -137,6 +188,9 @@ export type SystemAnnouncement = {
   createdAt: string;
 };
 
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác thông báo tới API.
+ */
 export type SystemAnnouncementInput = {
   title: string;
   body: string;

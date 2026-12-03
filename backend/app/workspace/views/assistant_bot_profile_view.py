@@ -19,12 +19,23 @@ class AssistantBotProfileView(CoreApiView):
     """Trả về Avatar, Tên và Model AI đang kích hoạt để nút tròn Portal hiển thị."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo AssistantConfigService."""
+        """Khởi tạo AssistantConfigService.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.config_service = AssistantConfigService()
 
     @extend_schema(responses=AssistantBotProfileResponseSerializer)
     @require_permission(AssistantPermission.CHAT)
     def get(self, request: Request) -> CoreResponse:
-        """Lấy thông tin chỉ đọc của Chatbot AI (không lộ Policy hay quyền sửa)."""
+        """Lấy thông tin chỉ đọc của Chatbot AI (không lộ Policy hay quyền sửa).
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantBotProfileResponseSerializer.
+        """
         return CoreResponse(AssistantBotProfileResponseSerializer(self.config_service.get_bot_profile()).data)

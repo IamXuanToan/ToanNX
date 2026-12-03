@@ -14,7 +14,7 @@ SCOPE_WIDENING_ACTIONS = frozenset({"manage_all", "read_private"})
 
 @dataclass(frozen=True)
 class ModuleDescriptor:
-    """Metadata module.
+    """Mô tả module, quyền, các endpoint tích hợp và sự kiện thông báo được đăng ký.
 
     Attributes:
         code: Mã module.
@@ -75,7 +75,12 @@ class ModuleDescriptor:
         self._validate_member_permissions()
 
     def _validate_member_permissions(self) -> None:
-        """Module có quyền phải khai `member_permissions`; mỗi quyền thuộc module, không mở rộng phạm vi."""
+        """Kiểm quyền thành viên thuộc danh mục module và không mở rộng phạm vi truy cập.
+
+        Raises:
+            ValueError: Module có quyền nhưng không khai member_permissions, tham chiếu
+                quyền ngoài danh mục hoặc cấp manage_all/read_private cho thành viên.
+        """
         if not self.permissions:
             return
         if not self.member_permissions:

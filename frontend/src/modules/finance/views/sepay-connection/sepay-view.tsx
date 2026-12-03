@@ -12,7 +12,11 @@ import { SepayImport } from "../../components/sepay-connection/sepay-import";
 import { INCOME_PERMISSIONS } from "../../permissions/income-permission";
 import { SEPAY_PERMISSIONS } from "../../permissions/sepay-permission";
 
-/** Trang Kết nối SePay của chính mình + lấy giao dịch thủ công. */
+/**
+ * Trang Kết nối SePay của chính mình + lấy giao dịch thủ công.
+ *
+ * @returns Cây React hiển thị kết nối SePay theo dữ liệu và trạng thái hiện tại.
+ */
 export function SepayView() {
   const t = useTranslations("finance.sepay");
   const canManage = usePermission(SEPAY_PERMISSIONS.manage);

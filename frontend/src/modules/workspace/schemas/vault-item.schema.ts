@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { VAULT_CATEGORIES } from "../constants/defaults";
 
+/** Bộ dịch lỗi bắt buộc và URL cho form két sắt. */
 type Translate = (key: "required" | "url") => string;
 
 const HTTP_URL = /^https?:\/\/[^\s]+$/i;
@@ -47,4 +48,5 @@ export function vaultItemSchema(t: Translate, isCreate: boolean) {
     });
 }
 
+/** Nháp form két sắt: secret chỉ chứa giá trị nhập mới, không nhận mặt nạ API. */
 export type VaultItemFormValues = z.infer<ReturnType<typeof vaultItemSchema>>;

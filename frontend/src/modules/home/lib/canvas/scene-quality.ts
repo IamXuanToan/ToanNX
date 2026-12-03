@@ -3,6 +3,7 @@ import type { SceneQuality } from "../../types/scene.types";
 
 /**
  * Tính ngân sách pixel và hạt theo diện tích vẽ thực, không theo kích thước màn hình.
+ *
  * @param width - Chiều rộng CSS của khung cảnh.
  * @param height - Chiều cao CSS của khung cảnh.
  * @param deviceDpr - DPR thiết bị.

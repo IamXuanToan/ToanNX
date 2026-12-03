@@ -16,8 +16,14 @@ import {
   NOTION_EMOJI_OPTIONS,
 } from "../../../constants/notion-demo-data";
 
+/**
+ * Các giá trị hợp lệ của trang tùy chỉnh: `full`, `basic`, `comment`.
+ */
 export type DemoEditorSuiteMode = "full" | "basic" | "comment";
 
+/**
+ * Dữ liệu gồm `id`, `doc`, dùng trong phần xử lý tương ứng của module.
+ */
 export type DemoCommentItem = {
   id: string;
   doc: JSONContent;
@@ -28,6 +34,12 @@ export type DemoCommentItem = {
  * 1) Full (hợp nhất Simple Sticky Toolbar + Notion-like kéo thả dòng / gõ `/` / Bubble Menu),
  * 2) Basic (mô tả chỉ in đậm, in nghiêng),
  * 3) Comment (khung viết bình luận + Ctrl+Enter).
+ *
+ * @returns Trạng thái và các thao tác trang tùy chỉnh, gồm `suiteMode`, `setSuiteMode`, `title`,
+ * `setTitle`, `icon`, `setIcon`, `cover`, `hasCover`, `handleCycleCover`, `handleRemoveCover`,
+ * `previewMode`, `setPreviewMode`, `showToolbar`, `setShowToolbar`, `darkCanvas`, `setDarkCanvas`,
+ * `jsonOpen`, `setJsonOpen`, `docSnapshot`, `setDocSnapshot`, `basicDoc`, `setBasicDoc`, `comments`,
+ * `replyingTo`, `clearReply`.
  */
 export function useNotionDemo() {
   const locale = (useLocale() === "en" ? "en" : DEFAULT_LOCALE) as AppLocale;
@@ -57,6 +69,12 @@ export function useNotionDemo() {
         key: "page-callout",
         label: tEditor("callout"),
         icon: StickyNote,
+        /**
+         * Thực hiện tác vụ đã chuẩn bị trong luồng hiện tại.
+         *
+         * @param editor - Đối tượng editor Tiptap hiện tại.
+         * @returns `true` khi chuỗi lệnh Tiptap chèn callout thực thi được; ngược lại `false`.
+         */
         run: (editor) =>
           editor
             .chain()
@@ -72,6 +90,12 @@ export function useNotionDemo() {
         key: "page-spacer",
         label: tEditor("spacer"),
         icon: MoveVertical,
+        /**
+         * Thực hiện tác vụ đã chuẩn bị trong luồng hiện tại.
+         *
+         * @param editor - Đối tượng editor Tiptap hiện tại.
+         * @returns `true` khi chuỗi lệnh Tiptap chèn spacer thực thi được; ngược lại `false`.
+         */
         run: (editor) =>
           editor
             .chain()
@@ -83,14 +107,23 @@ export function useNotionDemo() {
     [tEditor],
   );
 
+  /**
+   * Chọn ảnh bìa tiếp theo trong các lựa chọn đang có.
+   */
   const handleCycleCover = () => {
     setCoverIndex((prev) => (prev + 1) % NOTION_COVER_PRESETS.length);
   };
 
+  /**
+   * Bỏ ảnh bìa đang chọn khỏi dữ liệu form.
+   */
   const handleRemoveCover = () => {
     setCoverIndex((prev) => (prev < 0 ? 0 : -1));
   };
 
+  /**
+   * Khôi phục dữ liệu mẫu ban đầu của phần xem trước.
+   */
   const handleResetSample = () => {
     setTitle(t("defaultTitle"));
     setIcon(NOTION_EMOJI_OPTIONS[0]);
@@ -109,11 +142,19 @@ export function useNotionDemo() {
         ? basicDoc
         : (comments[0]?.doc ?? { type: "doc", content: [{ type: "paragraph" }] });
 
+  /**
+   * Sao chép cấu hình JSON hiện tại để người dùng kiểm tra hoặc dùng lại.
+   */
   const handleCopyJson = async () => {
     await navigator.clipboard.writeText(JSON.stringify(activeJsonSnapshot, null, 2));
     toast.success(t("copiedJson"));
   };
 
+  /**
+   * Gửi bình luận hoặc nội dung trả lời từ dữ liệu đang soạn.
+   *
+   * @param doc - Tài liệu ProseMirror/Tiptap cần đo hoặc đọc nội dung.
+   */
   const handlePostComment = (doc: JSONContent) => {
     setComments((prev) => [{ id: `cmt-${Date.now()}`, doc }, ...prev]);
   };
@@ -143,7 +184,13 @@ export function useNotionDemo() {
     setBasicDoc,
     comments,
     replyingTo,
+    /**
+     * Xóa trạng thái nội dung trả lời cho trang tùy chỉnh.
+     */
     clearReply: () => setReplyingTo(null),
+    /**
+     * Khôi phục dữ liệu mẫu của nội dung trả lời trong phần xem trước.
+     */
     restoreReplySample: () => setReplyingTo(t("commentSampleReply")),
     handlePostComment,
     activeJsonSnapshot,

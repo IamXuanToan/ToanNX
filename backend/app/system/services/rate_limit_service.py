@@ -84,16 +84,39 @@ class RateLimitService:
 
     @staticmethod
     def _cache_key(key_hash: str, window_start: datetime) -> str:
-        """Khóa Redis của một cửa sổ."""
+        """Tạo khóa Redis riêng cho mỗi bộ đếm và cửa sổ cố định.
+
+        Args:
+            key_hash: Mã băm khóa giới hạn, không chứa email hay IP thô.
+            window_start: Mốc bắt đầu cửa sổ theo thời gian có timezone.
+
+        Returns:
+            Khóa có hash và Unix timestamp của cửa sổ.
+        """
         return f"rate_limit:{key_hash}:{int(window_start.timestamp())}"
 
     @staticmethod
     def _hash(key: str) -> str:
-        """Băm khóa để không lưu email/IP thô."""
+        """Băm khóa để không lưu email hoặc IP thô trong bộ đếm.
+
+        Args:
+            key: Định danh giới hạn trước khi băm.
+
+        Returns:
+            Chuỗi SHA-256 hex của khóa mã hóa UTF-8.
+        """
         return hashlib.sha256(key.encode()).hexdigest()
 
     @staticmethod
     def _window_start(now: datetime, window_seconds: int) -> datetime:
-        """Đầu cửa sổ cố định chứa `now`."""
+        """Tính mốc đầu cửa sổ chứa thời điểm được truyền vào.
+
+        Args:
+            now: Thời điểm hiện tại có timezone.
+            window_seconds: Độ dài cửa sổ dương tính bằng giây từ cấu hình rate limit.
+
+        Returns:
+            Mốc bắt đầu cửa sổ, giữ timezone của now.
+        """
         epoch = math.floor(now.timestamp() / window_seconds) * window_seconds
         return datetime.fromtimestamp(epoch, tz=now.tzinfo)

@@ -1,4 +1,4 @@
-"""Validate POST /utilities/pages/bulk-update."""
+"""Serializer kiểm dữ liệu POST /utilities/pages/bulk-update."""
 
 from rest_framework import serializers
 

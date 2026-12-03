@@ -6,9 +6,11 @@ from app.workspace.models.reminder_topic import ReminderTopic
 
 
 class ReminderTopicResponseSerializer(serializers.ModelSerializer[ReminderTopic]):
-    """Chi tiết chủ đề nhắc việc (hệ thống và cá nhân)."""
+    """Chi tiết chủ đề dùng chung; owner/is_system là metadata nguồn tạo, không giới hạn truy cập."""
 
     class Meta:
+        """Chỉ xuất dữ liệu đã lưu, mọi field đều chỉ đọc trong response."""
+
         model = ReminderTopic
         fields = (
             "id",

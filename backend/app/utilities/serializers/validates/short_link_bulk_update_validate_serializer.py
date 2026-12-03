@@ -1,4 +1,4 @@
-"""Validate body POST /utilities/short-links/bulk-update."""
+"""Serializer kiểm dữ liệu body POST /utilities/short-links/bulk-update."""
 
 from rest_framework import serializers
 

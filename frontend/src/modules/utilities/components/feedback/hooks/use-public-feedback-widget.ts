@@ -23,7 +23,13 @@ import {
 } from "../../../schemas/page-feedback.schema";
 import type { PageFeedbackTargetType } from "../../../types/page-feedback.types";
 
+/**
+ * Dữ liệu gồm `xRatio`, `yRatio`, dùng trong phần xử lý tương ứng của module.
+ */
 type StoredRatio = { xRatio: number; yRatio: number };
+/**
+ * Dữ liệu gồm `x`, `y`, dùng trong phần xử lý tương ứng của module.
+ */
 type Point = { x: number; y: number };
 
 const POSITION_KEY = "feedback_widget_position";
@@ -33,6 +39,12 @@ const POPUP_GAP = 10;
 const DRAG_THRESHOLD_PX = 5;
 const DEFAULT_RATIO: StoredRatio = { xRatio: 1, yRatio: 1 };
 
+/**
+ * Kiểm tỷ lệ khung ảnh đọc từ storage có hợp lệ trước khi dùng.
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` khi object có xRatio/yRatio là số hữu hạn trong đoạn [0, 1]; ngược lại `false`.
+ */
 function isStoredRatio(value: unknown): value is StoredRatio {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Record<string, unknown>;
@@ -48,19 +60,44 @@ function isStoredRatio(value: unknown): value is StoredRatio {
   );
 }
 
+/**
+ * Đăng ký theo dõi thay đổi viewport và trả hàm cleanup.
+ *
+ * @param notify - Hàm thông báo thay đổi để React đọc lại snapshot.
+ * @returns Hàm cleanup gỡ listener theo dõi thay đổi viewport.
+ */
 function subscribeViewport(notify: () => void) {
   window.addEventListener("resize", notify);
   return () => window.removeEventListener("resize", notify);
 }
 
+/**
+ * Đọc kích thước viewport phía trình duyệt.
+ *
+ * @returns Kích thước viewport hiện tại dạng `widthxheight`, tính bằng pixel.
+ */
 function getViewportSnapshot() {
   return `${window.innerWidth}x${window.innerHeight}`;
 }
 
+/**
+ * Cung cấp kích thước viewport dự phòng ổn định ở server.
+ *
+ * @returns Chuỗi `1280x800` ổn định làm snapshot viewport phía server.
+ */
 function getServerViewportSnapshot() {
   return "1280x800";
 }
 
+/**
+ * Kẹp tọa độ nút nổi trong giới hạn vùng hiển thị.
+ *
+ * @param x - Tọa độ ngang cần kẹp hoặc quy đổi.
+ * @param y - Tọa độ dọc cần kẹp hoặc quy đổi.
+ * @param vw - Chiều rộng vùng xem hoặc khung hiển thị.
+ * @param vh - Chiều cao vùng xem hoặc khung hiển thị.
+ * @returns Tọa độ pixel x/y được kẹp để nút phản hồi nằm trong viewport và khoảng lề cho phép.
+ */
 function clampPoint(x: number, y: number, vw: number, vh: number): Point {
   const maxX = Math.max(EDGE_MARGIN, vw - BUTTON_SIZE - EDGE_MARGIN);
   const maxY = Math.max(EDGE_MARGIN, vh - BUTTON_SIZE - EDGE_MARGIN);
@@ -70,6 +107,14 @@ function clampPoint(x: number, y: number, vw: number, vh: number): Point {
   };
 }
 
+/**
+ * Chuyển vị trí theo tỷ lệ thành tọa độ trong viewport hiện tại.
+ *
+ * @param ratio - Tỷ lệ khung hoặc vị trí theo tỷ lệ cần áp dụng.
+ * @param vw - Chiều rộng vùng xem hoặc khung hiển thị.
+ * @param vh - Chiều cao vùng xem hoặc khung hiển thị.
+ * @returns Tọa độ pixel suy ra từ tỷ lệ đã lưu, được kẹp lại theo kích thước viewport hiện tại.
+ */
 function ratioToPoint(ratio: StoredRatio, vw: number, vh: number): Point {
   const maxX = Math.max(EDGE_MARGIN, vw - BUTTON_SIZE - EDGE_MARGIN);
   const maxY = Math.max(EDGE_MARGIN, vh - BUTTON_SIZE - EDGE_MARGIN);
@@ -83,6 +128,14 @@ function ratioToPoint(ratio: StoredRatio, vw: number, vh: number): Point {
   );
 }
 
+/**
+ * Chuyển tọa độ nút nổi thành tỷ lệ để lưu giữa các kích thước màn hình.
+ *
+ * @param point - Tọa độ hoặc điểm dữ liệu đang được xử lý.
+ * @param vw - Chiều rộng vùng xem hoặc khung hiển thị.
+ * @param vh - Chiều cao vùng xem hoặc khung hiển thị.
+ * @returns Tỷ lệ xRatio/yRatio của vị trí nút trong vùng di chuyển, dùng để lưu qua các kích thước viewport.
+ */
 function pointToRatio(point: Point, vw: number, vh: number): StoredRatio {
   const maxX = Math.max(EDGE_MARGIN, vw - BUTTON_SIZE - EDGE_MARGIN);
   const maxY = Math.max(EDGE_MARGIN, vh - BUTTON_SIZE - EDGE_MARGIN);
@@ -94,6 +147,14 @@ function pointToRatio(point: Point, vw: number, vh: number): StoredRatio {
   };
 }
 
+/**
+ * Đưa nút nổi về cạnh viewport gần nhất sau thao tác kéo.
+ *
+ * @param point - Tọa độ hoặc điểm dữ liệu đang được xử lý.
+ * @param vw - Chiều rộng vùng xem hoặc khung hiển thị.
+ * @param vh - Chiều cao vùng xem hoặc khung hiển thị.
+ * @returns Tọa độ pixel sau khi đưa nút về cạnh gần nhất trong vùng cho phép của viewport.
+ */
 function snapToNearestEdge(point: Point, vw: number, vh: number): Point {
   const clamped = clampPoint(point.x, point.y, vw, vh);
   const maxX = Math.max(EDGE_MARGIN, vw - BUTTON_SIZE - EDGE_MARGIN);
@@ -107,6 +168,10 @@ function snapToNearestEdge(point: Point, vw: number, vh: number): Point {
  * State cho nút nổi kéo-thả + popup góp ý ẩn danh trên Custom Page và ShortLink công khai.
  *
  * @param options - Ngữ cảnh trang hoặc link đang xem.
+ * @param options.targetType - Giá trị loại đối tượng của phần giao diện hiện tại.
+ * @param options.targetId - Khóa chính tài nguyên đích của thao tác.
+ * @param options.slug - Slug công khai dùng để tra cứu tài nguyên.
+ * @param options.targetTitle - Giá trị trang / Liên kết của phần giao diện hiện tại.
  * @returns State mở/đóng popup, vị trí kéo-thả, form RHF và handler gửi góp ý.
  */
 export function usePublicFeedbackWidget({
@@ -239,11 +304,21 @@ export function usePublicFeedbackWidget({
     });
   });
 
+  /**
+   * Đồng bộ trạng thái mở và dọn dữ liệu tạm khi cần đóng.
+   *
+   * @param next - Giá trị kế tiếp cần áp dụng vào trạng thái hiện tại.
+   */
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (!next) setSubmitted(false);
   };
 
+  /**
+   * Xử lý sự kiện `pointer-down` trong thao tác tương tác của góp ý.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.button !== 0 && event.pointerType === "mouse") return;
     suppressClickRef.current = false;
@@ -266,6 +341,11 @@ export function usePublicFeedbackWidget({
     };
   }
 
+  /**
+   * Cập nhật vị trí hoặc kích thước khi con trỏ đang di chuyển.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   function onPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
     const meta = dragMetaRef.current;
     if (!meta || meta.pointerId !== event.pointerId) return;
@@ -279,6 +359,12 @@ export function usePublicFeedbackWidget({
     setDragPoint(clampPoint(meta.originX + dx, meta.originY + dy, vw, vh));
   }
 
+  /**
+   * Kết thúc thao tác kéo, chốt vị trí và giải phóng trạng thái con trỏ.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   * @param cancelled - Cờ hủy thao tác kéo, tránh áp dụng thay đổi chưa chốt. Mặc định `false`.
+   */
   function finishDrag(event: ReactPointerEvent<HTMLButtonElement>, cancelled = false) {
     const meta = dragMetaRef.current;
     if (!meta || meta.pointerId !== event.pointerId) return;
@@ -310,6 +396,11 @@ export function usePublicFeedbackWidget({
     setIsDragging(false);
   }
 
+  /**
+   * Xử lý thao tác bấm và chuyển tiếp các cập nhật cần thiết cho giao diện.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   function onClick(event: ReactMouseEvent<HTMLButtonElement>) {
     if (suppressClickRef.current && event.detail !== 0) {
       suppressClickRef.current = false;
@@ -334,8 +425,23 @@ export function usePublicFeedbackWidget({
     onPointerDown,
     onClick,
     onPointerMove,
+    /**
+     * Kết thúc thao tác kéo và dọn trạng thái tương tác con trỏ.
+     *
+     * @param e - Sự kiện tương tác cần xử lý.
+     */
     onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => finishDrag(e, false),
+    /**
+     * Xử lý sự kiện `pointer-cancel` trong thao tác tương tác của góp ý.
+     *
+     * @param e - Sự kiện tương tác cần xử lý.
+     */
     onPointerCancel: (e: ReactPointerEvent<HTMLButtonElement>) => finishDrag(e, true),
+    /**
+     * Dọn thao tác kéo khi phần tử mất quyền theo dõi con trỏ.
+     *
+     * @param e - Sự kiện tương tác cần xử lý.
+     */
     onLostPointerCapture: (e: ReactPointerEvent<HTMLButtonElement>) => finishDrag(e, true),
   };
 }

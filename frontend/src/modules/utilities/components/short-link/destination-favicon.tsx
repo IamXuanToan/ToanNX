@@ -5,6 +5,9 @@ import Image from "next/image";
 import { Globe } from "lucide-react";
 import { cn } from "cn";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho link rút gọn.
+ */
 interface DestinationFaviconProps {
   /** Domain của trang đích (ví dụ: facebook.com, youtube.com). */
   domain?: string | null;
@@ -19,6 +22,14 @@ interface DestinationFaviconProps {
 /**
  * Hiển thị Favicon của trang web đích dựa trên domain thông qua Google Favicon V2 API (gstatic).
  * Nếu không có domain hoặc ảnh lỗi, tự động chuyển về icon Globe vector chuẩn của hệ thống.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `domain`, `className`, `fallbackClassName`, `size`
+ * = 20.
+ * @param props.domain - Domain của trang đích (ví dụ: facebook.com, youtube.com).
+ * @param props.className - Class áp dụng cho ảnh favicon khi tải thành công.
+ * @param props.fallbackClassName - Class áp dụng cho icon Globe dự phòng.
+ * @param props.size - Kích thước hiển thị (px), mặc định 20. Mặc định `20`.
+ * @returns Cây React hiển thị link rút gọn theo dữ liệu và trạng thái hiện tại.
  */
 export function DestinationFavicon({
   domain,

@@ -12,6 +12,8 @@ class TelegramTestResponseSerializer(TelegramChatResponseSerializer):
     delivery_status = serializers.CharField(required=False)
 
     class Meta:
+        """Khai báo model TelegramChatResponseSerializer.Meta.model và các trường biểu diễn dữ liệu."""
+
         model = TelegramChatResponseSerializer.Meta.model
         fields = (*TelegramChatResponseSerializer.Meta.fields, "delivery_id", "delivery_status")
         read_only_fields = fields

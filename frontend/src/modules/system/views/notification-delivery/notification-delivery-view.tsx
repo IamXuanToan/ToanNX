@@ -9,7 +9,11 @@ import { NotificationDeliveryTable } from "../../components/notification-deliver
 import { usePermission } from "../../hooks/use-permission";
 import { NOTIFICATION_DELIVERY_PERMISSIONS } from "../../permissions/notification-delivery-permission";
 
-/** Trang Hệ thống → Nhật ký thông báo. */
+/**
+ * Trang Hệ thống → Nhật ký thông báo.
+ *
+ * @returns Cây React hiển thị nhật ký gửi thông báo theo dữ liệu và trạng thái hiện tại.
+ */
 export function NotificationDeliveryView() {
   const t = useTranslations("system.notifications.deliveries");
   const canRead = usePermission(NOTIFICATION_DELIVERY_PERMISSIONS.read);

@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 
 import { getPublicSeo } from "../services/public-seo.service";
 
-/** Chỉ sinh thẻ SEO; nội dung trang vẫn tải qua React Query ở Client. */
+/**
+ * Chỉ sinh thẻ SEO; nội dung trang vẫn tải qua React Query ở Client.
+ *
+ * @param kind - Loại tài nguyên hoặc biến thể hiển thị.
+ * @returns Hàm generateMetadata nhận params route để đọc metadata công khai và dựng tiêu đề, canonical
+ * cùng preview.
+ */
 export function createPublicPageMetadata(kind: "pages" | "short-links") {
   return async ({
     params,

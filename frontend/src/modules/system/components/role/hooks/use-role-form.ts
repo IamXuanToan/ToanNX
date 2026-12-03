@@ -18,6 +18,13 @@ import { usePermissionChoiceGroups } from "../../../hooks/use-permission-choice-
 import { type RoleFormValues, roleSchema } from "../../../schemas/role.schema";
 import type { RoleDetail } from "../../../types/iam.types";
 
+/**
+ * So hai danh sách định danh để nhận biết chúng có cùng phần tử theo quy tắc hiện tại.
+ *
+ * @param a - Giá trị thứ nhất dùng khi so sánh hoặc tính toán.
+ * @param b - Giá trị kênh màu xanh dương hoặc giá trị đối chiếu thứ hai theo phép tính.
+ * @returns `true` khi hai mảng cùng độ dài và mọi ID của a đều xuất hiện trong b; không so sánh thứ tự.
+ */
 const sameIds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id) => b.includes(id));
 
@@ -27,7 +34,14 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
  * có thay đổi.
  *
  * @param params - Vai trò đang sửa, giá trị/quyền điền sẵn khi tạo (sao chép), quyền xem/gán và
- *   callback sau khi lưu.
+ * callback sau khi lưu.
+ * @param params.role - Vai trò được chọn để hiển thị hoặc thao tác.
+ * @param params.defaults - Các giá trị mặc định dùng khởi tạo hoặc đặt lại biểu mẫu.
+ * @param params.defaultPermissionIds - Các ID quyền được chọn sẵn khi tạo hoặc sao chép vai trò.
+ * @param params.canUpdateInfo - Cờ quyền `canUpdateInfo` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `true`.
+ * @param params.canReadPermissions - Cờ quyền `canReadPermissions` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param params.canAssignPermissions - Cờ quyền `canAssignPermissions` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param params.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
  * @returns Form, nhóm quyền, lựa chọn, trạng thái và submit.
  */
 export function useRoleForm({

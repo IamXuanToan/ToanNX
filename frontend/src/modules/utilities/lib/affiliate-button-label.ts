@@ -5,6 +5,7 @@ import type { AffiliateItemKind } from "./affiliate-item-display";
 
 /**
  * Nhãn tự động dùng chung giữa form và card; nội dung tự nhập được ưu tiên ở caller.
+ *
  * @param kind - Loại nội dung mới: sản phẩm, website hoặc cửa hàng.
  * @param platform - Mã nơi bán của nội dung đang tạo nhãn nút.
  * @param platforms - Danh sách nơi bán riêng của trang, theo thứ tự ưu tiên nhận diện.

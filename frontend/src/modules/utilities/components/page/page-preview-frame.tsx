@@ -19,7 +19,12 @@ import { PagePreviewViewport } from "./page-preview-viewport";
 
 /**
  * Xem nháp trong viewport trình duyệt riêng; kích thước thiết bị giữ nguyên khi phóng to.
+ *
  * @param props - Nháp trang, thiết bị, callback đổi thiết bị và publicUrl tùy chọn để mở trang đã lưu.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+ * @param props.device - Giá trị thiết bị của phần giao diện hiện tại.
+ * @param props.onDeviceChange - Callback cho tương tác `onDeviceChange`, do component cha cung cấp.
+ * @param props.publicUrl - URL công khai để xem hoặc chia sẻ tài nguyên.
  * @returns Khung xem trước và dialog phóng to dùng chung thiết bị cùng bộ lọc.
  */
 export function PagePreviewFrame({

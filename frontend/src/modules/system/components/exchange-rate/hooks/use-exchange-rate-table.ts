@@ -10,7 +10,11 @@ import { useDeleteExchangeRate } from "../../../hooks/use-delete-exchange-rate";
 import { useExchangeRates } from "../../../hooks/use-exchange-rates";
 import type { ExchangeRate } from "../../../types/currency.types";
 
-/** @returns State bảng tỷ giá (lọc tiền tệ, nguồn). */
+/**
+ * Ghép bộ lọc, dữ liệu, phân trang và các thao tác của bảng tỷ giá.
+ *
+ * @returns State bảng tỷ giá (lọc tiền tệ, nguồn).
+ */
 export function useExchangeRateTable() {
   const table = useTableState({ ordering: "-rate_date", filterKeys: ["currency", "source"] });
   const query = useExchangeRates({
@@ -31,6 +35,11 @@ export function useExchangeRateTable() {
     currencyOptions: (currencies.data ?? [])
       .filter((item) => !item.isBase)
       .map((item) => ({ value: item.id, label: item.code })),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     */
     remove: (row: ExchangeRate) => remove.mutateAsync(row.id),
   };
 }

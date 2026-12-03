@@ -24,6 +24,9 @@ import type { ReaderSettings } from "../../types/reader-settings.types";
 // TYPES & OPTIONS
 // ============================================================================
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho trình đọc truyện.
+ */
 export type ReaderSettingsDialogProps = {
   settings: ReaderSettings;
   onUpdate: (updates: Partial<ReaderSettings>) => void;
@@ -75,6 +78,8 @@ const WIDTH_OPTIONS: Array<{
  * Hộp thoại cấu hình tùy biến hiển thị của trình đọc truyện.
  *
  * @param props - Thuộc tính `ReaderSettingsDialogProps`.
+ * @param props.settings - Cấu hình hiện tại đã được phân giải cho phần giao diện sử dụng.
+ * @param props.onUpdate - Callback: đồng bộ nội dung hoặc thống kê khi tài liệu editor thay đổi.
  * @returns Hộp thoại cài đặt giao diện đọc.
  */
 export function ReaderSettingsDialog({ settings, onUpdate }: ReaderSettingsDialogProps) {

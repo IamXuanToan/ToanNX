@@ -44,6 +44,9 @@ const systemWithAssistantNavigation: AdminModuleNavigation = {
   ],
 };
 
+/**
+ * Giới hạn của điều hướng ứng dụng dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const ADMIN_MODULE_NAVIGATION: AdminModuleNavigation[] = [
   systemWithAssistantNavigation,
   utilitiesNavigation,

@@ -18,6 +18,7 @@ import type { ChapterListItem } from "../../../types/chapter.types";
  * Quản lý bảng chương truyện.
  *
  * @param novelId - Tùy chọn lọc theo novelId cụ thể.
+ * @param novelId.novelId - Khóa chính truyện liên quan tới danh sách chương hoặc lịch sử.
  * @returns State bảng, query danh sách chương và các action.
  */
 export function useChapterTable({ novelId }: { novelId?: string } = {}) {
@@ -35,13 +36,35 @@ export function useChapterTable({ novelId }: { novelId?: string } = {}) {
   });
   return {
     bulkDelete: bulk.bulkDelete,
+    /**
+     * Cập nhật trạng thái xuất bản cho các bản ghi được chọn.
+     *
+     * @param rows - Các bản ghi được chọn để thao tác hàng loạt.
+     * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+     * @returns Số bản ghi được cập nhật thành công trong thao tác hàng loạt.
+     */
     bulkSetPublished: (rows: ChapterListItem[], value: boolean) =>
       bulk.bulkUpdate(rows, { isPublished: value }),
     table,
     query,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+     */
     view: (chapter: ChapterListItem) => router.push(NOVEL_ROUTES.adminChapterDetail(chapter.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+     */
     edit: (chapter: ChapterListItem) =>
       router.push(withEditMode(NOVEL_ROUTES.adminChapterDetail(chapter.id))),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+     */
     remove: (chapter: ChapterListItem) => remove.mutateAsync(chapter.id),
   };
 }

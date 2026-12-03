@@ -40,6 +40,9 @@ import { BioLinkIcon } from "./bio-link-icon";
  * Hỗ trợ quản lý thông tin cá nhân, mạng xã hội, mốc kinh nghiệm, kỹ năng và dự án nổi bật.
  *
  * @param props - Cấu hình Bio hiện tại, hàm cập nhật và cờ vô hiệu hóa.
+ * @param props.config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Giao diện chỉnh sửa Bio đã được nội địa hóa đa ngôn ngữ (i18n).
  */
 export function PageBioEditor({
@@ -88,6 +91,12 @@ export function PageBioEditor({
   const [editingProject, setEditingProject] = useState<BioProject | null>(null);
   const [editingProjectTag, setEditingProjectTag] = useState("");
 
+  /**
+   * Cập nhật thông tin hồ sơ cho trang tùy chỉnh.
+   *
+   * @param field - Tên hoặc metadata trường đang được xử lý.
+   * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+   */
   const updateProfile = (field: keyof typeof profile, value: string) => {
     onChange({
       ...config,
@@ -98,6 +107,9 @@ export function PageBioEditor({
     });
   };
 
+  /**
+   * Thêm mục kinh nghiệm vào nội dung hồ sơ.
+   */
   const handleAddExperience = () => {
     if (!newExp.company.trim() || !newExp.role.trim()) return;
     const item: BioExperience = {
@@ -112,6 +124,11 @@ export function PageBioEditor({
     setShowAddExp(false);
   };
 
+  /**
+   * Xóa mục kinh nghiệm được chọn khỏi nội dung hồ sơ.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const handleRemoveExperience = (id: string) => {
     onChange({
       ...config,
@@ -123,11 +140,19 @@ export function PageBioEditor({
     }
   };
 
+  /**
+   * Bắt đầu chỉnh sửa kinh nghiệm cho trang tùy chỉnh.
+   *
+   * @param exp - Mục kinh nghiệm đang được chỉnh sửa.
+   */
   const startEditExperience = (exp: BioExperience) => {
     setEditingExpId(exp.id);
     setEditingExp({ ...exp });
   };
 
+  /**
+   * Lưu thay đổi của mục kinh nghiệm đang chỉnh sửa.
+   */
   const handleUpdateExperience = () => {
     if (!editingExp || !editingExp.company.trim() || !editingExp.role.trim()) return;
     onChange({
@@ -138,6 +163,9 @@ export function PageBioEditor({
     setEditingExp(null);
   };
 
+  /**
+   * Thêm mục dự án vào nội dung hồ sơ.
+   */
   const handleAddProject = () => {
     if (!newProject.title.trim()) return;
     const tags = newProjectTag
@@ -158,6 +186,11 @@ export function PageBioEditor({
     setShowAddProject(false);
   };
 
+  /**
+   * Xóa mục dự án được chọn khỏi nội dung hồ sơ.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const handleRemoveProject = (id: string) => {
     onChange({
       ...config,
@@ -170,12 +203,20 @@ export function PageBioEditor({
     }
   };
 
+  /**
+   * Bắt đầu chỉnh sửa dự án cho trang tùy chỉnh.
+   *
+   * @param proj - Mục dự án đang được chỉnh sửa.
+   */
   const startEditProject = (proj: BioProject) => {
     setEditingProjectId(proj.id);
     setEditingProject({ ...proj });
     setEditingProjectTag(proj.tags?.join(", ") ?? "");
   };
 
+  /**
+   * Lưu thay đổi của mục dự án đang chỉnh sửa.
+   */
   const handleUpdateProject = () => {
     if (!editingProject || !editingProject.title.trim()) return;
     const tags = editingProjectTag
@@ -229,6 +270,9 @@ export function PageBioEditor({
     isVisible: boolean;
   } | null>(null);
 
+  /**
+   * Thêm liên kết mới vào danh sách nội dung.
+   */
   const handleAddLink = () => {
     if (!newLink.title.trim() || !newLink.url.trim()) return;
     const item = {
@@ -249,6 +293,11 @@ export function PageBioEditor({
     setShowAddLink(false);
   };
 
+  /**
+   * Xóa liên kết được chọn khỏi danh sách nội dung.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const handleRemoveLink = (id: string) => {
     onChange({
       ...config,
@@ -260,11 +309,19 @@ export function PageBioEditor({
     }
   };
 
+  /**
+   * Bắt đầu chỉnh sửa liên kết cho trang tùy chỉnh.
+   *
+   * @param l - Thành phần độ sáng L của màu HSL.
+   */
   const startEditLink = (l: (typeof links)[number]) => {
     setEditingLinkId(l.id);
     setEditingLink({ ...l });
   };
 
+  /**
+   * Lưu thay đổi của liên kết đang chỉnh sửa.
+   */
   const handleUpdateLink = () => {
     if (!editingLink || !editingLink.title.trim() || !editingLink.url.trim()) return;
     onChange({
@@ -275,6 +332,11 @@ export function PageBioEditor({
     setEditingLink(null);
   };
 
+  /**
+   * Đổi trạng thái hiển thị của liên kết trong nội dung công khai.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const handleToggleLinkVisibility = (id: string) => {
     onChange({
       ...config,
@@ -282,6 +344,11 @@ export function PageBioEditor({
     });
   };
 
+  /**
+   * Lưu thứ tự mới của các mục kinh nghiệm.
+   *
+   * @param newExperiences - Danh sách mục kinh nghiệm theo thứ tự mới.
+   */
   const handleReorderExperiences = (newExperiences: typeof experiences) => {
     onChange({
       ...config,
@@ -289,6 +356,11 @@ export function PageBioEditor({
     });
   };
 
+  /**
+   * Lưu thứ tự mới của các mục dự án.
+   *
+   * @param newProjects - Danh sách dự án theo thứ tự mới.
+   */
   const handleReorderProjects = (newProjects: typeof projects) => {
     onChange({
       ...config,
@@ -296,6 +368,11 @@ export function PageBioEditor({
     });
   };
 
+  /**
+   * Lưu thứ tự mới của các liên kết.
+   *
+   * @param newLinks - Danh sách liên kết theo thứ tự mới.
+   */
   const handleReorderLinks = (newLinks: typeof links) => {
     const updated = newLinks.map((item, idx) => ({
       ...item,

@@ -1,4 +1,4 @@
-"""Validate body POST /attachments/{id}/visibility."""
+"""Serializer kiểm dữ liệu body POST /attachments/{id}/visibility."""
 
 from rest_framework import serializers
 

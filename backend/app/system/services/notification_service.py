@@ -70,7 +70,26 @@ class NotificationService:
         registry: ModuleRegistry | None = None,
         kick_service: NotificationKickService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo `NotificationRepository` mặc
+                định.
+            delivery_repository: Repository `NotificationDeliveryRepository` truy cập dữ liệu phụ thuộc.
+                None để
+                khởi tạo `NotificationDeliveryRepository` mặc định.
+            user_repository: Repository `UserRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `UserRepository` mặc định.
+            push_device_repository: Repository `PushDeviceRepository` truy cập dữ liệu phụ thuộc. None để khởi
+                tạo `PushDeviceRepository` mặc định.
+            preference_service: Service `NotificationPreferenceService` cung cấp nghiệp vụ phụ thuộc. None để
+                khởi tạo `NotificationPreferenceService` mặc định.
+            dispatcher: Bộ điều phối các lượt gửi thông báo qua những kênh hỗ trợ. None để khởi tạo
+                `NotificationDispatcher` mặc định.
+            registry: Registry descriptor và sự kiện đã đăng ký của các module. Mặc định None.
+            kick_service: Service `NotificationKickService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NotificationKickService` mặc định.
+        """
         self.repository = repository or NotificationRepository()
         self.delivery_repository = delivery_repository or NotificationDeliveryRepository()
         self.user_repository = user_repository or UserRepository()
@@ -105,6 +124,7 @@ class NotificationService:
             recipient: Người nhận (bắt buộc với sự kiện `OWNER` nếu không truyền `recipients`).
             recipients: Danh sách người nhận do nơi gọi chọn (thông báo hệ thống theo vai trò).
             kick: True để tự đá `NotificationKickService` sau commit; False để gom chờ gọi `flush_kick()`.
+            telegram_target: Chat Telegram được chỉ định riêng cho lượt thông báo này. Mặc định None.
 
         Returns:
             Số thông báo mới tạo (0 khi lỗi: lỗi không bao giờ ném ra nơi gọi).
@@ -142,7 +162,11 @@ class NotificationService:
         return created
 
     def flush_kick(self) -> bool:
-        """Đá hàng đợi gửi thông báo một lần cho các lượt `notify(..., kick=False)` trước đó."""
+        """Đá hàng đợi gửi thông báo một lần cho các lượt `notify(..., kick=False)` trước đó.
+
+        Returns:
+            True khi có yêu cầu kick được nhận và lên lịch hoặc thực hiện; False nếu không có yêu cầu chờ.
+        """
         if not self._pending_kick:
             return False
         self._pending_kick = False
@@ -154,12 +178,29 @@ class NotificationService:
         return True
 
     def revoke(self, event_code: str, dedup_key: str) -> int:
-        """Thu hồi thông báo đã phát (xóa khỏi chuông mọi người)."""
+        """Thu hồi thông báo đã phát (xóa khỏi chuông mọi người).
+
+        Args:
+            event_code: Mã sự kiện đã khai báo trong descriptor của module.
+            dedup_key: Khóa chống tạo thông báo trùng cho cùng một sự kiện.
+
+        Returns:
+            Số bản ghi được repository xóa cứng theo event_code và dedup_key.
+        """
         return self.repository.hard_delete_where(event_code=event_code, dedup_key=dedup_key)
 
     # ================================================================== gửi
     def dispatch_ids(self, ids: list[Any], budget_seconds: float) -> int:
-        """Gửi lần lượt trong ngân sách thời gian; hết giờ thì để lượt sau gửi nốt."""
+        """Gửi lần lượt trong ngân sách thời gian; hết giờ thì để lượt sau gửi nốt.
+
+        Args:
+            ids: Danh sách khóa chính các bản ghi cần xử lý.
+            budget_seconds: Ngân sách thời gian tối đa của lượt xử lý, tính bằng giây.
+
+        Returns:
+            Tổng lượt gửi có trạng thái SENT trước khi hết ngân sách thời gian; lượt lỗi hoặc chưa gửi thành
+                công đóng góp 0.
+        """
         deadline = time.monotonic() + budget_seconds
         sent = 0
         for pk in ids:
@@ -187,7 +228,14 @@ class NotificationService:
         return sent
 
     def retry(self, delivery: NotificationDelivery) -> NotificationDelivery | None:
-        """Nút Gửi lại: đưa về PENDING, cho thêm một lần thử."""
+        """Nút Gửi lại: đưa về PENDING, cho thêm một lần thử.
+
+        Args:
+            delivery: Bản ghi outbox của một lượt gửi thông báo.
+
+        Returns:
+            Bản ghi NotificationDelivery phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         with transaction.atomic():
             self.delivery_repository.update(
                 delivery, status=NotificationDelivery.Status.PENDING, attempts=0, next_attempt_at=None
@@ -197,7 +245,18 @@ class NotificationService:
 
     # ================================================================== chuông
     def list_for(self, actor: Any, scope: str | None, unread: bool) -> QuerySet[Notification]:
-        """Thông báo của actor theo tab."""
+        """Thông báo của actor theo tab.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            scope: Phạm vi dữ liệu hoặc thông báo cá nhân/hệ thống.
+            unread: Số lượng thông báo chưa đọc theo phạm vi.
+
+        Returns:
+            QuerySet Notification với điều kiện read_at__isnull, scope; chưa đánh giá cho đến khi caller đọc
+                kết
+            quả.
+        """
         queryset = self.repository.visible_for(actor.pk)
         if scope:
             queryset = queryset.filter(scope=scope)
@@ -206,30 +265,62 @@ class NotificationService:
         return queryset
 
     def unread_counts(self, actor: Any) -> dict[str, int]:
-        """Số chưa đọc theo tab."""
+        """Số chưa đọc theo tab.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Bản đồ scope cá nhân/hệ thống sang số thông báo chưa đọc trong phạm vi actor.
+        """
         return self.repository.unread_counts(actor.pk)
 
     def mark_read(self, actor: Any, pk: Any) -> Notification:
-        """Đánh dấu một thông báo của actor đã đọc."""
+        """Đánh dấu một thông báo của actor đã đọc.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+
+        Returns:
+            Thông báo sau khi đánh dấu đã đọc trong phạm vi đúng người nhận.
+        """
         notification = self._own(actor, pk)
         if notification.read_at is None:
             notification = self.repository.update(notification, read_at=timezone.now())
         return notification
 
     def mark_all_read(self, actor: Any, scope: str | None) -> int:
-        """Đánh dấu đã đọc tất cả (theo tab)."""
+        """Đánh dấu đã đọc tất cả (theo tab).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            scope: Phạm vi dữ liệu hoặc thông báo cá nhân/hệ thống.
+
+        Returns:
+            Số thông báo chưa đọc của actor được cập nhật read_at, có lọc scope nếu được truyền.
+        """
         filters: dict[str, Any] = {"recipient_id": actor.pk, "read_at__isnull": True}
         if scope:
             filters["scope"] = scope
         return self.repository.update_where({"read_at": timezone.now()}, **filters)
 
     def hide(self, actor: Any, pk: Any) -> None:
-        """Ẩn khỏi chuông (xóa cứng thông báo của chính mình)."""
+        """Ẩn khỏi chuông (xóa cứng thông báo của chính mình).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+        """
         self.repository.hard_delete(self._own(actor, pk))
 
     # ================================================================== dọn dẹp
     def cleanup(self) -> int:
-        """Xóa thông báo đã đọc quá 90 ngày, mọi thông báo quá 180 ngày, outbox quá 30 ngày, thiết bị cũ."""
+        """Xóa thông báo đã đọc quá 90 ngày, mọi thông báo quá 180 ngày, outbox quá 30 ngày, thiết bị cũ.
+
+        Returns:
+            Tổng số bản ghi thông báo, lượt gửi và thiết bị push cũ được các thao tác dọn dẹp báo đã xóa.
+        """
         now = timezone.now()
         removed = self.repository.hard_delete_where(
             read_at__lt=now - timedelta(days=NOTIFICATION_READ_RETENTION_DAYS)
@@ -251,12 +342,25 @@ class NotificationService:
         self._kick_scheduled = True
 
         def run() -> None:
+            """Xóa cờ đã lên lịch rồi đánh thức tiến trình gửi thông báo."""
             self._kick_scheduled = False
             self.kick_service.kick()
 
         transaction.on_commit(run)
 
     def _own(self, actor: Any, pk: Any) -> Notification:
+        """Tìm thông báo của actor và trả lỗi không tồn tại khi khác người nhận.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+
+        Returns:
+            Thông báo thuộc actor; bản ghi của người khác được xem như không tồn tại.
+
+        Raises:
+            NotFoundError: Không tìm thấy bản ghi trong phạm vi dữ liệu được phép.
+        """
         notification = self.repository.find_by_id(pk)
         if notification is None or notification.recipient_id != actor.pk:
             raise NotFoundError()
@@ -265,7 +369,17 @@ class NotificationService:
     def _recipients(
         self, event: NotificationEventDefinition, recipient: Any | None, recipients: list[Any] | None
     ) -> list[Any]:
-        """Người nhận đang hoạt động, còn quyền của sự kiện."""
+        """Người nhận đang hoạt động, còn quyền của sự kiện.
+
+        Args:
+            event: Sự kiện thông báo hoặc sự kiện từ dịch vụ ngoài cần xử lý.
+            recipient: Người nhận thông báo được chỉ định rõ.
+            recipients: Danh sách người nhận thông báo cần xử lý.
+
+        Returns:
+            Các người dùng đang hoạt động và đủ quyền của sự kiện; ưu tiên recipients, rồi recipient, rồi
+                tập người dùng từ repository.
+        """
         if recipients is not None:
             candidates = list(recipients)
         elif recipient is not None:
@@ -286,6 +400,18 @@ class NotificationService:
         payload: NotificationPayload,
         telegram_target: TelegramDeliveryTarget | None = None,
     ) -> tuple[int, list[Any]]:
+        """Tạo thông báo cùng các lượt gửi outbox theo từng lô người nhận.
+
+        Args:
+            event: Sự kiện thông báo hoặc sự kiện từ dịch vụ ngoài cần xử lý.
+            users: Danh sách người dùng cần phân giải cấu hình hoặc tạo thông báo.
+            dedup_key: Khóa chống tạo thông báo trùng cho cùng một sự kiện.
+            payload: Payload đã nhận hoặc chuẩn bị để chuyển sang bước xử lý tiếp theo.
+            telegram_target: Chat Telegram được chỉ định riêng cho lượt thông báo này. Mặc định None.
+
+        Returns:
+            Tuple theo thứ tự (total_created, delivery_ids).
+        """
         if not users:
             return 0, []
         level = payload.level or event.default_level
@@ -356,6 +482,16 @@ class NotificationService:
     def _deliveries(
         self, notifications: list[Notification], channels: dict[Any, Any]
     ) -> list[NotificationDelivery]:
+        """Chuẩn bị lượt gửi theo kênh đã phân giải và thiết bị nhận push.
+
+        Args:
+            notifications: Các bản ghi thông báo cần tạo lượt gửi.
+            channels: Cấu hình kênh nhận tin đã phân giải cho từng người dùng.
+
+        Returns:
+            Các NotificationDelivery chưa lưu cho từng đích push, email và chat Telegram được bật theo tùy
+                chọn người nhận.
+        """
         push_targets: dict[Any, list[Any]] = defaultdict(list)
         if self.push_device_service.is_configured():
             user_ids = [item.recipient_id for item in notifications if channels[item.recipient_id].push]
@@ -377,7 +513,14 @@ class NotificationService:
         return deliveries
 
     def _send_and_alert(self, pk: Any) -> int:
-        """Gửi một bản; chuyển FAILED thì phát cảnh báo hệ thống (gom theo giờ, không cảnh báo chính nó)."""
+        """Gửi một bản; chuyển FAILED thì phát cảnh báo hệ thống (gom theo giờ, không cảnh báo chính nó).
+
+        Args:
+            pk: Khóa chính bản ghi cần xử lý.
+
+        Returns:
+            1 khi lượt gửi có trạng thái SENT; 0 nếu không có lượt gửi, gửi lỗi hoặc đang chờ thử lại.
+        """
         try:
             delivery = self.dispatcher.send(pk)
         except Exception:  # noqa: BLE001 - một bản lỗi không chặn các bản sau

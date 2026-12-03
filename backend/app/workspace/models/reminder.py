@@ -209,6 +209,8 @@ class Reminder(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Reminder."""
+
         db_table = "workspace_reminder"
         indexes = (
             models.Index(
@@ -221,5 +223,9 @@ class Reminder(JournalTracker, CoreModel):
         verbose_name_plural = "Nhắc việc"
 
     def __str__(self) -> str:
-        """Tiêu đề nhắc việc."""
+        """Tiêu đề nhắc việc.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.title

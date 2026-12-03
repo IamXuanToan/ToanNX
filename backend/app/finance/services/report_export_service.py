@@ -27,7 +27,18 @@ class ReportExportService:
         self.docx_service = ReportDocxService()
 
     def export(self, actor: Any, params: dict[str, Any]) -> tuple[bytes, str, str]:
-        """Chỉ một lần đọc chi tiết, tổng và bảng tháng lấy từ đúng các dòng đó."""
+        """Chỉ một lần đọc chi tiết, tổng và bảng tháng lấy từ đúng các dòng đó.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            params: Tham số lọc hoặc tham số request theo tên.
+
+        Returns:
+            Tuple theo thứ tự (content, mime, f'finance-report-{params['year']}{suffix}.{kind}').
+
+        Raises:
+            BusinessRuleError: Tệp vượt 10 MB. Hãy thu hẹp bộ lọc.
+        """
         params = dict(params)
         if params.get("scope") == ReportScope.PERSONAL:
             params["owner"] = str(actor.pk)

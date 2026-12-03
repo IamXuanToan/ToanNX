@@ -19,6 +19,9 @@ import type { DonationContentConfig } from "../../types/page.types";
  * Cấu hình nội dung Donate dùng chung khi tạo mới và sửa trang.
  *
  * @param props - Nội dung hiện tại, hàm cập nhật và trạng thái chỉ xem.
+ * @param props.config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Các trường lời ngỏ, chuyển khoản và chữ hiển thị công khai.
  */
 export function DonationContentFields({
