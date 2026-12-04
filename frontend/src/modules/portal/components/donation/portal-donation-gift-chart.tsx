@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
@@ -20,10 +19,13 @@ import {
 import { Skeleton } from "@/shares/components/ui/skeleton";
 import { formatVndText } from "@/shares/lib/number-format";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho giao dịch quyên góp.
+ */
 export type PortalDonationGiftChartProps = {
   byGift?: Array<{
-    gift_type: string;
-    gift_label: string;
+    giftType: string;
+    giftLabel: string;
     count: number;
     total: number;
   }>;
@@ -34,6 +36,8 @@ export type PortalDonationGiftChartProps = {
  * Biểu đồ cơ cấu quà tặng quy đổi (Ly cà phê, Gói mì tôm, Bữa sáng...).
  *
  * @param props - Dữ liệu cơ cấu quà tặng.
+ * @param props.byGift - Số lượt và số tiền quyên góp được nhóm theo loại quà tặng. Mặc định `[]`.
+ * @param props.isLoading - Cờ truy vấn dữ liệu đang tải.
  * @returns Thẻ biểu đồ cột quà tặng.
  */
 export function PortalDonationGiftChart({ byGift = [], isLoading }: PortalDonationGiftChartProps) {
@@ -46,16 +50,14 @@ export function PortalDonationGiftChart({ byGift = [], isLoading }: PortalDonati
     },
   } satisfies ChartConfig;
 
-  const chartData = useMemo(() => {
-    return byGift.map((item) => ({
-      label: item.gift_label,
-      count: item.count,
-      total: item.total,
-    }));
-  }, [byGift]);
+  const chartData = byGift.map((item) => ({
+    label: item.giftLabel,
+    count: item.count,
+    total: item.total,
+  }));
 
   return (
-    <Card className="border-border bg-card rounded-2xl shadow-2xs">
+    <Card className="border-border bg-card min-w-0 rounded-2xl shadow-2xs">
       <CardHeader className="pb-3">
         <CardTitle className="text-foreground text-sm font-bold">
           {t("charts.giftBreakdownTitle")}

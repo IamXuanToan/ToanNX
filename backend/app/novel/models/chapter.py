@@ -66,6 +66,8 @@ class Chapter(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Chapter."""
+
         db_table = "novel_chapter"
         verbose_name = "Chương"
         verbose_name_plural = "Chương"
@@ -79,4 +81,9 @@ class Chapter(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
+        """Tạo nhãn văn bản nhận diện bản ghi Chapter.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.novel.title} - Chương {self.chapter_number}: {self.title}"

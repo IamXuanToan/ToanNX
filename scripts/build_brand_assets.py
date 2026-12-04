@@ -41,16 +41,23 @@ def load_square_logo(path: Path) -> Image.Image:
 
     Returns:
         Ảnh RGBA vuông.
+
+    Raises:
+        SystemExit: Lỗi được phát sinh khi điều kiện kiểm tra trong thao tác không đạt.
     """
     image = Image.open(path).convert("RGBA")
-    alpha = image.getchannel("A").point(lambda value: 255 if value >= ALPHA_THRESHOLD else 0)
+    alpha = image.getchannel("A").point(
+        lambda value: 255 if value >= ALPHA_THRESHOLD else 0
+    )
     bbox = alpha.getbbox()
     if bbox is None:
         raise SystemExit(f"Ảnh gốc trong suốt hoàn toàn: {path}")
     cropped = image.crop(bbox)
     side = round(max(cropped.size) * (1 + 2 * PADDING_RATIO))
     square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-    square.paste(cropped, ((side - cropped.width) // 2, (side - cropped.height) // 2), cropped)
+    square.paste(
+        cropped, ((side - cropped.width) // 2, (side - cropped.height) // 2), cropped
+    )
     return square
 
 

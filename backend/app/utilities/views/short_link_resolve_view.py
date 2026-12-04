@@ -32,7 +32,11 @@ class ShortLinkResolveView(CoreApiView):
     permission_classes: list[type[BasePermission]] = [AllowAny]
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service theo vòng đời request."""
+        """Khởi tạo service theo vòng đời request.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.short_link_service = ShortLinkService()
 

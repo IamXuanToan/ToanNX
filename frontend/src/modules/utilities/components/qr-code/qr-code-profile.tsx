@@ -15,6 +15,9 @@ import { QrCodeForm } from "./qr-code-form";
  * Chi tiết mã QR: đúng `QrCodeForm` của trang tạo, cộng lịch sử thay đổi (page ghép qua slot).
  *
  * @param props - Id, quyền sửa, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Trang chi tiết.
  */
 export function QrCodeProfile({

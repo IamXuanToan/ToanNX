@@ -1,9 +1,8 @@
-"""Quản lý file theo dõi rà soát code toàn hệ thống (`docs/reports/code-audit-tracker.md`).
+"""Quản lý file theo dõi rà soát code toàn hệ thống (`docs/audit/code-audit-tracker.md`).
 
-Hỗ trợ các skill chỉnh sửa (`start-task`, `fix`, `refactor`, `test`, `db-migration`) ghi nhận
-file thay đổi theo ngày, và giúp các skill rà soát (`review-code`, `review-security`,
-`i18n-audit`, `permission-audit`) lọc đúng các file vừa đổi / chưa kiểm gần nhất thay vì quét
-lại toàn bộ repo không cần thiết.
+Hỗ trợ các skill chỉnh sửa nội bộ ghi nhận
+file thay đổi theo ngày, và giúp các skill rà soát đọc lịch sử của từng trục.
+Phạm vi do biến thể global/git-diff quyết định; tracker không thay thế inventory hoặc bằng chứng tái kiểm.
 """
 
 from __future__ import annotations
@@ -18,8 +17,8 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TRACKER_PATH = ROOT / "docs" / "reports" / "code-audit-tracker.md"
-EXCLUDED_EXACT = {"docs/reports/code-audit-tracker.md"}
+TRACKER_PATH = ROOT / "docs" / "audit" / "code-audit-tracker.md"
+EXCLUDED_EXACT = {"docs/audit/code-audit-tracker.md"}
 EXCLUDED_FILES = {
     ".env",
     ".env.local",
@@ -133,19 +132,47 @@ class AuditRecord:
     note: str = "—"
 
     def get_axis(self, axis: str) -> str:
-        """Lấy giá trị ô của một trục kiểm tra."""
+        """Lấy giá trị ô của một trục kiểm tra.
+
+        Args:
+            axis: Trục kiểm tra code/security/i18n/permission.
+
+        Returns:
+            Giá trị của ô kiểm tra tương ứng.
+        """
         return str(getattr(self, axis))
 
     def set_axis(self, axis: str, value: str) -> None:
-        """Gán giá trị ô của một trục kiểm tra."""
+        """Gán giá trị ô của một trục kiểm tra.
+
+        Args:
+            axis: Trục kiểm tra code/security/i18n/permission.
+            value: Giá trị của ô tracker.
+        """
         setattr(self, axis, value)
 
 
 def _today_str() -> str:
+    """Lấy ngày hiện tại trên máy chạy công cụ ở dạng ISO.
+
+    Returns:
+        Ngày hiện tại dạng YYYY-MM-DD.
+    """
     return dt.date.today().isoformat()
 
 
 def _run_git(args: list[str]) -> str:
+    """Chạy Git chỉ đọc trong repo và thu stdout UTF-8.
+
+    Args:
+        args: Danh sách đối số truyền cho Git, không qua shell.
+
+    Returns:
+        Stdout của lệnh Git thành công.
+
+    Raises:
+        RuntimeError: Git trả mã lỗi; nội dung stderr được giữ để chẩn đoán.
+    """
     proc = subprocess.run(  # noqa: S603 - chỉ gọi git cố định với tham số nội bộ
         ["git", *args],  # noqa: S607
         cwd=ROOT,
@@ -161,7 +188,14 @@ def _run_git(args: list[str]) -> str:
 
 
 def normalize_rel_path(raw: str) -> str:
-    """Chuẩn hóa đường dẫn về POSIX tương đối từ gốc repo."""
+    """Chuẩn hóa đường dẫn về POSIX tương đối từ gốc repo.
+
+    Args:
+        raw: Đường dẫn người dùng hoặc Git cung cấp.
+
+    Returns:
+        Đường dẫn đã chuẩn hóa; đường dẫn ngoài repo được giữ nguyên vị trí.
+    """
     text = raw.strip().strip("`").replace("\\", "/")
     if text.startswith("./"):
         text = text[2:]
@@ -175,7 +209,14 @@ def normalize_rel_path(raw: str) -> str:
 
 
 def is_tracked_target(rel: str) -> bool:
-    """Kiểm tra file có thuộc danh sách cần đưa vào tracker hay không."""
+    """Kiểm tra file có thuộc danh sách cần đưa vào tracker hay không.
+
+    Args:
+        rel: Đường dẫn POSIX tương đối từ gốc repo.
+
+    Returns:
+        True khi file không thuộc danh sách loại trừ của tracker.
+    """
     if not rel or rel in EXCLUDED_EXACT or rel in EXCLUDED_FILES:
         return False
     if any(rel.startswith(prefix) for prefix in EXCLUDED_PREFIXES):
@@ -186,19 +227,28 @@ def is_tracked_target(rel: str) -> bool:
 
 
 def collect_repo_files() -> list[str]:
-    """Liệt kê mọi file tracked và file mới chưa gitignore trong repo."""
+    """Liệt kê mọi file tracked và file mới chưa gitignore trong repo.
+
+    Returns:
+        Danh sách đường dẫn cần theo dõi, đã sắp xếp và bỏ trùng.
+    """
     tracked_raw = _run_git(["ls-files", "-z"])
     untracked_raw = _run_git(["ls-files", "--others", "--exclude-standard", "-z"])
     items = set()
     for chunk in (tracked_raw + untracked_raw).split("\0"):
         rel = normalize_rel_path(chunk)
-        if is_tracked_target(rel):
+        # Git vẫn liệt kê file đã xóa nhưng chưa commit; không giữ hàng tracker mồ côi sau đổi thư mục.
+        if is_tracked_target(rel) and (ROOT / rel).is_file():
             items.add(rel)
     return sorted(items)
 
 
 def git_file_history() -> dict[str, tuple[str, str]]:
-    """Đọc ngày sửa và commit gần nhất của từng file từ `git log`."""
+    """Đọc ngày sửa và commit gần nhất của từng file từ `git log`.
+
+    Returns:
+        Ánh xạ file sang ngày sửa và hash commit gần nhất.
+    """
     output = _run_git(["log", "--format=COMMIT:%cs|%h", "--name-only"])
     history: dict[str, tuple[str, str]] = {}
     current_date = _today_str()
@@ -216,7 +266,11 @@ def git_file_history() -> dict[str, tuple[str, str]]:
 
 
 def git_dirty_files() -> dict[str, str]:
-    """Đọc các file đang thay đổi / mới trong working tree từ `git status`."""
+    """Đọc các file đang thay đổi / mới trong working tree từ `git status`.
+
+    Returns:
+        Ánh xạ file đang thay đổi sang mã trạng thái Git.
+    """
     output = _run_git(["status", "--porcelain", "-z"])
     dirty: dict[str, str] = {}
     tokens = output.split("\0")
@@ -238,7 +292,14 @@ def git_dirty_files() -> dict[str, str]:
 
 
 def file_mtime_date(rel: str) -> str:
-    """Lấy ngày sửa trên hệ thống file (fallback nếu chưa có trong git log)."""
+    """Lấy ngày sửa trên hệ thống file (fallback nếu chưa có trong git log).
+
+    Args:
+        rel: Đường dẫn POSIX tương đối từ gốc repo.
+
+    Returns:
+        Ngày mtime dạng ISO, dự phòng ngày hiện tại nếu không đọc được.
+    """
     target = ROOT / rel
     if target.exists():
         ts = target.stat().st_mtime
@@ -247,7 +308,14 @@ def file_mtime_date(rel: str) -> str:
 
 
 def group_of(rel: str) -> str:
-    """Xác định nhóm hiển thị của file."""
+    """Xác định nhóm hiển thị của file.
+
+    Args:
+        rel: Đường dẫn POSIX tương đối từ gốc repo.
+
+    Returns:
+        Mã nhóm dùng khi kết xuất tracker.
+    """
     if rel.startswith("backend/app/"):
         parts = rel.split("/")
         if len(parts) >= 4:
@@ -283,7 +351,14 @@ def group_of(rel: str) -> str:
 
 
 def kind_of(rel: str) -> str:
-    """Phân loại vai trò kỹ thuật ngắn gọn của file."""
+    """Phân loại vai trò kỹ thuật ngắn gọn của file.
+
+    Args:
+        rel: Đường dẫn POSIX tương đối từ gốc repo.
+
+    Returns:
+        Nhãn vai trò kỹ thuật của file.
+    """
     name = Path(rel).name
     if rel.endswith("api-schema.gen.ts"):
         return "generated-types"
@@ -349,7 +424,14 @@ def kind_of(rel: str) -> str:
 
 
 def applicable_axes(rel: str) -> set[str]:
-    """Xác định 4 trục rà soát áp dụng cho từng loại file."""
+    """Xác định 4 trục rà soát áp dụng cho từng loại file.
+
+    Args:
+        rel: Đường dẫn POSIX tương đối từ gốc repo.
+
+    Returns:
+        Tập trục cần kiểm cho loại file này.
+    """
     axes = {"code"}
     ext = Path(rel).suffix.lower()
     is_generated_types = rel.endswith("api-schema.gen.ts")
@@ -449,6 +531,14 @@ def applicable_axes(rel: str) -> set[str]:
 
 
 def _extract_old_date(cell: str) -> str | None:
+    """Trích ngày ISO từ ô tracker phiên bản cũ.
+
+    Args:
+        cell: Nội dung ô ngày kiểm tra.
+
+    Returns:
+        Ngày ISO tìm được hoặc None nếu ô không có ngày.
+    """
     cell = cell.strip()
     if DATE_RE.match(cell):
         return cell
@@ -457,6 +547,15 @@ def _extract_old_date(cell: str) -> str | None:
 
 
 def _is_axis_current(cell: str, last_modified: str) -> bool:
+    """Kiểm ngày rà soát còn hiệu lực so với ngày sửa file.
+
+    Args:
+        cell: Nội dung ô ngày kiểm tra.
+        last_modified: Ngày sửa file gần nhất dạng ISO.
+
+    Returns:
+        True nếu trục không áp dụng hoặc ngày kiểm không cũ hơn ngày sửa.
+    """
     if cell == "N/A":
         return True
     if not DATE_RE.match(cell):
@@ -465,7 +564,15 @@ def _is_axis_current(cell: str, last_modified: str) -> bool:
 
 
 def compute_status(record: AuditRecord, preferred_clean: str = "PASS") -> str:
-    """Tính lại `Trạng thái` dựa trên ngày sửa và 4 ô kiểm tra."""
+    """Tính lại `Trạng thái` dựa trên ngày sửa và 4 ô kiểm tra.
+
+    Args:
+        record: Bản ghi tracker cần tính trạng thái.
+        preferred_clean: Trạng thái mong muốn PASS/FIXED khi mọi trục còn hiệu lực.
+
+    Returns:
+        NEEDS_CHECK nếu có trục cũ, ngược lại FIXED hoặc PASS.
+    """
     axes = applicable_axes(record.path)
     for axis in AXES:
         cell = record.get_axis(axis)
@@ -479,14 +586,38 @@ def compute_status(record: AuditRecord, preferred_clean: str = "PASS") -> str:
 
 
 def _escape_cell(value: str) -> str:
+    """Escape dấu phân cột và xuống dòng trước khi ghi Markdown.
+
+    Args:
+        value: Giá trị của ô tracker.
+
+    Returns:
+        Ô văn bản an toàn cho bảng Markdown, dùng dấu gạch khi rỗng.
+    """
     return value.replace("|", "\\|").replace("\n", " ").strip() or "—"
 
 
 def _unescape_cell(value: str) -> str:
+    """Khôi phục giá trị ô Markdown đã escape.
+
+    Args:
+        value: Giá trị của ô tracker.
+
+    Returns:
+        Nội dung ô sau khôi phục dấu phân cách.
+    """
     return value.replace("\\|", "|").strip()
 
 
 def _split_row(line: str) -> list[str]:
+    """Tách hàng Markdown mà không cắt tại dấu gạch đứng đã escape.
+
+    Args:
+        line: Hàng Markdown cần phân tích.
+
+    Returns:
+        Danh sách giá trị ô đã tách theo dấu phân cách không escape.
+    """
     inner = line.strip()
     if inner.startswith("|"):
         inner = inner[1:]
@@ -511,7 +642,14 @@ def _split_row(line: str) -> list[str]:
 
 
 def parse_tracker(path: Path = TRACKER_PATH) -> tuple[dict[str, AuditRecord], str]:
-    """Đọc bảng file và phần Nhật ký (`AUDIT_LOG`) từ file tracker hiện có."""
+    """Đọc bảng file và phần Nhật ký (`AUDIT_LOG`) từ file tracker hiện có.
+
+    Args:
+        path: File tracker cần đọc, mặc định là tracker của repo.
+
+    Returns:
+        Cặp bản ghi theo đường dẫn và khối nhật ký đã giữ lại.
+    """
     if not path.exists():
         return {}, ""
     content = path.read_text(encoding="utf-8")
@@ -563,7 +701,17 @@ def sync_records(
     fixed_paths: set[str] | None = None,
     fixed_notes: dict[str, str] | None = None,
 ) -> dict[str, AuditRecord]:
-    """Đồng bộ danh sách file với Git & working tree hiện tại."""
+    """Đồng bộ danh sách file với Git & working tree hiện tại.
+
+    Args:
+        existing: Các bản ghi đã đọc từ tracker trước đồng bộ.
+        mark_all_date: Ngày đóng dấu toàn bộ trục; None giữ nguyên lịch sử.
+        fixed_paths: Tập đường dẫn được đánh dấu đã sửa trong lần đồng bộ này.
+        fixed_notes: Ghi chú mới theo từng đường dẫn.
+
+    Returns:
+        Bản ghi mới theo hiện trạng Git, giữ lịch sử rà soát còn hợp lệ.
+    """
     repo_files = collect_repo_files()
     history = git_file_history()
     dirty = git_dirty_files()
@@ -642,19 +790,35 @@ def sync_records(
 
 
 def default_log_block(today: str) -> str:
-    """Tạo khối Nhật ký rà soát mẫu ban đầu nếu chưa có."""
+    """Tạo khối Nhật ký rà soát mẫu ban đầu nếu chưa có.
+
+    Args:
+        today: Ngày tạo mẫu nhật ký dạng ISO.
+
+    Returns:
+        Khối nhật ký Markdown mẫu.
+    """
     return (
         f"### Đợt rà soát toàn repo — {today}\n\n"
         "- **Phạm vi**: Toàn bộ Backend (`backend/app`, `backend/config`), Frontend (`frontend/src`, "
         "`frontend/tests`), Scripts/CI (`scripts/`, `.github/`) và Tài liệu/Rules (`docs/`, `.agents/`).\n"
-        "- **Trục kiểm tra**: `/review-code` · `/review-security` · `/i18n-audit` · `/permission-audit`.\n"
+        "- **Trục kiểm tra**: `/tnx-review-code` · `/tnx-review-security` · "
+        "`/tnx-i18n-audit` · `/tnx-permission-audit`.\n"
         "- **Ghi chú**: Khởi tạo sổ theo dõi tập trung; các chỉnh sửa kế tiếp cập nhật qua "
         "`uv run --no-project python scripts/audit_tracker.py`."
     )
 
 
 def render_tracker(records: dict[str, AuditRecord], log_block: str | None = None) -> str:
-    """Kết xuất nội dung hoàn chỉnh cho `docs/reports/code-audit-tracker.md`."""
+    """Kết xuất nội dung hoàn chỉnh cho `docs/audit/code-audit-tracker.md`.
+
+    Args:
+        records: Các bản ghi tracker theo đường dẫn.
+        log_block: Khối nhật ký cần giữ; None tạo mẫu mặc định.
+
+    Returns:
+        Toàn bộ tài liệu tracker gồm tổng hợp, hàng đợi và nhật ký.
+    """
     now_str = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     today = _today_str()
     grouped: dict[str, list[AuditRecord]] = defaultdict(list)
@@ -686,6 +850,15 @@ def render_tracker(records: dict[str, AuditRecord], log_block: str | None = None
         n = sum(1 for r in items if r.status == "NEEDS_CHECK")
 
         def _ok(axis: str, group_items: list[AuditRecord] = items) -> str:
+            """Tính tỉ lệ bản ghi đã kiểm còn hiệu lực trong một nhóm.
+
+            Args:
+                axis: Trục kiểm tra code/security/i18n/permission.
+                group_items: Các bản ghi thuộc nhóm đang thống kê.
+
+            Returns:
+                Tỉ lệ đã kiểm/tổng áp dụng, hoặc N/A khi không có bản ghi phù hợp.
+            """
             app_items = [r for r in group_items if axis in applicable_axes(r.path)]
             if not app_items:
                 return "N/A"
@@ -765,7 +938,7 @@ def render_tracker(records: dict[str, AuditRecord], log_block: str | None = None
             "",
             (
                 "1. **Khi sửa hoặc tạo file code/tài liệu/config** "
-                "(`start-task`, `fix`, `refactor`, `test`, `db-migration`, hoặc sửa tay):"
+                "(`tnx-start-task`, `tnx-fix`, `tnx-refactor`, `tnx-test`, `tnx-db-migration`, hoặc sửa tay):"
             ),
             "   - Đánh dấu file cần kiểm tra lại kèm ngày sửa và mô tả ngắn:",
             "     ```bash",
@@ -775,19 +948,20 @@ def render_tracker(records: dict[str, AuditRecord], log_block: str | None = None
             ),
             "     ```",
             (
-                "2. **Khi chạy skill rà soát** "
-                "(`review-code`, `review-security`, `i18n-audit`, `permission-audit`):"
+                "2. **Khi chạy skill rà soát**: dùng tên gốc cho Git diff "
+                "hoặc thêm `-global` cho toàn hệ thống "
+                "theo docs/audit/README.md; mọi lượt lưu báo cáo docs/audit:"
             ),
             (
-                "   - Bước đầu tiên **chỉ lấy danh sách file đang chờ (`NEEDS_CHECK`)** "
-                "thuộc trục tương ứng (trừ khi người dùng yêu cầu rà toàn repo):"
+                "   - Đọc hàng đợi để biết lịch sử. Global vẫn kiểm đủ inventory, git-diff lấy "
+                "staged/unstaged/untracked và caller/common bị tác động; không lấy pending thay phạm vi:"
             ),
             "     ```bash",
             "     uv run --no-project python scripts/audit_tracker.py list-pending --axis code",
             "     ```",
             (
-                "   - Rà đúng những file này (và caller/contract bị ảnh hưởng), "
-                "sửa lỗi nếu có, chạy test liên quan rồi đóng dấu:"
+                "   - Rà đủ inventory đã chọn, sửa lỗi nếu có, lưu bằng chứng và chạy test liên quan; "
+                "chỉ đóng dấu file/trục thực sự đã kiểm đủ:"
             ),
             "     ```bash",
             (
@@ -838,11 +1012,25 @@ def render_tracker(records: dict[str, AuditRecord], log_block: str | None = None
 
 
 def _write_tracker(records: dict[str, AuditRecord], log_block: str | None) -> None:
+    """Ghi nội dung tracker UTF-8, tạo thư mục cha khi cần.
+
+    Args:
+        records: Các bản ghi tracker theo đường dẫn.
+        log_block: Khối nhật ký cần giữ; None tạo mẫu mặc định.
+    """
     TRACKER_PATH.parent.mkdir(parents=True, exist_ok=True)
     TRACKER_PATH.write_text(render_tracker(records, log_block), encoding="utf-8", newline="\n")
 
 
 def _cmd_init(args: argparse.Namespace) -> int:
+    """Khởi tạo hoặc đồng bộ tracker và tùy chọn đánh dấu ngày đã kiểm.
+
+    Args:
+        args: Tham số dòng lệnh đã được argparse kiểm cú pháp.
+
+    Returns:
+        Mã thoát 0 sau khi ghi tracker.
+    """
     existing, log_block = parse_tracker()
     records = sync_records(existing, mark_all_date=args.mark_all_checked)
     _write_tracker(records, log_block)
@@ -851,6 +1039,14 @@ def _cmd_init(args: argparse.Namespace) -> int:
 
 
 def _cmd_sync(args: argparse.Namespace) -> int:
+    """Đồng bộ tracker hoặc kiểm lệch khi chạy với --check.
+
+    Args:
+        args: Tham số dòng lệnh đã được argparse kiểm cú pháp.
+
+    Returns:
+        Mã thoát 1 khi --check phát hiện lệch, ngược lại 0.
+    """
     existing, log_block = parse_tracker()
     records = sync_records(existing)
     rendered = render_tracker(records, log_block)
@@ -860,6 +1056,14 @@ def _cmd_sync(args: argparse.Namespace) -> int:
         if current != rendered:
             # Kiểm tra phần bảng + hàng đợi khác biệt thực sự (bỏ dòng timestamp dòng 3)
             def _strip_ts(text: str) -> str:
+                """Bỏ các dòng thời gian biến động khi so sánh tracker.
+
+                Args:
+                    text: Nội dung tracker cần bỏ dòng thời gian.
+
+                Returns:
+                    Nội dung đã bỏ dấu thời gian phục vụ so sánh ổn định.
+                """
                 without_header = re.sub(r"^- \*\*Cập nhật lần cuối\*\*:.*$", "", text, flags=re.MULTILINE)
                 return re.sub(r", cập nhật lúc `\d{4}-\d{2}-\d{2} \d{2}:\d{2}`", "", without_header)
 
@@ -881,6 +1085,14 @@ def _cmd_sync(args: argparse.Namespace) -> int:
 
 
 def _cmd_mark_changed(args: argparse.Namespace) -> int:
+    """Đánh dấu các file vừa đổi cần rà soát lại và ghi chú vào tracker.
+
+    Args:
+        args: Tham số dòng lệnh đã được argparse kiểm cú pháp.
+
+    Returns:
+        Mã thoát 0 sau khi xử lý các file được chọn.
+    """
     existing, log_block = parse_tracker()
     records = sync_records(existing)
     dirty = git_dirty_files()
@@ -921,6 +1133,17 @@ def _cmd_mark_changed(args: argparse.Namespace) -> int:
 
 
 def _cmd_mark_checked(args: argparse.Namespace) -> int:
+    """Đóng dấu các trục đã kiểm, tính trạng thái và ghi tracker.
+
+    Args:
+        args: Tham số dòng lệnh đã được argparse kiểm cú pháp.
+
+    Returns:
+        Mã thoát 0 sau khi xử lý các bản ghi được chọn.
+
+    Raises:
+        ValueError: Có trục kiểm tra không hợp lệ.
+    """
     existing, log_block = parse_tracker()
     records = sync_records(existing)
     today = args.date or _today_str()
@@ -975,6 +1198,14 @@ def _cmd_mark_checked(args: argparse.Namespace) -> int:
 
 
 def _cmd_list_pending(args: argparse.Namespace) -> int:
+    """Liệt kê các file cần rà soát theo trục và định dạng yêu cầu.
+
+    Args:
+        args: Tham số dòng lệnh đã được argparse kiểm cú pháp.
+
+    Returns:
+        Mã thoát 0 sau khi in kết quả.
+    """
     existing, _ = parse_tracker()
     records = existing if args.no_sync else sync_records(existing)
     axes_filter = AXES if args.axis == "all" else (args.axis,)
@@ -1007,8 +1238,12 @@ def _cmd_list_pending(args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    """Điểm vào CLI quản lý sổ theo dõi rà soát code."""
-    parser = argparse.ArgumentParser(description="Quản lý docs/reports/code-audit-tracker.md")
+    """Điểm vào CLI quản lý sổ theo dõi rà soát code.
+
+    Returns:
+        Mã thoát của subcommand được chọn.
+    """
+    parser = argparse.ArgumentParser(description="Quản lý docs/audit/code-audit-tracker.md")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_init = sub.add_parser("init", help="Khởi tạo / dựng lại sổ theo dõi toàn repo")
@@ -1024,7 +1259,7 @@ def main() -> int:
         "--all-dirty", action="store_true", help="Tự lấy mọi file đang thay đổi trong git status"
     )
     p_changed.add_argument("--date", help="Ngày thay đổi (YYYY-MM-DD)")
-    p_changed.add_argument("--source", help="Nguồn thay đổi (VD: start-task, fix)")
+    p_changed.add_argument("--source", help="Nguồn thay đổi (VD: tnx-start-task, fix)")
     p_changed.add_argument("--note", help="Ghi chú thay đổi")
     p_changed.add_argument(
         "--axes", help="Danh sách trục cần kiểm lại, cách nhau dấu phẩy (mặc định: tất cả trục áp dụng)"

@@ -18,7 +18,11 @@ import { Input } from "@/shares/components/ui/input";
 import { SYSTEM_ROUTES } from "../../constants/routes";
 import { useExchangeRateForm } from "./hooks/use-exchange-rate-form";
 
-/** @returns Form nhập tay tỷ giá (ví dụ tỷ giá trung tâm NHNN hoặc ngân hàng khác). */
+/**
+ * Hiển thị biểu mẫu tỷ giá cùng trạng thái kiểm tra và thao tác lưu.
+ *
+ * @returns Form nhập tay tỷ giá (ví dụ tỷ giá trung tâm NHNN hoặc ngân hàng khác).
+ */
 export function ExchangeRateForm() {
   const t = useTranslations("system.exchangeRates");
   const tCommon = useTranslations("common.actions");

@@ -18,6 +18,8 @@ import { CHAPTER_PERMISSIONS } from "../../permissions/chapter-permission";
  * Giao diện chi tiết và cập nhật chương truyện: kiểm quyền rồi ghép hồ sơ.
  *
  * @param props - ID bản ghi và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Hồ sơ chương truyện hoặc màn không có quyền.
  */
 export function ChapterDetailView({ id, history }: { id: string; history?: ReactNode }) {

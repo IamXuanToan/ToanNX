@@ -9,11 +9,13 @@ from app.finance.views.income_recalculate_tax_view import IncomeRecalculateTaxVi
 from app.finance.views.income_reclassify_view import IncomeReclassifyView
 from app.finance.views.income_refresh_rate_view import IncomeRefreshRateView
 from app.finance.views.income_view_set import IncomeViewSet
+from app.finance.views.invoice_type_view_set import InvoiceTypeViewSet
 from app.finance.views.invoice_view_set import InvoiceViewSet
 from app.finance.views.platform_seed_view import PlatformSeedView
 from app.finance.views.platform_tax_rate_resolve_view import PlatformTaxRateResolveView
 from app.finance.views.platform_tax_rate_view import PlatformTaxRateObjectView, PlatformTaxRateView
 from app.finance.views.platform_view_set import PlatformViewSet
+from app.finance.views.report_export_view import ReportExportView
 from app.finance.views.report_monthly_view import ReportMonthlyView
 from app.finance.views.report_summary_view import ReportSummaryView
 from app.finance.views.rule_test_view import RuleTestView
@@ -32,6 +34,8 @@ router.register("rules", ClassificationRuleViewSet, basename="rules")
 router.register("incomes", IncomeViewSet, basename="incomes")
 router.register("invoices", InvoiceViewSet, basename="invoices")
 
+router.register("invoice-types", InvoiceTypeViewSet, basename="invoice-types")
+
 urlpatterns: list[URLPattern | URLResolver] = [
     path("platforms/seed-defaults", PlatformSeedView.as_view(), name="platform-seed"),
     path(
@@ -48,6 +52,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("incomes/reclassify", IncomeReclassifyView.as_view(), name="income-reclassify"),
     path("incomes/recalculate-tax", IncomeRecalculateTaxView.as_view(), name="income-recalculate-tax"),
     path("incomes/<uuid:pk>/refresh-rate", IncomeRefreshRateView.as_view(), name="income-refresh-rate"),
+    path("reports/export", ReportExportView.as_view(), name="report-export"),
     path("reports/summary", ReportSummaryView.as_view(), name="report-summary"),
     path("reports/monthly", ReportMonthlyView.as_view(), name="report-monthly"),
     path("sepay/connection", SepayConnectionView.as_view(), name="sepay-connection"),

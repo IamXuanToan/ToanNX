@@ -12,7 +12,13 @@ import { useAnnouncementTable } from "./hooks/use-announcement-table";
 
 const LEVEL_TONE = { INFO: "info", WARNING: "warning", ERROR: "danger" } as const;
 
-/** @param props - Quyền thu hồi. @returns Bảng thông báo hệ thống đã gửi. */
+/**
+ * Hiển thị bảng thông báo chung với các cột và thao tác được cấu hình.
+ *
+ * @param props - Quyền thu hồi.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @returns Bảng thông báo hệ thống đã gửi.
+ */
 export function AnnouncementTable({ canDelete }: { canDelete: boolean }) {
   const t = useTranslations("system.notifications.announcements");
   const state = useAnnouncementTable();
@@ -23,26 +29,60 @@ export function AnnouncementTable({ canDelete }: { canDelete: boolean }) {
       header: t("fields.title"),
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `title` của bảng thông báo chung.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng thông báo chung đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (row) => <span className="font-medium">{row.title}</span>,
     },
     {
       id: "level",
       header: t("fields.level"),
+      /**
+       * Hiển thị ô `level` của bảng thông báo chung.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng thông báo chung đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (row) => (
         <StatusBadge tone={LEVEL_TONE[row.level]}>{t(`level.${row.level}`)}</StatusBadge>
       ),
     },
-    { id: "target", header: t("fields.target"), cell: (row) => t(`target.${row.target}`) },
+    {
+      id: "target",
+      header: t("fields.target"),
+      /**
+       * Hiển thị ô `target` của bảng thông báo chung.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng thông báo chung đã áp dụng định dạng và quyền thao tác khi có.
+       */
+      cell: (row) => t(`target.${row.target}`),
+    },
     {
       id: "recipients",
       header: t("fields.recipients"),
       align: "end",
+      /**
+       * Hiển thị ô `recipients` của bảng thông báo chung.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng thông báo chung đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (row) => row.recipientCount,
     },
     {
       id: "sentAt",
       header: t("fields.sentAt"),
       sortKey: "created_at",
+      /**
+       * Hiển thị phần giao diện thông báo chung và kết nối các tương tác của component.
+       *
+       * @param row - Dòng dữ liệu hiện tại của bảng.
+       * @returns Nội dung ô bảng thông báo chung đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (row) => <TimestampText value={row.sentAt} />,
     },
   ];
@@ -58,7 +98,18 @@ export function AnnouncementTable({ canDelete }: { canDelete: boolean }) {
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("empty") }}
       onReload={() => query.refetch()}
       pagination={

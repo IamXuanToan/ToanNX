@@ -43,6 +43,8 @@ const BACKEND_FIELDS: Record<string, keyof QrCodeFormValues> = {
  * nên khớp ảnh lưu), lưu xong tạo → sang trang chi tiết.
  *
  * @param params - Mã QR đang sửa và cờ khóa sửa.
+ * @param params.code - Mã định danh cần tra cứu hoặc đối chiếu.
+ * @param params.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form, ngân hàng, xem trước, submit.
  */
 export function useQrCodeForm({

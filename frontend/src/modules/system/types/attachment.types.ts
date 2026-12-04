@@ -3,6 +3,16 @@ import type { FolderCapabilities } from "./attachment-folder.types";
 /** Chế độ xem: công khai (ai có link đều xem) hoặc riêng tư (chỉ người upload/superuser/quyền xem riêng tư). */
 export type AttachmentVisibility = "public" | "private";
 
+/** Trạng thái trang kiểm quyền trước khi điều hướng mở tệp. */
+export type FileAccessStatus = "checking" | "opening" | "forbidden" | "error";
+
+/** Kết quả kiểm quyền mở tệp; chỉ giữ URL API, không đọc hoặc trả URL storage riêng tư. */
+export type AttachmentAccess = {
+  status: "opening" | "unauthenticated" | "forbidden";
+  contentUrl: string;
+};
+
+/** Bản ghi tệp do API thư viện trả về sau khi chuẩn hóa camelCase. */
 export type Attachment = {
   id: string;
   /** Công khai: URL trực tiếp. Riêng tư: URL API có kiểm quyền (dùng `<Image unoptimized />`). */

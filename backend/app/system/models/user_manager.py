@@ -14,7 +14,11 @@ class UserManager(BaseUserManager["User"]):
     """Manager của User: email không phân biệt hoa thường, tạo user/superuser."""
 
     def get_queryset(self) -> CoreQuerySet["User"]:
-        """Queryset có tiện ích `alive()`."""
+        """Queryset có tiện ích `alive()`.
+
+        Returns:
+            QuerySet CoreQuerySet['User' theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         return CoreQuerySet(self.model, using=self._db)
 
     def alive(self) -> CoreQuerySet["User"]:

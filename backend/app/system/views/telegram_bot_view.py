@@ -19,12 +19,23 @@ class TelegramBotView(CoreApiView):
     permission_classes: list[type[BasePermission]] = [IsActiveAuthenticated]
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.telegram_bot_service = TelegramBotService()
 
     @extend_schema(responses=TelegramBotResponseSerializer)
     def get(self, request: Request) -> CoreResponse:
-        """Thông tin Bot Telegram chung của hệ thống."""
+        """Thông tin Bot Telegram chung của hệ thống.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramBotResponseSerializer.
+        """
         info = self.telegram_bot_service.bot_info()
         return CoreResponse(TelegramBotResponseSerializer(info).data)

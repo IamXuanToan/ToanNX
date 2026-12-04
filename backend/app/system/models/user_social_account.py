@@ -73,6 +73,8 @@ class UserSocialAccount(CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model UserSocialAccount."""
+
         db_table = "system_user_social_account"
         verbose_name = "Tài khoản mạng xã hội"
         verbose_name_plural = "Tài khoản mạng xã hội"
@@ -90,5 +92,9 @@ class UserSocialAccount(CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Biểu diễn chuỗi: provider:uid (user)."""
+        """Biểu diễn chuỗi: provider:uid (user).
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.provider}:{self.uid} -> {self.user_id}"

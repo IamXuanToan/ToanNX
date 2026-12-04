@@ -15,6 +15,8 @@ import { PortalPageEdit } from "../../components/page/portal-page-edit";
  * View chi tiết và sửa trang trong Client Portal.
  *
  * @param props - Id trang và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện view.
  */
 export function PortalPageEditView({ id, history }: { id: string; history?: ReactNode }) {

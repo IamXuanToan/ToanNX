@@ -17,12 +17,34 @@ import { Textarea } from "@/shares/components/ui/textarea";
 import { NOTION_COVER_PRESETS, NOTION_EMOJI_OPTIONS } from "../../constants/notion-demo-data";
 import { PAGE_EXTENSIONS } from "../../extensions/page-extensions";
 
+/**
+ * Cấu trúc dữ liệu `CoverPreset` dùng cho trang tùy chỉnh theo các trường được khai báo.
+ */
 type CoverPreset = (typeof NOTION_COVER_PRESETS)[number];
 
 /**
  * Khung tài liệu Full Editor (`TiptapEditor` hợp nhất Simple Sticky Toolbar + Notion-like):
  * gồm ảnh bìa, emoji icon, tiêu đề chỉnh trực tiếp và vùng soạn thảo có kéo thả dòng `⠿`,
  * lệnh `/`, Bubble Menu chọn chữ, resize ảnh và chế độ xem trước `TiptapContent`.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `docSnapshot`, `onDocChange`, `title`,
+ * `onTitleChange`, `icon`, `onIconChange`, `cover`, `hasCover`, `onCycleCover`, `onRemoveCover`,
+ * `previewMode`, `showToolbar`, `darkCanvas`, `insertItems`.
+ * @param props.docSnapshot - Bản chụp JSON nội dung editor dùng làm mốc xem trước hoặc phục hồi.
+ * @param props.onDocChange - Callback cho tương tác `onDocChange`, do component cha cung cấp.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.onTitleChange - Callback cho tương tác `onTitleChange`, do component cha cung cấp.
+ * @param props.icon - Biểu tượng cần kết xuất cho phần tử hiện tại.
+ * @param props.onIconChange - Callback cho tương tác `onIconChange`, do component cha cung cấp.
+ * @param props.cover - Giá trị ảnh bìa của phần giao diện hiện tại.
+ * @param props.hasCover - Cờ có ảnh bìa để điều chỉnh bố cục và thao tác.
+ * @param props.onCycleCover - Callback cho tương tác `onCycleCover`, do component cha cung cấp.
+ * @param props.onRemoveCover - Callback cho tương tác `onRemoveCover`, do component cha cung cấp.
+ * @param props.previewMode - Chế độ xem trước nội dung chỉ đọc hoặc có thể chỉnh sửa.
+ * @param props.showToolbar - Cờ hiển thị thanh công cụ editor.
+ * @param props.darkCanvas - Cờ vùng nội dung xem trước sử dụng nền tối.
+ * @param props.insertItems - Các loại nội dung được phép chèn trong editor.
+ * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
  */
 export function NotionDemoEditor({
   docSnapshot,

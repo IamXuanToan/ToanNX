@@ -9,8 +9,14 @@ import type { TooltipValueType } from "recharts";
 const THEMES = { light: "", dark: ".dark" } as const;
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const;
+/**
+ * Cấu trúc dữ liệu `TooltipNameType` dùng cho biểu đồ theo các trường được khai báo.
+ */
 type TooltipNameType = number | string;
 
+/**
+ * Cấu trúc dữ liệu `ChartConfig` dùng cho biểu đồ theo các trường được khai báo.
+ */
 export type ChartConfig = Record<
   string,
   {
@@ -22,12 +28,21 @@ export type ChartConfig = Record<
   )
 >;
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho biểu đồ.
+ */
 type ChartContextProps = {
   config: ChartConfig;
 };
 
 const ChartContext = React.createContext<ChartContextProps | null>(null);
 
+/**
+ * Điều phối dữ liệu và các tương tác của giao diện biểu đồ.
+ *
+ * @returns Trạng thái và các thao tác biểu đồ, gồm `config`.
+ * @throws `Error` khi điều kiện kiểm tra không đạt
+ */
 function useChart() {
   const context = React.useContext(ChartContext);
 
@@ -38,6 +53,18 @@ function useChart() {
   return context;
 }
 
+/**
+ * Hiển thị phần giao diện biểu đồ và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `id`, `className`, `children`, `config`,
+ * `initialDimension` = INITIAL_DIMENSION, `props`.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param props.initialDimension - Chiều rộng và chiều cao ban đầu trước khi đo vùng chứa. Mặc định `INITIAL_DIMENSION`.
+ * @returns Cây React hiển thị biểu đồ theo dữ liệu và trạng thái hiện tại.
+ */
 function ChartContainer({
   id,
   className,
@@ -76,6 +103,12 @@ function ChartContainer({
   );
 }
 
+/**
+ * Hiển thị phần giao diện biểu đồ và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `id`, `config`.
+ * @returns Cây React hiển thị biểu đồ theo dữ liệu và trạng thái hiện tại.
+ */
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const colorConfig = Object.entries(config).filter(([, config]) => config.theme ?? config.color);
 
@@ -107,6 +140,27 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
+/**
+ * Hiển thị phần giao diện biểu đồ và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `active`, `payload`, `className`, `indicator` =
+ * "dot", `hideLabel` = false, `hideIndicator` = false, `label`, `labelFormatter`, `labelClassName`,
+ * `formatter`, `color`, `nameKey`, `labelKey`.
+ * @param props.active - true để mở tooltip khi đã có activeIndex, false để ẩn; undefined để Recharts điều khiển theo tương tác chuột và bàn phím.
+ * @param props.payload - Payload đã chuẩn bị cho request hoặc callback.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.indicator - Kiểu đường hoặc điểm chỉ báo trong biểu đồ. Mặc định `"dot"`.
+ * @param props.hideLabel - Cờ ẩn nhãn trong phần hiển thị hiện tại. Mặc định `false`.
+ * @param props.hideIndicator - Cờ ẩn dấu chỉ báo của chuỗi dữ liệu. Mặc định `false`.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.labelFormatter - Hàm định dạng nhãn hiển thị trong tooltip biểu đồ.
+ * @param props.labelClassName - Các class bổ sung cho phần `label` của giao diện.
+ * @param props.formatter - Hàm định dạng giá trị tooltip; nếu trả mảng, phần tử đầu là giá trị, phần tử thứ hai là tên đã định dạng.
+ * @param props.color - Mã màu cần chuyển đổi hoặc áp dụng.
+ * @param props.nameKey - Khóa dữ liệu dùng để đọc tên phần tử hoặc chuỗi biểu đồ.
+ * @param props.labelKey - Khóa dữ liệu dùng để đọc nhãn hiển thị.
+ * @returns Cây React hiển thị biểu đồ theo dữ liệu và trạng thái hiện tại.
+ */
 function ChartTooltipContent({
   active,
   payload,
@@ -248,6 +302,18 @@ function ChartTooltipContent({
 
 const ChartLegend = RechartsPrimitive.Legend;
 
+/**
+ * Hiển thị phần giao diện biểu đồ và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `hideIcon` = false, `payload`,
+ * `verticalAlign` = "bottom", `nameKey`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.hideIcon - Cờ ẩn biểu tượng trong nội dung hiển thị. Mặc định `false`.
+ * @param props.payload - DefaultLegendContent.payload is omitted from Legend props. A custom payload can be passed here if desired, or it can be passed from the Legend "content" callback.
+ * @param props.verticalAlign - Vertical alignment of the whole Legend container: - `bottom`: shows the Legend below chart, and chart height reduces automatically to make space for it. - `top`: shows the Legend above chart, and chart height reduces automatically. - `middle`: shows the Legend in the middle of chart, covering other content, and chart height remains unchanged. The exact behavior changes depending on `align` prop. Mặc định `"bottom"`.
+ * @param props.nameKey - Khóa dữ liệu dùng để đọc tên phần tử hoặc chuỗi biểu đồ.
+ * @returns Cây React hiển thị biểu đồ theo dữ liệu và trạng thái hiện tại.
+ */
 function ChartLegendContent({
   className,
   hideIcon = false,
@@ -303,6 +369,14 @@ function ChartLegendContent({
   );
 }
 
+/**
+ * Tìm cấu hình chuỗi biểu đồ tương ứng dữ liệu payload của tooltip hoặc legend.
+ *
+ * @param config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param payload - Payload đã chuẩn bị cho request hoặc callback.
+ * @param key - Khóa dữ liệu hoặc cấu hình cần đọc.
+ * @returns Cây React hiển thị biểu đồ theo dữ liệu và trạng thái hiện tại.
+ */
 function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key: string) {
   if (typeof payload !== "object" || payload === null) {
     return undefined;

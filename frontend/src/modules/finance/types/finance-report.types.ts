@@ -1,3 +1,16 @@
+/** Bộ lọc dùng chung tổng hợp, biểu đồ và bản xuất. */
+export type ReportFilters = {
+  scope?: "PERSONAL" | "ADMIN";
+  platform?: string;
+  currency?: string;
+  taxStatus?: string;
+  source?: string;
+  amountStatus?: string;
+  search?: string;
+  needsReview?: boolean;
+  hasInvoice?: boolean;
+};
+
 /** Các tổng của báo cáo (VNĐ, chuỗi số nguyên). */
 export type ReportTotals = {
   count: number;
@@ -8,8 +21,14 @@ export type ReportTotals = {
   unclassified: string;
 };
 
+/**
+ * Cấu trúc dữ liệu `ReportMonth` dùng cho báo cáo thu nhập theo các trường được khai báo.
+ */
 export type ReportMonth = ReportTotals & { month: number };
 
+/**
+ * Cấu trúc dữ liệu `ReportPlatformRow` dùng cho báo cáo thu nhập theo các trường được khai báo.
+ */
 export type ReportPlatformRow = ReportTotals & {
   platformId: string | null;
   platform: string;
@@ -18,6 +37,9 @@ export type ReportPlatformRow = ReportTotals & {
   taxRate: string;
 };
 
+/**
+ * Dữ liệu gồm `currency`, `symbol`, `decimalPlaces`, `count`, `original`, `total`, dùng trong phần xử lý tương ứng của module.
+ */
 export type ReportCurrencyRow = {
   currency: string;
   symbol: string;
@@ -27,7 +49,7 @@ export type ReportCurrencyRow = {
   total: string;
 };
 
-/** BE `ReportSummaryResponseSerializer`. */
+/** Dữ liệu tổng hợp thu nhập theo contract `ReportSummaryResponseSerializer` của backend. */
 export type ReportSummary = {
   year: number;
   month: number | null;
@@ -37,7 +59,7 @@ export type ReportSummary = {
   byCurrency: ReportCurrencyRow[];
 };
 
-/** BE `ReportMonthlyResponseSerializer` (dashboard). */
+/** Số liệu thu nhập theo tháng cho dashboard từ `ReportMonthlyResponseSerializer` của backend. */
 export type ReportMonthly = {
   year: number;
   months: ReportMonth[];

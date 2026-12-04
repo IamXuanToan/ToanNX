@@ -23,14 +23,25 @@ class NotificationPreferenceView(CoreApiView):
     """Chỉ sự kiện người dùng có quyền nhận."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.notification_preference_service = NotificationPreferenceService()
 
     @extend_schema(responses=NotificationPreferenceResponseSerializer)
     @require_permission(NotificationPreferencePermission.READ)
     def get(self, request: Request) -> CoreResponse:
-        """Kênh dùng được + ma trận hiện tại."""
+        """Kênh dùng được + ma trận hiện tại.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+        """
         return CoreResponse(self._serialize(self.get_actor(request)))
 
     @extend_schema(
@@ -39,12 +50,28 @@ class NotificationPreferenceView(CoreApiView):
     @require_permission(NotificationPreferencePermission.UPDATE)
     @validate_request(NotificationPreferenceValidateSerializer)
     def put(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Đồng bộ rồi trả ma trận mới."""
+        """Đồng bộ rồi trả ma trận mới.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, chứa kết quả của thao tác đã xử lý.
+        """
         actor = self.get_actor(request)
         self.notification_preference_service.update(actor, validated_data["items"])
         return CoreResponse(self._serialize(actor))
 
     def _serialize(self, actor: Any) -> Any:
+        """Biểu diễn danh sách kênh khả dụng và ma trận tùy chọn của actor.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+        Returns:
+            Dict đã tuần tự hóa gồm channels khả dụng và items của ma trận tùy chọn thông báo.
+        """
         data = {
             "channels": self.notification_preference_service.available_channels(actor),
             "items": self.notification_preference_service.matrix(actor),

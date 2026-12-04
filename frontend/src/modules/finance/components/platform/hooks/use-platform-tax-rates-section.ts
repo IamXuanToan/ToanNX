@@ -33,6 +33,12 @@ export function usePlatformTaxRatesSection(platformId: string) {
   const recalculate = useRecalculateIncomeTax();
   const [draft, setDraft] = useState<TaxRateDraft | null>(null);
   const [affected, setAffected] = useState<string[]>([]);
+  /**
+   * Chuyển bản nháp mức thuế thành payload API, chuẩn hóa thuế suất và cờ khấu trừ.
+   *
+   * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+   * @returns Payload mức thuế từ bản nháp gồm ngày hiệu lực, cờ khấu trừ, thuế suất và ghi chú.
+   */
   const toInput = (value: TaxRateDraft): PlatformTaxRateInput => ({
     effectiveFrom: value.effectiveFrom,
     taxWithheld: value.taxWithheld,
@@ -44,7 +50,15 @@ export function usePlatformTaxRatesSection(platformId: string) {
     draft,
     affected,
     isSaving: save.isPending,
+    /**
+     * Mở trạng thái tạo mới và khởi tạo dữ liệu biểu mẫu.
+     */
     startCreate: () => setDraft({ ...EMPTY_DRAFT }),
+    /**
+     * Chọn bản ghi hiện có làm dữ liệu chỉnh sửa.
+     *
+     * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+     */
     startEdit: (entry: PlatformTaxRate) =>
       setDraft({
         id: entry.id,
@@ -54,7 +68,13 @@ export function usePlatformTaxRatesSection(platformId: string) {
         note: entry.note,
       }),
     setDraft,
+    /**
+     * Kiểm điều kiện `cancel` trước khi dùng giá trị hoặc cho phép thao tác nền tảng thu nhập.
+     */
     cancel: () => setDraft(null),
+    /**
+     * Gửi dữ liệu biểu mẫu sau khi kiểm tra các điều kiện của thao tác.
+     */
     submit: async () => {
       if (!draft) return;
       const result = await save.mutateAsync({
@@ -65,14 +85,25 @@ export function usePlatformTaxRatesSection(platformId: string) {
       setAffected(result.affectedIncomeIds);
       setDraft(null);
     },
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+     */
     remove: async (entry: PlatformTaxRate) => {
       const result = await remove.mutateAsync({ platformId, rateId: entry.id });
       setAffected(result.affectedIncomeIds);
     },
+    /**
+     * Áp dụng kết quả thao tác cho các bản ghi chịu ảnh hưởng.
+     */
     applyAffected: async () => {
       await recalculate.mutateAsync({ ids: affected });
       setAffected([]);
     },
+    /**
+     * Đóng thông báo hoặc danh sách các bản ghi chịu ảnh hưởng.
+     */
     dismissAffected: () => setAffected([]),
     isApplying: recalculate.isPending,
   };

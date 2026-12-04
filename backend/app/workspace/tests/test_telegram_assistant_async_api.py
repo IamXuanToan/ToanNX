@@ -13,6 +13,7 @@ from app.system.tests.helpers.permission_helper import grant
 from app.system.types.telegram_send_result import TelegramSendResult
 from app.workspace.models.assistant_conversation import AssistantConversation
 from app.workspace.models.assistant_message import AssistantMessage
+from app.workspace.permissions.assistant_permission import AssistantPermission
 from app.workspace.permissions.workspace_dashboard_permission import WorkspaceDashboardPermission
 from app.workspace.services.assistant_config_service import AssistantConfigService
 
@@ -37,7 +38,7 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
 
         # Chủ nhóm phải có quyền xem tổng hợp chi tiêu thì `/spending` mới trả dữ liệu riêng tư (gửi qua DM);
         # thiếu quyền thì bot trả lỗi quyền — không phải dữ liệu riêng tư nên không đẩy sang DM.
-        grant(user, WorkspaceDashboardPermission.READ)
+        grant(user, WorkspaceDashboardPermission.READ, AssistantPermission.CHAT)
         owner2 = UserFactory()
         AssistantConfigService().update_config(
             user,
@@ -149,9 +150,7 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
             self.assert_success(
                 client.post(URL, guest_update, format="json", HTTP_AUTHORIZATION="Bearer cron-tg-secret")
             )
-        sent_history, sent_tools = captured_messages[0]
-        assert sent_tools is None
-        assert all("Chi tiêu tháng" not in m["content"] for m in sent_history)
+        assert captured_messages == []  # Chưa liên kết: không gọi AI hay dùng dữ liệu chủ phòng.
 
     def test_dm_verify_owner_updates_setting_via_webhook_hook(
         self, user: Any, client: Any, settings: Any
@@ -190,6 +189,7 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
     def test_group_mention_strips_bot_username_for_chat_and_slash(
         self, user: Any, client: Any, settings: Any, vnd: Any
     ) -> None:
+        grant(user, AssistantPermission.CHAT)
         settings.TELEGRAM_BOT_USERNAME = "helper_bot"
         settings.TELEGRAM_BOT_TOKEN = "123:TG-BOT"  # noqa: S105 - giá trị test
         settings.CRON_SECRET = "cron-tg-secret"  # noqa: S105 - giá trị test
@@ -303,6 +303,7 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
         self, user: Any, client: Any, settings: Any
     ) -> None:
         """Nhóm chế độ all_messages đọc mọi tin nhắn không cần @mention; bot khác bị bỏ qua."""
+        grant(user, AssistantPermission.CHAT)
         settings.TELEGRAM_BOT_TOKEN = "123:TG-BOT"  # noqa: S105 - giá trị test
         settings.TELEGRAM_BOT_USERNAME = "helper_bot"
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
@@ -377,7 +378,9 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
                 HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
             )
             assert res_ok.status_code == 200
-            assert send_mock.call_count == 1
+            assert (
+                send_mock.call_count == 2
+            )  # Tin trạng thái và kết quả dự phòng khi mock không trả message_id.
 
             # 3. Tin nhắn từ bot khác -> bỏ qua hoàn toàn
             res_bot = client.post(
@@ -395,4 +398,4 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
                 HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
             )
             assert res_bot.status_code == 200
-            assert send_mock.call_count == 1
+            assert send_mock.call_count == 2

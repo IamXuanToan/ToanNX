@@ -17,7 +17,11 @@ import { Input } from "@/shares/components/ui/input";
 
 import { useShortLinkButtonInsert } from "./hooks/use-short-link-button-insert";
 
-/** Dialog chọn link rút gọn của mình và nhãn nút. */
+/**
+ * Dialog chọn link rút gọn của mình và nhãn nút.
+ *
+ * @returns Cây React hiển thị link rút gọn theo dữ liệu và trạng thái hiện tại.
+ */
 export function ShortLinkButtonInsert() {
   const t = useTranslations("utilities.shortLinks.editor");
   const {

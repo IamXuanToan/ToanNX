@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useTranslations } from "next-intl";
 import { Controller, useWatch } from "react-hook-form";
 
@@ -21,7 +23,11 @@ import { Textarea } from "@/shares/components/ui/textarea";
 import { SYSTEM_ROUTES } from "../../constants/routes";
 import { useAnnouncementForm } from "./hooks/use-announcement-form";
 
-/** @returns Form gửi thông báo hệ thống (tab Hệ thống của chuông). */
+/**
+ * Hiển thị biểu mẫu thông báo chung cùng trạng thái kiểm tra và thao tác lưu.
+ *
+ * @returns Form gửi thông báo hệ thống (tab Hệ thống của chuông).
+ */
 export function AnnouncementForm() {
   const t = useTranslations("system.notifications.announcements");
   const tCommon = useTranslations("common.actions");
@@ -81,7 +87,7 @@ export function AnnouncementForm() {
                 <DateTimePicker
                   value={field.value}
                   onChange={field.onChange}
-                  fromDate={new Date()}
+                  fromDate={getSystemCalendarDate()}
                 />
               )}
             </FormField>

@@ -12,7 +12,19 @@ export const PAGE_TYPE = {
   LEGACY_PAGE: "LEGACY_PAGE",
 } as const;
 
+/**
+ * Kiểu mã loại trang lấy từ danh mục PAGE_TYPE.
+ */
 export type PageTypeValue = (typeof PAGE_TYPE)[keyof typeof PAGE_TYPE];
+
+/** Khớp giới hạn nhãn nút trong affiliate_config_validator của backend. */
+export const AFFILIATE_BUTTON_LABEL_MAX_LENGTH = 100;
+
+/** Chế độ mở hộp thêm nội dung Affiliate; form tự nhập là mặc định. */
+export const QUICK_ADD_MODE = { MANUAL: "manual", QUICK: "quick" } as const;
+
+/** Kiểu chế độ lấy từ cùng danh mục để component và hook không khai union riêng. */
+export type QuickAddMode = (typeof QUICK_ADD_MODE)[keyof typeof QUICK_ADD_MODE];
 
 /**
  * Danh mục các loại mẫu template hiển thị trên trang xem trước trực tiếp (Demo Studio).
@@ -23,8 +35,14 @@ export const DEMO_TEMPLATE_TYPE = {
   DONATION: "donation",
 } as const;
 
+/**
+ * Kiểu mã template được phép mở trong thư viện demo.
+ */
 export type DemoTemplateTypeValue = (typeof DEMO_TEMPLATE_TYPE)[keyof typeof DEMO_TEMPLATE_TYPE];
 
+/**
+ * Các template có trang demo tương ứng trong module Tiện ích.
+ */
 export const DEMO_TEMPLATE_TYPES = [
   DEMO_TEMPLATE_TYPE.AFFILIATE,
   DEMO_TEMPLATE_TYPE.BIO,
@@ -59,6 +77,9 @@ export const DONATION_SUGGESTED_ICONS = [
   { value: "award" },
 ] as const;
 
+/**
+ * Tên icon gợi ý cho phương thức nhận đóng góp.
+ */
 export type DonationSuggestedIconKey = (typeof DONATION_SUGGESTED_ICONS)[number]["value"];
 
 /** Tiền tố khóa lưu bản nháp tạm trang tùy chỉnh trong LocalStorage. */

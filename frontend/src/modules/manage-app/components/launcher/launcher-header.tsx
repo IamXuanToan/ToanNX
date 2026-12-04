@@ -8,6 +8,8 @@ import type { AuthUser } from "@/modules/system/types/auth.types";
  * Phần đầu màn chọn module: hiển thị huy hiệu trạng thái vận hành, lời chào cá nhân hóa và định danh tài khoản.
  *
  * @param props - Tên hiển thị và đối tượng tài khoản người dùng đang đăng nhập.
+ * @param props.displayName - Tên hiển thị đã được chuẩn bị cho người dùng hoặc địa điểm.
+ * @param props.user - Thông tin người dùng cần hiển thị hoặc thao tác.
  * @returns Khối tiêu đề đầu trang cân đối, tinh gọn.
  */
 export function LauncherHeader({ displayName, user }: { displayName: string; user?: AuthUser }) {

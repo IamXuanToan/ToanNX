@@ -49,6 +49,9 @@ export function useForgotPasswordForm() {
     }
   });
 
+  /**
+   * Gửi yêu cầu đặt lại mật khẩu bằng dữ liệu form đã kiểm tra.
+   */
   const handleReset = () => {
     setSubmittedEmail(null);
     form.reset({ email: "" });

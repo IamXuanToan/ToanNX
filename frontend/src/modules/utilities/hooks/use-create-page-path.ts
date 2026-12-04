@@ -15,6 +15,13 @@ const INVALIDATE = [pagePathKeys.all, pageKeys.all];
  */
 export function useCreatePagePath() {
   return useResourceMutation({
+    /**
+     * Thực hiện `pagePathService.create` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `pagePathService.create`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (input: PagePathInput) => pagePathService.create(input),
     invalidate: INVALIDATE,
     toastError: false,

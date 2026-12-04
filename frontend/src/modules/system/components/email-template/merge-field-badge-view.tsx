@@ -8,6 +8,7 @@ import { Braces } from "lucide-react";
  * Giao diện Badge hiển thị trường trộn `{{key}}` inline bên trong `TiptapEditor`.
  *
  * @param props - Thuộc tính NodeView từ Tiptap.
+ * @param props.node - Node mergeField đang được kết xuất bởi NodeView.
  * @returns Badge inline không thể sửa từng ký tự bên trong.
  */
 export function MergeFieldBadgeView({ node }: NodeViewProps) {

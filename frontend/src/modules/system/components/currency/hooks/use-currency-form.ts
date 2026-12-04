@@ -13,7 +13,12 @@ import { useSaveCurrency } from "../../../hooks/use-save-currency";
 import { currencySchema, type CurrencyFormValues } from "../../../schemas/currency.schema";
 import type { Currency } from "../../../types/currency.types";
 
-/** @param currency - Tiền tệ đang sửa. @returns Form tiền tệ. */
+/**
+ * Quản lý dữ liệu, kiểm tra và thao tác lưu biểu mẫu tiền tệ.
+ *
+ * @param currency - Tiền tệ đang sửa.
+ * @returns Form tiền tệ.
+ */
 export function useCurrencyForm(currency?: Currency) {
   const t = useTranslations("system.currencies.validation");
   const router = useRouter();

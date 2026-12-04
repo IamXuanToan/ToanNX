@@ -24,7 +24,11 @@ class TelegramAssistantProcessView(CoreApiView):
     permission_classes: list[type[BasePermission]] = [AllowAny]
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service xác thực và router xử lý Telegram AI."""
+        """Khởi tạo service xác thực và router xử lý Telegram AI.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.cron_service = WorkspaceCronService()
         self.router_service = TelegramAssistantRouterService()
@@ -32,7 +36,14 @@ class TelegramAssistantProcessView(CoreApiView):
     @extend_schema(request=None, responses=TelegramAsyncProcessResponseSerializer)
     @rate_limit(WorkspaceRateLimitKey.TELEGRAM_PROCESS)
     def post(self, request: Request) -> CoreResponse:
-        """Xác thực QStash/CRON_SECRET rồi chạy xKiro + gửi phản hồi về Telegram."""
+        """Xác thực QStash/CRON_SECRET rồi chạy xKiro + gửi phản hồi về Telegram.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua TelegramAsyncProcessResponseSerializer.
+        """
         self.cron_service.authorize_request(request.headers, request.body, request.path)
         raw_update = request.data.get("update") if isinstance(request.data, dict) else None
         if not isinstance(raw_update, dict):

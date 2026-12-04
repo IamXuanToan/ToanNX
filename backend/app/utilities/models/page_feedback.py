@@ -198,5 +198,9 @@ class PageFeedback(JournalTracker, CoreModel):
         verbose_name_plural = "Danh sách Góp ý & Báo lỗi"
 
     def __str__(self) -> str:
-        """Hiển thị tóm tắt góp ý."""
+        """Hiển thị tóm tắt góp ý.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"[{self.target_type}] {self.target_title or self.target_url}"

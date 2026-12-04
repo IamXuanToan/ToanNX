@@ -89,7 +89,7 @@ Biến môi trường (Vercel → Settings → Environment Variables):
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_BOT_USERNAME` | **Bí mật** token Bot Telegram dùng chung toàn hệ thống (lấy từ @BotFather) và `@username` tùy chọn (tự lấy qua `getMe` nếu trống) |
 | `XKIRO_API_BASE` / `XKIRO_API_KEY` | Endpoint OpenAI-compatible và khóa API bí mật cho Trợ lý AI Workspace |
 | `GEMINI_API_KEY` / `GEMINI_EMBEDDING_MODEL` | Khóa Google Gemini (gói free) và model embedding (`gemini-embedding-001`, 768 chiều) cho trí nhớ Trợ lý AI; trống key → chỉ tìm full-text |
-| `XKIRO_MODEL` / `XKIRO_FALLBACK_MODELS` / `XKIRO_TIMEOUT_SECONDS` / `XKIRO_COOLDOWN_SECONDS` | Model AI mặc định, danh sách model fallback (phân tách dấu phẩy), timeout mỗi lượt (`1..5s`, mặc định `4.5`) và thời gian tạm né model lỗi trong Redis (`120s`) |
+| `XKIRO_MODEL` / `XKIRO_FALLBACK_MODELS` / `XKIRO_TIMEOUT_SECONDS` / `XKIRO_COOLDOWN_SECONDS` | Model AI mặc định, danh sách model fallback (phân tách dấu phẩy), timeout mỗi lần gọi model (`1..60s`, mặc định `60`; ghi đè qua cài đặt nội bộ `workspace_ai_timeout_seconds`, tổng ngân sách một lượt AI `180s`, client chờ `185s`) và thời gian tạm né model lỗi trong Redis (`120s`) |
 
 Frontend (project Vercel của FE): `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`,
 `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `NEXT_PUBLIC_FIREBASE_VAPID_KEY` (công khai).
@@ -156,3 +156,7 @@ curl -sI https://toannx.com/vi/quan-tri              # 307 → /vi/dang-nhap?nex
 - **CORS**: Backend cho phép origins qua `CORS_ALLOWED_ORIGINS` (production: `https://toannx.com,https://www.toannx.com`), preview deployments qua `CORS_ALLOWED_ORIGIN_REGEXES`.
 - **Content Security Policy (CSP)**: Khai báo trong `frontend/next.config.ts`, `connect-src` bao gồm origin của API (`NEXT_PUBLIC_API_URL`).
 - Lỗi trình duyệt đi qua `/api/v1/system/health/client-errors` để ghi log mức ERROR ở BE.
+
+### Preview và liên kết xác thực
+
+Khi cần thử OAuth/đặt lại mật khẩu trên preview, thêm origin HTTPS cụ thể của deployment vào `CORS_ALLOWED_ORIGINS` và `CSRF_TRUSTED_ORIGINS` theo phạm vi vận hành. Không dùng mẫu tên Vercel để cấp quyền redirect hoặc dựng liên kết chứa token. Regex CORS chỉ phục vụ chính sách đọc response, không thay allowlist xác thực.

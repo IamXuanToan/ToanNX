@@ -15,6 +15,9 @@ export type ChapterDetail = ApiModel<"ChapterDetailResponse">;
 
 /** Dữ liệu tóm tắt của một chương trong danh sách chương (khớp `ChapterListResponse`). */
 export type ChapterListItem = ApiModel<"ChapterListResponse">;
+/**
+ * Cấu trúc dữ liệu `Chapter` dùng cho chương truyện theo các trường được khai báo.
+ */
 export type Chapter = ChapterListItem;
 
 /** Input tạo mới chương truyện. */

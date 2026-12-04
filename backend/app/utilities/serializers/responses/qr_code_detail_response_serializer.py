@@ -15,6 +15,8 @@ class QrCodeDetailResponseSerializer(serializers.ModelSerializer[QrCode]):
     logo = AttachmentSummaryResponseSerializer(allow_null=True, help_text="Ảnh logo đã chọn, nếu có.")
 
     class Meta:
+        """Khai báo model QrCode và các trường biểu diễn dữ liệu."""
+
         model = QrCode
         fields = (
             "id",

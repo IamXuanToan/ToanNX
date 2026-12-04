@@ -1,6 +1,6 @@
 """Factory người dùng thường."""
 
-from typing import Any
+from typing import Any, cast
 
 import factory
 
@@ -13,6 +13,8 @@ class UserFactory(factory.django.DjangoModelFactory):
     """Người dùng thường, mật khẩu mặc định `DEFAULT_PASSWORD`."""
 
     class Meta:
+        """Chỉ định model User và tùy chọn tạo dữ liệu của factory test."""
+
         model = User
         skip_postgeneration_save = True
 
@@ -23,7 +25,14 @@ class UserFactory(factory.django.DjangoModelFactory):
 
     @factory.post_generation
     def password(self, create: bool, extracted: str | None, **kwargs: Any) -> None:
-        """Đặt mật khẩu đã băm."""
-        self.set_password(extracted or DEFAULT_PASSWORD)
+        """Đặt mật khẩu đã băm.
+
+        Args:
+            create: Cờ factory đang tạo và lưu bản ghi thay vì chỉ build đối tượng.
+            extracted: Mật khẩu được truyền riêng cho factory; None để dùng DEFAULT_PASSWORD.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
+        user = cast(User, self)
+        user.set_password(extracted or DEFAULT_PASSWORD)
         if create:
-            self.save(update_fields=["password"])
+            user.save(update_fields=["password"])

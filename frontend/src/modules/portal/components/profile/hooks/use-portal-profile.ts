@@ -20,13 +20,6 @@ export function usePortalProfile() {
   const user = currentUser?.user;
   const roles = currentUser?.roles ?? [];
 
-  const profile = useProfileDialog({
-    user,
-    roles,
-    open: Boolean(user),
-    urlMode: "page",
-  });
-
   const canPreferences = usePermission(NOTIFICATION_PREFERENCE_PERMISSIONS.read);
   const canPreferenceUpdate = usePermission(NOTIFICATION_PREFERENCE_PERMISSIONS.update);
   const canReadAttachments = usePermission(ATTACHMENT_PERMISSIONS.read);
@@ -34,6 +27,14 @@ export function usePortalProfile() {
   const canPushDevices = usePermission(PUSH_DEVICE_PERMISSIONS.read);
   const canTelegramChats = usePermission(TELEGRAM_CHAT_PERMISSIONS.read);
   const canNotifications = canPreferences || canPushDevices || canTelegramChats;
+
+  const profile = useProfileDialog({
+    user,
+    roles,
+    open: Boolean(user),
+    urlMode: "page",
+    canNotifications,
+  });
 
   const allRoles: {
     key: string;

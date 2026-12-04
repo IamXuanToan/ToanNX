@@ -7,7 +7,7 @@ from app.system.constants.notification_channel import NotificationChannel
 
 
 class NotificationDelivery(CoreModel):
-    """Gửi ngay sau commit trong ngân sách thời gian; phần còn lại do cron gửi và thử lại."""
+    """Outbox được QStash gửi sau commit ở lượt riêng; cron gửi nốt/thử lại khi cần."""
 
     class Status(models.TextChoices):
         """Trạng thái gửi."""
@@ -81,6 +81,8 @@ class NotificationDelivery(CoreModel):
     )
 
     class Meta:
+        """Chống trùng đích gửi và lập chỉ mục các bản đến hạn."""
+
         db_table = "system_notification_delivery"
         verbose_name = "Lần gửi thông báo"
         verbose_name_plural = "Lần gửi thông báo"
@@ -93,5 +95,9 @@ class NotificationDelivery(CoreModel):
         indexes = (models.Index(fields=("status", "next_attempt_at"), name="ix_notification_delivery_due"),)
 
     def __str__(self) -> str:
-        """Kênh + đích."""
-        return f"{self.channel}:{self.target}"
+        """Dựng nhãn kỹ thuật của lần gửi.
+
+        Returns:
+            Kênh và ID outbox, không đưa email/chat đích vào nhãn log.
+        """
+        return f"{self.channel}:{self.pk}"

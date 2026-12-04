@@ -11,7 +11,15 @@ import { SYSTEM_ROUTES } from "../../constants/routes";
 import { useCurrency } from "../../hooks/use-currency";
 import { CurrencyForm } from "./currency-form";
 
-/** @param props - Id, quyền sửa, slot lịch sử. @returns Chi tiết tiền tệ (form dùng chung với trang tạo). */
+/**
+ * Hiển thị phần giao diện tiền tệ và kết nối các tương tác của component.
+ *
+ * @param props - Id, quyền sửa, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @returns Chi tiết tiền tệ (form dùng chung với trang tạo).
+ */
 export function CurrencyProfile({
   id,
   canUpdate,

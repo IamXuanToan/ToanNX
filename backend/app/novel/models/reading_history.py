@@ -36,6 +36,8 @@ class ReadingHistory(CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model ReadingHistory."""
+
         db_table = "novel_reading_history"
         verbose_name = "Lịch sử đọc"
         verbose_name_plural = "Lịch sử đọc"
@@ -49,4 +51,9 @@ class ReadingHistory(CoreModel):
         ]
 
     def __str__(self) -> str:
+        """Tạo nhãn văn bản nhận diện bản ghi ReadingHistory.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.user} - {self.novel.title} - Ch.{self.chapter.chapter_number}"

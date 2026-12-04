@@ -42,5 +42,7 @@ class ReminderFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model Reminder và các trường được phép lọc."""
+
         model = Reminder
         fields = ("priority", "is_completed", "recurrence", "due_from", "due_to", "owner", "topic")

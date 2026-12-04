@@ -11,22 +11,53 @@ export const PageButton = Node.create({
   group: "block",
   atom: true,
   draggable: true,
+  /**
+   * Khai báo thuộc tính cùng mặc định và cách chuyển đổi của node Tiptap.
+   *
+   * @returns Bản đồ thuộc tính node cùng mặc định và cách đọc/ghi HTML.
+   */
   addAttributes() {
     return {
       label: { default: "" },
       href: { default: "" },
       shortLinkId: {
         default: null,
+        /**
+         * Khai báo các phần tử HTML được nhận diện khi đọc nội dung vào Tiptap.
+         *
+         * @param el - Phần tử DOM cần đo hoặc xử lý thuộc tính.
+         * @returns Các quy tắc nhận diện thẻ HTML và cách đọc thuộc tính của node.
+         */
         parseHTML: (el: HTMLElement) => el.getAttribute("data-short-link-id"),
+        /**
+         * Dựng biểu diễn HTML của node Tiptap từ thuộc tính hiện tại.
+         *
+         * @param attrs - Các thuộc tính hiện tại của node hoặc phần tử dữ liệu.
+         * @param attrs.shortLinkId - Khóa chính link rút gọn được tham chiếu.
+         * @returns Cấu trúc HTML hoặc DOMOutputSpec để editor kết xuất node.
+         */
         renderHTML: (attrs: { shortLinkId?: string | null }) =>
           attrs.shortLinkId ? { "data-short-link-id": attrs.shortLinkId } : {},
       },
       variant: { default: "primary" },
     };
   },
+  /**
+   * Khai báo các phần tử HTML được nhận diện khi đọc nội dung vào Tiptap.
+   *
+   * @returns Các quy tắc nhận diện thẻ HTML và cách đọc thuộc tính của node.
+   */
   parseHTML() {
     return [{ tag: 'a[data-type="button"]' }];
   },
+  /**
+   * Dựng biểu diễn HTML của node Tiptap từ thuộc tính hiện tại.
+   *
+   * @param options - Các tham số của thao tác, gồm `node`, `HTMLAttributes`.
+   * @param options.node - Node nội dung hiện tại cần đọc hoặc chuyển đổi.
+   * @param options.HTMLAttributes - Các thuộc tính HTML do Tiptap cung cấp để ghép vào DOM của node.
+   * @returns Cấu trúc HTML hoặc DOMOutputSpec để editor kết xuất node.
+   */
   renderHTML({ node, HTMLAttributes }) {
     const outline = node.attrs.variant === "outline";
     return [
@@ -53,12 +84,30 @@ export const PageCallout = Node.create({
   group: "block",
   content: "block+",
   defining: true,
+  /**
+   * Khai báo thuộc tính cùng mặc định và cách chuyển đổi của node Tiptap.
+   *
+   * @returns Bản đồ thuộc tính node cùng mặc định và cách đọc/ghi HTML.
+   */
   addAttributes() {
     return { tone: { default: "info" } };
   },
+  /**
+   * Khai báo các phần tử HTML được nhận diện khi đọc nội dung vào Tiptap.
+   *
+   * @returns Các quy tắc nhận diện thẻ HTML và cách đọc thuộc tính của node.
+   */
   parseHTML() {
     return [{ tag: 'div[data-type="callout"]' }];
   },
+  /**
+   * Dựng biểu diễn HTML của node Tiptap từ thuộc tính hiện tại.
+   *
+   * @param options - Các tham số của thao tác, gồm `node`, `HTMLAttributes`.
+   * @param options.node - Node nội dung hiện tại cần đọc hoặc chuyển đổi.
+   * @param options.HTMLAttributes - Các thuộc tính HTML do Tiptap cung cấp để ghép vào DOM của node.
+   * @returns Cấu trúc HTML hoặc DOMOutputSpec để editor kết xuất node.
+   */
   renderHTML({ node, HTMLAttributes }) {
     return [
       "div",
@@ -78,12 +127,30 @@ export const PageSpacer = Node.create({
   name: "spacer",
   group: "block",
   atom: true,
+  /**
+   * Khai báo thuộc tính cùng mặc định và cách chuyển đổi của node Tiptap.
+   *
+   * @returns Bản đồ thuộc tính node cùng mặc định và cách đọc/ghi HTML.
+   */
   addAttributes() {
     return { size: { default: "md" } };
   },
+  /**
+   * Khai báo các phần tử HTML được nhận diện khi đọc nội dung vào Tiptap.
+   *
+   * @returns Các quy tắc nhận diện thẻ HTML và cách đọc thuộc tính của node.
+   */
   parseHTML() {
     return [{ tag: 'div[data-type="spacer"]' }];
   },
+  /**
+   * Dựng biểu diễn HTML của node Tiptap từ thuộc tính hiện tại.
+   *
+   * @param options - Các tham số của thao tác, gồm `node`, `HTMLAttributes`.
+   * @param options.node - Node nội dung hiện tại cần đọc hoặc chuyển đổi.
+   * @param options.HTMLAttributes - Các thuộc tính HTML do Tiptap cung cấp để ghép vào DOM của node.
+   * @returns Cấu trúc HTML hoặc DOMOutputSpec để editor kết xuất node.
+   */
   renderHTML({ node, HTMLAttributes }) {
     const height =
       { sm: "h-4", md: "h-8", lg: "h-16" }[node.attrs.size as "sm" | "md" | "lg"] ?? "h-8";

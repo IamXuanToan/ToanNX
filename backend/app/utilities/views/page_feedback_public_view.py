@@ -24,7 +24,11 @@ class PageFeedbackPublicView(CoreApiView):
     permission_classes = (AllowAny,)
 
     def __init__(self, **kwargs: object) -> None:
-        """Khởi tạo service xử lý góp ý."""
+        """Khởi tạo service xử lý góp ý.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.feedback_service = PageFeedbackService()
 
@@ -35,7 +39,15 @@ class PageFeedbackPublicView(CoreApiView):
     @rate_limit(UtilitiesRateLimitKey.FEEDBACK_SUBMIT)
     @validate_request(PageFeedbackPublicCreateValidateSerializer)
     def post(self, request: Request, validated_data: dict[str, object]) -> CoreResponse:
-        """Lưu góp ý và gửi thông báo tới chủ sở hữu trang/link."""
+        """Lưu góp ý và gửi thông báo tới chủ sở hữu trang/link.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PageFeedbackPublicResponseSerializer.
+        """
         forwarded = str(request.META.get("HTTP_X_FORWARDED_FOR") or "")
         client_ip = (
             forwarded.split(",")[0].strip() if forwarded else str(request.META.get("REMOTE_ADDR") or "")

@@ -9,7 +9,13 @@ import { MANAGE_APP_ROUTES } from "../../constants/routes";
 import { HEADER_CLASS } from "../../constants/admin-shell";
 import { HeaderActions } from "../shell/header-actions";
 
-/** Khung màn chọn module: thanh trên (logo + nút), nội dung căn giữa, không sidebar. */
+/**
+ * Khung màn chọn module: thanh trên (logo + nút), nội dung căn giữa, không sidebar.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `children`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị bố cục trang theo dữ liệu và trạng thái hiện tại.
+ */
 export function LauncherLayout({ children }: { children: ReactNode }) {
   return (
     <div className="bg-canvas relative flex min-h-svh flex-col">

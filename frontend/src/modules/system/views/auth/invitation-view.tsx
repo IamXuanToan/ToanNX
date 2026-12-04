@@ -11,6 +11,7 @@ import { InvitationForm } from "../../components/auth/invitation-form";
  * Màn hình chấp nhận lời mời và kích hoạt tài khoản lần đầu.
  *
  * @param props - Trang chủ để quay về khi cần.
+ * @param props.homeHref - Đường dẫn trang đích dùng cho thao tác về trang chủ.
  * @returns Giao diện AuthShell kèm form kích hoạt.
  */
 export function InvitationView({ homeHref }: { homeHref: AppPathname }) {

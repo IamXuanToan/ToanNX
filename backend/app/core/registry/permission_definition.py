@@ -19,11 +19,22 @@ class PermissionDefinition:
 
     @property
     def parts(self) -> tuple[str, str, str]:
-        """Tách (module, resource, action)."""
+        """Tách ba phân đoạn của mã đã được descriptor kiểm tra.
+
+        Returns:
+            Tuple module, resource và action theo đúng thứ tự trong mã quyền.
+
+        Raises:
+            ValueError: Mã chưa qua validate và không có đúng ba phân đoạn.
+        """
         module, resource, action = self.code.split(".")
         return module, resource, action
 
     @property
     def action(self) -> str:
-        """Hành động (phần cuối của mã)."""
+        """Đọc phân đoạn hành động từ mã quyền.
+
+        Returns:
+            Action ở vị trí cuối của mã module.resource.action.
+        """
         return self.parts[2]

@@ -15,7 +15,14 @@ import {
 
 import { platformChartConfigItem } from "../../constants/chart-colors";
 
-/** @param props - Tiêu đề + phần (VNĐ, kèm màu cấu hình nếu có). @returns Donut tỷ trọng. */
+/**
+ * Hiển thị phần giao diện tổng quan số liệu và kết nối các tương tác của component.
+ *
+ * @param props - Tiêu đề + phần (VNĐ, kèm màu cấu hình nếu có).
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
+ * @returns Donut tỷ trọng.
+ */
 export function FinanceShareDonut({
   title,
   items,
@@ -37,7 +44,7 @@ export function FinanceShareDonut({
   }));
   const hasData = data.some((item) => item.value > 0);
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>

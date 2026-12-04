@@ -9,7 +9,11 @@ import { ForbiddenView } from "@/shares/components/errors/forbidden-view";
 import { ReminderForm } from "../../components/reminder/reminder-form";
 import { REMINDER_PERMISSIONS } from "../../permissions/reminder-permission";
 
-/** @returns Trang tạo Nhắc việc cá nhân mới. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang nhắc việc.
+ *
+ * @returns Trang tạo Nhắc việc cá nhân mới.
+ */
 export function ReminderCreateView() {
   const t = useTranslations("workspace.reminders");
   const canCreate = usePermission(REMINDER_PERMISSIONS.create);

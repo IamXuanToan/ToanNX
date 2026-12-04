@@ -13,6 +13,14 @@ import { languageService } from "../services/language.service";
 export function useLanguage(id: string, enabled = true) {
   return useQuery({
     queryKey: languageKeys.detail(id),
+    /**
+     * Thực hiện `languageService.get` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `languageService.get`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     queryFn: ({ signal }) => languageService.get(id, signal),
     enabled: Boolean(id) && enabled,
   });

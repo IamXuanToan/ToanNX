@@ -17,6 +17,10 @@ import { InlineHelpTooltip } from "./inline-help-tooltip";
  * Tự chặn gửi từ khóa vượt quá giới hạn độ dài / số từ của backend.
  *
  * @param props - Giá trị, callback, placeholder.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onValueChange - Callback nhận giá trị mới của control.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Ô tìm.
  */
 export function SearchInput({

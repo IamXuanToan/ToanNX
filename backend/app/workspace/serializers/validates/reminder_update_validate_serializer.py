@@ -32,3 +32,23 @@ class ReminderUpdateValidateSerializer(CoreValidateSerializer):
     topic_id = serializers.UUIDField(
         required=False, allow_null=True, help_text="ID chủ đề nhắc việc; null để gỡ."
     )
+
+    calendar_type = serializers.ChoiceField(
+        choices=Reminder.CalendarType.choices, required=False, help_text="Loại lịch nhập ngày."
+    )
+    lunar_day = serializers.IntegerField(
+        min_value=1, max_value=30, required=False, allow_null=True, help_text="Ngày âm."
+    )
+    lunar_month = serializers.IntegerField(
+        min_value=1, max_value=12, required=False, allow_null=True, help_text="Tháng âm."
+    )
+    lunar_year = serializers.IntegerField(
+        min_value=1900, max_value=2100, required=False, allow_null=True, help_text="Năm âm."
+    )
+    lunar_is_leap_month = serializers.BooleanField(required=False, help_text="Tháng nhuận.")
+    lunar_missing_day_policy = serializers.ChoiceField(
+        choices=Reminder.MissingDayPolicy.choices, required=False, help_text="Cách lặp khi thiếu ngày 30."
+    )
+    lunar_leap_policy = serializers.ChoiceField(
+        choices=Reminder.LeapPolicy.choices, required=False, help_text="Cách lặp hàng năm cho tháng nhuận."
+    )

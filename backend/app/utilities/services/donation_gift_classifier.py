@@ -49,8 +49,12 @@ class DonationGiftClassifier:
     def classify_gift(self, amount: int, content: str) -> tuple[str, str]:
         """Quy đổi món quà dựa trên nội dung hoặc mốc số tiền.
 
+        Args:
+            amount: Số tiền giao dịch VNĐ dùng khi không có từ khóa quà tặng.
+            content: Lời nhắn chuyển khoản được kiểm từ khóa trước khi xét số tiền.
+
         Returns:
-            (gift_type, gift_label)
+            Cặp (mã GiftType, nhãn quà); ưu tiên từ khóa nội dung, dự phòng theo ngưỡng tiền.
         """
         # 1. Ưu tiên tìm từ khóa quà tặng trong nội dung chuyển khoản
         for pattern, gift_type, label in GIFT_KEYWORD_PATTERNS:
@@ -73,8 +77,11 @@ class DonationGiftClassifier:
     def classify_tier(self, amount: int) -> str:
         """Xác định cấp bậc vinh danh trên Bảng Vinh danh.
 
+        Args:
+            amount: Số tiền giao dịch VNĐ dùng để đối chiếu các ngưỡng vinh danh.
+
         Returns:
-            NORMAL, BRONZE, SILVER, GOLD, DIAMOND
+            Mã Tier cao nhất có ngưỡng không vượt số tiền; NORMAL nếu dưới ngưỡng Đồng.
         """
         if amount >= TIER_THRESHOLD_DIAMOND:
             return DonationTransaction.Tier.DIAMOND
@@ -87,7 +94,14 @@ class DonationGiftClassifier:
         return DonationTransaction.Tier.NORMAL
 
     def get_donor_title(self, sepay_id: str) -> str:
-        """Lấy danh xưng tri ân xoay vòng ngẫu nhiên theo mã giao dịch SePay."""
+        """Chọn danh xưng tri ân ổn định theo mã giao dịch SePay.
+
+        Args:
+            sepay_id: Mã giao dịch để chọn chỉ số danh xưng ổn định; rỗng dùng mục đầu tiên.
+
+        Returns:
+            Danh xưng có chỉ số ổn định theo hash mã giao dịch; mã rỗng dùng danh xưng đầu tiên.
+        """
         if not sepay_id:
             return DONOR_HONORARY_TITLES[0]
 

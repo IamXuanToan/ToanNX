@@ -16,6 +16,13 @@ const INVALIDATE = [qrCodeKeys.all];
  */
 export function useUpdateQrCode(id: string) {
   return useResourceMutation({
+    /**
+     * Thực hiện `qrCodeService.update` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `qrCodeService.update`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (input: Partial<QrCodeInput>) => qrCodeService.update(id, input),
     invalidate: INVALIDATE,
     toastError: false,

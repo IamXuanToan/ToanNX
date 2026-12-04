@@ -85,6 +85,11 @@ class UserRoleService:
 
         Returns:
             Người dùng.
+
+        Raises:
+            NotFoundError: Người dùng hoặc vai trò đã xóa/không tồn tại.
+            BusinessRuleError: Vai trò mới gán đang tắt.
+            AuthorizationError: Tự đổi vai trò, tác động tài khoản/vai trò hệ thống hoặc vượt quyền actor.
         """
         target = self._get_target(actor, user_id)
         role = self.role_repository.get_by_id(role_id)
@@ -120,6 +125,7 @@ class UserRoleService:
 
         Raises:
             NotFoundError: Người dùng không có vai trò này.
+            AuthorizationError: Không được quản lý tài khoản đích, tự đổi vai trò hoặc gỡ vai trò hệ thống.
         """
         target = self._get_target(actor, user_id)
         role = self.role_repository.get_by_id(role_id)
@@ -133,10 +139,10 @@ class UserRoleService:
     def sync_roles(self, actor: User, user_id: Any, role_ids: list[Any]) -> list[Role]:
         """Đưa vai trò của người dùng về đúng danh sách trong **một transaction** (số query cố định).
 
-        Cùng luật với `assign_role` / `revoke_role`: không tự đổi vai trò của mình, vai trò phải đang bật,
-        chỉ gán vai trò mình có đủ quyền, vai trò hệ thống chỉ superuser gỡ.
+        Cùng luật với `assign_role` / `revoke_role`: không tự đổi vai trò của mình.
+        Vai trò mới gán phải đang bật và actor có đủ quyền; vai trò hệ thống chỉ superuser gỡ.
         Lỗi thì không thay đổi nào được lưu.
-        Journal ghi một sự kiện `iam.roles_changed` với danh sách mã vai trò trước và sau khi lưu.
+        Journal ghi một sự kiện `system.roles_changed` với danh sách mã vai trò trước và sau khi lưu.
 
         Args:
             actor: Người thực hiện.
@@ -190,7 +196,19 @@ class UserRoleService:
         return self.role_repository.list_for_user(target.pk)
 
     def _get_target(self, actor: User, user_id: Any) -> User:
-        """Người dùng đích + chặn tự đổi vai trò của chính mình."""
+        """Khóa người dùng đích để tuần tự hóa thay đổi và chặn tự đổi vai trò.
+
+        Args:
+            actor: Người thực hiện đã được điểm vào kiểm quyền gán/thu hồi.
+            user_id: ID người dùng cần quản lý trong transaction của caller.
+
+        Returns:
+            Người dùng còn sống, đã khóa dòng cho tới cuối transaction.
+
+        Raises:
+            NotFoundError: Người dùng không tồn tại hoặc đã xóa.
+            AuthorizationError: Tài khoản đích được bảo vệ hoặc actor tự đổi vai trò khi không là superuser.
+        """
         target = self.user_service.get_manageable_user(actor, user_id)
         if actor.pk == target.pk and not actor.is_superuser:
             raise AuthorizationError(code=IamErrorCode.IAM_SELF_MODIFICATION)

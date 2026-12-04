@@ -14,6 +14,8 @@ class SystemAnnouncementResponseSerializer(serializers.ModelSerializer[SystemAnn
     )
 
     class Meta:
+        """Khai báo model SystemAnnouncement và các trường biểu diễn dữ liệu."""
+
         model = SystemAnnouncement
         fields = (
             "id",

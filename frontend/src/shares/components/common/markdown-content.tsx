@@ -22,6 +22,13 @@ const HEADING_CLASSES: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
   6: "text-muted-foreground text-[13px] font-semibold",
 };
 
+/**
+ * Kết xuất danh sách node Markdown nội tuyến thành các phần tử React.
+ *
+ * @param nodes - Các node Markdown hoặc editor cần duyệt theo thứ tự.
+ * @param keyPrefix - Tiền tố khóa dịch hoặc khóa dữ liệu đang được xử lý.
+ * @returns Cây React hiển thị `markdown-content` theo dữ liệu và trạng thái hiện tại.
+ */
 function renderInlines(nodes: MarkdownInline[], keyPrefix: string): ReactNode {
   return nodes.map((node, index) => {
     const key = `${keyPrefix}-${index}`;
@@ -79,6 +86,13 @@ function renderInlines(nodes: MarkdownInline[], keyPrefix: string): ReactNode {
   });
 }
 
+/**
+ * Kết xuất từng dòng nội dung Markdown nội tuyến và giữ ngắt dòng.
+ *
+ * @param lines - Các dòng văn bản cần phân tích theo thứ tự.
+ * @param keyPrefix - Tiền tố khóa dịch hoặc khóa dữ liệu đang được xử lý.
+ * @returns Cây React hiển thị `markdown-content` theo dữ liệu và trạng thái hiện tại.
+ */
 function renderInlineLines(lines: MarkdownInline[][], keyPrefix: string): ReactNode {
   return lines.map((line, index) => (
     <Fragment key={`${keyPrefix}-line-${index}`}>
@@ -88,6 +102,13 @@ function renderInlineLines(lines: MarkdownInline[][], keyPrefix: string): ReactN
   ));
 }
 
+/**
+ * Kết xuất mục danh sách Markdown, gồm danh sách lồng và trạng thái task.
+ *
+ * @param items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
+ * @param keyPrefix - Tiền tố khóa dịch hoặc khóa dữ liệu đang được xử lý.
+ * @returns Cây React hiển thị `markdown-content` theo dữ liệu và trạng thái hiện tại.
+ */
 function renderListItems(items: MarkdownListItem[], keyPrefix: string): ReactNode {
   return items.map((item, index) => {
     const key = `${keyPrefix}-li-${index}`;
@@ -116,6 +137,14 @@ function renderListItems(items: MarkdownListItem[], keyPrefix: string): ReactNod
   });
 }
 
+/**
+ * Kết xuất tiêu đề Markdown với cấp heading tương ứng.
+ *
+ * @param level - Cấp tiêu đề cần kết xuất.
+ * @param inlines - Các node Markdown nội tuyến của nội dung hiện tại.
+ * @param key - Khóa dữ liệu hoặc cấu hình cần đọc.
+ * @returns Cây React hiển thị `markdown-content` theo dữ liệu và trạng thái hiện tại.
+ */
 function renderHeading(
   level: 1 | 2 | 3 | 4 | 5 | 6,
   inlines: MarkdownInline[],
@@ -160,6 +189,13 @@ function renderHeading(
   );
 }
 
+/**
+ * Kết xuất một block Markdown theo loại nội dung đã phân tích.
+ *
+ * @param block - Block Markdown cần chuyển đổi hoặc kết xuất.
+ * @param key - Khóa dữ liệu hoặc cấu hình cần đọc.
+ * @returns Cây React hiển thị `markdown-content` theo dữ liệu và trạng thái hiện tại.
+ */
 function renderBlock(block: MarkdownBlock, key: string): ReactNode {
   switch (block.type) {
     case "heading":
@@ -233,6 +269,8 @@ function renderBlock(block: MarkdownBlock, key: string): ReactNode {
  * bằng phần tử React thuần có kiểm tra URL an toàn (`toSafeHttpUrl`), không dùng `dangerouslySetInnerHTML`.
  *
  * @param props - Chuỗi Markdown thô và lớp CSS bổ sung.
+ * @param props.content - Nội dung tài liệu hoặc phần tử cần xử lý.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Khối nội dung Markdown đã định dạng gọn gàng cho chat và mô tả đọc.
  */
 export function MarkdownContent({ content, className }: { content: string; className?: string }) {

@@ -28,6 +28,8 @@ class JournalEntryFilter(django_filters.FilterSet):
     )
 
     class Meta:
+        """Khai báo model JournalEntry và các trường được phép lọc."""
+
         model = JournalEntry
         fields = ("resource", "module", "action", "actor", "object_id", "created_from", "created_to")
 

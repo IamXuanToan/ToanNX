@@ -561,7 +561,7 @@ Không có chỉ số "thuế phải nộp", "thuế suất bình quân" hay ư�
 ### 9.3 Dashboard (`/quan-tri/tai-chinh`)
 
 Dùng `recharts` qua `shares/components/ui/chart.tsx` (đã cài), màu `--chart-1..5`. Chọn năm; dữ liệu từ
-`/finance/reports/monthly?year=` (năm chọn + năm trước).
+`/finance/audit/monthly?year=` (năm chọn + năm trước).
 
 1. Thẻ: tổng thu nhập, đã khấu trừ, chưa khấu trừ, tiền thuế bị khấu trừ, số giao dịch; % so với cùng kỳ năm trước.
 2. Ba biểu đồ đường theo tháng: **tổng thu nhập**, **đã khấu trừ**, **chưa khấu trừ**; nét đứt là năm trước.
@@ -627,8 +627,8 @@ Finance:
 | POST | `/finance/incomes/<id>/refresh-rate` | |
 | GET | `/finance/incomes/export` | CSV |
 | CRUD | `/finance/invoices` | lọc `year`, `doc_type`, `platform`, `search`; body gồm `attachment_ids`, `income_ids` |
-| GET | `/finance/reports/summary?year=&month=` | mục 9.1 + theo nền tảng, theo tiền tệ |
-| GET | `/finance/reports/monthly?year=` | 12 tháng năm chọn + năm trước |
+| GET | `/finance/audit/summary?year=&month=` | mục 9.1 + theo nền tảng, theo tiền tệ |
+| GET | `/finance/audit/monthly?year=` | 12 tháng năm chọn + năm trước |
 | GET/PUT/DELETE | `/finance/sepay/connection` | |
 | POST | `/finance/sepay/connection/test`, `/finance/sepay/connection/rotate-secret` | |
 | POST | `/finance/sepay/preview`, `/finance/sepay/import` | |

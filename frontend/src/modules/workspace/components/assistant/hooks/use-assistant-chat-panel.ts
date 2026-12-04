@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import type { KeyboardEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -93,12 +95,24 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
   const quickReplies = isAwaitingChoice ? (lastMessage?.quickReplies ?? []) : [];
   const quickInput = isAwaitingChoice ? (lastMessage?.quickInput ?? null) : null;
 
+  /**
+   * Cập nhật giá trị nháp cho Trợ lý AI.
+   *
+   * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+   */
   function setDraft(value: string) {
     setDraftState(value);
     setSlashDismissed(false);
     setActiveSuggestionIndex(0);
   }
 
+  /**
+   * Gửi tin nhắn hoặc câu trả lời nhanh tới cuộc hội thoại hiện tại.
+   *
+   * @param rawText - Nội dung tin nhắn thô trước khi chuẩn hóa và gửi.
+   * @param options - Cấu hình tùy chọn cho thao tác hoặc hook. Mặc định `{}`.
+   * @param options.secret - Giá trị giá trị bí mật của phần giao diện hiện tại.
+   */
   async function sendMessage(rawText?: string, options: { secret?: boolean } = {}) {
     const text = (rawText ?? draft).trim();
     if (!text || !canChat || chatMutation.isPending || clearMutation.isPending) return;
@@ -113,7 +127,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
     }
 
     setPendingUserMsg({
-      id: `pending-user-${Date.now()}`,
+      id: `pending-user-${getSyncedNow().getTime()}`,
       conversationId: "",
       role: "USER",
       senderTelegramId: null,
@@ -129,7 +143,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
       quickReplies: [],
       quickInput: null,
       cards: [],
-      createdAt: new Date().toISOString(),
+      createdAt: getSyncedNow().toISOString(),
     });
 
     try {
@@ -140,6 +154,14 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
     }
   }
 
+  /**
+   * Áp dụng lệnh slash được chọn vào ô nhập Trợ lý.
+   *
+   * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+   * @param options - Cấu hình tùy chọn cho thao tác hoặc hook. Mặc định `{}`.
+   * @param options.runImmediately - Cờ chạy lệnh ngay sau khi chọn; false chỉ điền vào ô nhập. Mặc định theo !item.insertOnly.
+   * @returns `true` khi lệnh được chèn vào ô nhập để sửa tiếp; `false` khi lệnh được gửi chạy ngay và ô nhập được xóa.
+   */
   function selectSlashCommand(
     item: ResolvedAssistantSlashCommand,
     options: { runImmediately?: boolean } = {},
@@ -156,6 +178,12 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
     return true;
   }
 
+  /**
+   * Xử lý phím gửi tin nhắn và lựa chọn lệnh trong ô nhập Trợ lý.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   * @returns `true` khi xử lý phím dẫn đến chèn lệnh để sửa tiếp; các nhánh gửi tin, điều hướng, đóng gợi ý hoặc không xử lý trả `false`.
+   */
   function onInputKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): boolean {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       if (slashSuggestions.length > 0) {
@@ -205,6 +233,9 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
     return false;
   }
 
+  /**
+   * Tải trang tiếp theo và ghép vào danh sách hội thoại hiện tại.
+   */
   async function loadMore() {
     if (loadingOlder || !hasMoreOlder) return;
     setLoadingOlder(true);
@@ -221,6 +252,9 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
     }
   }
 
+  /**
+   * Xóa nội dung cuộc hội thoại sau khi người dùng xác nhận.
+   */
   async function confirmClearThread() {
     await clearMutation.mutateAsync();
     setOlderMessages([]);

@@ -13,11 +13,21 @@ class Command(BaseCommand):
     help = "Chạy mọi task dọn dữ liệu khai trong ModuleDescriptor.cleanup_tasks."
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(*args, **kwargs)
         self.cleanup_service = CleanupService()
 
     def handle(self, *args: Any, **options: Any) -> None:
-        """Chạy và in kết quả."""
+        """Chạy và in kết quả.
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **options: Tùy chọn theo tên đã được parser lệnh hoặc caller phân giải.
+        """
         for path, count in self.cleanup_service.run_all().items():
             self.stdout.write(f"{path}: {count}")

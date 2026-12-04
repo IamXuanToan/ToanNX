@@ -24,7 +24,16 @@ DEFAULT_STYLE: dict[str, Any] = {
 
 
 def _make(payload: str, style: dict[str, Any], *, has_logo: bool = False) -> tuple[Any, int, dict[str, Any]]:
-    """Tạo symbol và tỉ lệ để ảnh gần đúng kích thước yêu cầu."""
+    """Tạo symbol và tỉ lệ để ảnh gần đúng kích thước yêu cầu.
+
+    Args:
+        payload: Payload đã nhận hoặc chuẩn bị để chuyển sang bước xử lý tiếp theo.
+        style: Cấu hình hiển thị hoặc giao diện cần hợp nhất.
+        has_logo: Cờ cho biết mã QR cần dành vùng cho logo. Mặc định False.
+
+    Returns:
+        Tuple theo thứ tự (qr, scale, merged).
+    """
     merged = {**DEFAULT_STYLE, **style}
     qr = segno.make(payload, error="h" if has_logo else merged["error_correction"].lower(), micro=False)
     width, _ = qr.symbol_size(scale=1, border=merged["margin"])
@@ -33,7 +42,20 @@ def _make(payload: str, style: dict[str, Any], *, has_logo: bool = False) -> tup
 
 
 def _logo_stamp(logo_bytes: bytes, qr: Any, scale: int, background: str) -> Image.Image:
-    """Thu nhỏ ảnh logo vào nền đặc, giới hạn diện tích che mã QR."""
+    """Thu nhỏ ảnh logo vào nền đặc, giới hạn diện tích che mã QR.
+
+    Args:
+        logo_bytes: Nội dung ảnh logo dạng byte.
+        qr: Đối tượng symbol mã QR đã được thư viện tạo.
+        scale: Số pixel cho mỗi mô đun mã QR.
+        background: Màu nền dùng khi ghép ảnh.
+
+    Returns:
+        Ảnh Pillow RGBA đã thu nhỏ và đặt trên nền đặc để ghép vào mã QR.
+
+    Raises:
+        ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+    """
     modules, _ = qr.symbol_size(scale=1, border=0)
     side = max(LOGO_MIN_MODULES, int(modules * LOGO_MODULE_RATIO)) * scale
     padding = max(1, int(side * LOGO_PADDING_RATIO))

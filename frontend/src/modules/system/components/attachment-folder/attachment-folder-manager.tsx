@@ -23,7 +23,14 @@ import { UNFILED_FOLDER } from "../../constants/media-types";
 import { folderPath } from "../../utils/folder-path";
 import { useAttachmentFolderManager } from "./hooks/use-attachment-folder-manager";
 
-/** @param props - Quyền folder độc lập với quyền file. @returns Quản lý tên nhóm ngay tại chỗ, không rời form đang chọn ảnh. */
+/**
+ * Quản lý cây thư mục ngay trong thư viện với quyền folder độc lập quyền file.
+ *
+ * @param props - Quyền đọc/ghi thư mục và cờ khóa từ caller.
+ * @param props.capabilities - Các quyền thao tác đã phân giải cho tài nguyên hiện tại.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @returns Popup tên/cha và thao tác giữ hoặc xóa tệp khi xóa thư mục.
+ */
 export function AttachmentFolderManager({
   capabilities,
   disabled,
@@ -32,6 +39,7 @@ export function AttachmentFolderManager({
   disabled?: boolean;
 }) {
   const t = useTranslations("system.attachment");
+  const tTable = useTranslations("common.table");
   const state = useAttachmentFolderManager(Boolean(capabilities?.canRead));
   if (
     !capabilities?.canRead ||
@@ -46,7 +54,7 @@ export function AttachmentFolderManager({
         size="sm"
         disabled={disabled}
         onClick={() => state.setOpen(true)}
-        className="h-9 shrink-0 gap-1.5 rounded-xl px-3 text-xs font-medium"
+        className="h-10 shrink-0 gap-1.5 rounded-xl px-3 text-xs font-medium"
       >
         <FolderCog className="size-3.5" />
         <span>{t("manageFolders")}</span>
@@ -113,8 +121,14 @@ export function AttachmentFolderManager({
                 id: "name",
                 header: t("folderName"),
                 mobile: "title",
+                /**
+                 * Hiển thị đường dẫn cây.
+                 *
+                 * @param folder - Thư mục của dòng.
+                 * @returns Nhãn đường dẫn đầy đủ.
+                 */
                 cell: (folder) => (
-                  <span className="block max-w-xs font-medium break-all">
+                  <span className="block max-w-xs font-medium break-all whitespace-normal">
                     {folderPath(folder, state.query.data ?? [])}
                   </span>
                 ),
@@ -123,6 +137,12 @@ export function AttachmentFolderManager({
                 id: "count",
                 header: t("fileCount"),
                 align: "end",
+                /**
+                 * Lấy số file.
+                 *
+                 * @param folder - Thư mục của dòng.
+                 * @returns Số tệp API trả về.
+                 */
                 cell: (folder) => folder.fileCount,
               },
             ]}
@@ -130,22 +150,43 @@ export function AttachmentFolderManager({
             getRowId={(folder) => folder.id}
             getRowLabel={(folder) => folder.name}
             isLoading={state.query.isPending}
-            error={state.query.isError ? { onRetry: () => state.query.refetch() } : null}
-            onReload={() => state.query.refetch()}
-            onEdit={capabilities.canUpdate && !state.busy ? state.edit : undefined}
-            rowActions={
-              capabilities.canDelete
-                ? [
-                    {
-                      key: "delete",
-                      label: t("deleteFolder"),
-                      icon: Trash2,
-                      destructive: true,
-                      onClick: (folder) => !state.busy && state.setPendingDelete(folder),
-                    },
-                  ]
-                : undefined
+            error={
+              state.query.isError
+                ? {
+                    /**
+                     * Tải lại cây khi query lỗi.
+                     *
+                     * @returns Promise query thư mục mới.
+                     */
+                    onRetry: () => state.query.refetch(),
+                  }
+                : null
             }
+            onReload={() => state.query.refetch()}
+            onEdit={state.edit}
+            can={{ update: capabilities.canUpdate }}
+            canEditRow={() => !state.busy}
+            rowActions={[
+              {
+                key: "delete",
+                label: t("deleteFolder"),
+                icon: Trash2,
+                destructive: true,
+                disabledReason: !capabilities.canDelete
+                  ? tTable("noPermission")
+                  : state.busy
+                    ? tTable("rowLocked")
+                    : undefined,
+                /**
+                 * Mở xác nhận khi không bận.
+                 *
+                 * @param folder - Thư mục cần xóa.
+                 */
+                onClick: (folder) => {
+                  if (!state.busy) state.setPendingDelete(folder);
+                },
+              },
+            ]}
             empty={{ title: t("noFolders") }}
           />
           <div className="flex justify-end">

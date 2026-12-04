@@ -7,6 +7,7 @@ class MetadataHtmlParser(HTMLParser):
     """HTML Parser thư viện chuẩn trích xuất meta tags và JSON-LD."""
 
     def __init__(self) -> None:
+        """Khởi tạo trạng thái tiêu đề, meta và script JSON-LD riêng cho mỗi tài liệu."""
         super().__init__()
         self.title: str = ""
         self.in_title: bool = False
@@ -16,6 +17,12 @@ class MetadataHtmlParser(HTMLParser):
         self.current_json_ld: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Nhận thẻ mở và bắt đầu thu thập phần dữ liệu cần trích xuất.
+
+        Args:
+            tag: Tên thẻ từ HTMLParser.
+            attrs: Cặp thuộc tính đã giải mã entity; giá trị None được coi là rỗng.
+        """
         tag_lower = tag.lower()
         attr_dict = {k.lower(): (v or "") for k, v in attrs}
 
@@ -31,6 +38,11 @@ class MetadataHtmlParser(HTMLParser):
             self.current_json_ld = []
 
     def handle_endtag(self, tag: str) -> None:
+        """Kết thúc tiêu đề hoặc ghép các đoạn của script JSON-LD hiện tại.
+
+        Args:
+            tag: Tên thẻ đóng cần đối chiếu với trạng thái parser.
+        """
         tag_lower = tag.lower()
         if tag_lower == "title":
             self.in_title = False
@@ -40,6 +52,11 @@ class MetadataHtmlParser(HTMLParser):
             self.current_json_ld = []
 
     def handle_data(self, data: str) -> None:
+        """Thu thập text khi đang ở trong title hoặc script JSON-LD.
+
+        Args:
+            data: Đoạn text do HTMLParser tách từ tài liệu nguồn.
+        """
         if self.in_title:
             self.title += data.strip()
         elif self.in_json_ld:

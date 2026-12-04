@@ -7,9 +7,21 @@ import type {
   TAX_STATUSES,
 } from "../constants/finance-enums";
 
+/**
+ * Cấu trúc dữ liệu `TaxStatus` dùng cho khoản thu theo các trường được khai báo.
+ */
 export type TaxStatus = (typeof TAX_STATUSES)[number];
+/**
+ * Cấu trúc dữ liệu `IncomeSource` dùng cho khoản thu theo các trường được khai báo.
+ */
 export type IncomeSource = (typeof INCOME_SOURCES)[number];
+/**
+ * Cấu trúc dữ liệu `RateSource` dùng cho khoản thu theo các trường được khai báo.
+ */
 export type RateSource = (typeof RATE_SOURCES)[number];
+/**
+ * Cấu trúc dữ liệu `ManualRateSource` dùng cho khoản thu theo các trường được khai báo.
+ */
 export type ManualRateSource = (typeof MANUAL_RATE_SOURCES)[number];
 
 /** Giao dịch thu nhập (BE `IncomeResponseSerializer`); tiền là chuỗi Decimal. */

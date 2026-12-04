@@ -17,13 +17,26 @@ class SubscriptionPaymentRepository(CoreRepository[SubscriptionPayment]):
     model = SubscriptionPayment
 
     def get_queryset(self) -> QuerySet[SubscriptionPayment]:
-        """Nạp trước owner, subscription, currency và biên lai đính kèm."""
+        """Nạp trước owner, subscription, currency và biên lai đính kèm.
+
+        Returns:
+            QuerySet SubscriptionPayment theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         return (
             super().get_queryset().select_related("owner", "subscription", "currency", "receipt_attachment")
         )
 
     def sum_paid_vnd(self, owner_id: Any, start_date: date, end_date: date) -> Decimal:
-        """Tổng tiền đã thanh toán gia hạn trong khoảng ngày."""
+        """Tổng tiền đã thanh toán gia hạn trong khoảng ngày.
+
+        Args:
+            owner_id: Khóa chính chủ sở hữu dùng để giới hạn dữ liệu.
+            start_date: Ngày đầu của khoảng cần xử lý.
+            end_date: Ngày cuối của khoảng cần xử lý.
+
+        Returns:
+            Tổng số tiền đã thanh toán quy về VNĐ trong tập dữ liệu được chọn.
+        """
         agg = (
             super()
             .get_queryset()

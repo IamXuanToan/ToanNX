@@ -16,6 +16,9 @@ const TABLE_ALIGN_CLASSES: Record<MarkdownTableAlign, string> = {
   right: "text-right",
 };
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho bảng dữ liệu.
+ */
 export type MarkdownTableBlockProps = {
   headers: ReactNode[];
   rows: ReactNode[][];
@@ -27,6 +30,11 @@ export type MarkdownTableBlockProps = {
  * Hiển thị bảng Markdown GFM trong chat/mô tả kèm nút sao chép nhanh (TSV).
  *
  * @param props - Tiêu đề, các dòng dữ liệu đã render inline, căn lề cột và chuỗi TSV để sao chép.
+ * @param props.headers - Nội dung các ô tiêu đề của bảng.
+ * @param props.rows - Các bản ghi được chọn để thao tác hàng loạt.
+ * @param props.alignments - Cách căn lề tương ứng từng cột bảng Markdown.
+ * @param props.copyText - Văn bản sẽ được đưa vào clipboard.
+ * @returns Cây React hiển thị bảng dữ liệu theo dữ liệu và trạng thái hiện tại.
  */
 export function MarkdownTableBlock({
   headers,
@@ -37,6 +45,9 @@ export function MarkdownTableBlock({
   const t = useTranslations("common.markdownTable");
   const [copied, setCopied] = useState(false);
 
+  /**
+   * Sao chép nội dung hiện tại và phản hồi kết quả thao tác cho người dùng.
+   */
   async function handleCopy() {
     try {
       await navigator.clipboard.writeText(copyText);

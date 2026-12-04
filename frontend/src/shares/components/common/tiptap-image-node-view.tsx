@@ -33,6 +33,9 @@ import { useTiptapImageNode } from "./hooks/use-tiptap-image-node";
  * - Bấm chọn để hiện thanh nổi căn lề (trái, giữa, phải, toàn rộng) và mức kích thước nhanh (25%–100%).
  * - Kéo hai thanh nắm cạnh trái/phải để phóng to / thu nhỏ mượt mà trên cả chuột và cảm ứng.
  * - Sửa nhanh mô tả (Alt) hoặc xóa ảnh ngay trên thanh nổi.
+ *
+ * @param props - Cấu hình hiển thị, dữ liệu và callback do component cha truyền vào.
+ * @returns Cây React hiển thị `tiptap-image-node-view` theo dữ liệu và trạng thái hiện tại.
  */
 export function TiptapImageNodeView(props: NodeViewProps) {
   const t = useTranslations("common.editor");

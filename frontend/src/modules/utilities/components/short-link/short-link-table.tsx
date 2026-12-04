@@ -20,6 +20,9 @@ import { UTILITIES_ROUTES } from "../../constants/routes";
 import type { ShortLink } from "../../types/short-link.types";
 import { useShortLinkTable } from "./hooks/use-short-link-table";
 
+/**
+ * Hợp đồng hàm dựng đường dẫn chi tiết từ định danh bản ghi.
+ */
 type DetailRouteFn = (id: string) => { pathname: string; params: Record<string, string> };
 
 /**
@@ -28,6 +31,12 @@ type DetailRouteFn = (id: string) => { pathname: string; params: Record<string, 
  * Hỗ trợ truyền detailRoute và ownerId cho Client Portal.
  *
  * @param props - Quyền sửa/xóa, cờ hiện chủ sở hữu và các tùy biến điều hướng.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.showOwner - Cờ hiển thị thông tin chủ sở hữu trên bảng hoặc bộ lọc.
+ * @param props.ownerOnly - Cờ yêu cầu giao diện hoặc truy vấn chỉ dùng dữ liệu của chủ sở hữu hiện tại.
+ * @param props.ownerId - Khóa chính chủ sở hữu được dùng làm bộ lọc hoặc dữ liệu thao tác.
+ * @param props.detailRoute - Hàm dựng đường dẫn xem chi tiết từ ID bản ghi.
  * @returns Bảng.
  */
 export function ShortLinkTable({
@@ -50,6 +59,12 @@ export function ShortLinkTable({
   const state = useShortLinkTable({ ownerOnly, ownerId, detailRoute });
   const { table, query } = state;
 
+  /**
+   * Dựng đường dẫn đích tương ứng bản ghi và ngữ cảnh điều hướng hiện tại.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Href chi tiết link do detailRoute cung cấp hoặc route link mặc định.
+   */
   const getTargetHref = (id: string): ComponentProps<typeof Link>["href"] =>
     (detailRoute ? detailRoute(id) : UTILITIES_ROUTES.shortLinkDetail(id)) as ComponentProps<
       typeof Link
@@ -62,6 +77,12 @@ export function ShortLinkTable({
       sortKey: "name",
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `name` của bảng link rút gọn.
+       *
+       * @param link - Link rút gọn hoặc liên kết đang được hiển thị.
+       * @returns Nội dung ô bảng link rút gọn đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (link) => (
         <div className="min-w-0">
           <Link
@@ -91,6 +112,12 @@ export function ShortLinkTable({
       id: "destination",
       header: t("columns.destination"),
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `destination` của bảng link rút gọn.
+       *
+       * @param link - Link rút gọn hoặc liên kết đang được hiển thị.
+       * @returns Nội dung ô bảng link rút gọn đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (link) => (
         <AppTooltip content={link.destinationUrl}>
           <span className="text-muted-foreground block max-w-64 truncate">
@@ -102,6 +129,12 @@ export function ShortLinkTable({
     {
       id: "access",
       header: t("columns.access"),
+      /**
+       * Hiển thị ô `access` của bảng link rút gọn.
+       *
+       * @param link - Link rút gọn hoặc liên kết đang được hiển thị.
+       * @returns Nội dung ô bảng link rút gọn đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (link) => (
         <div className="flex flex-wrap gap-1">
           <Badge variant="outline">
@@ -117,6 +150,12 @@ export function ShortLinkTable({
       id: "expiresAt",
       header: t("columns.expiresAt"),
       sortKey: "expires_at",
+      /**
+       * Hiển thị ô `expiresAt` của bảng link rút gọn.
+       *
+       * @param link - Link rút gọn hoặc liên kết đang được hiển thị.
+       * @returns Nội dung ô bảng link rút gọn đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (link) =>
         link.effectiveStatus === "EXPIRED" ? (
           <Badge variant="destructive">{t("expired")}</Badge>
@@ -134,6 +173,12 @@ export function ShortLinkTable({
             id: "owner",
             header: t("columns.owner"),
             hideBelow: "xl" as const,
+            /**
+             * Hiển thị ô `owner` của bảng link rút gọn.
+             *
+             * @param link - Link rút gọn hoặc liên kết đang được hiển thị.
+             * @returns Nội dung ô bảng link rút gọn đã áp dụng định dạng và quyền thao tác khi có.
+             */
             cell: (link: ShortLink) => {
               const ownerLabel = formatUserDisplayName(link.owner);
               return (
@@ -151,6 +196,12 @@ export function ShortLinkTable({
       id: "status",
       header: t("columns.status"),
       sortKey: "status",
+      /**
+       * Hiển thị ô `status` của bảng link rút gọn.
+       *
+       * @param link - Link rút gọn hoặc liên kết đang được hiển thị.
+       * @returns Nội dung ô bảng link rút gọn đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (link) => (
         <TableStatusSwitch
           checked={link.status === "ACTIVE"}
@@ -192,7 +243,18 @@ export function ShortLinkTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("empty") }}
       onReload={() => query.refetch()}
       pagination={
@@ -215,6 +277,14 @@ export function ShortLinkTable({
                 { value: "ACTIVE", label: tStatus("active") },
                 { value: "INACTIVE", label: t("inactive") },
               ],
+              /**
+               * Nhận giá trị thay đổi từ control và cập nhật trạng thái liên quan.
+               *
+               * @param links - Các liên kết nguồn cần hiển thị hoặc cập nhật.
+               * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+               * @returns Kết quả callback cập nhật trạng thái; giá trị số được chuyển tiếp khi callback có
+               * trả về.
+               */
               onChange: (links, value) =>
                 state.bulkSetStatus(links, value as "ACTIVE" | "INACTIVE"),
             }

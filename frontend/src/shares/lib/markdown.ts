@@ -1,7 +1,13 @@
 import { toSafeHttpUrl } from "./safe-url";
 
+/**
+ * Cách căn lề của cột trong bảng Markdown: trái, giữa hoặc phải.
+ */
 export type MarkdownTableAlign = "left" | "center" | "right";
 
+/**
+ * Node Markdown nội tuyến phân biệt qua type, biểu diễn văn bản, định dạng chữ, mã và liên kết.
+ */
 export type MarkdownInline =
   | { type: "text"; value: string }
   | { type: "bold"; children: MarkdownInline[] }
@@ -11,12 +17,18 @@ export type MarkdownInline =
   | { type: "code"; value: string }
   | { type: "link"; href: string; children: MarkdownInline[] };
 
+/**
+ * Mục danh sách Markdown, gồm các dòng nội tuyến, trạng thái task tùy chọn và danh sách con.
+ */
 export type MarkdownListItem = {
   lines: MarkdownInline[][];
   checked?: boolean;
   children?: Extract<MarkdownBlock, { type: "list" }>;
 };
 
+/**
+ * Block Markdown phân biệt qua type, gồm tiêu đề, đoạn văn, mã, đường kẻ, trích dẫn, danh sách và bảng.
+ */
 export type MarkdownBlock =
   | { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; inlines: MarkdownInline[] }
   | { type: "paragraph"; lines: MarkdownInline[][] }
@@ -60,16 +72,36 @@ const LIST_ITEM_REGEX = /^(\s*)(?:([-*+\u2022])|(\d{1,9})[.)])\s+(.*)$/;
 const TASK_PREFIX_REGEX = /^\[([ xX])\]\s+(.*)$/;
 const TABLE_SEPARATOR_REGEX = /^\s*\|?\s*:?-{3,}:?(?:\s*\|\s*:?-{3,}:?)*\s*\|?\s*$/;
 
+/**
+ * Kiểm phía trước token có là biên từ để nhận diện định dạng Markdown.
+ *
+ * @param text - Nội dung văn bản cần xử lý.
+ * @param index - Chỉ số phần tử, tính từ 0.
+ * @returns `true` ở đầu chuỗi hoặc khi ký tự trước index không phải chữ, số, dấu gạch dưới hay dấu gạch chéo.
+ */
 function isWordBoundaryLeft(text: string, index: number): boolean {
   if (index <= 0) return true;
   return !/[\p{L}\p{N}_/]/u.test(text[index - 1]);
 }
 
+/**
+ * Kiểm phía sau token có là biên từ để nhận diện định dạng Markdown.
+ *
+ * @param text - Nội dung văn bản cần xử lý.
+ * @param indexAfter - Vị trí ngay sau token cần kiểm biên từ.
+ * @returns `true` ở cuối chuỗi hoặc khi ký tự tại indexAfter không phải chữ, số, dấu gạch dưới hay dấu gạch chéo.
+ */
 function isWordBoundaryRight(text: string, indexAfter: number): boolean {
   if (indexAfter >= text.length) return true;
   return !/[\p{L}\p{N}_/]/u.test(text[indexAfter]);
 }
 
+/**
+ * Ghép văn bản vào node text cuối nếu phù hợp, hoặc thêm node text mới vào kết quả.
+ *
+ * @param out - Danh sách node kết quả cần bổ sung tại chỗ.
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ */
 function pushText(out: MarkdownInline[], value: string): void {
   if (!value) return;
   const last = out.at(-1);
@@ -80,6 +112,14 @@ function pushText(out: MarkdownInline[], value: string): void {
   out.push({ type: "text", value });
 }
 
+/**
+ * Đếm số ký tự giống nhau liên tiếp từ vị trí bắt đầu.
+ *
+ * @param text - Nội dung văn bản cần xử lý.
+ * @param start - Chỉ số hoặc mốc bắt đầu của phần cần xử lý.
+ * @param char - Ký tự cần đếm liên tiếp trong chuỗi nguồn.
+ * @returns Số ký tự giống nhau liên tiếp tính từ vị trí bắt đầu.
+ */
 function countSameChar(text: string, start: number, char: string): number {
   let count = 0;
   while (start + count < text.length && text[start + count] === char) {
@@ -88,6 +128,17 @@ function countSameChar(text: string, start: number, char: string): number {
   return count;
 }
 
+/**
+ * Tìm token đóng hợp lệ, bỏ ký tự escape và kiểm các điều kiện biên từ/khoảng trắng.
+ *
+ * @param text - Nội dung văn bản cần xử lý.
+ * @param from - Vị trí hoặc mốc bắt đầu của khoảng cần xét.
+ * @param token - Token cần đăng ký hoặc xác thực cho thao tác hiện tại.
+ * @param options - Cấu hình tùy chọn cho thao tác hoặc hook. Mặc định `{}`.
+ * @param options.requireWordBoundary - Cờ yêu cầu token đóng nằm ở biên từ phù hợp khi phân tích Markdown.
+ * @param options.disallowInnerEdgeSpace - Cờ từ chối token đóng khi ngay trước token là khoảng trắng.
+ * @returns Chỉ số token đóng hợp lệ; -1 khi không tìm được token đáp ứng các điều kiện.
+ */
 function findClosingToken(
   text: string,
   from: number,
@@ -110,6 +161,14 @@ function findClosingToken(
   return -1;
 }
 
+/**
+ * Phân tích liên kết hoặc ảnh Markdown tại vị trí hiện tại, kiểm URL trước khi tạo node link.
+ *
+ * @param text - Nội dung văn bản cần xử lý.
+ * @param start - Chỉ số hoặc mốc bắt đầu của phần cần xử lý.
+ * @param depth - Độ sâu lồng hiện tại khi phân tích nội dung Markdown.
+ * @returns Node Markdown đã kiểm URL và nextIndex sau liên kết; null khi cú pháp không khớp.
+ */
 function parseLinkAt(
   text: string,
   start: number,
@@ -180,6 +239,13 @@ function parseLinkAt(
   };
 }
 
+/**
+ * Nhận diện URL HTTP/HTTPS dạng văn bản và bỏ dấu câu dư ở cuối trước khi kiểm URL.
+ *
+ * @param text - Nội dung văn bản cần xử lý.
+ * @param start - Chỉ số hoặc mốc bắt đầu của phần cần xử lý.
+ * @returns Node link an toàn và nextIndex sau URL đã loại dấu câu dư; null khi không có URL hợp lệ.
+ */
 function parseAutoUrlAt(
   text: string,
   start: number,
@@ -338,6 +404,12 @@ export function parseMarkdownInlines(text: string, depth = 0): MarkdownInline[] 
   return out;
 }
 
+/**
+ * Tách ô bảng Markdown, giữ ký tự phân cách đã escape theo quy tắc parser.
+ *
+ * @param line - Một dòng văn bản nguồn cần nhận diện hoặc tách ô.
+ * @returns Các ô bảng đã trim, bỏ dấu | biên và giữ dấu | được escape trong nội dung ô.
+ */
 function splitTableCells(line: string): string[] {
   const cells: string[] = [];
   let trimmed = line.trim();
@@ -362,6 +434,12 @@ function splitTableCells(line: string): string[] {
   return cells;
 }
 
+/**
+ * Đọc cách căn lề từng cột từ dòng phân cách header bảng Markdown.
+ *
+ * @param separatorLine - Dòng phân cách header của bảng Markdown, có thể chứa chỉ dấu căn lề.
+ * @returns Căn lề từng cột theo dấu hai chấm: hai đầu là center, cuối là right, còn lại left.
+ */
 function parseTableAlignments(separatorLine: string): MarkdownTableAlign[] {
   return splitTableCells(separatorLine).map((cell) => {
     const starts = cell.startsWith(":");
@@ -372,6 +450,13 @@ function parseTableAlignments(separatorLine: string): MarkdownTableAlign[] {
   });
 }
 
+/**
+ * Kiểm dòng hiện tại và dòng kế tiếp có mở đầu bảng Markdown hợp lệ.
+ *
+ * @param lines - Các dòng văn bản cần phân tích theo thứ tự.
+ * @param idx - Chỉ số phần tử hoặc dòng hiện tại.
+ * @returns `true` khi dòng hiện tại và dòng kế tạo header/separator hợp lệ, đều có | và cùng số ô.
+ */
 function isTableStart(lines: string[], idx: number): boolean {
   if (idx + 1 >= lines.length) return false;
   const header = lines[idx];
@@ -381,10 +466,23 @@ function isTableStart(lines: string[], idx: number): boolean {
   return splitTableCells(header).length === splitTableCells(separator).length;
 }
 
+/**
+ * Nhận diện một dòng mục danh sách Markdown theo mẫu được hỗ trợ.
+ *
+ * @param line - Một dòng văn bản nguồn cần nhận diện hoặc tách ô.
+ * @returns `true` khi dòng khớp mẫu mục danh sách và không phải đường kẻ ngang.
+ */
 function isListItemLine(line: string): boolean {
   return !HR_REGEX.test(line) && LIST_ITEM_REGEX.test(line);
 }
 
+/**
+ * Nhận diện dòng có thể bắt đầu block Markdown mới để kết thúc đoạn hiện tại.
+ *
+ * @param lines - Các dòng văn bản cần phân tích theo thứ tự.
+ * @param idx - Chỉ số phần tử hoặc dòng hiện tại.
+ * @returns `true` khi dòng trống hoặc bắt đầu code fence, đường kẻ, tiêu đề, trích dẫn, bảng hay danh sách.
+ */
 function isBlockStarter(lines: string[], idx: number): boolean {
   const line = lines[idx];
   if (!line.trim()) return true;
@@ -397,6 +495,14 @@ function isBlockStarter(lines: string[], idx: number): boolean {
   return false;
 }
 
+/**
+ * Phân tích danh sách Markdown, giữ kiểu đánh số, task và cấu trúc thụt dòng lồng nhau.
+ *
+ * @param lines - Các dòng văn bản cần phân tích theo thứ tự.
+ * @param startIdx - Chỉ số dòng bắt đầu cần phân tích.
+ * @param baseIndent - Mức thụt dòng gốc để nhận diện danh sách lồng nhau.
+ * @returns Block danh sách đã phân tích và nextIndex của dòng đầu tiên sau danh sách.
+ */
 function parseListBlock(
   lines: string[],
   startIdx: number,
@@ -474,10 +580,22 @@ function parseListBlock(
   };
 }
 
+/**
+ * Bỏ dấu thăng đóng dư ở cuối tiêu đề Markdown.
+ *
+ * @param text - Nội dung văn bản cần xử lý.
+ * @returns Nội dung đã bỏ dãy dấu # ở cuối chỉ khi có khoảng trắng đứng trước, rồi trim hai đầu.
+ */
 function stripTrailingHashes(text: string): string {
   return text.replace(/\s+#+\s*$/, "").trim();
 }
 
+/**
+ * Phân tích các dòng Markdown thành code, tiêu đề, trích dẫn, bảng, danh sách và đoạn văn.
+ *
+ * @param lines - Các dòng văn bản cần phân tích theo thứ tự.
+ * @returns Các MarkdownBlock theo thứ tự tài liệu sau khi phân tích heading, code, đường kẻ, trích dẫn, bảng, danh sách và đoạn văn.
+ */
 function parseLinesToBlocks(lines: string[]): MarkdownBlock[] {
   const blocks: MarkdownBlock[] = [];
   let idx = 0;
@@ -593,7 +711,12 @@ export function parseMarkdown(markdown: string): MarkdownBlock[] {
   return parseLinesToBlocks(lines);
 }
 
-/** Chuyển danh sách node inline Markdown thành văn bản thuần để sao chép bảng/ô. */
+/**
+ * Chuyển danh sách node inline Markdown thành văn bản thuần để sao chép bảng/ô.
+ *
+ * @param nodes - Các node Markdown hoặc editor cần duyệt theo thứ tự.
+ * @returns Văn bản thuần đọc từ các node nội tuyến theo thứ tự.
+ */
 export function markdownInlinesToText(nodes: MarkdownInline[]): string {
   return nodes
     .map((node) => {
@@ -612,8 +735,19 @@ export function markdownInlinesToText(nodes: MarkdownInline[]): string {
     .join("");
 }
 
-/** Xuất khối bảng Markdown sang dạng TSV (tab-separated) dễ dán vào Excel, Google Sheets hoặc văn bản. */
+/**
+ * Xuất khối bảng Markdown sang dạng TSV (tab-separated) dễ dán vào Excel, Google Sheets hoặc văn bản.
+ *
+ * @param block - Block Markdown cần chuyển đổi hoặc kết xuất.
+ * @returns Văn bản bảng đã ghép theo các hàng và ô để sao chép hoặc xuất dữ liệu.
+ */
 export function markdownTableToText(block: Extract<MarkdownBlock, { type: "table" }>): string {
+  /**
+   * Chuyển node nội tuyến trong ô bảng thành văn bản để sao chép hoặc xuất dữ liệu.
+   *
+   * @param nodes - Các node Markdown hoặc editor cần duyệt theo thứ tự.
+   * @returns Văn bản thuần của các node nội tuyến, thay xuống dòng/tab bằng khoảng trắng và trim hai đầu.
+   */
   const cleanCell = (nodes: MarkdownInline[]) =>
     markdownInlinesToText(nodes)
       .replace(/[\r\n\t]+/g, " ")

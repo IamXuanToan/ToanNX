@@ -17,6 +17,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import action
 from rest_framework.request import Request
 
+from app.core.decorators.validate_request import validate_request
 from app.core.responses.core_response import CoreResponse
 from app.core.views.core_model_view_set import CoreModelViewSet
 from app.system.types.permission_rule import permission_rule
@@ -57,7 +58,11 @@ class PageViewSet(CoreModelViewSet[Page]):
     link_metadata_service: LinkMetadataService
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service theo đúng quy chuẩn kiến trúc."""
+        """Khai báo service CRUD và trích xuất metadata theo vòng đời view.
+
+        Args:
+            **kwargs: Tùy chọn khởi tạo DRF ViewSet.
+        """
         super().__init__(**kwargs)
         self.link_metadata_service = LinkMetadataService()
 
@@ -93,18 +98,39 @@ class PageViewSet(CoreModelViewSet[Page]):
     @extend_schema(request=None, responses=PageDetailResponseSerializer)
     @action(detail=True, methods=["post"])
     def duplicate(self, request: Request, pk: Any = None) -> CoreResponse:
-        """Nhân bản trang thành bản nháp của người thực hiện."""
+        """Nhân bản trang được phép đọc thành bản nháp của người thực hiện.
+
+        Args:
+            request: Request có actor và quyền CREATE/READ được kiểm bởi ViewSet.
+            pk: ID trang nguồn từ URL.
+
+        Returns:
+            Response 201 chứa trang mới theo serializer chi tiết.
+
+        Raises:
+            NotFoundError: Trang không tồn tại hoặc ngoài phạm vi được đọc.
+        """
         copy = self.service.duplicate(self.get_actor(request), pk)
         return CoreResponse(self.serialize_detail(self.get_object_for_actor(copy.pk)), status=201)
 
-    @extend_schema(request=PageFetchMetadataValidateSerializer, responses=PageMetadataResponseSerializer)
+    @extend_schema(responses=PageMetadataResponseSerializer)
     @action(detail=False, methods=["post"], url_path="fetch-metadata")
-    def fetch_metadata(self, request: Request) -> CoreResponse:
-        """Đọc thông tin metadata từ URL sản phẩm/liên kết (bảo vệ SSRF)."""
-        serializer = PageFetchMetadataValidateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+    @validate_request(PageFetchMetadataValidateSerializer)
+    def fetch_metadata(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
+        """Đọc metadata từ URL sau khi kiểm contract, quyền và ranh giới SSRF.
+
+        Args:
+            request: Request có actor được ViewSet kiểm quyền CREATE hoặc UPDATE.
+            validated_data: URL và danh sách nơi bán tùy chọn đã kiểm bằng serializer.
+
+        Returns:
+            Metadata gợi ý theo response serializer, không tạo hoặc sửa trang.
+
+        Raises:
+            ValidationError: URL không an toàn hoặc website không trả HTML hợp lệ.
+        """
         data = self.link_metadata_service.fetch_metadata(
-            serializer.validated_data["url"],
-            platforms=serializer.validated_data.get("platforms"),
+            validated_data["url"],
+            platforms=validated_data.get("platforms"),
         )
         return CoreResponse(PageMetadataResponseSerializer(data).data)

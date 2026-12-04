@@ -19,6 +19,14 @@ export function useTagOptions() {
   const canRead = usePermission(TAG_PERMISSIONS.read);
   const query = useQuery({
     queryKey: novelKeys.tag.list({ all: true }),
+    /**
+     * Thực hiện `tagService.listAll` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `tagService.listAll`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     queryFn: ({ signal }) => tagService.listAll({}, signal),
     staleTime: 60_000,
     enabled: canRead,

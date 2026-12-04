@@ -42,6 +42,8 @@ accessibility/UX trên file đã sửa, rồi `playwright-cli` để kiểm UI t
 - Lỗi tải bản ghi dùng `QueryErrorState`; soạn thảo dùng `TiptapEditor`/`TiptapContent`.
 - **Hiển thị tên người dùng & thời gian chuẩn**: người tạo/chủ sở hữu/người dùng hiển thị **`fullname (username)`**, không có `fullname` thì chỉ **`username`** (dùng `formatUserDisplayName` / `formatOwnerDisplayName` trong `shares/lib/user-display.ts` hoặc `getUserDisplayName`). Mốc thời gian bản ghi (`Cập nhật`, `Tạo lúc`, nhật ký, hoạt động, tệp, phiên, chat…) hiển thị **`dd/MM/yyyy HH:mm:ss (<thời gian đếm>)`** qua `<TimestampText />` (`shares/components/common/timestamp-text.tsx`) hoặc `formatDateTimeWithRelative` (`shares/lib/date-time-format.ts`); cột chỉ có ngày hiển thị **`dd/MM/yyyy`** qua `formatExplicitDate`. Không gọi `format.relativeTime()` rời rạc hay `dateStyle`/`timeStyle` (`code-conventions.test.ts`).
 
+- **Shortcut danh mục gọn, dùng chung**: một icon `+` mở một màn danh sách duy nhất; thêm ở đầu danh sách; bấm Sửa thì form xuất hiện ngay tại dòng đó, hai icon bút/thùng rác đổi thành ✓ Lưu và × Hủy bên phải. Dòng đang sửa có nền/viền nhận diện, không đổ dữ liệu lên form thêm và không lặp nút lưu ở footer. Chỉ một dòng sửa tại một thời điểm; Enter gửi form, Escape hủy nháp tại dòng (không đóng popup), không tự lưu khi blur. Lỗi giữ nháp và hiện ngay tại dòng; đang lưu khóa thao tác gửi/hủy nhưng giữ focus ô nhập. Lưu thành công hoặc hủy trả dòng về chế độ xem và focus về nút Sửa của dòng; popup vẫn mở. Chỉ field cơ bản, ô nhập và nút cùng một hàng khi đủ chỗ; không hiện nhóm nghiệp vụ nền, checkbox cho phép hoặc trường phạm vi. Danh mục dùng chung toàn hệ thống: ai có quyền Thêm/Sửa/Xóa tương ứng thì thao tác, kể cả mục mặc định; không giới hạn theo người tạo. Không thêm cơ chế cá nhân/hệ thống cho shortcode. Dữ liệu nghiệp vụ Portal (nhắc việc, tài sản, thu nhập, hóa đơn…) vẫn giữ phạm vi riêng. Khi lưu không disable ô đang gõ làm mất focus; sau thêm focus về ô tên; chọn Sửa focus vào ô tên của chính dòng.
+
 ## Quyền trên UI (ba tầng)
 
 1. Menu: mục khai `permission`; thiếu quyền thì ẩn, module/nhóm hết mục thì ẩn. Module > 5 mục: mọi mục có `section`.
@@ -58,3 +60,28 @@ Sidebar: nhóm chỉ một module thì không hiện nhãn module IN HOA.
   tương tác bàn phím, quyền liên quan, console và network; chụp ảnh rồi xem lại để phát hiện lỗi bố cục.
 - Không thể mở UI thì báo rõ chưa kiểm được; không tuyên bố đã xác minh giao diện. Không chạy E2E toàn bộ
   khi người dùng chưa yêu cầu.
+
+- **Tiêu đề và footer**: tiêu đề trang có hậu tố `- ToanNX`, tránh lặp hậu tố ở metadata absolute; footer công khai cơ bản, sát đáy và không tạo khoảng trống thừa.
+
+## Ngày/tháng và ô nhập nhiều giá trị
+
+- Ngày/tháng nhập rời dùng common `DaySelect` / `MonthSelect`, giới hạn ngày đúng loại lịch (âm tối đa 30, dương tối đa 31); không cho nhập số ngày/tháng tự do.
+- Ô nhập nhiều giá trị dùng `TagsInput` / `ChipListInput`: chip nằm trong cùng khung nhập, Enter hoặc dấu phẩy để thêm, dán danh sách phân cách bằng dấu phẩy/xuống dòng, xóa bằng nút × hoặc Backspace khi ô trống; không có nút Thêm riêng. Giữ kiểm tra giá trị, chống trùng, sắp xếp và xử lý bộ gõ IME; phần nhập sai phải được giữ để sửa.
+
+- Select dùng common `SelectField` có tìm kiếm mặc định, gồm cả `DaySelect` / `MonthSelect` / `YearSelect`. Ô mở cao 40px; dropdown vừa nội dung khi ít mục hoặc lọc ít/rỗng, tối đa 320px và không vượt viewport; danh sách dài cuộn kết quả bên trong.
+
+- **Sonner chỉ một nơi báo cho mỗi kết quả thao tác**: chỉ một `Toaster` ở `AppProviders`. `useResourceMutation` mặc định phát thành công/lỗi; form, bảng và callback cha không phát lại. Cần câu riêng thì truyền `success` vào mutation; chỉ dùng `success: false` khi nơi gọi chịu trách nhiệm báo (ví dụ thao tác nháp hoặc nhiều bước). Lỗi hiển thị theo field/root dùng `toastError: false`; không vừa để mutation báo lỗi vừa `toast.error` trong catch. Không dùng ID toàn cục, debounce hoặc giới hạn số toast để che lỗi gọi trùng; các thao tác độc lập vẫn được báo riêng. Test `toast-ownership.test.ts` quét mọi module và `resource-mutation-toast.test.tsx` kiểm số lần thông báo.
+
+- **Cài đặt nội bộ (`Setting`) không được xóa**, kể cả Admin: bảng chỉ Xem/Sửa, không nút Xóa/chọn nhiều/xóa lô; API từ chối DELETE và không đăng ký bulk-delete. Telegram AI phải xác minh liên kết riêng một-một và dùng quyền/dữ liệu cá nhân của người gửi; nhóm không kế thừa dữ liệu chủ phòng. Tin AI tự nhiên phản hồi ngay trạng thái đang xử lý rồi sửa chính tin đó thành kết quả; kiểm quyền gửi/đọc nhóm thực tế trước khi bật nhận mọi tin.
+
+- **Danh mục có CRUD/shortcut chỉ liệt kê bản ghi đã lưu DB**: không ghép enum hoặc chuỗi ngoài vào danh sách chọn như một danh mục thật. Mẫu mặc định phải seed DB; enum chỉ dùng ánh xạ nghiệp vụ. Snapshot cũ chưa có FK chỉ hiện nhãn giữ chỗ, không thành lựa chọn có thể chọn/tạo ngầm. Thêm/sửa chờ API thành công và dùng ID trả về; lỗi giữ nháp.
+
+- **Review shortcode theo phạm vi**: global kiểm toàn bộ, git-diff kiểm mục bị đổi và caller/common bị tác động; không lấy tracker PASS để bỏ qua phần trong inventory, không tự lan sang phần độc lập.
+
+- **Shortcut chỉ cho danh mục đơn giản 2–3 trường cơ bản**: tài nguyên nhiều cấu hình, quy tắc hoặc luồng phụ dùng trang quản lý riêng; không rút gọn hoặc ẩn trường để ép thành shortcut. Nền tảng thu nhập (`Platform`) chỉ có ô chọn có search trên form Thu nhập, không nút `+`/popup CRUD. Reviewcode phải kiểm điều kiện được phép có shortcut trước các bước CRUD.
+
+- **Ngoại lệ đã chốt: `PagePath` và `ClassificationRule`** (quy tắc theo nền tảng) giữ popup quản lý với form đầy đủ dù vượt 2–3 trường. Giữ regex tester, quy tắc nháp, trạng thái và thứ tự khi luồng có dùng; không rút gọn trường. Vẫn áp dụng common, quyền CRUD, sửa tại dòng, Enter/Escape, giữ nháp/focus và một toast. Ngoại lệ chỉ cho hai tài nguyên này, không mở lại popup CRUD `Platform` trên form Thu nhập.
+
+- **Kiểm UI từng màn/tab (`tnx-review-ui`)**: ưu tiên phạm vi người dùng; mặc định theo code Git diff gồm staged/unstaged/untracked và caller/common/API liên quan; không có code thay đổi thì bản git-diff ghi Không có thay đổi và dừng; muốn toàn hệ thống dùng biến thể global Admin/Portal/Public. Lập inventory, mở từng màn và bấm từng tab/tab lồng, kiểm dialog/form/bảng, desktop/mobile, theme/locale/quyền, xem ảnh và console/network; báo Đạt/Đã sửa/Chưa kiểm kèm bằng chứng. Không suy ra đạt từ đọc source hoặc vài màn mẫu, không tự chạy full suite/E2E/Git. Tạo/cập nhật skill không phải lệnh chạy audit UI. Chi tiết: `docs/rules/frontend.md` mục Rà UI theo màn hình và tab.
+
+Review code chỉ đối chiếu source với các rule giao diện; tự sửa lỗi code đơn giản, không tự thiết kế lại UI, mở browser hoặc mở rộng test/ma trận. Các yêu cầu kiểm giao diện sau sửa chỉ áp dụng khi có nhiệm vụ sửa/kiểm UI được giao rõ.

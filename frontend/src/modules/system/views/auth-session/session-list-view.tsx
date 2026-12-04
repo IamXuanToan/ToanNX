@@ -10,7 +10,11 @@ import { SessionTable } from "../../components/auth-session/session-table";
 import { SESSION_PERMISSIONS } from "../../permissions/session-permission";
 import { usePermission } from "../../hooks/use-permission";
 
-/** @returns Trang danh sách phiên toàn hệ thống, tách quyền đọc và thu hồi. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang phiên đăng nhập.
+ *
+ * @returns Trang danh sách phiên toàn hệ thống, tách quyền đọc và thu hồi.
+ */
 export function SessionListView() {
   const t = useTranslations("system.auth.sessions");
   const canDelete = usePermission(SESSION_PERMISSIONS.sessionDelete);

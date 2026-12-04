@@ -3,12 +3,16 @@ import { UTILITIES_API_ENDPOINTS } from "@/modules/utilities/constants/api-endpo
 import { QrCodeDetailView } from "@/modules/utilities/views/qr-code/qr-code-detail-view";
 import { createPageMetadata } from "@/shares/lib/seo";
 
+/**
+ * Hàm tạo metadata của trang, dùng khóa tiêu đề i18n `utilities.nav.qrCodes`.
+ */
 export const generateMetadata = createPageMetadata({ title: "utilities.nav.qrCodes" });
 
 /**
  * Trang chi tiết mã QR (module Tiện ích) + lịch sử thay đổi (Journal) qua slot `history`.
  *
  * @param props - Tham số route.
+ * @param props.params - Tham số route Next.js, được phân giải trước khi dựng View.
  * @returns QrCodeDetailView.
  */
 export default async function QrCodeDetailPage({

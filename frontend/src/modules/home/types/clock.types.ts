@@ -1,3 +1,6 @@
+/**
+ * Dữ liệu gồm `hours12`, `hours24`, `seconds`, `period`, `periodEn`, `dateString`, `dateStringVi`, `dateStringEn`, `lunarDate`, `lunarYear`, `lunarYearVi`, `lunarYearEn`, `dayOfYear`, `totalDays`, `weekOfYear`, `dayProgress`, `yearProgress`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface ClockSnapshot {
   hours12: string;
   hours24: string;

@@ -16,6 +16,13 @@ import { PlatformTaxRatesSection } from "./platform-tax-rates-section";
  * Chi tiết nền tảng: form + phím tắt quy tắc phân loại + lịch sử khấu trừ + lịch sử thay đổi (slot).
  *
  * @param props - Id, quyền sửa nền tảng & quyền quản lý quy tắc phân loại, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canReadRules - Cờ quyền `canReadRules` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canCreateRule - Cờ quyền `canCreateRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canUpdateRule - Cờ quyền `canUpdateRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDeleteRule - Cờ quyền `canDeleteRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Trang chi tiết.
  */
 export function PlatformProfile({

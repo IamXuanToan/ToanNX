@@ -43,7 +43,11 @@ class NotificationMessageFormatter:
     """Không gọi DB: chỉ đọc thông báo đã nạp và registry sự kiện."""
 
     def __init__(self, registry: ModuleRegistry | None = None) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            registry: Registry descriptor và sự kiện đã đăng ký của các module. Mặc định None.
+        """
         self.registry = registry or module_registry
 
     def telegram_html(self, notification: Notification, link: str) -> str:
@@ -85,14 +89,28 @@ class NotificationMessageFormatter:
         return "\n".join(line for line in lines if line is not None)
 
     def icon(self, notification: Notification) -> str:
-        """Emoji của sự kiện, không khai thì theo mức."""
+        """Emoji của sự kiện, không khai thì theo mức.
+
+        Args:
+            notification: Bản ghi thông báo đang được xử lý.
+
+        Returns:
+            Biểu tượng của sự kiện thông báo hoặc biểu tượng dự phòng theo mức độ.
+        """
         event = self.registry.find_notification_event(notification.event_code)
         if event is not None and event.icon:
             return event.icon
         return LEVEL_ICONS.get(str(notification.level), LEVEL_ICONS[NotificationLevel.INFO.value])
 
     def details(self, notification: Notification) -> list[tuple[str, str]]:
-        """Các dòng `(nhãn, giá trị)` hợp lệ đã lưu cùng thông báo."""
+        """Các dòng `(nhãn, giá trị)` hợp lệ đã lưu cùng thông báo.
+
+        Args:
+            notification: Bản ghi thông báo đang được xử lý.
+
+        Returns:
+            Các cặp nhãn và giá trị dạng chuỗi hợp lệ, bỏ giá trị rỗng và cắt giá trị theo DETAIL_VALUE_MAX.
+        """
         raw: Any = (notification.data or {}).get("details") or []
         rows: list[tuple[str, str]] = []
         for row in raw:
@@ -101,6 +119,13 @@ class NotificationMessageFormatter:
         return rows
 
     def local_time(self, notification: Notification) -> str:
-        """Giờ tạo thông báo theo múi giờ hệ thống (Asia/Ho_Chi_Minh)."""
+        """Giờ tạo thông báo theo múi giờ hệ thống (Asia/Ho_Chi_Minh).
+
+        Args:
+            notification: Bản ghi thông báo đang được xử lý.
+
+        Returns:
+            Chuỗi thời gian hiển thị trong múi giờ của nội dung thông báo.
+        """
         created = notification.created_at or timezone.now()
         return timezone.localtime(created).strftime(TIME_FORMAT)

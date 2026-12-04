@@ -18,6 +18,11 @@ import { useInvoiceAttachmentsField } from "./hooks/use-invoice-attachments-fiel
  * File chứng từ: chọn nhiều từ Thư viện ở chế độ riêng tư (khóa), mở bằng URL có kiểm quyền.
  *
  * @param props - File đã chọn, thêm/bỏ, khóa sửa, lỗi.
+ * @param props.files - Các file người dùng vừa chọn để upload.
+ * @param props.onAdd - Callback cho tương tác `onAdd`, do component cha cung cấp.
+ * @param props.onRemove - Callback cho tương tác `onRemove`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.error - Lỗi nhận được từ request hoặc bước xử lý trước.
  * @returns Danh sách file + nút chọn.
  */
 export function InvoiceAttachmentsField({
@@ -36,6 +41,12 @@ export function InvoiceAttachmentsField({
   const t = useTranslations("finance.invoices");
   const canReadAttachments = usePermission(ATTACHMENT_PERMISSIONS.read);
   const state = useInvoiceAttachmentsField();
+  /**
+   * Giữ metadata tệp riêng tư cần cho hóa đơn, không đọc nội dung từ storage.
+   *
+   * @param file - Tệp đã được thư viện trả về với URL kiểm quyền.
+   * @returns Metadata hiển thị và UUID để lưu liên kết chứng từ.
+   */
   const toFile = (file: Attachment): InvoiceAttachment => ({
     id: file.id,
     url: file.url,

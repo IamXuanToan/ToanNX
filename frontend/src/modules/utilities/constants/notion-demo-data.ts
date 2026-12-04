@@ -23,7 +23,12 @@ export const NOTION_COVER_PRESETS = [
   },
 ] as const;
 
-/** Tạo tài liệu mẫu phong phú cho Full Editor (vừa Simple Sticky Toolbar vừa Notion-like). */
+/**
+ * Tạo tài liệu mẫu phong phú cho Full Editor (vừa Simple Sticky Toolbar vừa Notion-like).
+ *
+ * @param locale - Mã ngôn ngữ dùng để dịch nội dung và dựng URL.
+ * @returns JSONContent tài liệu mẫu Notion theo locale, dùng để khởi tạo nội dung editor demo.
+ */
 export function createNotionDemoSampleDoc(locale: AppLocale): JSONContent {
   if (locale === "en") {
     return {
@@ -219,7 +224,12 @@ export function createNotionDemoSampleDoc(locale: AppLocale): JSONContent {
   };
 }
 
-/** Dữ liệu mẫu ban đầu cho bản Basic (Mô tả — chỉ đậm & nghiêng). */
+/**
+ * Dữ liệu mẫu ban đầu cho bản Basic (Mô tả — chỉ đậm & nghiêng).
+ *
+ * @param locale - Mã ngôn ngữ dùng để dịch nội dung và dựng URL.
+ * @returns JSONContent tài liệu mẫu cho editor cơ bản theo locale.
+ */
 export function createBasicDemoSampleDoc(locale: AppLocale): JSONContent {
   if (locale === "en") {
     return {

@@ -39,12 +39,26 @@ class AssistantSlashService:
         tools_service: AssistantToolsService | None = None,
         tz_service: WorkspaceTimezoneService | None = None,
     ) -> None:
-        """Khởi tạo service tool và múi giờ mặc định."""
+        """Khởi tạo service tool và múi giờ mặc định.
+
+        Args:
+            tools_service: Service `AssistantToolsService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantToolsService` mặc định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+        """
         self.tools_service = tools_service or AssistantToolsService()
         self.tz_service = tz_service or WorkspaceTimezoneService()
 
     def parse_command(self, text: str) -> tuple[str, str]:
-        """Tách lệnh dạng `/cmd@bot arg...` thành `("/cmd", "arg...")`."""
+        """Tách lệnh dạng `/cmd@bot arg...` thành `("/cmd", "arg...")`.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Tuple theo thứ tự (cmd_token, rest).
+        """
         stripped = (text or "").strip()
         if not stripped.startswith("/"):
             return "", stripped
@@ -62,7 +76,19 @@ class AssistantSlashService:
         allow_personal_tools: bool = True,
         hide_amounts: bool = False,
     ) -> dict[str, Any]:
-        """Thực thi một lệnh Slash `0 token` và trả về nội dung văn bản kèm cờ bảo mật."""
+        """Thực thi một lệnh Slash `0 token` và trả về nội dung văn bản kèm cờ bảo mật.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            text: Nội dung văn bản cần xử lý.
+            is_owner: Cờ cho biết người gửi là chủ sở hữu cấu hình hoặc cuộc hội thoại. Mặc định True.
+            allow_personal_tools: Cờ cho phép đưa công cụ thao tác dữ liệu cá nhân vào danh sách. Mặc định
+                True.
+            hide_amounts: Cờ che số tiền khi dựng nội dung phản hồi. Mặc định False.
+
+        Returns:
+            Dict kết quả gồm các khóa `reply`, `contains_private_data`, `is_new_chat`.
+        """
         cmd, rest = self.parse_command(text)
         canonical = SLASH_COMMAND_ALIASES.get(cmd, "")
 
@@ -82,7 +108,11 @@ class AssistantSlashService:
 
         if not allow_personal_tools:
             return {
-                "reply": "Chế độ nhóm hiện tại không cho phép truy vấn dữ liệu cá nhân của chủ phòng.",
+                "reply": (
+                    "Nhóm này đang tắt công cụ dữ liệu cá nhân. Bạn có thể chat riêng với bot "
+                    "hoặc nhờ quản trị viên bật công cụ nhóm; quyền truy cập vẫn theo tài khoản "
+                    "đã liên kết của người gửi."
+                ),
                 "contains_private_data": False,
                 "is_new_chat": False,
             }
@@ -206,6 +236,15 @@ class AssistantSlashService:
         }
 
     def _handle_remind(self, actor: Any, rest: str) -> dict[str, Any]:
+        """Phân tích lệnh nhắc việc và chuyển sang luồng tạo nhắc cá nhân.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            rest: Phần nội dung còn lại sau khi tách lệnh hoặc token đầu.
+
+        Returns:
+            Dict kết quả gồm các khóa `reply`, `contains_private_data`, `is_new_chat`.
+        """
         parts = rest.split(maxsplit=2)
         if len(parts) < 3 or "/" not in parts[0]:
             return {
@@ -269,6 +308,14 @@ class AssistantSlashService:
         }
 
     def _fmt_money(self, val: Any) -> str:
+        """Định dạng số tiền thành chuỗi Việt Nam, giữ nội dung đã được che sẵn.
+
+        Args:
+            val: Giá trị đang được chuyển đổi hoặc định dạng.
+
+        Returns:
+            Chuỗi số tiền dùng dấu chấm phân cách nghìn và hậu tố đ; giữ nguyên chuỗi caller đã định dạng.
+        """
         if isinstance(val, str):
             return val
         return f"{int(Decimal(str(val or 0))):,} đ".replace(",", ".")

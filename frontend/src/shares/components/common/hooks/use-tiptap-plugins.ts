@@ -12,6 +12,9 @@ import {
 
 import type { TiptapInsertItem } from "../tiptap-editor.types";
 
+/**
+ * Dữ liệu gồm `items`, `register`, `unregister`, dùng trong phần xử lý tương ứng của module.
+ */
 type TiptapPluginRegistry = {
   items: TiptapInsertItem[];
   register: (item: TiptapInsertItem) => void;
@@ -28,10 +31,18 @@ export const TiptapPluginContext = createContext<TiptapPluginRegistry | null>(nu
  */
 export function useTiptapPluginRegistry(): TiptapPluginRegistry {
   const [entries, setEntries] = useState<Record<string, TiptapInsertItem>>({});
+  /**
+   * Đăng ký hoặc thay mục chèn Tiptap theo khóa của plugin.
+   * @param item - Mục chèn gồm key và cấu hình/lệnh được plugin cung cấp.
+   */
   const register = useCallback(
     (item: TiptapInsertItem) => setEntries((current) => ({ ...current, [item.key]: item })),
     [],
   );
+  /**
+   * Gỡ mục chèn Tiptap khỏi registry và cập nhật state bằng object mới.
+   * @param key - Khóa mục chèn cần gỡ.
+   */
   const unregister = useCallback(
     (key: string) =>
       setEntries((current) => {
@@ -47,7 +58,11 @@ export function useTiptapPluginRegistry(): TiptapPluginRegistry {
   );
 }
 
-/** @returns Mục chèn đã đăng ký (rỗng khi editor không nằm trong Provider). */
+/**
+ * Điều phối dữ liệu và các tương tác của giao diện `tiptap-plugins`.
+ *
+ * @returns Mục chèn đã đăng ký (rỗng khi editor không nằm trong Provider).
+ */
 export function useTiptapPluginItems(): TiptapInsertItem[] {
   return useContext(TiptapPluginContext)?.items ?? [];
 }
@@ -57,9 +72,9 @@ export function useTiptapPluginItems(): TiptapInsertItem[] {
  *
  * ```tsx
  * function QrCodeTiptapPlugin() {
- *   const [editor, setEditor] = useState<Editor | null>(null);
- *   useTiptapInsertItem({ key: "qr-code", label: t("insert"), icon: QrCode, run: setEditor });
- *   return editor ? <QrCodePicker onPick={(image) => insertImage(editor, image)} /> : null;
+ * const [editor, setEditor] = useState<Editor | null>(null);
+ * useTiptapInsertItem({ key: "qr-code", label: t("insert"), icon: QrCode, run: setEditor });
+ * return editor ? <QrCodePicker onPick={(image) => insertImage(editor, image)} /> : null;
  * }
  * ```
  *
@@ -76,7 +91,18 @@ export function useTiptapInsertItem(item: TiptapInsertItem): void {
   const { key, label, icon } = item;
   useEffect(() => {
     if (!register || !unregister) return;
-    register({ key, label, icon, run: (editor) => runRef.current(editor) });
+    register({
+      key,
+      label,
+      icon,
+      /**
+       * Thực hiện tác vụ đã chuẩn bị trong luồng hiện tại.
+       *
+       * @param editor - Đối tượng editor Tiptap hiện tại.
+       * @returns Giá trị hoặc Promise của callback tác vụ được chuyển tiếp cho caller theo dõi kết quả.
+       */
+      run: (editor) => runRef.current(editor),
+    });
     return () => unregister(key);
   }, [register, unregister, key, label, icon]);
 }

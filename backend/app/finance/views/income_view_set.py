@@ -1,6 +1,7 @@
 """Giao dịch thu nhập (nhập tay hoặc từ SePay)."""
 
 from app.core.views.core_model_view_set import CoreModelViewSet
+from app.finance.constants.income_query_fields import INCOME_SEARCH_FIELDS
 from app.finance.filters.income_filter import IncomeFilter
 from app.finance.models.income import Income
 from app.finance.permissions.income_permission import IncomePermission as P
@@ -16,7 +17,7 @@ class IncomeViewSet(CoreModelViewSet[Income]):
 
     service_class = IncomeService
     filterset_class = IncomeFilter
-    search_fields = ("content", "reference_code", "note")
+    search_fields = INCOME_SEARCH_FIELDS
     ordering = ("-received_at", "-pk")
     ordering_fields = ("received_at", "amount", "created_at")
     list_serializer_class = IncomeResponseSerializer

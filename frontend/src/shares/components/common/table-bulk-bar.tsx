@@ -23,6 +23,11 @@ import { useTableBulkBar } from "./hooks/use-table-bulk-bar";
  * Thao tác xong thì bỏ chọn.
  *
  * @param props - Dòng đã chọn, callback bỏ chọn và các thao tác.
+ * @param props.selectedRows - Các bản ghi hiện đang được chọn trong bảng.
+ * @param props.onClearSelection - Callback cho tương tác `onClearSelection`, do component cha cung cấp.
+ * @param props.onBulkDelete - Callback cho tương tác `onBulkDelete`, do component cha cung cấp.
+ * @param props.bulkStatus - Cấu hình thay đổi trạng thái cho các bản ghi được chọn.
+ * @param props.bulkActions - Các thao tác hàng loạt bổ sung được caller cho phép. Mặc định `[]`.
  * @returns Thanh thao tác hàng loạt.
  */
 export function TableBulkBar<T>({

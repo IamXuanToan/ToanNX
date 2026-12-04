@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/**
+ * Các giá trị hợp lệ của vai trò: `required`, `codeFormat`.
+ */
 type Translate = (key: "required" | "codeFormat") => string;
 
 /**
@@ -20,4 +23,7 @@ export function roleSchema(t: Translate) {
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `RoleFormValues` dùng cho vai trò theo các trường được khai báo.
+ */
 export type RoleFormValues = z.infer<ReturnType<typeof roleSchema>>;

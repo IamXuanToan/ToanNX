@@ -7,6 +7,9 @@ import { LinkUnavailableView } from "@/modules/utilities/views/short-link/link-u
 import { Button } from "@/shares/components/ui/button";
 import { createPageMetadata } from "@/shares/lib/seo";
 
+/**
+ * Hàm tạo metadata của trang, dùng khóa tiêu đề i18n `utilities.nav.shortLinks`.
+ */
 export const generateMetadata = createPageMetadata({
   title: "utilities.nav.shortLinks",
   index: false,
@@ -16,6 +19,8 @@ export const generateMetadata = createPageMetadata({
  * Trang thông báo khi `/s/{slug}` không chuyển hướng được.
  *
  * @param props - Tham số route và `?reason=`.
+ * @param props.params - Tham số route Next.js, được phân giải trước khi dựng View.
+ * @param props.searchParams - Các tham số query của URL hiện tại.
  * @returns LinkUnavailableView.
  */
 export default async function LinkUnavailablePage({

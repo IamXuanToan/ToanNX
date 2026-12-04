@@ -1,5 +1,7 @@
 """Tiện ích cấp quyền cho test."""
 
+from typing import cast
+
 from app.core.registry.permission_definition import PermissionDefinition
 from app.system.models.permission import Permission
 from app.system.models.role import Role
@@ -20,7 +22,7 @@ def grant(user: User, *permissions: PermissionDefinition | str) -> Role:
         Vai trò đã tạo.
     """
     codes = [item.code if isinstance(item, PermissionDefinition) else item for item in permissions]
-    role = RoleFactory()
+    role = cast(Role, RoleFactory())
     for permission in Permission.objects.filter(code__in=codes):
         RolePermission.objects.create(role=role, permission=permission)
     UserRole.objects.create(user=user, role=role)

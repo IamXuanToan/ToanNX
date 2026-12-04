@@ -1,4 +1,4 @@
-"""Validate POST /utilities/pages/fetch-metadata."""
+"""Serializer kiểm dữ liệu POST /utilities/pages/fetch-metadata."""
 
 from rest_framework import serializers
 

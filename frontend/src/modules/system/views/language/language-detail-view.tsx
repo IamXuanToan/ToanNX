@@ -14,6 +14,8 @@ import { LANGUAGE_PERMISSIONS } from "../../permissions/language-permission";
  * Màn hình chi tiết Ngôn ngữ (mặc định chỉ xem, bật `?mode=edit` khi có quyền sửa).
  *
  * @param props - ID bản ghi và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Trang chi tiết ngôn ngữ hoặc `ForbiddenView`.
  */
 export function LanguageDetailView({ id, history }: { id: string; history?: ReactNode }) {

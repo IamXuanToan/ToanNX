@@ -47,7 +47,8 @@
       "totalPages": "Total Pages",
       "totalPagesHint": "Bio, Affiliate, Donation",
       "totalShortLinks": "Short Links",
-      "totalShortLinksHint": "Active links",
+      "totalShortLinksHint": "All personal links",
+      "loadFailed": "Statistics unavailable",
       "totalClicks": "Total Clicks",
       "totalClicksHint": "From short links",
       "totalDonations": "Total Donations",
@@ -87,6 +88,7 @@
     "recentLinks": "Recent Short Links",
     "viewAll": "View all",
     "copied": "Link copied to clipboard!",
+    "copyFailed": "Could not copy the link. Please try again.",
     "studioBadge": "Personal Studio",
     "start": "Get started",
     "emptyPages": "No pages yet. Create your first page!",
@@ -204,7 +206,7 @@
   "mobileNavAria": "Mobile navigation bar",
   "donations": {
     "badge": "Personal Area",
-    "title": "Your Donations & Support Analytics",
+    "title": "Donations",
     "subtitle": "Track donations from friends, readers, and supporters via SePay QR codes on your Donate pages.",
     "totalReceivedLabel": "Total received",
     "totalReceivedHint": "{count} donations from supporters",
@@ -222,6 +224,10 @@
     "fromDatePlaceholder": "Pick start date",
     "toDateLabel": "To:",
     "toDatePlaceholder": "Pick end date",
-    "resetRange": "Reset"
+    "resetRange": "Reset",
+    "totalAmount": "Donation amount",
+    "totalCount": "Donations",
+    "hiddenCount": "Hidden comments",
+    "censoredCount": "Comments to review"
   }
 }

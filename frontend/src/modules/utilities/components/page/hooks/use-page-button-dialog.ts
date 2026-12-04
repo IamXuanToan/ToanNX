@@ -20,6 +20,8 @@ export interface UsePageButtonDialogProps {
  * Hook quản lý trạng thái form và hành động chèn nút liên kết vào Tiptap editor.
  *
  * @param props - Thuộc tính `UsePageButtonDialogProps`.
+ * @param props.editor - Đối tượng editor Tiptap hiện tại để chèn button
+ * @param props.onClose - Callback đóng dialog
  * @returns State của form (label, href, error) và hàm handleSubmit.
  */
 export function usePageButtonDialog({ editor, onClose }: UsePageButtonDialogProps) {
@@ -28,6 +30,11 @@ export function usePageButtonDialog({ editor, onClose }: UsePageButtonDialogProp
   const [href, setHref] = useState("https://");
   const [error, setError] = useState("");
 
+  /**
+   * Gửi biểu mẫu sau khi dữ liệu được kiểm tra hợp lệ.
+   *
+   * @param event - Sự kiện tương tác cần xử lý.
+   */
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!label.trim()) {

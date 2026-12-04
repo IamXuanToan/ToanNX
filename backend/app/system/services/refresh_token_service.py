@@ -138,7 +138,16 @@ class RefreshTokenService:
         return result
 
     def _handle_reuse(self, session: AuthSession, token: RefreshToken) -> AppException:
-        """Phân biệt refresh đồng thời và tái sử dụng token bị đánh cắp."""
+        """Phân biệt refresh đồng thời và tái sử dụng token bị đánh cắp.
+
+        Args:
+            session: Phiên đã khóa để bảo vệ toàn bộ token family.
+            token: Token đã xoay vòng đang bị dùng lại.
+
+        Returns:
+            ConflictError trong cửa sổ đồng thời hợp lệ; AuthenticationError sau khi
+            thu hồi phiên nếu token bị tái sử dụng ngoài cửa sổ đó.
+        """
         grace = timedelta(seconds=settings.AUTH_REFRESH_REUSE_GRACE_SECONDS)
         within_grace = token.rotated_at is not None and timezone.now() - token.rotated_at <= grace
         successor_is_current = token.replaced_by_id is not None and self.repository.is_current(

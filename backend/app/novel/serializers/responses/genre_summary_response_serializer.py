@@ -9,5 +9,7 @@ class GenreSummaryResponseSerializer(serializers.ModelSerializer[Genre]):
     """Thông tin tóm tắt thể loại."""
 
     class Meta:
+        """Khai báo model Genre và các trường biểu diễn dữ liệu."""
+
         model = Genre
         fields: tuple[str, ...] = ("id", "name", "slug", "description")

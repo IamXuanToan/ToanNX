@@ -8,7 +8,11 @@ import { Button } from "@/shares/components/ui/button";
 
 import { useFinanceRoutes } from "../../hooks/use-finance-routes";
 
-/** Nút tạo hóa đơn mới tự động điều hướng theo context Portal hoặc Admin. */
+/**
+ * Nút tạo hóa đơn mới tự động điều hướng theo context Portal hoặc Admin.
+ *
+ * @returns Cây React hiển thị chứng từ theo dữ liệu và trạng thái hiện tại.
+ */
 export function InvoiceCreateButton() {
   const t = useTranslations("finance.invoices");
   const routes = useFinanceRoutes();

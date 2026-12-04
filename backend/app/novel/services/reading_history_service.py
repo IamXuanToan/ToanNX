@@ -56,6 +56,9 @@ class ReadingHistoryService:
 
         Returns:
             ReadingHistory: Bản ghi lịch sử đọc vừa được ghi nhận.
+
+        Raises:
+            NotFoundError: Không tìm thấy truyện hoặc chương.
         """
         novel = self.novel_repository.find_by_id(novel_id)
         chapter = self.chapter_repository.find_by_id(chapter_id)

@@ -2,7 +2,6 @@
  * Kiểm tra và chuẩn hóa URL an toàn trên Frontend, ngăn DOM XSS (`javascript:`, `vbscript:`, `data:text/html`)
  * và chặn ký tự điều khiển hoặc protocol-relative URL (`//evil.com`).
  */
-
 const CONTROL_CHAR_REGEX = /[\u0000-\u001f\u007f]/;
 const SAFE_DATA_IMAGE_REGEX =
   /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i;
@@ -12,6 +11,7 @@ const SAFE_DATA_IMAGE_REGEX =
  *
  * @param rawUrl - URL cần kiểm tra.
  * @param options - Tùy chọn cho phép đường dẫn tương đối bắt đầu bằng `/`.
+ * @param options.allowRelative - Cờ cho phép URL tương đối an toàn khi kiểm liên kết. Mặc định `true`.
  * @returns URL hợp lệ đã cắt khoảng trắng hoặc `null` nếu nguy hiểm / không hợp lệ.
  */
 export function toSafeHttpUrl(

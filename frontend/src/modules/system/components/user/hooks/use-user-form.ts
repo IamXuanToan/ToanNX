@@ -38,7 +38,14 @@ const EMPTY: CreateUserFormValues = {
   sendInvitation: false,
 };
 
-/** Giá trị form từ một người dùng có sẵn (sửa, hoặc nguồn khi sao chép). */
+/**
+ * Giá trị form từ một người dùng có sẵn (sửa, hoặc nguồn khi sao chép).
+ *
+ * @param user - Thông tin người dùng cần hiển thị hoặc thao tác.
+ * @param options - Các tham số của thao tác, gồm `copy`.
+ * @param options.copy - Cờ cho phép thao tác sao chép giá trị đang hiển thị.
+ * @returns Giá trị form từ tài khoản, chuẩn hóa trường thiếu và avatar; khi copy, email và username được để trống.
+ */
 function fromUser(user: User, { copy }: { copy: boolean }): CreateUserFormValues {
   return {
     ...EMPTY,
@@ -61,6 +68,9 @@ function fromUser(user: User, { copy }: { copy: boolean }): CreateUserFormValues
  * rộng có thay đổi. Cờ superuser chỉ superuser đổi được và chỉ khi đó mới gửi.
  *
  * @param params - Người dùng đang sửa hoặc id nguồn khi sao chép.
+ * @param params.user - Thông tin người dùng cần hiển thị hoặc thao tác.
+ * @param params.copyFrom - Khóa chính bản ghi nguồn dùng khi tạo bản sao.
+ * @param params.canUpdateInfo - Cờ quyền `canUpdateInfo` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `true`.
  * @returns Form, submit, sổ phần mở rộng và trạng thái.
  */
 export function useUserForm({

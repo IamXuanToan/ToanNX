@@ -1,10 +1,18 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { WEATHER_CACHE_STORAGE_KEY, WEATHER_CACHE_TTL_MS } from "../constants/weather-config";
 
+/**
+ * Các giá trị hợp lệ của `weather-store`: `danang`, `quangtri`.
+ */
 export type LocationKey = "danang" | "quangtri";
 
+/**
+ * Dữ liệu gồm `temperature`, `feelsLike`, `humidity`, `windSpeed`, `windGusts`, `surfacePressure`, `cloudCover`, `visibility`, `precipitation`, `isDay`, `weatherCode`, `conditionKey`, `sunrise`, `sunset`, `moonPhase`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface WeatherData {
   temperature: number;
   feelsLike: number;
@@ -23,6 +31,9 @@ export interface WeatherData {
   moonPhase?: number;
 }
 
+/**
+ * Dữ liệu gồm `phase`, `nameVi`, `nameEn`, `illumination`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface MoonPhaseInfo {
   phase: number;
   nameVi: string;
@@ -34,8 +45,11 @@ export interface MoonPhaseInfo {
  * Thuật toán tính toán pha mặt trăng thiên văn (Meeus algorithm):
  * Chu kỳ tuần trăng bình quân: 29.53058867 ngày.
  * Pha từ 0.0 đến 1.0 (0.0: Trăng mới, 0.25: Trăng bán nguyệt đầu tháng, 0.50: Trăng rằm tròn, 0.75: Trăng bán nguyệt cuối tháng).
+ *
+ * @param date - Ngày hoặc mốc thời gian cần xử lý. Mặc định `getSyncedNow()`.
+ * @returns Pha Mặt Trăng tại ngày tham chiếu theo thuật toán của widget thời tiết.
  */
-export function calculateAstronomicalMoonPhase(date: Date = new Date()): number {
+export function calculateAstronomicalMoonPhase(date: Date = getSyncedNow()): number {
   const KNOWN_NEW_MOON = 947182440000; // Jan 6, 2000, 18:14 UTC
   const SYNODIC_MONTH = 29.53058867 * 86400 * 1000;
   const diff = date.getTime() - KNOWN_NEW_MOON;
@@ -45,6 +59,9 @@ export function calculateAstronomicalMoonPhase(date: Date = new Date()): number 
 
 /**
  * Lấy tên gọi và tỷ lệ chiếu sáng (%) của mặt trăng theo pha
+ *
+ * @param phase - Pha Mặt Trăng dùng để phân giải thông tin hiển thị.
+ * @returns Thông tin pha trăng gồm phase, tên tiếng Việt/Anh và tỷ lệ chiếu sáng illumination.
  */
 export function getMoonPhaseDetails(phase: number): MoonPhaseInfo {
   const p = ((phase % 1) + 1) % 1;
@@ -94,12 +111,18 @@ export function getMoonPhaseDetails(phase: number): MoonPhaseInfo {
   };
 }
 
+/**
+ * Dữ liệu gồm `data`, `timestamp`, `queryKey`, dùng trong phần xử lý tương ứng của module.
+ */
 export interface WeatherCacheItem {
   data: WeatherData;
   timestamp: number;
   queryKey?: string;
 }
 
+/**
+ * Dữ liệu gồm `cache`, `isUpdating`, `setCachedWeather`, `getCachedWeather`, `setIsUpdating`, `clearCache`, dùng trong phần xử lý tương ứng của module.
+ */
 interface WeatherStoreState {
   cache: Partial<Record<LocationKey, WeatherCacheItem>>;
   isUpdating: boolean;
@@ -113,11 +136,25 @@ interface WeatherStoreState {
   clearCache: (location?: LocationKey) => void;
 }
 
+/**
+ * Khoảng thời gian `CACHE_TTL_MS` tính bằng mili giây cho `weather-store`.
+ */
 export const CACHE_TTL_MS = WEATHER_CACHE_TTL_MS;
 
 const noopStorage = {
+  /**
+   * Đọc giá trị theo khóa từ storage được sử dụng.
+   *
+   * @returns null để storage adapter xử lý như chưa có dữ liệu.
+   */
   getItem: () => null,
+  /**
+   * Ghi giá trị theo khóa vào storage được sử dụng.
+   */
   setItem: () => undefined,
+  /**
+   * Xóa giá trị theo khóa khỏi storage được sử dụng.
+   */
   removeItem: () => undefined,
 };
 
@@ -130,27 +167,56 @@ export const useWeatherStore = create<WeatherStoreState>()(
     (set, get) => ({
       cache: {},
       isUpdating: false,
+      /**
+       * Cập nhật dữ liệu thời tiết đã cache cho `weather-store`.
+       *
+       * @param location - Vị trí địa lý dùng khi tra hoặc lưu dữ liệu thời tiết.
+       * @param data - Dữ liệu đã được caller hoặc request cung cấp.
+       * @param queryKey - Khóa truy vấn React Query cần đối chiếu hoặc làm mới.
+       * @returns Giá trị trả về của cập nhật store sau khi ghi dữ liệu thời tiết vào cache.
+       */
       setCachedWeather: (location, data, queryKey) =>
         set((state) => ({
           cache: {
             ...state.cache,
             [location]: {
               data,
-              timestamp: Date.now(),
+              timestamp: getSyncedNow().getTime(),
               queryKey,
             },
           },
         })),
+      /**
+       * Đọc dữ liệu `getCachedWeather` phục vụ hiển thị hoặc thao tác `weather-store`.
+       *
+       * @param location - Vị trí địa lý dùng khi tra hoặc lưu dữ liệu thời tiết.
+       * @param queryKey - Khóa truy vấn React Query cần đối chiếu hoặc làm mới.
+       * @param maxAgeMs - Thời gian cache tối đa được chấp nhận, tính bằng mili giây. Mặc định
+       * `CACHE_TTL_MS`.
+       * @returns WeatherData còn trong hạn cache cho vị trí yêu cầu, hoặc null khi thiếu/hết hạn.
+       */
       getCachedWeather: (location, queryKey, maxAgeMs = CACHE_TTL_MS) => {
         const item = get().cache[location];
         if (!item) return null;
         if (queryKey && item.queryKey !== queryKey) return null;
-        if (Date.now() - item.timestamp < maxAgeMs) {
+        if (getSyncedNow().getTime() - item.timestamp < maxAgeMs) {
           return item.data;
         }
         return null;
       },
+      /**
+       * Cập nhật trạng thái đang cập nhật cho `weather-store`.
+       *
+       * @param isUpdating - Trạng thái đang cập nhật dữ liệu.
+       * @returns Giá trị trả về của cập nhật cờ đang tải trong weather store.
+       */
       setIsUpdating: (isUpdating) => set({ isUpdating }),
+      /**
+       * Xóa trạng thái dữ liệu cache cho `weather-store`.
+       *
+       * @param location - Vị trí địa lý dùng khi tra hoặc lưu dữ liệu thời tiết.
+       * @returns Giá trị trả về của thao tác xóa cache thời tiết theo phạm vi vị trí yêu cầu.
+       */
       clearCache: (location) =>
         set((state) => {
           if (location) {
@@ -166,6 +232,12 @@ export const useWeatherStore = create<WeatherStoreState>()(
       storage: createJSONStorage(() =>
         typeof window === "undefined" ? noopStorage : window.localStorage,
       ),
+      /**
+       * Chọn phần trạng thái được phép lưu vào storage, bỏ phần chỉ dùng trong phiên.
+       *
+       * @param state - Trạng thái nguồn cần chọn phần dữ liệu hoặc biểu diễn kết quả.
+       * @returns Object chỉ chứa cache thời tiết để persist; bỏ các hàm và trạng thái tạm của store.
+       */
       partialize: (state) => ({ cache: state.cache }),
       skipHydration: true,
     },

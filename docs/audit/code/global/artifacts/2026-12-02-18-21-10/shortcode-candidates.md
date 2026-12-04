@@ -1,0 +1,50 @@
+# Phân loại 44 ứng viên từ AST
+
+Đây là phân loại vai trò, không đánh PASS source/UI. Sáu wrapper trỏ về inventory 16 caller. Nháp Page và các luồng nghiệp vụ vẫn cần rà toàn bộ contract.
+
+| File | Vai trò | Bằng chứng/giới hạn |
+| --- | --- | --- |
+| `frontend/src/modules/finance/components/dashboard/year-select.tsx` | Bộ lọc năm | Đã đọc toàn 28 dòng: chỉ SelectField năm từ props và onChange, không có CRUD danh mục. |
+| `frontend/src/modules/finance/components/income/income-create-button.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/finance/components/invoice/invoice-create-button.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/finance/components/invoice-type/invoice-type-select.tsx` | Common shortcut đã có trong inventory 16 caller | Đối chiếu shortcode-callers.json cho từng field; component bọc manager không phải caller nghiệp vụ thứ hai. |
+| `frontend/src/modules/finance/components/platform/platform-create-button.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/finance/components/platform/platform-rules-dialog.tsx` | Common shortcut đã có trong inventory 16 caller | Đối chiếu shortcode-callers.json cho từng field; component bọc manager không phải caller nghiệp vụ thứ hai. |
+| `frontend/src/modules/finance/components/platform/platform-tax-rates-section.tsx` | Lịch sử thuế theo nền tảng | AST gọi startCreate để thêm mốc thuế nghiệp vụ; chưa kiểm đủ section/hook/contract, không xếp vào danh mục dùng chung đơn giản. |
+| `frontend/src/modules/novel/views/author/author-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/novel/views/chapter/chapter-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/novel/views/genre/genre-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/novel/views/novel/admin-novel-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/novel/views/tag/tag-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/portal/views/qr-code/portal-qr-code-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/portal/views/short-link/portal-short-link-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/system/components/attachment-folder/attachment-folder-manager.tsx` | Cây thư mục tệp | Đã đọc component: name/parent, bảng thư mục và chọn giữ/xóa tệp; không phải enum/danh mục chung. Còn rà quyền, thao tác bảng và UI; đã thấy control h-9 cần sửa. |
+| `frontend/src/modules/system/components/email-template/email-template-form.tsx` | Chèn biến vào trình soạn email | Icon + gọi insertMergeFieldIntoEditor; chưa coi là đã review toàn file form email. |
+| `frontend/src/modules/system/views/announcement/announcement-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/system/views/currency/currency-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/system/views/email-template/email-template-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/system/views/exchange-rate/exchange-rate-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/system/views/language/language-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/system/views/role/role-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/system/views/user/user-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/utilities/components/page/page-affiliate-categories-editor.tsx` | Nháp cấu hình/nội dung Page — cần kiểm contract | AST xác nhận handler thêm/sửa nội dung trong editor; giữ trong hàng đợi Page để đối chiếu payload/content_config, không suy ra là danh mục dùng chung hay đã đạt. |
+| `frontend/src/modules/utilities/components/page/page-affiliate-items-editor.tsx` | Nháp cấu hình/nội dung Page — cần kiểm contract | AST xác nhận handler thêm/sửa nội dung trong editor; giữ trong hàng đợi Page để đối chiếu payload/content_config, không suy ra là danh mục dùng chung hay đã đạt. |
+| `frontend/src/modules/utilities/components/page/page-affiliate-platforms-editor.tsx` | Nháp cấu hình/nội dung Page — cần kiểm contract | AST xác nhận handler thêm/sửa nội dung trong editor; giữ trong hàng đợi Page để đối chiếu payload/content_config, không suy ra là danh mục dùng chung hay đã đạt. |
+| `frontend/src/modules/utilities/components/page/page-bio-editor.tsx` | Nháp cấu hình/nội dung Page — cần kiểm contract | AST xác nhận handler thêm/sửa nội dung trong editor; giữ trong hàng đợi Page để đối chiếu payload/content_config, không suy ra là danh mục dùng chung hay đã đạt. |
+| `frontend/src/modules/utilities/components/page/page-bio-skills-editor.tsx` | Nháp cấu hình/nội dung Page — cần kiểm contract | AST xác nhận handler thêm/sửa nội dung trong editor; giữ trong hàng đợi Page để đối chiếu payload/content_config, không suy ra là danh mục dùng chung hay đã đạt. |
+| `frontend/src/modules/utilities/components/page/page-create-button.tsx` | Popup tạo Page cá nhân | Đã đọc toàn 45 dòng: mở PageCreateDialog; PagePathSelect trong dialog đã có caller riêng. |
+| `frontend/src/modules/utilities/components/page/page-donation-editor.tsx` | Nháp cấu hình/nội dung Page — cần kiểm contract | AST xác nhận handler thêm/sửa nội dung trong editor; giữ trong hàng đợi Page để đối chiếu payload/content_config, không suy ra là danh mục dùng chung hay đã đạt. |
+| `frontend/src/modules/utilities/components/page-path/page-path-select.tsx` | Common shortcut đã có trong inventory 16 caller | Đối chiếu shortcode-callers.json cho từng field; component bọc manager không phải caller nghiệp vụ thứ hai. |
+| `frontend/src/modules/utilities/views/page-path/page-path-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/utilities/views/qr-code/qr-code-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/utilities/views/short-link/short-link-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/workspace/components/asset/asset-claims-tab.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/workspace/components/calendar/portal-calendar.tsx` | Thêm nhắc việc từ Lịch | AST gọi setQuickAddOpen; luồng ReminderForm đã kiểm pending, caller Topic nằm trong form riêng. |
+| `frontend/src/modules/workspace/components/reminder/reminder-topic-select.tsx` | Common shortcut đã có trong inventory 16 caller | Đối chiếu shortcode-callers.json cho từng field; component bọc manager không phải caller nghiệp vụ thứ hai. |
+| `frontend/src/modules/workspace/components/subscription-provider/subscription-provider-select.tsx` | Common shortcut đã có trong inventory 16 caller | Đối chiếu shortcode-callers.json cho từng field; component bọc manager không phải caller nghiệp vụ thứ hai. |
+| `frontend/src/modules/workspace/components/workspace-option/workspace-option-select.tsx` | Common shortcut đã có trong inventory 16 caller | Đối chiếu shortcode-callers.json cho từng field; component bọc manager không phải caller nghiệp vụ thứ hai. |
+| `frontend/src/modules/workspace/views/asset/asset-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/workspace/views/asset-warranty-claim/warranty-claim-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/workspace/views/reminder/reminder-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/workspace/views/subscription/subscription-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |
+| `frontend/src/modules/workspace/views/vault-item/vault-item-list-view.tsx` | Nút tới trang tạo tài nguyên | AST xác nhận icon + nằm trong Link với href trang tạo; không phải popup danh mục tại ô chọn. |

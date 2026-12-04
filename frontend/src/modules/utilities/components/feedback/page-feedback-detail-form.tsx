@@ -20,6 +20,10 @@ import { usePageFeedbackDetailForm } from "./hooks/use-page-feedback-detail";
  * biểu mẫu cập nhật trạng thái + ghi chú xử lý và nút gửi email cảm ơn.
  *
  * @param props - Dữ liệu chi tiết góp ý, quyền gửi cảm ơn và callback sau khi cập nhật.
+ * @param props.feedback - Dữ liệu góp ý được cung cấp cho phần hiển thị.
+ * @param props.canEdit - Cờ quyền `canEdit` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canThank - Cờ quyền `canThank` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.onSuccess - Callback sau khi thao tác hoàn tất thành công.
  * @returns Khối chi tiết và form xử lý góp ý.
  */
 export function PageFeedbackDetailForm({

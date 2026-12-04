@@ -18,6 +18,7 @@ import { PortalSidebar } from "./portal-sidebar";
  * tích hợp SidebarProvider chuẩn Admin với tính năng thu gọn dải icon và drawer mobile.
  *
  * @param props - Nội dung trang con.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
  * @returns Khung Portal.
  */
 export function PortalShell({ children }: { children: ReactNode }) {

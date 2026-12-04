@@ -5,10 +5,24 @@ import { useQuery } from "@tanstack/react-query";
 import { workspaceKeys } from "../constants/query-keys";
 import { reminderService } from "../services/reminder.service";
 
-/** @returns Chi tiết một Nhắc việc cá nhân. */
+/**
+ * Quản lý truy vấn nhắc việc, cache và trạng thái tải dữ liệu cho giao diện.
+ *
+ * @param id - Khóa chính bản ghi cần thao tác.
+ * @param enabled - Cờ cho phép kích hoạt truy vấn hoặc thao tác. Mặc định `true`.
+ * @returns Chi tiết một Nhắc việc cá nhân.
+ */
 export function useReminder(id: string | undefined, enabled = true) {
   return useQuery({
     queryKey: workspaceKeys.reminders.detail(id ?? ""),
+    /**
+     * Thực hiện `reminderService.get` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `reminderService.get`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     queryFn: ({ signal }) => reminderService.get(id ?? "", signal),
     enabled: Boolean(id) && enabled,
   });

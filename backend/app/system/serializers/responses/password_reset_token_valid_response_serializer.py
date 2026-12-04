@@ -1,4 +1,4 @@
-"""Response POST /auth/password-reset/validate-token."""
+"""Serializer phản hồi cho POST /auth/password-reset/validate-token."""
 
 from typing import Any
 

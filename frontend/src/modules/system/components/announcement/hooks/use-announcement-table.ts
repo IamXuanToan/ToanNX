@@ -9,7 +9,11 @@ import { useAnnouncements } from "../../../hooks/use-announcements";
 import { useDeleteAnnouncement } from "../../../hooks/use-delete-announcement";
 import type { SystemAnnouncement } from "../../../types/notification.types";
 
-/** @returns State bảng thông báo hệ thống + thu hồi. */
+/**
+ * Ghép bộ lọc, dữ liệu, phân trang và các thao tác của bảng thông báo chung.
+ *
+ * @returns State bảng thông báo hệ thống + thu hồi.
+ */
 export function useAnnouncementTable() {
   const table = useTableState({ ordering: "-created_at" });
   const query = useAnnouncements(table.filters);
@@ -22,6 +26,11 @@ export function useAnnouncementTable() {
     bulkDelete: bulk.bulkDelete,
     table,
     query,
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     */
     remove: (row: SystemAnnouncement) => remove.mutateAsync(row.id),
   };
 }

@@ -14,5 +14,7 @@ class SettingFilter(django_filters.FilterSet):
     is_public = CoreBooleanInFilter(help_text="Công khai ra public-settings; nhiều giá trị.")
 
     class Meta:
+        """Khai báo model Setting và các trường được phép lọc."""
+
         model = Setting
         fields = ("category", "is_public")

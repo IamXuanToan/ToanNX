@@ -13,7 +13,7 @@ const isHttps = (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://");
 /**
  * Content Security Policy không dùng nonce (giữ được trang tĩnh, xem `content-security-policy.md` của Next):
  * chỉ script/style cùng origin (kèm inline do Next sinh), ảnh cùng origin + `https:` (object storage) + data/blob
- * (xem trước QR, ảnh chọn từ máy), iframe chỉ YouTube (node video của Tiptap), cấm `object`, nhúng trang,
+ * (xem trước QR, ảnh chọn từ máy), iframe YouTube và cùng origin (chỉ route xem trước cho phép nhúng), cấm `object`,
  * đổi `base` và gửi form ra ngoài. Dev cần `unsafe-eval` cho React; HTTPS thì nâng mọi request lên HTTPS.
  */
 const contentSecurityPolicy = [
@@ -23,8 +23,8 @@ const contentSecurityPolicy = [
   `img-src 'self' https: data: blob:${isDev ? " http:" : ""}`,
   "media-src 'self' https: blob:",
   "font-src 'self' data:",
-  `connect-src 'self' ${apiOrigin} https://api.open-meteo.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://cloud.umami.is https://gateway.umami.is https://cloudflareinsights.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com`,
-  "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
+  `connect-src 'self' ${apiOrigin} https://api.open-meteo.com https://air-quality-api.open-meteo.com https://www.vang.today https://api.frankfurter.dev https://liu.com.vn https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://cloud.umami.is https://gateway.umami.is https://cloudflareinsights.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com`,
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -105,12 +105,29 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  /**
+   * Chuyển tiếp API cùng origin đến backend theo cấu hình môi trường.
+   * @returns Các quy tắc chuyển tiếp API nội bộ tới backend.
+   */
   async rewrites() {
-    return [
-      // File upload khi dùng storage local của Django (production dùng URL object storage).
-      { source: "/media/:path*", destination: `${apiOrigin}/media/:path*` },
-    ];
+    return {
+      beforeFiles: [
+        { source: "/sitemap.xml", destination: `${apiOrigin}/api/v1/utilities/public/sitemap.xml` },
+        {
+          source: "/sitemap-public/:kind/:page.xml",
+          destination: `${apiOrigin}/api/v1/utilities/public/sitemap/:kind/:page.xml`,
+        },
+      ],
+      afterFiles: [
+        // File upload khi dùng storage local của Django (production dùng URL object storage).
+        { source: "/media/:path*", destination: `${apiOrigin}/media/:path*` },
+      ],
+    };
   },
+  /**
+   * Khai báo header bảo mật và ngoại lệ nhúng cùng origin cho trang xem trước.
+   * @returns Các nhóm header theo đường dẫn, chỉ mở nhúng cùng origin cho route xem trước.
+   */
   async headers() {
     return [
       {
@@ -120,6 +137,20 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+      {
+        source: "/:locale(vi|en)/demo/page-preview",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy.replace(
+              "frame-ancestors 'none'",
+              "frame-ancestors 'self'",
+            ),
+          },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
         ],
       },
     ];

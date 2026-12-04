@@ -1,4 +1,4 @@
-"""Validate body POST /attachments (multipart/form-data)."""
+"""Serializer kiểm dữ liệu body POST /attachments (multipart/form-data)."""
 
 from django.conf import settings
 from django.core.files.uploadedfile import UploadedFile

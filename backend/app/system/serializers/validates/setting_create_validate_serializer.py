@@ -37,5 +37,12 @@ class SettingCreateValidateSerializer(CoreValidateSerializer):
     )
 
     def validate_key(self, value: str) -> str:
-        """Chuẩn hóa khóa cấu hình thành chữ thường."""
+        """Chuẩn hóa khóa cấu hình thành chữ thường.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Khóa cấu hình được chuẩn hóa thành chữ thường.
+        """
         return value.strip().lower()

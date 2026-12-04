@@ -3,7 +3,7 @@
 - Không phân biệt dấu: field chữ được so bằng `unaccent(field) ILIKE '%' || unaccent(từ khóa) || '%'`.
   Cả hai phía đi qua **cùng** `unaccent` của PostgreSQL (không tự bỏ dấu ở Python), nên "nguyen" khớp
   "Nguyễn" và ngược lại.
-  Cần extension `unaccent` (migration `account/0004_unaccent_extension`).
+  Cần extension `unaccent` (migration `system/0002_unaccent_extension`).
 - Field không phải chữ (id, số...) giữ cách tìm mặc định của DRF.
 - Giới hạn độ dài (100 ký tự) và số từ (5) để một request không sinh quá nhiều điều kiện ILIKE.
 """
@@ -29,7 +29,15 @@ _UNACCENT_ICONTAINS = f"{LOOKUP_SEP}unaccent{LOOKUP_SEP}icontains"
 
 
 def _is_text_field(model: type[models.Model], path: str) -> bool:
-    """Đường dẫn field (có thể qua quan hệ, ví dụ `user__email`) kết thúc ở field chữ."""
+    """Kiểm đường dẫn field qua quan hệ có kết thúc ở trường chữ không.
+
+    Args:
+        model: Model gốc của queryset cần tìm kiếm.
+        path: Đường dẫn field dùng dấu __, ví dụ user__email.
+
+    Returns:
+        True khi field cuối là CharField/TextField; False nếu đường dẫn không tồn tại.
+    """
     opts = model._meta
     field: Any = None
     for part in path.split(LOOKUP_SEP):
@@ -101,6 +109,15 @@ class CoreSearchFilter(SearchFilter):
         lookups = [self.construct_search(str(field), queryset) for field in search_fields]
 
         def condition(lookup: str, term: str) -> Q:
+            """Tạo điều kiện một từ trên một field, bỏ dấu ở cả hai vế khi cần.
+
+            Args:
+                lookup: Lookup ORM đã được construct_search chốt.
+                term: Một từ khóa đầu vào đã qua giới hạn độ dài/số từ.
+
+            Returns:
+                Điều kiện Q với giá trị truyền bằng tham số ORM.
+            """
             value: Any = Unaccent(Value(term)) if lookup.endswith(_UNACCENT_ICONTAINS) else term
             return Q(**{lookup: value})
 
@@ -116,7 +133,14 @@ class CoreSearchFilter(SearchFilter):
         return queryset
 
     def get_schema_operation_parameters(self, view: Any) -> list[dict[str, Any]]:
-        """Giữ tài liệu OpenAPI của DRF, thêm giới hạn độ dài."""
+        """Giữ tham số tìm kiếm của DRF và mô tả thêm giới hạn độ dài.
+
+        Args:
+            view: View cần sinh schema bộ lọc tìm kiếm.
+
+        Returns:
+            Danh sách tham số OpenAPI có maxLength trên schema chuỗi tìm kiếm.
+        """
         parameters: list[dict[str, Any]] = list(super().get_schema_operation_parameters(view))
         for parameter in parameters:
             parameter.setdefault("schema", {})["maxLength"] = SEARCH_MAX_LENGTH

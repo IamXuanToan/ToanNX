@@ -9,6 +9,7 @@ import { TimestampText } from "@/shares/components/common/timestamp-text";
  * Thanh trạng thái hệ thống ở chân màn chọn module: hiển thị trạng thái vận hành và thời điểm đăng nhập gần nhất.
  *
  * @param props - Thông tin tài khoản người dùng đang đăng nhập.
+ * @param props.user - Thông tin người dùng cần hiển thị hoặc thao tác.
  * @returns Khối trạng thái hệ thống gọn gàng.
  */
 export function LauncherFooter({ user }: { user?: AuthUser }) {
@@ -27,6 +28,11 @@ export function LauncherFooter({ user }: { user?: AuthUser }) {
       {user?.lastLogin ? (
         <p className="text-muted-foreground text-xs">
           {t.rich("lastLogin", {
+            /**
+             * Hiển thị phần giao diện phần chân trang và kết nối các tương tác của component.
+             *
+             * @returns Cây React hiển thị phần chân trang theo dữ liệu và trạng thái hiện tại.
+             */
             time: () => <TimestampText value={user.lastLogin} />,
           })}
         </p>

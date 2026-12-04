@@ -22,6 +22,12 @@ import { PageFeedbackDetailForm } from "./page-feedback-detail-form";
  * tab xử lý + cảm ơn và tab lịch sử thay đổi (`?tab=history`).
  *
  * @param props - ID góp ý, quyền sửa/cảm ơn, slot lịch sử và ngữ cảnh điều hướng.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.isEditing - Cờ đang chỉnh sửa một bản ghi hiện có.
+ * @param props.canThank - Cờ quyền `canThank` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @param props.routeContext - Ngữ cảnh Admin hoặc Client Portal để chọn đường dẫn và cách hiển thị. Mặc định `"admin"`.
  * @returns Giao diện chi tiết góp ý.
  */
 export function PageFeedbackProfile({

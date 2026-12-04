@@ -1,4 +1,4 @@
-"""API POST /auth/accept-invitation."""
+"""Endpoint HTTP POST /auth/accept-invitation."""
 
 from typing import Any
 

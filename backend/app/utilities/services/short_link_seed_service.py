@@ -6,18 +6,27 @@ Tạo danh sách các short link với số lượng click thực tế phục v�
 
 from typing import Any
 
-from app.system.repositories.user_repository import UserRepository
+from django.db import transaction
+
+from app.system.services.user_service import UserService
 from app.system.utils.frontend_url import get_frontend_origin
 from app.utilities.models.short_link import ShortLink
+from app.utilities.repositories.short_link_repository import ShortLinkRepository
 
 
 class ShortLinkSeedService:
     """Tạo dữ liệu ShortLink mẫu phong phú cho Portal Dashboard."""
 
-    def __init__(self, user_repository: UserRepository | None = None) -> None:
-        """Khởi tạo service."""
-        self.user_repository = user_repository or UserRepository()
+    def __init__(self, user_service: UserService | None = None) -> None:
+        """Khởi tạo phụ thuộc cho tra user và ghi link mẫu.
 
+        Args:
+            user_service: Service tài khoản; mặc định dùng service hệ thống.
+        """
+        self.user_service = user_service or UserService()
+        self.repository = ShortLinkRepository()
+
+    @transaction.atomic
     def seed_sample_links(self, email: str) -> list[str]:
         """Tạo các link rút gọn mẫu kèm lượt click.
 
@@ -26,8 +35,11 @@ class ShortLinkSeedService:
 
         Returns:
             Danh sách thông báo kết quả.
+
+        Raises:
+            ValueError: Không tìm thấy tài khoản sở hữu link mẫu.
         """
-        user = self.user_repository.find_by_email(email.strip().lower())
+        user = self.user_service.find_by_identifier(email.strip().lower())
         if not user:
             raise ValueError(f"Không tìm thấy người dùng có email: {email}.")
 
@@ -86,7 +98,8 @@ class ShortLinkSeedService:
         updated_count = 0
 
         for item in sample_links:
-            _, created = ShortLink.objects.update_or_create(
+            _, created = self.repository.update_or_create(
+                actor=user,
                 owner=user,
                 slug=item["slug"],
                 defaults={
@@ -102,7 +115,7 @@ class ShortLinkSeedService:
             else:
                 updated_count += 1
 
-        total_links = ShortLink.objects.filter(owner=user).count()
+        total_links = self.repository.count(owner=user)
 
         frontend_origin = get_frontend_origin()
         return [

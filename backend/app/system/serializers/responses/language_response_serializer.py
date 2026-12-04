@@ -1,4 +1,4 @@
-"""Response Serializer cho Language."""
+"""Serializer phản hồi cho Serializer cho Language."""
 
 from rest_framework import serializers
 

@@ -13,9 +13,18 @@ import {
   type PageInput,
 } from "../types/page.types";
 
+/**
+ * Các giá trị hợp lệ của trang tùy chỉnh: `required`, `slug`, `color`.
+ */
 type Translate = (key: "required" | "slug" | "color") => string;
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
+/**
+ * Tạo schema cho mã màu tùy chọn trong cấu hình giao diện.
+ *
+ * @param message - Nội dung thông báo hoặc văn bản cần hiển thị.
+ * @returns Zod string schema chấp nhận chuỗi rỗng hoặc màu HEX đúng sáu chữ số; dùng message cho lỗi kiểm tra.
+ */
 const optionalColor = (message: string) =>
   z.string().refine((value) => value === "" || HEX.test(value), message);
 const image = z.object({ id: z.string(), url: z.string(), name: z.string() }).nullable();
@@ -54,8 +63,14 @@ export function pageSchema(t: Translate) {
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `PageFormValues` dùng cho trang tùy chỉnh theo các trường được khai báo.
+ */
 export type PageFormValues = z.infer<ReturnType<typeof pageSchema>>;
 
+/**
+ * Giá trị mặc định của trang tùy chỉnh khi người dùng chưa cấu hình riêng.
+ */
 export const PAGE_FORM_DEFAULTS: PageFormValues = {
   pathId: "",
   title: "",
@@ -120,7 +135,12 @@ const CARD_RADIUS_ALIASES: Record<string, string> = {
   square: "0px",
 };
 
-/** @param page - Trang có sẵn. @returns Giá trị form. */
+/**
+ * Chuyển trang tùy chỉnh hiện có thành dữ liệu khởi tạo form.
+ *
+ * @param page - Trang có sẵn.
+ * @returns Giá trị form.
+ */
 export function fromPage(page: PageDetail): PageFormValues {
   const rawStyleConfig = keysToCamel<Record<string, unknown>>(
     (page.styleConfig as Record<string, unknown>) ?? PAGE_FORM_DEFAULTS.styleConfig,
@@ -163,6 +183,8 @@ export function fromPage(page: PageDetail): PageFormValues {
 }
 
 /**
+ * Chuyển dữ liệu form trang tùy chỉnh thành payload API.
+ *
  * @param values - Giá trị form.
  * @param page - Trang đang sửa (để gửi `contentVersion` và chỉ gửi nội dung khi đổi).
  * @param contentDirty - Nội dung đã đổi.

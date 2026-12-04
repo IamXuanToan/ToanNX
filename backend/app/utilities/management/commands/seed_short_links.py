@@ -20,7 +20,12 @@ class Command(BaseCommand):
     help = "Seed dữ liệu link rút gọn mẫu kèm lượt click (ShortLink samples)."
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Khởi tạo command và inject ShortLinkSeedService."""
+        """Khởi tạo command và inject ShortLinkSeedService.
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(*args, **kwargs)
         self.short_link_seed_service = ShortLinkSeedService()
 

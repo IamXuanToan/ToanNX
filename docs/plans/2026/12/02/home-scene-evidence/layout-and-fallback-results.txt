@@ -1,0 +1,31 @@
+﻿### Result
+[{"size":[1280,720],"overflow":false,"bodyHeight":720,"buttons":[{"label":"Ngôn ngữ","width":71.75,"height":40},{"label":"12H","width":41.71875,"height":22.5},{"label":"Đà Nẵng","width":83.78125,"height":30},{"label":"Quảng Trị","width":90.53125,"height":30},{"label":"Làm mới dữ liệu","width":24,"height":24},{"label":"Gió: 13 km/h","width":93.71875,"height":18},{"label":"Tự động","width":59,"height":26},{"label":"Mưa","width":59,"height":26},{"label":"Bão","width":59,"height":26},{"label":"Nắng","width":59,"height":26},{"label":"Sương","width":59,"height":26},{"label":"Đêm","width":59,"height":26},{"label":"Đang phát","width":34,"height":34},{"label":"Lofi","width":38.140625,"height":26},{"label":"Mưa","width":41.25,"height":26},{"label":"Bão","width":52.125,"height":26},{"label":"Sóng","width":45.1875,"height":26},{"label":"Âm lượng: 70%","width":30,"height":30}]},{"size":[768,1024],"overflow":false,"bodyHeight":1024,"buttons":[{"label":"Ngôn ngữ","width":71.75,"height":40},{"label":"12H","width":41.71875,"height":22.5},{"label":"Đà Nẵng","width":83.78125,"height":30},{"label":"Quảng Trị","width":90.53125,"height":30},{"label":"Làm mới dữ liệu","width":24,"height":24},{"label":"Gió: 13 km/h","width":93.71875,"height":18},{"label":"Tự động","width":48.328125,"height":26},{"label":"Mưa","width":48.328125,"height":26},{"label":"Bão","width":48.328125,"height":26},{"label":"Nắng","width":48.34375,"height":26},{"label":"Sương","width":48.328125,"height":26},{"label":"Đêm","width":48.328125,"height":26},{"label":"Đang phát","width":34,"height":34},{"label":"Lofi","width":38.140625,"height":26},{"label":"Mưa","width":41.25,"height":26},{"label":"Bão","width":52.125,"height":26},{"label":"Sóng","width":45.1875,"height":26},{"label":"Âm lượng: 70%","width":30,"height":30}]},{"englishHeading":"Xuan Toan"},{"blockedWeatherCalls":1,"weatherText":"XIN CHÀO, MÌNH LÀ\n\nXuân Toàn\nGMT+7 · Hồ Chí Minh\n12H\nThời gian thực\n01:17\n:12\nCH\nThứ Tư, 2 Tháng 12, 2026\nÂm lịch: Ngày 24/10 · Năm Bính Ngọ\nNgày: 336/365\nTuần: 49/52\nNăm nay: 92%\nĐà Nẵng\nQuảng Trị\nBan ngày\n28\n°C\nTrời nắng quang đãng\nCảm giác như\n31°C\nĐộ ẩm: 74%\nGió: 12 km/h\nÁp suất: 1014 hPa\nBình minh: 05:50\nHoàng hôn: 17:15\nTự động\nMưa\nBão\nNắng\nSương\nĐêm\nNguồn: Open-Meteo (CC-BY 4.0)\nLofi Chill Melody\nĐang phát\nLofi\nMưa\nBão\nSóng\n70%"}]
+### Ran Playwright code
+```js
+await (async page => {
+  const results=[];
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  for(const [width,height] of [[1280,720],[768,1024]]) {
+    await page.setViewportSize({width,height}); await page.reload();await page.waitForTimeout(1500);
+    results.push(await page.evaluate(()=>({size:[innerWidth,innerHeight],overflow:document.documentElement.scrollWidth>innerWidth,bodyHeight:document.body.scrollHeight,buttons:[...document.querySelectorAll('button')].map(b=>({label:b.getAttribute('aria-label')||b.textContent,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height})).filter(b=>b.width>0)})));
+    await page.screenshot({path:'.playwright-cli/home-'+width+'.png'});
+  }
+  await page.setViewportSize({width:1440,height:900});await page.goto('http://localhost:3001/en');await page.waitForTimeout(1500);
+  await page.screenshot({path:'.playwright-cli/home-en.png'});
+  results.push({englishHeading:await page.locator('h1').innerText()});
+  await page.goto('http://localhost:3001/vi');await page.waitForTimeout(1000);
+  let calls=0;await page.route('https://api.open-meteo.com/**',route=>{calls++;return route.abort('failed')});
+  await page.getByRole('button',{name:'Làm mới dữ liệu',exact:true}).click();await page.waitForTimeout(1800);
+  await page.screenshot({path:'.playwright-cli/home-weather-failure.png'});
+  results.push({blockedWeatherCalls:calls,weatherText:await page.locator('main').innerText()});
+  await page.unroute('https://api.open-meteo.com/**');
+  return results;
+}
+)(page);
+```
+### Page
+- Page URL: http://localhost:3001/vi
+- Page Title: ToanNX
+- Console: 1 errors, 0 warnings
+### Events
+- New console entries: .playwright-cli\console-2026-12-02T06-12-52-454Z.log#L27-L36

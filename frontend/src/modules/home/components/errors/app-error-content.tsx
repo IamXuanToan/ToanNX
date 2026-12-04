@@ -16,6 +16,8 @@ import { useAppErrorContent } from "./hooks/use-app-error-content";
  * Nội dung màn lỗi máy chủ / lỗi thời gian chạy (500): báo lỗi, mã digest, thử lại.
  *
  * @param props - Lỗi và hàm thử lại do Next.js error boundary cung cấp.
+ * @param props.error - Lỗi nhận được từ request hoặc bước xử lý trước.
+ * @param props.retry - Callback `retry` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
  * @returns Giao diện lỗi máy chủ chuẩn hoá, an toàn cho người dùng, hỗ trợ xem mã digest.
  */
 export function AppErrorContent({ error, retry }: { error: unknown; retry: () => void }) {

@@ -38,6 +38,8 @@ class AssetWarrantyClaimResponseSerializer(serializers.ModelSerializer[AssetWarr
     )
 
     class Meta:
+        """Khai báo model AssetWarrantyClaim và các trường biểu diễn dữ liệu."""
+
         model = AssetWarrantyClaim
         fields = (
             "id",

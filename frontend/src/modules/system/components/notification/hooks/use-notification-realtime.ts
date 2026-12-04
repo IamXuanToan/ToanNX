@@ -22,10 +22,18 @@ export function useNotificationRealtime(enabled: boolean) {
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!enabled || typeof window === "undefined") return undefined;
+    /**
+     * Đọc lại dữ liệu liên quan sau tín hiệu cập nhật.
+     */
     const refresh = () => void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     const channel =
       "BroadcastChannel" in window ? new BroadcastChannel(NOTIFICATION_CHANNEL_NAME) : null;
     channel?.addEventListener("message", refresh);
+    /**
+     * Tiếp nhận thông điệp và cập nhật các truy vấn hoặc trạng thái liên quan.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     const onMessage = (event: MessageEvent<WorkerMessage>) => {
       if (event.data?.type === "notification") refresh();
     };
@@ -36,6 +44,9 @@ export function useNotificationRealtime(enabled: boolean) {
     };
   }, [enabled, queryClient]);
   return {
+    /**
+     * Phát tín hiệu đồng bộ trạng thái tới các nơi đang theo dõi.
+     */
     broadcast: () => {
       if (typeof window !== "undefined" && "BroadcastChannel" in window) {
         const channel = new BroadcastChannel(NOTIFICATION_CHANNEL_NAME);

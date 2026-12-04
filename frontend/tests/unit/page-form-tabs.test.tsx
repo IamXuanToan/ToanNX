@@ -64,7 +64,7 @@ vi.mock("@/modules/utilities/components/page/page-button-dialog", () => ({
 vi.mock("@/modules/utilities/components/page/quick-add-modal", () => ({
   QuickAddModal: () => null,
 }));
-vi.mock("@/modules/utilities/components/page/page-path/page-path-select", () => ({
+vi.mock("@/modules/utilities/components/page-path/page-path-select", () => ({
   PagePathSelect: () => null,
 }));
 
@@ -173,7 +173,7 @@ describe("PageForm tabs theo loại trang", () => {
     mockPageType.current = PAGE_TYPE.AFFILIATE;
     render(<PageFormHarness />);
 
-    expect(screen.getByRole("tab", { name: "Sản phẩm & Link" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Sản phẩm & Liên kết" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Giao diện" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Cài đặt" })).toBeTruthy();
   });

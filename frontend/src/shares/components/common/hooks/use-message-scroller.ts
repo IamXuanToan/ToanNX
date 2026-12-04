@@ -16,6 +16,9 @@ export function useMessageScroller(watchValue: unknown) {
   const [showScrollButton, setShowScrollButton] = useState(false);
   const pinnedToBottomRef = useRef(true);
 
+  /**
+   * Đo khoảng cách tới cuối vùng chat và cập nhật cờ bám đáy cùng nút cuộn xuống.
+   */
   const checkPosition = useCallback(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -25,6 +28,10 @@ export function useMessageScroller(watchValue: unknown) {
     setShowScrollButton(!nearBottom);
   }, []);
 
+  /**
+   * Cuộn vùng chat xuống cuối, bật cờ bám đáy và ẩn nút cuộn; bỏ qua nếu chưa có viewport.
+   * @param behavior - Kiểu cuộn của trình duyệt, mặc định smooth; dự phòng gán scrollTop nếu thiếu scrollTo.
+   */
   const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
     const el = viewportRef.current;
     if (!el) return;

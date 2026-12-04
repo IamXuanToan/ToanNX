@@ -36,6 +36,10 @@ export type ChapterListProps = {
  * và hiển thị huy hiệu "Đã đọc" cho các chương người dùng đã hoàn thành.
  *
  * @param props - Thuộc tính `ChapterListProps`.
+ * @param props.novelSlug - Slug định danh của tiểu thuyết
+ * @param props.chapters - Danh sách các chương của truyện
+ * @param props.readChapterNumbers - Danh sách các số chương người dùng đã đọc qua Mặc định `[]`.
+ * @param props.latestReadChapterNumber - Số chương người dùng đọc gần đây nhất nếu có
  * @returns Khối danh sách chương.
  */
 export function ChapterList({

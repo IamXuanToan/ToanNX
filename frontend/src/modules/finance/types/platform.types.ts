@@ -15,9 +15,16 @@ export type Platform = {
   updatedAt: string;
 };
 
+/**
+ * Tham số lọc, tìm kiếm hoặc phân trang của nền tảng thu nhập.
+ */
 export type PlatformFilters = ListParams & { owner?: string; isActive?: string };
 
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác nền tảng thu nhập tới API.
+ */
 export type PlatformInput = {
+  ownerId?: string;
   name?: string;
   code?: string;
   defaultCurrencyId?: string;

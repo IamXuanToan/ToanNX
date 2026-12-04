@@ -1,347 +1,119 @@
 "use client";
 
-import { ExternalLink, Laptop, Maximize2, Smartphone, Tablet, X } from "lucide-react";
+import { ExternalLink, Maximize2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { cn } from "cn";
-
+import { useMemo, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { Button } from "@/shares/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/shares/components/ui/dialog";
-
-import { useResolvedPageTheme } from "../../hooks/use-resolved-page-theme";
-import type { PublicPage as PublicPageType } from "../../types/page.types";
-import { PublicPage } from "./public-page";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/shares/components/ui/dialog";
+import type { PublicPage } from "../../types/page.types";
+import type { PagePreviewDevice } from "../../constants/page-preview";
+import { PagePreviewControls } from "./page-preview-controls";
+import { PagePreviewViewport } from "./page-preview-viewport";
 
 /**
- * Khung xem trước trực tiếp trang với bộ chuyển đổi thiết bị (Desktop / Tablet / Mobile).
- * Tối ưu tỷ lệ scale cho Desktop để layout không bị bẹp dúm trong không gian chia đôi màn hình.
+ * Xem nháp trong viewport trình duyệt riêng; kích thước thiết bị giữ nguyên khi phóng to.
  *
- * @param props - Dữ liệu trang công khai xem trước, thiết bị hiện tại và hàm chuyển đổi thiết bị.
- * @returns Khung xem trước responsive.
+ * @param props - Nháp trang, thiết bị, callback đổi thiết bị và publicUrl tùy chọn để mở trang đã lưu.
+ * @param props.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+ * @param props.device - Giá trị thiết bị của phần giao diện hiện tại.
+ * @param props.onDeviceChange - Callback cho tương tác `onDeviceChange`, do component cha cung cấp.
+ * @param props.publicUrl - URL công khai để xem hoặc chia sẻ tài nguyên.
+ * @returns Khung xem trước và dialog phóng to dùng chung thiết bị cùng bộ lọc.
  */
 export function PagePreviewFrame({
   page,
   device,
   onDeviceChange,
+  publicUrl,
 }: {
-  page: PublicPageType;
-  device: "desktop" | "tablet" | "mobile";
-  onDeviceChange: (device: "desktop" | "tablet" | "mobile") => void;
+  page: PublicPage;
+  device: PagePreviewDevice;
+  onDeviceChange: (device: PagePreviewDevice) => void;
+  publicUrl?: string;
 }) {
   const t = useTranslations("utilities.customPages.pages");
-  const tCommon = useTranslations("common.actions");
-  const [fullModalOpen, setFullModalOpen] = useState(false);
-
-  const { pageThemeScope } = useResolvedPageTheme(page);
-
+  const [expanded, setExpanded] = useState(false);
+  const [previewSearch, setPreviewSearch] = useState("");
+  const maximizeRef = useRef<HTMLButtonElement>(null);
+  const savedUrl = publicUrl || page.canonicalUrl;
+  const previewPage = useMemo(
+    () => (savedUrl ? { ...page, canonicalUrl: savedUrl } : page),
+    [page, savedUrl],
+  );
   return (
     <>
-      <div className="border-border bg-muted/30 flex flex-col rounded-2xl border p-3.5 shadow-2xs">
-        {/* Thanh điều khiển Canvas */}
-        <div className="border-border/60 mb-3 flex items-center justify-between gap-2 border-b pb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-foreground text-xs font-semibold">{t("tabs.preview")}</span>
-            <span className="bg-muted text-muted-foreground rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium">
-              {device === "mobile"
-                ? "Mobile (390px)"
-                : device === "tablet"
-                  ? "Tablet (640px)"
-                  : "Desktop (100%)"}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {/* Switcher thiết bị */}
-            <div className="border-border bg-background flex items-center rounded-lg border p-0.5 shadow-2xs">
-              <Button
-                type="button"
-                size="sm"
-                variant={device === "mobile" ? "secondary" : "ghost"}
-                className="h-7 gap-1 px-2 text-xs"
-                onClick={() => onDeviceChange("mobile")}
-                aria-label={t("previewDevices.mobile")}
-              >
-                <Smartphone className="size-3.5" />
-                <span className="hidden text-[11px] sm:inline">{t("previewDevices.mobile")}</span>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={device === "tablet" ? "secondary" : "ghost"}
-                className="h-7 gap-1 px-2 text-xs"
-                onClick={() => onDeviceChange("tablet")}
-                aria-label={t("previewDevices.tablet")}
-              >
-                <Tablet className="size-3.5" />
-                <span className="hidden text-[11px] sm:inline">{t("previewDevices.tablet")}</span>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant={device === "desktop" ? "secondary" : "ghost"}
-                className="h-7 gap-1 px-2 text-xs"
-                onClick={() => onDeviceChange("desktop")}
-                aria-label={t("previewDevices.desktop")}
-              >
-                <Laptop className="size-3.5" />
-                <span className="hidden text-[11px] sm:inline">{t("previewDevices.desktop")}</span>
-              </Button>
-            </div>
-
-            {/* Mở xem phóng to toàn màn hình */}
+      <section
+        className="bg-muted/20 @container flex min-w-0 flex-col gap-3 rounded-2xl border p-3.5"
+        aria-label={t("tabs.preview")}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <span className="text-sm font-semibold">{t("tabs.preview")}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <PagePreviewControls device={device} onDeviceChange={onDeviceChange} />
             <AppTooltip content={t("maximizePreview")}>
               <Button
                 type="button"
-                size="icon-xs"
                 variant="outline"
-                onClick={() => setFullModalOpen(true)}
-                className="size-7 rounded-lg"
+                size="icon"
+                aria-label={t("maximizePreview")}
+                ref={maximizeRef}
+                onClick={() => setExpanded(true)}
               >
-                <Maximize2 className="size-3.5" />
+                <Maximize2 className="size-4" aria-hidden="true" />
               </Button>
             </AppTooltip>
-
-            {/* Nút mở tab mới xem trang thật nếu đã lưu */}
-            {page.canonicalUrl ? (
-              <AppTooltip content={t("view")}>
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant="outline"
-                  asChild
-                  className="size-7 rounded-lg"
-                >
-                  <Link href={page.canonicalUrl as never} target="_blank" rel="noreferrer">
-                    <ExternalLink className="size-3.5" />
+            {savedUrl ? (
+              <AppTooltip content={t("viewSavedPage")}>
+                <Button type="button" variant="outline" size="icon" asChild>
+                  <Link
+                    href={savedUrl as never}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={t("viewSavedPage")}
+                  >
+                    <ExternalLink className="size-4" aria-hidden="true" />
                   </Link>
                 </Button>
               </AppTooltip>
             ) : null}
           </div>
         </div>
-
-        {/* Vùng Canvas hiển thị Mockup - Tỉ lệ chuẩn 100%, không co rúm scale */}
-        <div className="flex w-full items-center justify-center overflow-x-hidden py-2">
-          {device === "mobile" ? (
-            /* Mockup Điện thoại iPhone */
-            <div
-              data-page-theme={pageThemeScope}
-              className="bg-background relative mx-auto flex h-[720px] w-[390px] max-w-full flex-col overflow-hidden rounded-[2.5rem] border-[8px] border-neutral-900 shadow-2xl transition-all duration-300 dark:border-neutral-800"
-            >
-              <div className="pointer-events-none absolute top-2 left-1/2 z-20 h-3.5 w-24 -translate-x-1/2 rounded-full bg-neutral-900 dark:bg-neutral-800" />
-              <div className="h-full overflow-y-auto">
-                <PublicPage page={page} />
-              </div>
-              <div className="bg-background/80 relative flex h-3.5 w-full shrink-0 items-center justify-center backdrop-blur-xs">
-                <div className="bg-foreground/20 h-1 w-24 rounded-full" />
-              </div>
-            </div>
-          ) : device === "tablet" ? (
-            /* Mockup Tablet iPad */
-            <div className="flex w-full flex-col items-center">
-              <div
-                data-page-theme={pageThemeScope}
-                className="border-border bg-background relative flex h-[720px] w-full max-w-[640px] flex-col overflow-hidden rounded-2xl border shadow-xl transition-all duration-300"
-              >
-                <div className="border-border bg-muted/60 flex shrink-0 items-center gap-1.5 border-b px-4 py-2">
-                  <div className="size-2.5 rounded-full bg-red-400/80" />
-                  <div className="size-2.5 rounded-full bg-amber-400/80" />
-                  <div className="size-2.5 rounded-full bg-emerald-400/80" />
-                  <div className="bg-background/80 text-muted-foreground mx-auto max-w-xs truncate rounded-md px-3 py-0.5 text-center font-mono text-[11px]">
-                    {page.canonicalUrl
-                      ? page.canonicalUrl.replace(/^https?:\/\//, "")
-                      : `toannx.com/p/${page.slug}`}
-                  </div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                  <PublicPage page={page} />
-                </div>
-              </div>
-            </div>
-          ) : (
-            /* Mockup Desktop Browser với tỷ lệ chuẩn 100% không bóp méo */
-            <div className="flex w-full flex-col items-center">
-              <div
-                data-page-theme={pageThemeScope}
-                className="border-border bg-background relative flex h-[720px] w-full flex-col overflow-hidden rounded-xl border shadow-md transition-all duration-300"
-              >
-                {/* Thanh tiêu đề cửa sổ browser */}
-                <div className="border-border bg-muted/60 flex shrink-0 items-center gap-1.5 border-b px-4 py-2">
-                  <div className="size-2.5 rounded-full bg-red-400/80" />
-                  <div className="size-2.5 rounded-full bg-amber-400/80" />
-                  <div className="size-2.5 rounded-full bg-emerald-400/80" />
-                  <div className="bg-background/80 text-muted-foreground mx-auto max-w-sm truncate rounded-md px-3 py-0.5 text-center font-mono text-xs">
-                    {page.canonicalUrl
-                      ? page.canonicalUrl.replace(/^https?:\/\//, "")
-                      : `toannx.com/p/${page.slug}`}
-                  </div>
-                </div>
-                <div className="flex-1 overflow-y-auto">
-                  <PublicPage page={page} />
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Modal xem trước toàn màn hình */}
-      <Dialog open={fullModalOpen} onOpenChange={setFullModalOpen}>
+        <PagePreviewViewport
+          page={previewPage}
+          device={device}
+          search={previewSearch}
+          onSearchChange={setPreviewSearch}
+        />
+        <p className="text-muted-foreground text-xs">{t("previewDraftHint")}</p>
+      </section>
+      <Dialog open={expanded} onOpenChange={setExpanded}>
         <DialogContent
-          showCloseButton={false}
-          className="flex h-[92vh] max-h-[960px] w-[95vw] flex-col overflow-hidden rounded-2xl border p-0 shadow-2xl sm:max-w-[95vw] md:max-w-[95vw] lg:max-w-7xl"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            maximizeRef.current?.focus();
+          }}
+          className="@container flex h-[94svh] max-h-none w-[96vw] max-w-none flex-col gap-3 overflow-hidden p-4 sm:max-w-[96vw]"
         >
-          {/* Header điều khiển trong Modal xem trước */}
-          <div className="bg-muted/40 border-border/80 flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2.5 sm:px-6">
-            <div className="flex min-w-0 items-center gap-2">
-              <DialogTitle className="truncate text-sm font-semibold">
-                {t("livePreviewTitle", { title: page.title })}
-              </DialogTitle>
-              <span className="bg-muted text-muted-foreground hidden rounded-md px-2 py-0.5 font-mono text-[11px] font-medium sm:inline">
-                {device === "mobile"
-                  ? "Mobile (375px)"
-                  : device === "tablet"
-                    ? "Tablet (768px)"
-                    : "Desktop (100%)"}
-              </span>
-            </div>
-
-            {/* Bộ chuyển đổi thiết bị ngay trong Modal */}
-            <div className="flex items-center gap-2">
-              <div className="border-border bg-background flex items-center rounded-lg border p-0.5 shadow-2xs">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={device === "mobile" ? "secondary" : "ghost"}
-                  className="h-7 gap-1 px-2.5 text-xs font-medium"
-                  onClick={() => onDeviceChange("mobile")}
-                  aria-label={t("previewDevices.mobile")}
-                >
-                  <Smartphone className="size-3.5" />
-                  <span className="hidden text-[11px] sm:inline">{t("previewDevices.mobile")}</span>
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={device === "tablet" ? "secondary" : "ghost"}
-                  className="h-7 gap-1 px-2.5 text-xs font-medium"
-                  onClick={() => onDeviceChange("tablet")}
-                  aria-label={t("previewDevices.tablet")}
-                >
-                  <Tablet className="size-3.5" />
-                  <span className="hidden text-[11px] sm:inline">{t("previewDevices.tablet")}</span>
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={device === "desktop" ? "secondary" : "ghost"}
-                  className="h-7 gap-1 px-2.5 text-xs font-medium"
-                  onClick={() => onDeviceChange("desktop")}
-                  aria-label={t("previewDevices.desktop")}
-                >
-                  <Laptop className="size-3.5" />
-                  <span className="hidden text-[11px] sm:inline">
-                    {t("previewDevices.desktop")}
-                  </span>
-                </Button>
-              </div>
-
-              {page.canonicalUrl ? (
-                <AppTooltip content={t("view")}>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="outline"
-                    asChild
-                    className="size-7 rounded-lg"
-                  >
-                    <Link href={page.canonicalUrl as never} target="_blank" rel="noreferrer">
-                      <ExternalLink className="size-3.5" />
-                    </Link>
-                  </Button>
-                </AppTooltip>
-              ) : null}
-
-              {/* Nút đóng modal thẳng hàng chuẩn chỉnh */}
-              <AppTooltip content={tCommon("close")}>
-                <Button
-                  type="button"
-                  size="icon-xs"
-                  variant="ghost"
-                  onClick={() => setFullModalOpen(false)}
-                  className="text-muted-foreground hover:text-foreground size-7 rounded-lg"
-                >
-                  <X className="size-4" />
-                  <span className="sr-only">{tCommon("close")}</span>
-                </Button>
-              </AppTooltip>
-            </div>
-          </div>
-
-          {/* Vùng xem trước responsive mô phỏng thiết bị tương ứng */}
-          <div className="bg-muted/30 flex min-h-0 flex-1 flex-col items-center justify-start overflow-y-auto p-4 sm:p-6">
-            {device === "mobile" ? (
-              /* Khung Điện thoại Smartphone trong Modal */
-              <div
-                data-page-theme={pageThemeScope}
-                className="bg-background relative mx-auto my-auto flex w-[375px] max-w-full shrink-0 flex-col overflow-hidden rounded-[2.5rem] border-[8px] border-neutral-900 shadow-2xl transition-all duration-300 dark:border-neutral-800"
-              >
-                <div className="pointer-events-none absolute top-2 left-1/2 z-20 h-3.5 w-24 -translate-x-1/2 rounded-full bg-neutral-900 dark:bg-neutral-800" />
-                <div
-                  className={cn(
-                    "h-[680px] max-h-[72vh] overflow-y-auto",
-                    page.coverUrl ? "pt-0" : "pt-6",
-                  )}
-                >
-                  <PublicPage page={page} />
-                </div>
-                <div className="bg-background/80 relative flex h-3.5 w-full shrink-0 items-center justify-center backdrop-blur-xs">
-                  <div className="bg-foreground/20 h-1 w-24 rounded-full" />
-                </div>
-              </div>
-            ) : device === "tablet" ? (
-              /* Khung Máy tính bảng Tablet iPad trong Modal */
-              <div
-                data-page-theme={pageThemeScope}
-                className="bg-background relative mx-auto my-auto flex h-[740px] max-h-[76vh] w-[768px] max-w-full shrink-0 flex-col overflow-hidden rounded-2xl border-[8px] border-neutral-900 shadow-xl transition-all duration-300 dark:border-neutral-800"
-              >
-                <div className="flex-1 overflow-y-auto">
-                  <PublicPage page={page} />
-                </div>
-              </div>
-            ) : (
-              /* Khung Máy tính Desktop Browser trong Modal */
-              <div
-                data-page-theme={pageThemeScope}
-                className="border-border bg-background relative my-auto flex h-[780px] max-h-[80vh] w-full max-w-6xl shrink-0 flex-col overflow-hidden rounded-xl border shadow-2xl transition-all duration-300"
-              >
-                {/* Thanh cửa sổ trình duyệt máy tính */}
-                <div className="border-border bg-muted/70 flex shrink-0 items-center gap-2 border-b px-4 py-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <div className="size-2.5 rounded-full bg-red-400/90" />
-                    <div className="size-2.5 rounded-full bg-amber-400/90" />
-                    <div className="size-2.5 rounded-full bg-emerald-400/90" />
-                  </div>
-                  <div className="bg-background text-muted-foreground mx-auto flex max-w-md items-center justify-center gap-1.5 truncate rounded-lg border px-4 py-0.5 font-mono text-xs shadow-2xs">
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                      https://
-                    </span>
-                    <span className="truncate">
-                      {page.canonicalUrl
-                        ? page.canonicalUrl.replace(/^https?:\/\//, "")
-                        : `toannx.com/p/${page.slug}`}
-                    </span>
-                  </div>
-                </div>
-                {/* Vùng hiển thị toàn bộ trang trên Desktop */}
-                <div className="flex-1 overflow-y-auto">
-                  <PublicPage page={page} />
-                </div>
-              </div>
-            )}
-          </div>
+          <DialogTitle className="pr-8 text-sm">
+            {t("livePreviewTitle", { title: page.title })}
+          </DialogTitle>
+          <DialogDescription className="text-xs">{t("previewDraftHint")}</DialogDescription>
+          <PagePreviewControls device={device} onDeviceChange={onDeviceChange} />
+          <PagePreviewViewport
+            page={previewPage}
+            device={device}
+            expanded
+            onRequestClose={() => setExpanded(false)}
+            search={previewSearch}
+            onSearchChange={setPreviewSearch}
+          />
         </DialogContent>
       </Dialog>
     </>

@@ -23,7 +23,11 @@ class ExchangeRateResolveView(CoreApiView):
     """Đệm DB → Vietcombank → lùi tối đa 7 ngày."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.exchange_rate_service = ExchangeRateService()
 
@@ -31,7 +35,15 @@ class ExchangeRateResolveView(CoreApiView):
     @require_permission(ExchangeRatePermission.READ)
     @validate_request(ExchangeRateResolveValidateSerializer)
     def get(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Tỷ giá + ngày thật của tỷ giá."""
+        """Tỷ giá + ngày thật của tỷ giá.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua ExchangeRateResolveResponseSerializer.
+        """
         fetched = self.exchange_rate_service.resolve_by_id(
             validated_data["currency_id"], validated_data["date"], validated_data["rate_source"]
         )

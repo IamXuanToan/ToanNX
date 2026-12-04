@@ -7,13 +7,25 @@ const CODE_CHAR_FILTER_REGEX = /[^a-zA-Z0-9._-]/g;
 /** Slug URL (Django SlugField): chữ cái, số, nối bằng dấu gạch ngang */
 export const SLUG_VALUE_REGEX = /^[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*$/;
 
+/**
+ * Giới hạn của `code-slug-input` dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const CODE_INPUT_MAX_LENGTH = 100;
+/**
+ * Giới hạn của `code-slug-input` dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const SLUG_INPUT_MAX_LENGTH = 64;
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho `code-slug-input`.
+ */
 export type SanitizeCodeOptions = {
   uppercase?: boolean;
 };
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho `code-slug-input`.
+ */
 export type SanitizeSlugOptions = {
   preserveCase?: boolean;
 };

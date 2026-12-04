@@ -8,6 +8,10 @@ import { cn } from "cn";
  * Bong bóng nội dung của một tin nhắn (`user`, `assistant`, hoặc `error`).
  *
  * @param props - Vai trò hiển thị, cờ lỗi và nội dung bên trong.
+ * @param props.role - Vai trò được chọn để hiển thị hoặc thao tác.
+ * @param props.isError - Cờ nguồn dữ liệu hiện tại đang ở trạng thái lỗi. Mặc định `false`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Bong bóng văn bản giữ xuống dòng, ngắt chữ an toàn trên Light/Dark mode.
  */
 export function MessageContent({

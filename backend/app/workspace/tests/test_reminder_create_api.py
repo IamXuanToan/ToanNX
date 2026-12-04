@@ -16,6 +16,24 @@ URL = "/api/v1/workspace/reminders"
 class TestReminderCreateApi(BaseApiTestCase):
     """Kiểm thử tạo đầy đủ, tối thiểu, validation & 401/403."""
 
+    def test_create_lunar_converts_date_and_rejects_conflict(self, user: Any, login: Any) -> None:
+        """Ngày âm được tính ở BE; ngày dương giả do client gửi bị từ chối."""
+        grant(user, P.CREATE)
+        api = login(user)
+        payload = {
+            "title": "Tết",
+            "calendar_type": "LUNAR",
+            "lunar_day": 1,
+            "lunar_month": 1,
+            "lunar_year": 2026,
+        }
+        data = self.assert_success(api.post(URL, payload, format="json"), 201)
+        assert data["due_date"] == "2026-02-17"
+        assert data["calendar_type"] == "LUNAR"
+        assert data["lunar_day"] == 1
+        payload["due_date"] = "2026-02-18"
+        self.assert_error(api.post(URL, payload, format="json"), 400, "VALIDATION_ERROR")
+
     def test_create_full_and_min(self, user: Any, login: Any, client: Any) -> None:
         self.assert_unauthorized(client.post(URL, {}, format="json"))
         self.assert_forbidden(login(user).post(URL, {}, format="json"), "PERMISSION_DENIED")

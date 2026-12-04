@@ -17,13 +17,24 @@ class PlatformSeedView(CoreApiView):
     """Không tạo mốc thuế; bỏ qua mã đã có."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.platform_service = PlatformService()
 
     @extend_schema(request=None, responses=PlatformSeedResponseSerializer)
     @require_permission(PlatformPermission.CREATE)
     def post(self, request: Request) -> CoreResponse:
-        """Số nền tảng mới tạo."""
+        """Số nền tảng mới tạo.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PlatformSeedResponseSerializer.
+        """
         created = self.platform_service.seed_defaults(self.get_actor(request))
         return CoreResponse(PlatformSeedResponseSerializer({"created": created}).data)

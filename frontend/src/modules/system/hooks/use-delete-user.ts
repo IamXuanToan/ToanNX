@@ -15,6 +15,11 @@ const INVALIDATE = [accountKeys.all, authKeys.me()];
  */
 export function useDeleteUser() {
   return useResourceMutation({
+    /**
+     * Thực hiện `userService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => userService.delete(id),
     invalidate: INVALIDATE,
     success: "deleted",

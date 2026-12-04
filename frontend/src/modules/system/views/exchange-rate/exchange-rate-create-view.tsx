@@ -9,7 +9,11 @@ import { ExchangeRateForm } from "../../components/exchange-rate/exchange-rate-f
 import { usePermission } from "../../hooks/use-permission";
 import { EXCHANGE_RATE_PERMISSIONS } from "../../permissions/exchange-rate-permission";
 
-/** Trang nhập tay tỷ giá. */
+/**
+ * Trang nhập tay tỷ giá.
+ *
+ * @returns Cây React hiển thị tỷ giá theo dữ liệu và trạng thái hiện tại.
+ */
 export function ExchangeRateCreateView() {
   const t = useTranslations("system.exchangeRates");
   if (!usePermission(EXCHANGE_RATE_PERMISSIONS.create)) return <ForbiddenView />;

@@ -14,6 +14,11 @@ const INVALIDATE = [pageKeys.all, pagePathKeys.all];
  */
 export function useDeletePage() {
   return useResourceMutation({
+    /**
+     * Thực hiện `pageService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => pageService.delete(id),
     invalidate: INVALIDATE,
     success: "deleted",

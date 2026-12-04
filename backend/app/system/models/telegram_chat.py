@@ -1,4 +1,4 @@
-"""Nhóm/chat Telegram nhận thông báo của một người (đăng ký bằng bot riêng, xác minh qua getUpdates)."""
+"""Liên kết Telegram cá nhân và nhóm nhận thông báo qua bot ENV chung, xác minh bằng mã ngắn hạn."""
 
 from django.conf import settings
 from django.db import models
@@ -77,9 +77,16 @@ class TelegramChat(JournalTracker, CoreModel):
         help_text="Chế độ phản hồi AI trong nhóm: chỉ @mention hoặc đọc mọi tin nhắn.",
         db_comment="mention_only | all_messages",
     )
+    registration_kind = models.CharField(
+        max_length=8,
+        choices=(("group", "Nhóm"), ("private", "Cá nhân")),
+        default="group",
+        verbose_name="Kiểu đăng ký",
+        help_text="Kiểu deep link dùng để tiếp tục đăng ký.",
+        db_comment="group | private",
+    )
     registration_code = models.CharField(
         max_length=32,
-        unique=True,
         null=True,
         blank=True,
         verbose_name="Mã đăng ký",
@@ -108,10 +115,48 @@ class TelegramChat(JournalTracker, CoreModel):
         help_text="Mã lỗi gần nhất.",
         db_comment="Mã lỗi gần nhất",
     )
+    bot_can_send_messages = models.BooleanField(
+        null=True,
+        default=None,
+        verbose_name="Bot có thể gửi tin",
+        help_text="Quyền gửi được xác minh từ Telegram; trống nếu chưa kiểm tra.",
+        db_comment="Bot có quyền gửi tin",
+    )
+    bot_can_read_all_messages = models.BooleanField(
+        null=True,
+        default=None,
+        verbose_name="Bot đọc mọi tin nhóm",
+        help_text="Bot là quản trị viên hoặc đã tắt Privacy Mode; trống nếu chưa kiểm tra.",
+        db_comment="Bot có thể nhận mọi tin nhóm",
+    )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model TelegramChat."""
+
         db_table = "system_telegram_chat"
+        indexes = (
+            models.Index(
+                fields=("owner", "status"),
+                condition=models.Q(deleted_at__isnull=True),
+                name="ix_telegram_chat_owner_status",
+            ),
+        )
         constraints = (
+            models.UniqueConstraint(
+                fields=("chat_id",),
+                condition=models.Q(chat_type="private", status="active", deleted_at__isnull=True),
+                name="uq_telegram_private_identity",
+            ),
+            models.UniqueConstraint(
+                fields=("owner",),
+                condition=models.Q(chat_type="private", status="active", deleted_at__isnull=True),
+                name="uq_telegram_private_owner",
+            ),
+            models.UniqueConstraint(
+                fields=("registration_code",),
+                condition=models.Q(registration_code__isnull=False, deleted_at__isnull=True),
+                name="uq_telegram_registration_live",
+            ),
             models.UniqueConstraint(
                 fields=("owner", "chat_id"),
                 condition=models.Q(chat_id__isnull=False, deleted_at__isnull=True),
@@ -122,5 +167,9 @@ class TelegramChat(JournalTracker, CoreModel):
         verbose_name_plural = "Nhóm Telegram"
 
     def __str__(self) -> str:
-        """Tên nhóm."""
+        """Tên nhóm.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.title or str(self.chat_id or self.registration_code)

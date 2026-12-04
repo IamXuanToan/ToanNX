@@ -1,19 +1,10 @@
-/** Tóm tắt Chủ đề nhắc việc gắn trong Nhắc việc. */
-export interface ReminderTopicSummary {
-  id: string;
-  name: string;
-  color: string;
-  isSystem: boolean;
-}
+import type { ApiModel } from "@/shares/types/api-schema";
 
-/** Chủ đề nhắc việc (mặc định hệ thống và cá nhân). */
-export interface ReminderTopic extends ReminderTopicSummary {
-  ownerId: string | null;
-  code: string | null;
-  sortOrder: number;
-  createdAt: string;
-  updatedAt: string;
-}
+/** Tóm tắt chủ đề gắn trong Nhắc việc, theo đúng serializer API. */
+export type ReminderTopicSummary = ApiModel<"ReminderTopicSummaryResponse">;
+
+/** Chủ đề dùng chung; owner chỉ ghi nguồn tạo, code là chuỗi theo contract API. */
+export type ReminderTopic = ApiModel<"ReminderTopicResponse">;
 
 /** Bộ lọc danh sách Chủ đề nhắc việc. */
 export interface ReminderTopicFilters {
@@ -22,9 +13,5 @@ export interface ReminderTopicFilters {
   search?: string;
 }
 
-/** Payload tạo/cập nhật Chủ đề nhắc việc. */
-export interface ReminderTopicInput {
-  name: string;
-  color?: string;
-  sortOrder?: number;
-}
+/** Payload thêm chủ đề; cập nhật dùng Partial tại service, giữ đúng field/giới hạn API. */
+export type ReminderTopicInput = ApiModel<"ReminderTopicCreateValidateRequest">;

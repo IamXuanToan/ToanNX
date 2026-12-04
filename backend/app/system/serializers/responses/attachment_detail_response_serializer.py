@@ -24,10 +24,19 @@ class AttachmentDetailResponseSerializer(AttachmentSummaryResponseSerializer):
     )
 
     def get_uploader_name(self, obj: Attachment) -> str:
-        """Đọc người upload đã được repository select_related, không truy vấn bổ sung."""
+        """Đọc người upload đã được repository select_related, không truy vấn bổ sung.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Nhãn người upload lấy từ quan hệ đã được nạp sẵn.
+        """
         return obj.created_by.display_name if obj.created_by else ""
 
     class Meta(AttachmentSummaryResponseSerializer.Meta):
+        """Khai báo các trường và ghi đè metadata kế thừa của AttachmentDetailResponseSerializer."""
+
         fields = (
             *AttachmentSummaryResponseSerializer.Meta.fields,
             "original_name",

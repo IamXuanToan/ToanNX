@@ -21,6 +21,9 @@ const COLORS = {
  * tương đối, chấm chưa đọc; nút ẩn.
  *
  * @param props - Thông báo, bấm mở, ẩn.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.onOpen - Callback cho tương tác `onOpen`, do component cha cung cấp.
+ * @param props.onHide - Callback cho tương tác `onHide`, do component cha cung cấp.
  * @returns Dòng thông báo.
  */
 export function NotificationItem({

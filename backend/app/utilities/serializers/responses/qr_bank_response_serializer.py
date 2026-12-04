@@ -1,4 +1,4 @@
-"""Response GET /utilities/qr-codes/banks."""
+"""Serializer phản hồi cho GET /utilities/qr-codes/banks."""
 
 from typing import Any
 

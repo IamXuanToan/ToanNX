@@ -17,9 +17,23 @@ import { TimeScrollColumn } from "./time-scroll-column";
  * Hỗ trợ chế độ `inline` khi nằm trong khung chung `DateTimePicker`/`TimePicker` và nút xoá giờ trong popover.
  *
  * @param props - Giờ, phút, các phút được chọn, callback và trạng thái.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.hour - Giờ hiện tại theo chu kỳ 24 giờ.
+ * @param props.minute - Phút hiện tại trong giờ.
+ * @param props.minuteOptions - Các giá trị phút được phép chọn theo bước cấu hình.
+ * @param props.onHourChange - Callback cho tương tác `onHourChange`, do component cha cung cấp.
+ * @param props.onMinuteChange - Callback cho tương tác `onMinuteChange`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.hasValue - Cờ control hiện đang có giá trị.
+ * @param props.inline - Cờ hiển thị control cùng dòng thay vì tách khối. Mặc định `false`.
+ * @param props.clearable - Cờ cho phép xóa lựa chọn hiện tại. Mặc định `false`.
+ * @param props.onClear - Callback cho tương tác `onClear`, do component cha cung cấp.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Nút chọn giờ.
  */
 export function TimePickerPopover({
+  id,
   hour,
   minute,
   minuteOptions,
@@ -33,6 +47,7 @@ export function TimePickerPopover({
   onClear,
   className,
 }: {
+  id?: string;
   hour: number;
   minute: number;
   minuteOptions: number[];
@@ -53,11 +68,12 @@ export function TimePickerPopover({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
           variant={inline ? "ghost" : "outline"}
           disabled={disabled}
           aria-expanded={open}
-          aria-label={t("label")}
+          aria-label={id ? undefined : t("label")}
           className={cn(
             inline
               ? "hover:bg-muted/50 h-full gap-1.5 rounded-none px-2.5 text-left text-sm font-normal tabular-nums focus-visible:ring-0"

@@ -15,6 +15,8 @@ import type { SubscriptionPayment } from "../../../types/subscription-payment.ty
 const FILTER_KEYS = ["subscription", "owner"] as const;
 
 /**
+ * Ghép bộ lọc, dữ liệu, phân trang và các thao tác của bảng thanh toán gói định kỳ.
+ *
  * @param subscriptionId - Khi truyền ID dịch vụ (ở tab Lịch sử gia hạn), bảng tự khóa theo dịch vụ đó.
  * @returns State bảng Lịch sử thanh toán gia hạn dịch vụ.
  */
@@ -42,6 +44,11 @@ export function useSubscriptionPaymentTable(subscriptionId?: string) {
     query,
     ...ownerFilter,
     subscriptionOptions: subscriptions.options,
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     remove: (item: SubscriptionPayment) => remove.mutateAsync(item.id),
     bulkDelete: bulk.bulkDelete,
   };

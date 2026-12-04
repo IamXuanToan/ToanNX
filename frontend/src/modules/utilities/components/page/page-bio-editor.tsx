@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import {
   Briefcase,
   ExternalLink,
@@ -7,7 +9,6 @@ import {
   EyeOff,
   FolderGit2,
   Globe,
-  GraduationCap,
   Link2,
   Mail,
   MapPin,
@@ -18,7 +19,7 @@ import {
   User,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
@@ -32,7 +33,8 @@ import { Label } from "@/shares/components/ui/label";
 import { Textarea } from "@/shares/components/ui/textarea";
 import { toSafeHttpUrl } from "@/shares/lib/safe-url";
 
-import type { BioContentConfig, BioExperience, BioProject, BioSkill } from "../../types/page.types";
+import type { BioContentConfig, BioExperience, BioProject } from "../../types/page.types";
+import { PageBioSkillsEditor } from "./page-bio-skills-editor";
 import { BioLinkIcon } from "./bio-link-icon";
 
 /**
@@ -40,6 +42,9 @@ import { BioLinkIcon } from "./bio-link-icon";
  * Hỗ trợ quản lý thông tin cá nhân, mạng xã hội, mốc kinh nghiệm, kỹ năng và dự án nổi bật.
  *
  * @param props - Cấu hình Bio hiện tại, hàm cập nhật và cờ vô hiệu hóa.
+ * @param props.config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Giao diện chỉnh sửa Bio đã được nội địa hóa đa ngôn ngữ (i18n).
  */
 export function PageBioEditor({
@@ -53,6 +58,8 @@ export function PageBioEditor({
 }) {
   const t = useTranslations("utilities.customPages.pages.bioEditor");
 
+  const id = useId();
+  const tTable = useTranslations("common.table");
   const profile = config.profile ?? { displayName: "", headline: "", bioText: "" };
   const experiences = config.experiences ?? [];
   const skills = config.skills ?? [];
@@ -71,14 +78,6 @@ export function PageBioEditor({
   const [editingExpId, setEditingExpId] = useState<string | null>(null);
   const [editingExp, setEditingExp] = useState<BioExperience | null>(null);
 
-  // State thêm kỹ năng mới
-  const [newSkillName, setNewSkillName] = useState("");
-  const [newSkillLevel, setNewSkillLevel] = useState("");
-
-  // State sửa kỹ năng
-  const [editingSkillId, setEditingSkillId] = useState<string | null>(null);
-  const [editingSkill, setEditingSkill] = useState<BioSkill | null>(null);
-
   // State thêm dự án mới
   const [newProject, setNewProject] = useState<Omit<BioProject, "id">>({
     title: "",
@@ -94,6 +93,12 @@ export function PageBioEditor({
   const [editingProject, setEditingProject] = useState<BioProject | null>(null);
   const [editingProjectTag, setEditingProjectTag] = useState("");
 
+  /**
+   * Cập nhật thông tin hồ sơ cho trang tùy chỉnh.
+   *
+   * @param field - Tên hoặc metadata trường đang được xử lý.
+   * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+   */
   const updateProfile = (field: keyof typeof profile, value: string) => {
     onChange({
       ...config,
@@ -104,11 +109,14 @@ export function PageBioEditor({
     });
   };
 
+  /**
+   * Thêm mục kinh nghiệm vào nội dung hồ sơ.
+   */
   const handleAddExperience = () => {
     if (!newExp.company.trim() || !newExp.role.trim()) return;
     const item: BioExperience = {
       ...newExp,
-      id: "exp-" + Date.now(),
+      id: "exp-" + getSyncedNow().getTime(),
     };
     onChange({
       ...config,
@@ -118,6 +126,11 @@ export function PageBioEditor({
     setShowAddExp(false);
   };
 
+  /**
+   * Xóa mục kinh nghiệm được chọn khỏi nội dung hồ sơ.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const handleRemoveExperience = (id: string) => {
     onChange({
       ...config,
@@ -129,11 +142,19 @@ export function PageBioEditor({
     }
   };
 
+  /**
+   * Bắt đầu chỉnh sửa kinh nghiệm cho trang tùy chỉnh.
+   *
+   * @param exp - Mục kinh nghiệm đang được chỉnh sửa.
+   */
   const startEditExperience = (exp: BioExperience) => {
     setEditingExpId(exp.id);
     setEditingExp({ ...exp });
   };
 
+  /**
+   * Lưu thay đổi của mục kinh nghiệm đang chỉnh sửa.
+   */
   const handleUpdateExperience = () => {
     if (!editingExp || !editingExp.company.trim() || !editingExp.role.trim()) return;
     onChange({
@@ -144,47 +165,9 @@ export function PageBioEditor({
     setEditingExp(null);
   };
 
-  const handleAddSkill = () => {
-    if (!newSkillName.trim()) return;
-    const item: BioSkill = {
-      id: "skill-" + Date.now(),
-      name: newSkillName.trim(),
-      level: newSkillLevel.trim() || undefined,
-    };
-    onChange({
-      ...config,
-      skills: [...skills, item],
-    });
-    setNewSkillName("");
-    setNewSkillLevel("");
-  };
-
-  const handleRemoveSkill = (id: string) => {
-    onChange({
-      ...config,
-      skills: skills.filter((s) => s.id !== id),
-    });
-    if (editingSkillId === id) {
-      setEditingSkillId(null);
-      setEditingSkill(null);
-    }
-  };
-
-  const startEditSkill = (skill: BioSkill) => {
-    setEditingSkillId(skill.id);
-    setEditingSkill({ ...skill });
-  };
-
-  const handleUpdateSkill = () => {
-    if (!editingSkill || !editingSkill.name.trim()) return;
-    onChange({
-      ...config,
-      skills: skills.map((s) => (s.id === editingSkill.id ? editingSkill : s)),
-    });
-    setEditingSkillId(null);
-    setEditingSkill(null);
-  };
-
+  /**
+   * Thêm mục dự án vào nội dung hồ sơ.
+   */
   const handleAddProject = () => {
     if (!newProject.title.trim()) return;
     const tags = newProjectTag
@@ -194,7 +177,7 @@ export function PageBioEditor({
     const item: BioProject = {
       ...newProject,
       tags,
-      id: "proj-" + Date.now(),
+      id: "proj-" + getSyncedNow().getTime(),
     };
     onChange({
       ...config,
@@ -205,6 +188,11 @@ export function PageBioEditor({
     setShowAddProject(false);
   };
 
+  /**
+   * Xóa mục dự án được chọn khỏi nội dung hồ sơ.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const handleRemoveProject = (id: string) => {
     onChange({
       ...config,
@@ -217,12 +205,20 @@ export function PageBioEditor({
     }
   };
 
+  /**
+   * Bắt đầu chỉnh sửa dự án cho trang tùy chỉnh.
+   *
+   * @param proj - Mục dự án đang được chỉnh sửa.
+   */
   const startEditProject = (proj: BioProject) => {
     setEditingProjectId(proj.id);
     setEditingProject({ ...proj });
     setEditingProjectTag(proj.tags?.join(", ") ?? "");
   };
 
+  /**
+   * Lưu thay đổi của mục dự án đang chỉnh sửa.
+   */
   const handleUpdateProject = () => {
     if (!editingProject || !editingProject.title.trim()) return;
     const tags = editingProjectTag
@@ -276,10 +272,13 @@ export function PageBioEditor({
     isVisible: boolean;
   } | null>(null);
 
+  /**
+   * Thêm liên kết mới vào danh sách nội dung.
+   */
   const handleAddLink = () => {
     if (!newLink.title.trim() || !newLink.url.trim()) return;
     const item = {
-      id: "link-" + Date.now(),
+      id: "link-" + getSyncedNow().getTime(),
       title: newLink.title.trim(),
       url: newLink.url.trim(),
       description: newLink.description.trim() || undefined,
@@ -296,6 +295,11 @@ export function PageBioEditor({
     setShowAddLink(false);
   };
 
+  /**
+   * Xóa liên kết được chọn khỏi danh sách nội dung.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const handleRemoveLink = (id: string) => {
     onChange({
       ...config,
@@ -307,11 +311,19 @@ export function PageBioEditor({
     }
   };
 
+  /**
+   * Bắt đầu chỉnh sửa liên kết cho trang tùy chỉnh.
+   *
+   * @param l - Thành phần độ sáng L của màu HSL.
+   */
   const startEditLink = (l: (typeof links)[number]) => {
     setEditingLinkId(l.id);
     setEditingLink({ ...l });
   };
 
+  /**
+   * Lưu thay đổi của liên kết đang chỉnh sửa.
+   */
   const handleUpdateLink = () => {
     if (!editingLink || !editingLink.title.trim() || !editingLink.url.trim()) return;
     onChange({
@@ -322,6 +334,11 @@ export function PageBioEditor({
     setEditingLink(null);
   };
 
+  /**
+   * Đổi trạng thái hiển thị của liên kết trong nội dung công khai.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   */
   const handleToggleLinkVisibility = (id: string) => {
     onChange({
       ...config,
@@ -329,6 +346,11 @@ export function PageBioEditor({
     });
   };
 
+  /**
+   * Lưu thứ tự mới của các mục kinh nghiệm.
+   *
+   * @param newExperiences - Danh sách mục kinh nghiệm theo thứ tự mới.
+   */
   const handleReorderExperiences = (newExperiences: typeof experiences) => {
     onChange({
       ...config,
@@ -336,13 +358,11 @@ export function PageBioEditor({
     });
   };
 
-  const handleReorderSkills = (newSkills: typeof skills) => {
-    onChange({
-      ...config,
-      skills: newSkills,
-    });
-  };
-
+  /**
+   * Lưu thứ tự mới của các mục dự án.
+   *
+   * @param newProjects - Danh sách dự án theo thứ tự mới.
+   */
   const handleReorderProjects = (newProjects: typeof projects) => {
     onChange({
       ...config,
@@ -350,6 +370,11 @@ export function PageBioEditor({
     });
   };
 
+  /**
+   * Lưu thứ tự mới của các liên kết.
+   *
+   * @param newLinks - Danh sách liên kết theo thứ tự mới.
+   */
   const handleReorderLinks = (newLinks: typeof links) => {
     const updated = newLinks.map((item, idx) => ({
       ...item,
@@ -362,7 +387,7 @@ export function PageBioEditor({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6">
       {/* 1. Thông tin cá nhân & Chức danh */}
       <Card className="border-border bg-card rounded-xl border shadow-2xs">
         <CardHeader className="pb-3">
@@ -372,80 +397,101 @@ export function PageBioEditor({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @lg:grid-cols-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium">{t("displayName")}</Label>
+              <Label htmlFor={`${id}-field-1`} className="text-sm font-medium">
+                {t("displayName")}
+              </Label>
               <Input
+                id={`${id}-field-1`}
                 placeholder={t("displayNamePlaceholder")}
                 value={profile.displayName}
                 onChange={(e) => updateProfile("displayName", e.target.value)}
                 disabled={disabled}
-                className="h-9 text-xs"
+                className="h-10 text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium">{t("headline")}</Label>
+              <Label htmlFor={`${id}-field-2`} className="text-sm font-medium">
+                {t("headline")}
+              </Label>
               <Input
+                id={`${id}-field-2`}
                 placeholder={t("headlinePlaceholder")}
                 value={profile.headline ?? ""}
                 onChange={(e) => updateProfile("headline", e.target.value)}
                 disabled={disabled}
-                className="h-9 text-xs"
+                className="h-10 text-sm"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">{t("bioText")}</Label>
+            <Label htmlFor={`${id}-field-3`} className="text-sm font-medium">
+              {t("bioText")}
+            </Label>
             <Textarea
+              id={`${id}-field-3`}
               rows={3}
               placeholder={t("bioTextPlaceholder")}
               value={profile.bioText}
               onChange={(e) => updateProfile("bioText", e.target.value)}
               disabled={disabled}
-              className="text-xs"
+              className="text-sm"
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 @2xl:grid-cols-3">
             <div className="space-y-1.5">
-              <Label className="flex items-center gap-1.5 text-xs font-medium">
+              <Label
+                htmlFor={`${id}-field-4`}
+                className="flex items-center gap-1.5 text-sm font-medium"
+              >
                 <MapPin className="text-muted-foreground size-3" />
                 <span>{t("location")}</span>
               </Label>
               <Input
+                id={`${id}-field-4`}
                 placeholder={t("locationPlaceholder")}
                 value={profile.location ?? ""}
                 onChange={(e) => updateProfile("location", e.target.value)}
                 disabled={disabled}
-                className="h-9 text-xs"
+                className="h-10 text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="flex items-center gap-1.5 text-xs font-medium">
+              <Label
+                htmlFor={`${id}-field-5`}
+                className="flex items-center gap-1.5 text-sm font-medium"
+              >
                 <Mail className="text-muted-foreground size-3" />
                 <span>{t("email")}</span>
               </Label>
               <Input
+                id={`${id}-field-5`}
                 type="email"
                 placeholder={t("emailPlaceholder")}
                 value={profile.email ?? ""}
                 onChange={(e) => updateProfile("email", e.target.value)}
                 disabled={disabled}
-                className="h-9 text-xs"
+                className="h-10 text-sm"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="flex items-center gap-1.5 text-xs font-medium">
+              <Label
+                htmlFor={`${id}-field-6`}
+                className="flex items-center gap-1.5 text-sm font-medium"
+              >
                 <Globe className="text-muted-foreground size-3" />
                 <span>{t("website")}</span>
               </Label>
               <Input
+                id={`${id}-field-6`}
                 placeholder={t("websitePlaceholder")}
                 value={profile.website ?? ""}
                 onChange={(e) => updateProfile("website", e.target.value)}
                 disabled={disabled}
-                className="h-9 text-xs"
+                className="h-10 text-sm"
               />
             </div>
           </div>
@@ -454,7 +500,7 @@ export function PageBioEditor({
 
       {/* 2. Kinh nghiệm làm việc (Experience) */}
       <Card className="border-border bg-card rounded-xl border shadow-2xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <Briefcase className="text-primary size-4" />
             <span>{t("experiencesTitle", { count: experiences.length })}</span>
@@ -466,7 +512,7 @@ export function PageBioEditor({
               size="sm"
               onClick={() => setShowAddExp(true)}
               disabled={disabled}
-              className="h-8 gap-1.5 text-xs font-medium"
+              className="h-10 gap-1.5 text-sm font-medium"
             >
               <Plus className="size-3.5" />
               <span>{t("addExperience")}</span>
@@ -476,53 +522,67 @@ export function PageBioEditor({
         <CardContent className="space-y-3">
           {showAddExp ? (
             <div className="border-primary/20 bg-primary/5 space-y-3 rounded-xl border p-4">
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 @2xl:grid-cols-3">
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1 text-xs font-medium">
+                  <Label
+                    htmlFor={`${id}-field-7`}
+                    className="flex items-center gap-1 text-sm font-medium"
+                  >
                     <span>{t("company")}</span>
                     <span aria-hidden className="text-destructive text-sm leading-none font-medium">
                       *
                     </span>
                   </Label>
                   <Input
+                    id={`${id}-field-7`}
                     placeholder={t("companyPlaceholder")}
                     value={newExp.company}
                     onChange={(e) => setNewExp({ ...newExp, company: e.target.value })}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1 text-xs font-medium">
+                  <Label
+                    htmlFor={`${id}-field-8`}
+                    className="flex items-center gap-1 text-sm font-medium"
+                  >
                     <span>{t("role")}</span>
                     <span aria-hidden className="text-destructive text-sm leading-none font-medium">
                       *
                     </span>
                   </Label>
                   <Input
+                    id={`${id}-field-8`}
                     placeholder={t("rolePlaceholder")}
                     value={newExp.role}
                     onChange={(e) => setNewExp({ ...newExp, role: e.target.value })}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">{t("period")}</Label>
+                  <Label htmlFor={`${id}-field-9`} className="text-sm">
+                    {t("period")}
+                  </Label>
                   <Input
+                    id={`${id}-field-9`}
                     placeholder={t("periodPlaceholder")}
                     value={newExp.period}
                     onChange={(e) => setNewExp({ ...newExp, period: e.target.value })}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   />
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t("expDescription")}</Label>
+                <Label htmlFor={`${id}-field-10`} className="text-sm">
+                  {t("expDescription")}
+                </Label>
                 <Textarea
+                  id={`${id}-field-10`}
                   rows={2}
                   placeholder={t("expDescriptionPlaceholder")}
                   value={newExp.description}
                   onChange={(e) => setNewExp({ ...newExp, description: e.target.value })}
-                  className="text-xs"
+                  className="text-sm"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-1">
@@ -531,7 +591,7 @@ export function PageBioEditor({
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowAddExp(false)}
-                  className="h-8 text-xs"
+                  className="h-10 text-sm"
                 >
                   {t("cancel")}
                 </Button>
@@ -539,7 +599,7 @@ export function PageBioEditor({
                   type="button"
                   size="sm"
                   onClick={handleAddExperience}
-                  className="h-8 text-xs"
+                  className="h-10 text-sm"
                 >
                   {t("saveExperience")}
                 </Button>
@@ -548,7 +608,7 @@ export function PageBioEditor({
           ) : null}
 
           {experiences.length === 0 && !showAddExp ? (
-            <p className="text-muted-foreground py-4 text-center text-xs">
+            <p className="text-muted-foreground py-4 text-center text-sm">
               {t("emptyExperiences")}
             </p>
           ) : (
@@ -564,9 +624,12 @@ export function PageBioEditor({
                     key={exp.id}
                     className="border-primary/30 bg-primary/5 my-2 space-y-3 rounded-xl border p-4"
                   >
-                    <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="grid gap-3 @2xl:grid-cols-3">
                       <div className="space-y-1">
-                        <Label className="flex items-center gap-1 text-xs font-medium">
+                        <Label
+                          htmlFor={`${id}-field-11`}
+                          className="flex items-center gap-1 text-sm font-medium"
+                        >
                           <span>{t("company")}</span>
                           <span
                             aria-hidden
@@ -576,16 +639,20 @@ export function PageBioEditor({
                           </span>
                         </Label>
                         <Input
+                          id={`${id}-field-11`}
                           placeholder={t("companyPlaceholder")}
                           value={editingExp.company}
                           onChange={(e) =>
                             setEditingExp({ ...editingExp, company: e.target.value })
                           }
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="flex items-center gap-1 text-xs font-medium">
+                        <Label
+                          htmlFor={`${id}-field-12`}
+                          className="flex items-center gap-1 text-sm font-medium"
+                        >
                           <span>{t("role")}</span>
                           <span
                             aria-hidden
@@ -595,32 +662,39 @@ export function PageBioEditor({
                           </span>
                         </Label>
                         <Input
+                          id={`${id}-field-12`}
                           placeholder={t("rolePlaceholder")}
                           value={editingExp.role}
                           onChange={(e) => setEditingExp({ ...editingExp, role: e.target.value })}
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs">{t("period")}</Label>
+                        <Label htmlFor={`${id}-field-13`} className="text-sm">
+                          {t("period")}
+                        </Label>
                         <Input
+                          id={`${id}-field-13`}
                           placeholder={t("periodPlaceholder")}
                           value={editingExp.period}
                           onChange={(e) => setEditingExp({ ...editingExp, period: e.target.value })}
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">{t("expDescription")}</Label>
+                      <Label htmlFor={`${id}-field-14`} className="text-sm">
+                        {t("expDescription")}
+                      </Label>
                       <Textarea
+                        id={`${id}-field-14`}
                         rows={2}
                         placeholder={t("expDescriptionPlaceholder")}
                         value={editingExp.description ?? ""}
                         onChange={(e) =>
                           setEditingExp({ ...editingExp, description: e.target.value })
                         }
-                        className="text-xs"
+                        className="text-sm"
                       />
                     </div>
                     <div className="flex justify-end gap-2 pt-1">
@@ -632,7 +706,7 @@ export function PageBioEditor({
                           setEditingExpId(null);
                           setEditingExp(null);
                         }}
-                        className="h-8 text-xs"
+                        className="h-10 text-sm"
                       >
                         {t("cancel")}
                       </Button>
@@ -640,53 +714,58 @@ export function PageBioEditor({
                         type="button"
                         size="sm"
                         onClick={handleUpdateExperience}
-                        className="h-8 text-xs"
+                        className="h-10 text-sm"
                       >
                         {t("updateExperience")}
                       </Button>
                     </div>
                   </div>
                 ) : (
-                  <div key={exp.id} className="flex items-start justify-between py-3">
-                    <div className="min-w-0 pr-4">
+                  <div key={exp.id} className="flex min-w-0 flex-wrap items-start gap-2 py-3">
+                    <div className="min-w-0 flex-1 basis-28">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-foreground text-xs font-semibold">{exp.role}</span>
-                        <span className="text-muted-foreground text-xs">{t("at")}</span>
-                        <span className="text-primary text-xs font-medium">{exp.company}</span>
+                        <span className="text-foreground text-sm font-semibold">{exp.role}</span>
+                        <span className="text-muted-foreground text-sm">{t("at")}</span>
+                        <span className="text-primary text-sm font-medium">{exp.company}</span>
                         {exp.period ? (
-                          <Badge variant="secondary" className="px-2 py-0 text-[10px]">
+                          <Badge variant="secondary" className="px-2 py-0 text-xs">
                             {exp.period}
                           </Badge>
                         ) : null}
                       </div>
                       {exp.description ? (
-                        <p className="text-muted-foreground mt-1 line-clamp-2 text-xs">
+                        <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">
                           {exp.description}
                         </p>
                       ) : null}
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => startEditExperience(exp)}
-                        disabled={disabled}
-                        className="h-7 gap-1 px-2.5 text-xs font-medium"
-                      >
-                        <Pencil className="size-3" />
-                        <span>{t("editExperience")}</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={() => handleRemoveExperience(exp.id)}
-                        disabled={disabled}
-                        className="text-muted-foreground hover:text-destructive size-7"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
+                      <AppTooltip content={t("editExperience")}>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => startEditExperience(exp)}
+                          disabled={disabled}
+                          className="size-10 shrink-0"
+                        >
+                          <Pencil className="size-3" />
+                          <span className="sr-only">{t("editExperience")}</span>
+                        </Button>
+                      </AppTooltip>
+                      <AppTooltip content={tTable("delete")}>
+                        <Button
+                          aria-label={tTable("delete")}
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => handleRemoveExperience(exp.id)}
+                          disabled={disabled}
+                          className="text-muted-foreground hover:text-destructive size-10"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </AppTooltip>
                     </div>
                   </div>
                 )
@@ -696,159 +775,15 @@ export function PageBioEditor({
         </CardContent>
       </Card>
 
-      {/* 3. Kỹ năng chuyên môn (Skills) */}
-      <Card className="border-border bg-card rounded-xl border shadow-2xs">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-            <GraduationCap className="text-primary size-4" />
-            <span>{t("skillsTitle", { count: skills.length })}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            <Input
-              placeholder={t("skillNamePlaceholder")}
-              value={newSkillName}
-              onChange={(e) => setNewSkillName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAddSkill();
-                }
-              }}
-              disabled={disabled}
-              className="h-8.5 min-w-[200px] flex-1 text-xs"
-            />
-            <Input
-              placeholder={t("skillLevelPlaceholder")}
-              value={newSkillLevel}
-              onChange={(e) => setNewSkillLevel(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAddSkill();
-                }
-              }}
-              disabled={disabled}
-              className="h-8.5 w-40 text-xs"
-            />
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleAddSkill}
-              disabled={disabled || !newSkillName.trim()}
-              className="h-8.5 gap-1.5 text-xs font-medium"
-            >
-              <Plus className="size-3.5" />
-              <span>{t("addSkill")}</span>
-            </Button>
-          </div>
-
-          <div className="pt-1">
-            {skills.length === 0 ? (
-              <p className="text-muted-foreground text-xs">{t("emptySkills")}</p>
-            ) : (
-              <SortableList
-                items={skills}
-                onReorder={handleReorderSkills}
-                disabled={disabled}
-                dragHandlePosition="left"
-                className="flex flex-wrap gap-2"
-                renderItem={(skill) =>
-                  editingSkillId === skill.id && editingSkill ? (
-                    <div
-                      key={skill.id}
-                      className="border-primary/40 bg-primary/10 flex items-center gap-1.5 rounded-lg border p-1.5 shadow-2xs"
-                    >
-                      <Input
-                        value={editingSkill.name}
-                        onChange={(e) => setEditingSkill({ ...editingSkill, name: e.target.value })}
-                        placeholder={t("skillNamePlaceholder")}
-                        className="h-7 w-32 text-xs"
-                        autoFocus
-                      />
-                      <Input
-                        value={editingSkill.level ?? ""}
-                        onChange={(e) =>
-                          setEditingSkill({
-                            ...editingSkill,
-                            level: e.target.value || undefined,
-                          })
-                        }
-                        placeholder={t("skillLevelPlaceholder")}
-                        className="h-7 w-24 text-xs"
-                      />
-                      <Button
-                        type="button"
-                        size="sm"
-                        onClick={handleUpdateSkill}
-                        disabled={!editingSkill.name.trim()}
-                        className="h-7 px-2 text-xs"
-                      >
-                        {t("updateSkill")}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setEditingSkillId(null);
-                          setEditingSkill(null);
-                        }}
-                        className="h-7 px-2 text-xs"
-                      >
-                        {t("cancel")}
-                      </Button>
-                    </div>
-                  ) : (
-                    <div
-                      key={skill.id}
-                      className="border-border bg-card hover:border-primary/40 flex items-center gap-2 rounded-lg border px-2.5 py-1 text-xs font-medium shadow-2xs transition-all"
-                    >
-                      <span className="text-foreground font-semibold">{skill.name}</span>
-                      {skill.level ? (
-                        <span className="text-muted-foreground bg-muted rounded px-1.5 py-0.5 text-[10px]">
-                          {skill.level}
-                        </span>
-                      ) : null}
-                      <div className="border-border/60 flex items-center gap-1 border-l pl-2">
-                        <AppTooltip content={t("editSkill")}>
-                          <span className="inline-flex">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-xs"
-                              onClick={() => startEditSkill(skill)}
-                              disabled={disabled}
-                              className="text-muted-foreground hover:text-foreground size-5 p-0"
-                            >
-                              <Pencil className="size-3" />
-                            </Button>
-                          </span>
-                        </AppTooltip>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-xs"
-                          onClick={() => handleRemoveSkill(skill.id)}
-                          disabled={disabled}
-                          className="text-muted-foreground hover:text-destructive size-5 p-0"
-                        >
-                          <Trash2 className="size-3" />
-                        </Button>
-                      </div>
-                    </div>
-                  )
-                }
-              />
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      <PageBioSkillsEditor
+        skills={skills}
+        disabled={disabled}
+        onChange={(nextSkills) => onChange({ ...config, skills: nextSkills })}
+      />
 
       {/* 4. Dự án tiêu biểu (Projects) */}
       <Card className="border-border bg-card rounded-xl border shadow-2xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <FolderGit2 className="text-primary size-4" />
             <span>{t("projectsTitle", { count: projects.length })}</span>
@@ -860,7 +795,7 @@ export function PageBioEditor({
               size="sm"
               onClick={() => setShowAddProject(true)}
               disabled={disabled}
-              className="h-8 gap-1.5 text-xs font-medium"
+              className="h-10 gap-1.5 text-sm font-medium"
             >
               <Plus className="size-3.5" />
               <span>{t("addProject")}</span>
@@ -870,48 +805,61 @@ export function PageBioEditor({
         <CardContent className="space-y-3">
           {showAddProject ? (
             <div className="border-primary/20 bg-primary/5 space-y-3 rounded-xl border p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 @lg:grid-cols-2">
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1 text-xs font-medium">
+                  <Label
+                    htmlFor={`${id}-field-15`}
+                    className="flex items-center gap-1 text-sm font-medium"
+                  >
                     <span>{t("projectTitle")}</span>
                     <span aria-hidden className="text-destructive text-sm leading-none font-medium">
                       *
                     </span>
                   </Label>
                   <Input
+                    id={`${id}-field-15`}
                     placeholder={t("projectTitlePlaceholder")}
                     value={newProject.title}
                     onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-xs">{t("projectUrl")}</Label>
+                  <Label htmlFor={`${id}-field-16`} className="text-sm">
+                    {t("projectUrl")}
+                  </Label>
                   <Input
+                    id={`${id}-field-16`}
                     placeholder={t("projectUrlPlaceholder")}
                     value={newProject.url ?? ""}
                     onChange={(e) => setNewProject({ ...newProject, url: e.target.value })}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   />
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t("projectDescription")}</Label>
+                <Label htmlFor={`${id}-field-17`} className="text-sm">
+                  {t("projectDescription")}
+                </Label>
                 <Textarea
+                  id={`${id}-field-17`}
                   rows={2}
                   placeholder={t("projectDescriptionPlaceholder")}
                   value={newProject.description}
                   onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
-                  className="text-xs"
+                  className="text-sm"
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t("projectTags")}</Label>
+                <Label htmlFor={`${id}-field-18`} className="text-sm">
+                  {t("projectTags")}
+                </Label>
                 <Input
+                  id={`${id}-field-18`}
                   placeholder={t("projectTagsPlaceholder")}
                   value={newProjectTag}
                   onChange={(e) => setNewProjectTag(e.target.value)}
-                  className="h-8 text-xs"
+                  className="h-10 text-sm"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-1">
@@ -920,11 +868,11 @@ export function PageBioEditor({
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowAddProject(false)}
-                  className="h-8 text-xs"
+                  className="h-10 text-sm"
                 >
                   {t("cancel")}
                 </Button>
-                <Button type="button" size="sm" onClick={handleAddProject} className="h-8 text-xs">
+                <Button type="button" size="sm" onClick={handleAddProject} className="h-10 text-sm">
                   {t("saveProject")}
                 </Button>
               </div>
@@ -932,7 +880,7 @@ export function PageBioEditor({
           ) : null}
 
           {projects.length === 0 && !showAddProject ? (
-            <p className="text-muted-foreground py-4 text-center text-xs">{t("emptyProjects")}</p>
+            <p className="text-muted-foreground py-4 text-center text-sm">{t("emptyProjects")}</p>
           ) : (
             <SortableList
               items={projects}
@@ -946,9 +894,12 @@ export function PageBioEditor({
                     key={proj.id}
                     className="border-primary/30 bg-primary/5 my-2 space-y-3 rounded-xl border p-4"
                   >
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-3 @lg:grid-cols-2">
                       <div className="space-y-1">
-                        <Label className="flex items-center gap-1 text-xs font-medium">
+                        <Label
+                          htmlFor={`${id}-field-19`}
+                          className="flex items-center gap-1 text-sm font-medium"
+                        >
                           <span>{t("projectTitle")}</span>
                           <span
                             aria-hidden
@@ -958,29 +909,36 @@ export function PageBioEditor({
                           </span>
                         </Label>
                         <Input
+                          id={`${id}-field-19`}
                           placeholder={t("projectTitlePlaceholder")}
                           value={editingProject.title}
                           onChange={(e) =>
                             setEditingProject({ ...editingProject, title: e.target.value })
                           }
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs">{t("projectUrl")}</Label>
+                        <Label htmlFor={`${id}-field-20`} className="text-sm">
+                          {t("projectUrl")}
+                        </Label>
                         <Input
+                          id={`${id}-field-20`}
                           placeholder={t("projectUrlPlaceholder")}
                           value={editingProject.url ?? ""}
                           onChange={(e) =>
                             setEditingProject({ ...editingProject, url: e.target.value })
                           }
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">{t("projectDescription")}</Label>
+                      <Label htmlFor={`${id}-field-21`} className="text-sm">
+                        {t("projectDescription")}
+                      </Label>
                       <Textarea
+                        id={`${id}-field-21`}
                         rows={2}
                         placeholder={t("projectDescriptionPlaceholder")}
                         value={editingProject.description ?? ""}
@@ -990,16 +948,19 @@ export function PageBioEditor({
                             description: e.target.value,
                           })
                         }
-                        className="text-xs"
+                        className="text-sm"
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">{t("projectTags")}</Label>
+                      <Label htmlFor={`${id}-field-22`} className="text-sm">
+                        {t("projectTags")}
+                      </Label>
                       <Input
+                        id={`${id}-field-22`}
                         placeholder={t("projectTagsPlaceholder")}
                         value={editingProjectTag}
                         onChange={(e) => setEditingProjectTag(e.target.value)}
-                        className="h-8 text-xs"
+                        className="h-10 text-sm"
                       />
                     </div>
                     <div className="flex justify-end gap-2 pt-1">
@@ -1012,7 +973,7 @@ export function PageBioEditor({
                           setEditingProject(null);
                           setEditingProjectTag("");
                         }}
-                        className="h-8 text-xs"
+                        className="h-10 text-sm"
                       >
                         {t("cancel")}
                       </Button>
@@ -1020,25 +981,26 @@ export function PageBioEditor({
                         type="button"
                         size="sm"
                         onClick={handleUpdateProject}
-                        className="h-8 text-xs"
+                        className="h-10 text-sm"
                       >
                         {t("updateProject")}
                       </Button>
                     </div>
                   </div>
                 ) : (
-                  <div key={proj.id} className="flex items-start justify-between py-3">
-                    <div className="min-w-0 pr-4">
+                  <div key={proj.id} className="flex min-w-0 flex-wrap items-start gap-2 py-3">
+                    <div className="min-w-0 flex-1 basis-28">
                       <div className="flex items-center gap-2">
-                        <span className="text-foreground text-xs font-semibold">{proj.title}</span>
+                        <span className="text-foreground text-sm font-semibold">{proj.title}</span>
                         {toSafeHttpUrl(proj.url, { allowRelative: false }) ? (
                           <Button
                             asChild
                             variant="ghost"
                             size="icon-xs"
-                            className="text-primary size-5 p-0"
+                            className="text-primary size-10 p-0"
                           >
                             <Link
+                              aria-label={t("projectUrl")}
                               href={toSafeHttpUrl(proj.url, { allowRelative: false }) as never}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -1049,7 +1011,7 @@ export function PageBioEditor({
                         ) : null}
                       </div>
                       {proj.description ? (
-                        <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
+                        <p className="text-muted-foreground mt-0.5 line-clamp-2 text-sm">
                           {proj.description}
                         </p>
                       ) : null}
@@ -1058,7 +1020,7 @@ export function PageBioEditor({
                           {proj.tags.map((tg) => (
                             <span
                               key={tg}
-                              className="bg-muted text-muted-foreground rounded-md px-1.5 py-0.5 text-[10px]"
+                              className="bg-muted text-muted-foreground rounded-md px-1.5 py-0.5 text-xs"
                             >
                               {tg}
                             </span>
@@ -1067,27 +1029,32 @@ export function PageBioEditor({
                       ) : null}
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => startEditProject(proj)}
-                        disabled={disabled}
-                        className="h-7 gap-1 px-2.5 text-xs font-medium"
-                      >
-                        <Pencil className="size-3" />
-                        <span>{t("editProject")}</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={() => handleRemoveProject(proj.id)}
-                        disabled={disabled}
-                        className="text-muted-foreground hover:text-destructive size-7"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
+                      <AppTooltip content={t("editProject")}>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => startEditProject(proj)}
+                          disabled={disabled}
+                          className="size-10 shrink-0"
+                        >
+                          <Pencil className="size-3" />
+                          <span className="sr-only">{t("editProject")}</span>
+                        </Button>
+                      </AppTooltip>
+                      <AppTooltip content={tTable("delete")}>
+                        <Button
+                          aria-label={tTable("delete")}
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => handleRemoveProject(proj.id)}
+                          disabled={disabled}
+                          className="text-muted-foreground hover:text-destructive size-10"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </AppTooltip>
                     </div>
                   </div>
                 )
@@ -1099,7 +1066,7 @@ export function PageBioEditor({
 
       {/* 5. Liên kết nổi bật & Mạng xã hội (Links) */}
       <Card className="border-border bg-card rounded-xl border shadow-2xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
           <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <Link2 className="text-primary size-4" />
             <span>{t("linksTitle", { count: links.length })}</span>
@@ -1111,7 +1078,7 @@ export function PageBioEditor({
               size="sm"
               onClick={() => setShowAddLink(true)}
               disabled={disabled}
-              className="h-8 gap-1.5 text-xs font-medium"
+              className="h-10 gap-1.5 text-sm font-medium"
             >
               <Plus className="size-3.5" />
               <span>{t("addLink")}</span>
@@ -1121,49 +1088,62 @@ export function PageBioEditor({
         <CardContent className="space-y-3">
           {showAddLink ? (
             <div className="border-primary/20 bg-primary/5 space-y-3 rounded-xl border p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 @lg:grid-cols-2">
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1 text-xs font-medium">
+                  <Label
+                    htmlFor={`${id}-field-23`}
+                    className="flex items-center gap-1 text-sm font-medium"
+                  >
                     <span>{t("linkTitle")}</span>
                     <span aria-hidden className="text-destructive text-sm leading-none font-medium">
                       *
                     </span>
                   </Label>
                   <Input
+                    id={`${id}-field-23`}
                     placeholder={t("linkTitlePlaceholder")}
                     value={newLink.title}
                     onChange={(e) => setNewLink({ ...newLink, title: e.target.value })}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="flex items-center gap-1 text-xs font-medium">
+                  <Label
+                    htmlFor={`${id}-field-24`}
+                    className="flex items-center gap-1 text-sm font-medium"
+                  >
                     <span>{t("linkUrl")}</span>
                     <span aria-hidden className="text-destructive text-sm leading-none font-medium">
                       *
                     </span>
                   </Label>
                   <Input
+                    id={`${id}-field-24`}
                     placeholder={t("linkUrlPlaceholder")}
                     value={newLink.url}
                     onChange={(e) => setNewLink({ ...newLink, url: e.target.value })}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   />
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">{t("linkDescription")}</Label>
+                <Label htmlFor={`${id}-field-25`} className="text-sm">
+                  {t("linkDescription")}
+                </Label>
                 <Input
+                  id={`${id}-field-25`}
                   placeholder={t("linkDescriptionPlaceholder")}
                   value={newLink.description}
                   onChange={(e) => setNewLink({ ...newLink, description: e.target.value })}
-                  className="h-8 text-xs"
+                  className="h-10 text-sm"
                 />
               </div>
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs">{t("linkIcon")}</Label>
-                  <span className="text-muted-foreground text-[11px]">{t("autoIconHint")}</span>
+                  <Label htmlFor={`${id}-new-link-icon`} className="text-sm">
+                    {t("linkIcon")}
+                  </Label>
+                  <span className="text-muted-foreground text-xs">{t("autoIconHint")}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="border-border bg-card flex size-8 shrink-0 items-center justify-center rounded-lg border p-1 shadow-2xs">
@@ -1176,10 +1156,11 @@ export function PageBioEditor({
                     />
                   </div>
                   <Input
+                    id={`${id}-new-link-icon`}
                     placeholder={t("linkIconPlaceholder")}
                     value={newLink.iconUrl}
                     onChange={(e) => setNewLink({ ...newLink, iconUrl: e.target.value })}
-                    className="h-8 flex-1 text-xs"
+                    className="h-10 flex-1 text-sm"
                   />
                 </div>
               </div>
@@ -1194,7 +1175,7 @@ export function PageBioEditor({
                   />
                   <Label
                     htmlFor="bio-add-link-highlight"
-                    className="flex cursor-pointer items-center gap-1 text-xs font-medium"
+                    className="flex cursor-pointer items-center gap-1 text-sm font-medium"
                   >
                     <Sparkles className="size-3 text-amber-500" />
                     <span>{t("linkHighlight")}</span>
@@ -1206,7 +1187,7 @@ export function PageBioEditor({
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowAddLink(false)}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   >
                     {t("cancel")}
                   </Button>
@@ -1215,7 +1196,7 @@ export function PageBioEditor({
                     size="sm"
                     onClick={handleAddLink}
                     disabled={!newLink.title.trim() || !newLink.url.trim()}
-                    className="h-8 text-xs"
+                    className="h-10 text-sm"
                   >
                     {t("saveLink")}
                   </Button>
@@ -1225,7 +1206,7 @@ export function PageBioEditor({
           ) : null}
 
           {links.length === 0 && !showAddLink ? (
-            <p className="text-muted-foreground py-4 text-center text-xs">{t("emptyLinks")}</p>
+            <p className="text-muted-foreground py-4 text-center text-sm">{t("emptyLinks")}</p>
           ) : (
             <SortableList
               items={links}
@@ -1239,9 +1220,12 @@ export function PageBioEditor({
                     key={link.id}
                     className="border-primary/30 bg-primary/5 my-2 space-y-3 rounded-xl border p-4"
                   >
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-3 @lg:grid-cols-2">
                       <div className="space-y-1">
-                        <Label className="flex items-center gap-1 text-xs font-medium">
+                        <Label
+                          htmlFor={`${id}-field-26`}
+                          className="flex items-center gap-1 text-sm font-medium"
+                        >
                           <span>{t("linkTitle")}</span>
                           <span
                             aria-hidden
@@ -1251,16 +1235,20 @@ export function PageBioEditor({
                           </span>
                         </Label>
                         <Input
+                          id={`${id}-field-26`}
                           placeholder={t("linkTitlePlaceholder")}
                           value={editingLink.title}
                           onChange={(e) =>
                             setEditingLink({ ...editingLink, title: e.target.value })
                           }
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="flex items-center gap-1 text-xs font-medium">
+                        <Label
+                          htmlFor={`${id}-field-27`}
+                          className="flex items-center gap-1 text-sm font-medium"
+                        >
                           <span>{t("linkUrl")}</span>
                           <span
                             aria-hidden
@@ -1270,30 +1258,34 @@ export function PageBioEditor({
                           </span>
                         </Label>
                         <Input
+                          id={`${id}-field-27`}
                           placeholder={t("linkUrlPlaceholder")}
                           value={editingLink.url}
                           onChange={(e) => setEditingLink({ ...editingLink, url: e.target.value })}
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs">{t("linkDescription")}</Label>
+                      <Label htmlFor={`${id}-field-28`} className="text-sm">
+                        {t("linkDescription")}
+                      </Label>
                       <Input
+                        id={`${id}-field-28`}
                         placeholder={t("linkDescriptionPlaceholder")}
                         value={editingLink.description ?? ""}
                         onChange={(e) =>
                           setEditingLink({ ...editingLink, description: e.target.value })
                         }
-                        className="h-8 text-xs"
+                        className="h-10 text-sm"
                       />
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
-                        <Label className="text-xs">{t("linkIcon")}</Label>
-                        <span className="text-muted-foreground text-[11px]">
-                          {t("autoIconHint")}
-                        </span>
+                        <Label htmlFor={`${id}-edit-link-icon`} className="text-sm">
+                          {t("linkIcon")}
+                        </Label>
+                        <span className="text-muted-foreground text-xs">{t("autoIconHint")}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="border-border bg-card flex size-8 shrink-0 items-center justify-center rounded-lg border p-1 shadow-2xs">
@@ -1306,12 +1298,13 @@ export function PageBioEditor({
                           />
                         </div>
                         <Input
+                          id={`${id}-edit-link-icon`}
                           placeholder={t("linkIconPlaceholder")}
                           value={editingLink.iconUrl ?? ""}
                           onChange={(e) =>
                             setEditingLink({ ...editingLink, iconUrl: e.target.value })
                           }
-                          className="h-8 flex-1 text-xs"
+                          className="h-10 flex-1 text-sm"
                         />
                       </div>
                     </div>
@@ -1326,7 +1319,7 @@ export function PageBioEditor({
                         />
                         <Label
                           htmlFor={`bio-edit-link-highlight-${editingLink.id}`}
-                          className="flex cursor-pointer items-center gap-1 text-xs font-medium"
+                          className="flex cursor-pointer items-center gap-1 text-sm font-medium"
                         >
                           <Sparkles className="size-3 text-amber-500" />
                           <span>{t("linkHighlight")}</span>
@@ -1341,7 +1334,7 @@ export function PageBioEditor({
                             setEditingLinkId(null);
                             setEditingLink(null);
                           }}
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         >
                           {t("cancel")}
                         </Button>
@@ -1350,7 +1343,7 @@ export function PageBioEditor({
                           size="sm"
                           onClick={handleUpdateLink}
                           disabled={!editingLink.title.trim() || !editingLink.url.trim()}
-                          className="h-8 text-xs"
+                          className="h-10 text-sm"
                         >
                           {t("updateLink")}
                         </Button>
@@ -1358,7 +1351,7 @@ export function PageBioEditor({
                     </div>
                   </div>
                 ) : (
-                  <div key={link.id} className="flex items-start justify-between py-3">
+                  <div key={link.id} className="flex min-w-0 flex-wrap items-start gap-2 py-3">
                     <div className="flex min-w-0 items-start gap-3 pr-4">
                       <div className="border-border bg-muted/40 mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border p-1 shadow-2xs">
                         <BioLinkIcon
@@ -1371,13 +1364,13 @@ export function PageBioEditor({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-foreground text-xs font-semibold">
+                          <span className="text-foreground text-sm font-semibold">
                             {link.title}
                           </span>
                           {link.highlight ? (
                             <Badge
                               variant="outline"
-                              className="gap-1 border-amber-500/40 bg-amber-500/10 px-1.5 py-0 text-[10px] text-amber-600 dark:text-amber-400"
+                              className="gap-1 border-amber-500/40 bg-amber-500/10 px-1.5 py-0 text-xs text-amber-600 dark:text-amber-400"
                             >
                               <Sparkles className="size-2.5" />
                               <span>{t("highlightBadge")}</span>
@@ -1388,9 +1381,10 @@ export function PageBioEditor({
                               asChild
                               variant="ghost"
                               size="icon-xs"
-                              className="text-primary size-5 p-0"
+                              className="text-primary size-10 p-0"
                             >
                               <Link
+                                aria-label={t("linkUrl")}
                                 href={toSafeHttpUrl(link.url, { allowRelative: false }) as never}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -1401,11 +1395,11 @@ export function PageBioEditor({
                           ) : null}
                         </div>
                         {link.description ? (
-                          <p className="text-muted-foreground mt-0.5 line-clamp-1 text-xs">
+                          <p className="text-muted-foreground mt-0.5 line-clamp-1 text-sm">
                             {link.description}
                           </p>
                         ) : null}
-                        <p className="text-muted-foreground/80 mt-0.5 truncate font-mono text-[11px]">
+                        <p className="text-muted-foreground/80 mt-0.5 truncate font-mono text-xs">
                           {link.url}
                         </p>
                       </div>
@@ -1417,9 +1411,10 @@ export function PageBioEditor({
                             type="button"
                             variant="ghost"
                             size="icon-xs"
+                            aria-label={link.isVisible ? t("visible") : t("hidden")}
                             onClick={() => handleToggleLinkVisibility(link.id)}
                             disabled={disabled}
-                            className="text-muted-foreground hover:text-foreground size-7"
+                            className="text-muted-foreground hover:text-foreground size-10"
                           >
                             {link.isVisible ? (
                               <Eye className="size-3.5" />
@@ -1429,27 +1424,32 @@ export function PageBioEditor({
                           </Button>
                         </span>
                       </AppTooltip>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => startEditLink(link)}
-                        disabled={disabled}
-                        className="h-7 gap-1 px-2.5 text-xs font-medium"
-                      >
-                        <Pencil className="size-3" />
-                        <span>{t("editLink")}</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={() => handleRemoveLink(link.id)}
-                        disabled={disabled}
-                        className="text-muted-foreground hover:text-destructive size-7"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
+                      <AppTooltip content={t("editLink")}>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => startEditLink(link)}
+                          disabled={disabled}
+                          className="size-10 shrink-0"
+                        >
+                          <Pencil className="size-3" />
+                          <span className="sr-only">{t("editLink")}</span>
+                        </Button>
+                      </AppTooltip>
+                      <AppTooltip content={tTable("delete")}>
+                        <Button
+                          aria-label={tTable("delete")}
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => handleRemoveLink(link.id)}
+                          disabled={disabled}
+                          className="text-muted-foreground hover:text-destructive size-10"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </AppTooltip>
                     </div>
                   </div>
                 )

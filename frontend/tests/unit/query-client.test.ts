@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { AUTH_ERROR_CODES } from "@/shares/constants/auth-error-codes";
 import { QUERY_MAX_RETRIES, QUERY_STALE_TIME_MS } from "@/shares/constants/query-config";
-import { ApiError, CLIENT_ERROR_CODES } from "@/shares/lib/api/api-error";
+import { ApiError } from "@/shares/lib/api/api-error";
+import { CLIENT_ERROR_CODES } from "@/shares/constants/client-error-codes";
 import { createQueryClient, shouldRetryQuery } from "@/shares/lib/query-client";
 
 describe("createQueryClient & shouldRetryQuery", () => {

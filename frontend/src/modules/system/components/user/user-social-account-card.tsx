@@ -9,6 +9,9 @@ import { Badge } from "@/shares/components/ui/badge";
 
 import type { UserConnectedSocial } from "../../types/user.types";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho người dùng.
+ */
 export interface UserSocialAccountCardProps {
   name: string;
   iconSrc: string;
@@ -21,6 +24,10 @@ export interface UserSocialAccountCardProps {
  * Biểu tượng, tên nền tảng, trạng thái liên kết, tên hiển thị, email, UID và ngày liên kết.
  *
  * @param props - Thông số thẻ mạng xã hội.
+ * @param props.name - Tên trường hoặc phần tử dữ liệu cần đối chiếu.
+ * @param props.iconSrc - Đường dẫn file ảnh biểu tượng.
+ * @param props.isDarkInvert - Cờ đảo màu icon khi hiển thị trên theme tối.
+ * @param props.account - Dữ liệu tài khoản được cung cấp cho phần hiển thị.
  * @returns Thẻ mạng xã hội.
  */
 export function UserSocialAccountCard({

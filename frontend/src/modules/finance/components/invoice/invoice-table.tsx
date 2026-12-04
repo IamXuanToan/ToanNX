@@ -16,7 +16,14 @@ import type { Invoice } from "../../types/invoice.types";
 import { useInvoiceTable } from "./hooks/use-invoice-table";
 import { MoneyText } from "../income/money-text";
 
-/** @param props - Quyền sửa/xóa. @returns Bảng hóa đơn / chứng từ. */
+/**
+ * Hiển thị bảng chứng từ với các cột và thao tác được cấu hình.
+ *
+ * @param props - Quyền sửa/xóa.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @returns Bảng hóa đơn / chứng từ.
+ */
 export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; canDelete: boolean }) {
   const t = useTranslations("finance.invoices");
   const routes = useFinanceRoutes();
@@ -28,6 +35,12 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
       header: t("fields.issuer"),
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `issuer` của bảng chứng từ.
+       *
+       * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+       * @returns Nội dung ô bảng chứng từ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (invoice) => (
         <Link
           href={routes.invoiceDetail(invoice.id)}
@@ -43,12 +56,24 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
     {
       id: "docType",
       header: t("fields.docType"),
-      cell: (invoice) => t(`docType.${invoice.docType}`),
+      /**
+       * Hiển thị ô `docType` của bảng chứng từ.
+       *
+       * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+       * @returns Nội dung ô bảng chứng từ đã áp dụng định dạng và quyền thao tác khi có.
+       */
+      cell: (invoice) => invoice.docTypeRef?.name || t(`docType.${invoice.docType}`),
     },
     {
       id: "issuedOn",
       header: t("fields.issuedOn"),
       sortKey: "issued_on",
+      /**
+       * Hiển thị ô `issuedOn` của bảng chứng từ.
+       *
+       * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+       * @returns Nội dung ô bảng chứng từ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (invoice) => (
         <span className="whitespace-nowrap tabular-nums">
           {formatExplicitDate(invoice.issuedOn)}
@@ -59,6 +84,12 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
       id: "platform",
       header: t("fields.platform"),
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `platform` của bảng chứng từ.
+       *
+       * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+       * @returns Nội dung ô bảng chứng từ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (invoice) => invoice.platformName ?? "—",
     },
     ...(state.canManageAll
@@ -67,6 +98,12 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
             id: "owner",
             header: t("fields.owner"),
             hideBelow: "xl" as const,
+            /**
+             * Hiển thị ô `owner` của bảng chứng từ.
+             *
+             * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+             * @returns Nội dung ô bảng chứng từ đã áp dụng định dạng và quyền thao tác khi có.
+             */
             cell: (invoice: Invoice) => {
               const ownerLabel = formatOwnerDisplayName(invoice);
               return (
@@ -84,6 +121,12 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
       id: "amount",
       header: t("fields.originalAmount"),
       align: "end",
+      /**
+       * Hiển thị ô `amount` của bảng chứng từ.
+       *
+       * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+       * @returns Nội dung ô bảng chứng từ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (invoice) => (
         <MoneyText
           value={invoice.originalAmount}
@@ -97,6 +140,12 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
       header: t("fields.originalTaxAmount"),
       align: "end",
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `tax` của bảng chứng từ.
+       *
+       * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+       * @returns Nội dung ô bảng chứng từ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (invoice) => (
         <MoneyText
           value={invoice.originalTaxAmount}
@@ -110,6 +159,12 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
       header: t("fields.links"),
       align: "end",
       hideBelow: "xl",
+      /**
+       * Hiển thị ô `links` của bảng chứng từ.
+       *
+       * @param invoice - Chứng từ được chọn để xem, sửa hoặc xóa.
+       * @returns Nội dung ô bảng chứng từ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (invoice) => `${invoice.incomeIds.length} · ${invoice.attachments.length}`,
     },
   ];
@@ -142,7 +197,10 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
             label={t("fields.docType")}
             value={table.getFilterValues("docType")}
             onValueChange={(values) => table.setFilterValues("docType", values)}
-            options={DOC_TYPES.map((type) => ({ value: type, label: t(`docType.${type}`) }))}
+            options={[
+              ...DOC_TYPES.map((type) => ({ value: type, label: t(`docType.${type}`) })),
+              ...state.typeOptions,
+            ]}
           />
           <FilterSelect
             label={t("fields.platform")}
@@ -156,7 +214,18 @@ export function InvoiceTable({ canUpdate, canDelete }: { canUpdate: boolean; can
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("empty") }}
       onReload={() => query.refetch()}
       pagination={

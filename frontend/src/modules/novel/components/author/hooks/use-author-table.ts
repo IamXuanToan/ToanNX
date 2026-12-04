@@ -27,9 +27,30 @@ export function useAuthorTable() {
   return {
     table,
     query,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param author - Tác giả được chọn để hiển thị hoặc thao tác.
+     */
     view: (author: Author) => router.push(NOVEL_ROUTES.adminAuthorDetail(author.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param author - Tác giả được chọn để hiển thị hoặc thao tác.
+     */
     edit: (author: Author) => router.push(withEditMode(NOVEL_ROUTES.adminAuthorDetail(author.id))),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param author - Tác giả được chọn để hiển thị hoặc thao tác.
+     */
     remove: (author: Author) => remove.mutateAsync(author.id),
+    /**
+     * Yêu cầu xóa các bản ghi được chọn qua thao tác hàng loạt.
+     *
+     * @param authors - Các tác giả được chọn để xử lý hàng loạt.
+     * @returns Số bản ghi đã được xóa thành công.
+     */
     bulkDelete: (authors: Author[]) => bulkDelete.mutateAsync(authors.map((a) => a.id)),
   };
 }

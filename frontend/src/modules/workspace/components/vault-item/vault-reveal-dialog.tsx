@@ -20,6 +20,12 @@ import type { VaultItemReveal } from "../../types/vault-item.types";
  * Dialog hiển thị bí mật đã giải mã sau khi kiểm quyền `workspace.vault_item.reveal`.
  *
  * @param props - Trạng thái mở, dữ liệu giải mã, cờ đang tải và hàm sao chép.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.revealed - Giá trị két sắt đã được API cho phép giải mã và trả về.
+ * @param props.isRevealing - Cờ đang chờ API giải mã mục két sắt.
+ * @param props.onCopy - Callback cho tương tác `onCopy`, do component cha cung cấp.
  * @returns Dialog hiển thị bí mật.
  */
 export function VaultRevealDialog({

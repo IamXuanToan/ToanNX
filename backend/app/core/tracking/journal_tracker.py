@@ -41,7 +41,14 @@ _tracked_cache: dict[type, tuple["models.Field[Any, Any]", ...]] = {}
 
 
 def _normalize(value: Any) -> Any:
-    """Đổi giá trị field sang dạng JSON (UUID, datetime, Decimal, file...)."""
+    """Đổi giá trị field sang dạng JSON, không truy cập nội dung hoặc URL storage của file.
+
+    Args:
+        value: Giá trị field; UUID, datetime và Decimal dùng DjangoJSONEncoder.
+
+    Returns:
+        Giá trị JSON tương đương; FieldFile chỉ giữ tên file hoặc None.
+    """
     if isinstance(value, FieldFile):
         return value.name or None
     return json.loads(json.dumps(value, cls=DjangoJSONEncoder))
@@ -61,21 +68,43 @@ class JournalTracker(models.Model):
     journal_excluded_fields: ClassVar[tuple[str, ...]] = ()
 
     class Meta:
+        """Giữ mixin trừu tượng để không tạo bảng lịch sử riêng cho lớp nền."""
+
         abstract = True
 
     # ==================================================================
     # Vòng đời model
     # ==================================================================
     def save(self, *args: Any, **kwargs: Any) -> None:
-        """Lưu rồi phát event so với ảnh chụp."""
+        """Lưu rồi phát event so với ảnh chụp; save rỗng không phát event hay đổi snapshot.
+
+        Args:
+            *args: Tham số vị trí được chuyển cho Model.save.
+            **kwargs: Tùy chọn Django như using, force_insert, force_update, update_fields.
+        """
         adding = bool(self._state.adding)
         before: dict[str, Any] = getattr(self, SNAPSHOT_ATTR, None) or {}
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None:
+            # Chuẩn hóa một lần để iterable/generator không bị Django tiêu thụ trước tracker.
+            update_fields = frozenset(update_fields)
+            kwargs["update_fields"] = update_fields
         super().save(*args, **kwargs)
-        self._journal_after_save(adding, before, kwargs.get("update_fields"))
+        if update_fields is not None and not update_fields:
+            return
+        self._journal_after_save(adding, before, update_fields)
         self.journal_snapshot()
 
     def delete(self, *args: Any, **kwargs: Any) -> Any:
-        """Xóa cứng rồi phát event `DELETE`."""
+        """Xóa cứng rồi phát event DELETE với nhãn và ID chụp trước khi Django xóa bản ghi.
+
+        Args:
+            *args: Tham số vị trí chuyển cho Model.delete.
+            **kwargs: Tùy chọn using, keep_parents của Django.
+
+        Returns:
+            Cặp tổng số dòng đã xóa và số dòng theo nhãn model do Django trả về.
+        """
         pk, label = self.pk, str(self)
         result = super().delete(*args, **kwargs)
         self._journal_emit("DELETE", str(pk), label, {}, get_user_id())
@@ -85,7 +114,17 @@ class JournalTracker(models.Model):
     def from_db(
         cls, db: str | None, field_names: Collection[str], values: Collection[Any], **kwargs: Any
     ) -> Self:
-        """Nạp bản ghi rồi chụp giá trị field theo dõi."""
+        """Nạp bản ghi rồi chụp các field theo dõi đã có sẵn, không nạp field đang defer.
+
+        Args:
+            db: Alias database nguồn, hoặc None theo hợp đồng Django.
+            field_names: Tên các field có trong kết quả truy vấn.
+            values: Giá trị tương ứng theo thứ tự field_names.
+            **kwargs: Tùy chọn bổ sung chuyển cho triển khai from_db trong MRO.
+
+        Returns:
+            Instance đã khởi tạo, có snapshot của các field đã nạp.
+        """
         instance = super().from_db(db, field_names, values, **kwargs)
         instance.journal_snapshot()
         return instance
@@ -95,12 +134,19 @@ class JournalTracker(models.Model):
     # ==================================================================
     @classmethod
     def journal_resource(cls) -> str:
-        """Mã tài nguyên `<app_label>.<model_name>` (dùng để lọc journal theo module.model)."""
+        """Tạo mã tài nguyên để lọc journal, theo metadata model Django.
+
+        Returns:
+            Chuỗi app_label.model_name của model cụ thể.
+        """
         return f"{cls._meta.app_label}.{cls._meta.model_name}"
 
     @classmethod
     def journal_tracked_fields(cls) -> tuple["models.Field[Any, Any]", ...]:
         """Field cụ thể được theo dõi (cache theo lớp).
+
+        Returns:
+            Tuple field theo cấu hình journal_fields hoặc mọi field trừ nhóm loại bỏ.
 
         Raises:
             ValueError: `journal_fields` khai field không tồn tại.
@@ -174,23 +220,32 @@ class JournalTracker(models.Model):
     # Nội bộ
     # ==================================================================
     def _journal_after_save(self, adding: bool, before: dict[str, Any], update_fields: Any) -> None:
-        """Tính thay đổi và phát event phù hợp."""
+        """So sánh với snapshot rồi phát CREATE/UPDATE/DELETE, bỏ field chưa có dữ liệu gốc.
+
+        Args:
+            adding: True nếu thao tác vừa lưu một bản ghi mới.
+            before: Snapshot trước save; deleted_at lưu dưới dạng cờ boolean.
+            update_fields: Tập field được lưu, hoặc None khi Django tự xác định.
+        """
         allowed = set(update_fields) if update_fields else None
         masked = set(self.journal_masked_fields)
         changes: dict[str, list[Any]] = {}
         for field in self.journal_tracked_fields():
             if allowed is not None and field.name not in allowed and field.attname not in allowed:
                 continue
-            new = _normalize(field.value_from_object(self))
-            old = None if adding else before.get(field.name)
             if not adding and field.name not in before:
                 continue
+            # Không đọc descriptor deferred trước khi biết có giá trị cũ để so sánh.
+            new = _normalize(field.value_from_object(self))
+            old = None if adding else before.get(field.name)
             if old == new or (adding and new in (None, "")):
                 continue
             changes[field.name] = [MASK, MASK] if field.name in masked else [old, new]
 
         was_deleted = bool(before.get(DELETED_FIELD))
-        is_deleted = getattr(self, DELETED_FIELD, None) is not None
+        is_deleted = was_deleted
+        if DELETED_FIELD not in self.get_deferred_fields():
+            is_deleted = getattr(self, DELETED_FIELD, None) is not None
         if adding:
             action, actor_id = "CREATE", getattr(self, "created_by_id", None)
         elif is_deleted and not was_deleted:
@@ -213,7 +268,16 @@ class JournalTracker(models.Model):
         actor_id: Any,
         event: str = "",
     ) -> None:
-        """Gửi event cho recorder (không cấu hình recorder = bỏ qua)."""
+        """Gửi event cho recorder trong transaction của caller, bỏ qua nếu không có recorder.
+
+        Args:
+            action: Loại CREATE, UPDATE, DELETE hoặc EVENT.
+            object_id: ID bản ghi dạng chuỗi, giữ được sau khi xóa cứng.
+            label: Nhãn trước/sau thao tác; chỉ giữ tối đa 200 ký tự.
+            changes: Bản đồ field tới cặp giá trị cũ/mới đã chuẩn hóa và che bí mật.
+            actor_id: Người thực hiện, hoặc None cho thao tác hệ thống.
+            event: Mã sự kiện nghiệp vụ; mặc định rỗng cho thay đổi field.
+        """
         recorder = get_change_recorder()
         if recorder is None:
             return

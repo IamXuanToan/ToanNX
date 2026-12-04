@@ -3,12 +3,16 @@ import { EmailTemplateDetailView } from "@/modules/system/views/email-template/e
 import { RecordHistoryView } from "@/modules/system/views/journal-entry/record-history-view";
 import { createPageMetadata } from "@/shares/lib/seo";
 
+/**
+ * Hàm tạo metadata của trang, dùng khóa tiêu đề i18n `system.emailTemplates.detailTitle`.
+ */
 export const generateMetadata = createPageMetadata({ title: "system.emailTemplates.detailTitle" });
 
 /**
  * Trang chi tiết mẫu email trong Client Portal kèm tab lịch sử thay đổi.
  *
  * @param props - Tham số route chứa `id`.
+ * @param props.params - Tham số route Next.js, được phân giải trước khi dựng View.
  * @returns EmailTemplateDetailView ở chế độ Portal.
  */
 export default async function PortalEmailTemplateDetailPage({

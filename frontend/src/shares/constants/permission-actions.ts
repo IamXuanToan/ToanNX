@@ -13,4 +13,5 @@ export const PERMISSION_ACTION = {
   import: "import",
   chat: "chat",
   reveal: "reveal",
+  thank: "thank",
 } as const;

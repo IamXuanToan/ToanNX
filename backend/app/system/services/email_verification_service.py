@@ -1,6 +1,7 @@
 """Nghiệp vụ xác minh địa chỉ email (module System)."""
 
 import logging
+from urllib.parse import urlencode
 
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.db import transaction
@@ -8,10 +9,12 @@ from django.http import HttpRequest
 from django.utils import timezone
 
 from app.core.constants.defaults import DEFAULT_LOCALE
+from app.core.exceptions.not_found_error import NotFoundError
 from app.core.exceptions.validation_error import ValidationError
 from app.system.constants.account_error_code import AccountErrorCode
 from app.system.constants.auth_frontend_routes import AUTH_VERIFY_EMAIL_PATH_SEGMENT, resolve_auth_locale
 from app.system.models.user import User
+from app.system.repositories.user_repository import UserRepository
 from app.system.services.email_service import EmailService
 from app.system.services.user_service import UserService
 from app.system.utils.frontend_url import get_frontend_origin
@@ -29,15 +32,18 @@ class EmailVerificationService:
         self,
         email_service: EmailService | None = None,
         user_service: UserService | None = None,
+        user_repository: UserRepository | None = None,
     ) -> None:
         """Khởi tạo service.
 
         Args:
             email_service: Service gửi email.
             user_service: Service quản lý người dùng.
+            user_repository: Repository khóa user và ghi kết quả xác minh, mặc định tạo mới.
         """
         self.email_service = email_service or EmailService()
         self.user_service = user_service or UserService()
+        self.user_repository = user_repository or UserRepository()
         self.signer = TimestampSigner(salt=SIGNER_SALT)
 
     def generate_token(self, user: User) -> str:
@@ -66,7 +72,8 @@ class EmailVerificationService:
         lang = resolve_auth_locale(locale)
         frontend_origin = get_frontend_origin(request, prefer_configured=True)
         path = f"/{lang}/{AUTH_VERIFY_EMAIL_PATH_SEGMENT}"
-        return f"{frontend_origin}{path}?token={token}"
+        query = urlencode({"token": token})
+        return f"{frontend_origin}{path}?{query}"
 
     def send_verification_email(
         self,
@@ -108,6 +115,7 @@ class EmailVerificationService:
 
         return "Liên kết xác minh đã được gửi tới email của bạn. Vui lòng kiểm tra hộp thư."
 
+    @transaction.atomic
     def verify_email(self, token: str) -> User:
         """Xác thực token và đánh dấu email đã được xác minh.
 
@@ -115,17 +123,16 @@ class EmailVerificationService:
             token: Token từ liên kết xác minh.
 
         Returns:
-            User đã được xác minh.
+            User sau xác minh; user đã xác minh được trả lại mà không ghi thêm thay đổi.
 
         Raises:
-            ValidationError: Khi token hết hạn hoặc không hợp lệ / đã dùng.
+            ValidationError: Token hết hạn, chữ ký/payload sai hoặc user/email không còn hợp lệ.
         """
         try:
             raw_payload = self.signer.unsign(token, max_age=TOKEN_MAX_AGE_SECONDS)
-            parts = raw_payload.split(":")
-            if len(parts) != 3:
-                raise BadSignature("Payload sai định dạng")
-            user_id, email, was_verified_str = parts
+            # UUID và cờ nằm ở hai đầu; email RFC hợp lệ có thể chứa dấu : trong local-part được quote.
+            user_id, email_and_flag = raw_payload.split(":", 1)
+            email, was_verified_str = email_and_flag.rsplit(":", 1)
         except SignatureExpired as exc:
             logger.warning("Token xác minh email đã hết hạn")
             raise ValidationError(
@@ -139,7 +146,11 @@ class EmailVerificationService:
                 code=AccountErrorCode.ACCOUNT_EMAIL_VERIFICATION_TOKEN_INVALID,
             ) from exc
 
-        user = self.user_service.find_by_id(user_id)
+        try:
+            # Khóa trước so email để cập nhật đồng thời không dùng token của email cũ.
+            user = self.user_repository.get_for_update(user_id)
+        except NotFoundError:
+            user = None
         if not user or not user.is_active or user.email.lower() != email.strip().lower():
             raise ValidationError(
                 "Liên kết xác minh email không hợp lệ hoặc đã được sử dụng.",
@@ -150,10 +161,7 @@ class EmailVerificationService:
         if was_verified_str.lower() == "true" or user.is_verified:
             return user
 
-        with transaction.atomic():
-            user.is_verified = True
-            user.email_verified_at = timezone.now()
-            user.save(update_fields=["is_verified", "email_verified_at", "updated_at"])
+        self.user_repository.update(user, actor=user, is_verified=True, email_verified_at=timezone.now())
 
         logger.info("Người dùng %s đã xác minh email thành công", user.email)
         return user

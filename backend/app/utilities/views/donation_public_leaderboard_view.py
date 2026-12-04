@@ -23,7 +23,11 @@ class DonationPublicLeaderboardView(CoreApiView):
     permission_classes: list[type[BasePermission]] = [AllowAny]
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service theo đúng quy chuẩn kiến trúc."""
+        """Khởi tạo service theo đúng quy chuẩn kiến trúc.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.donation_service = DonationTransactionService()
 
@@ -34,6 +38,14 @@ class DonationPublicLeaderboardView(CoreApiView):
     )
     @rate_limit(CoreRateLimitKey.PUBLIC_READ)
     def get(self, request: Request, page_id: uuid.UUID) -> CoreResponse:
-        """Lấy danh sách người ủng hộ trên Bảng Vinh danh."""
+        """Lấy danh sách người ủng hộ trên Bảng Vinh danh.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            page_id: Khóa chính trang tùy chỉnh cần đọc dữ liệu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua DonationPublicLeaderboardResponseSerializer.
+        """
         leaderboard = self.donation_service.list_public_leaderboard(page_id)
         return CoreResponse(DonationPublicLeaderboardResponseSerializer(leaderboard, many=True).data)

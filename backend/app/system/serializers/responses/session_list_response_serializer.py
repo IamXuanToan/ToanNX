@@ -11,6 +11,8 @@ class SessionListResponseSerializer(serializers.ModelSerializer[AuthSession]):
     is_current = serializers.SerializerMethodField(help_text="True nếu là phiên của request hiện tại.")
 
     class Meta:
+        """Khai báo model AuthSession và các trường biểu diễn dữ liệu."""
+
         model = AuthSession
         fields: tuple[str, ...] = (
             "id",

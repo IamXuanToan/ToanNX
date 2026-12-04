@@ -64,5 +64,9 @@ class EmailTemplateTranslation(CoreModel):
         verbose_name_plural = "Danh sách Bản dịch mẫu email"
 
     def __str__(self) -> str:
-        """Tên mẫu kèm mã ngôn ngữ."""
+        """Tên mẫu kèm mã ngôn ngữ.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.template.code} [{self.language.code}]"

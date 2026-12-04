@@ -1,4 +1,4 @@
-"""Validate body POST /auth/login."""
+"""Serializer kiểm dữ liệu body POST /auth/login."""
 
 from rest_framework import serializers
 

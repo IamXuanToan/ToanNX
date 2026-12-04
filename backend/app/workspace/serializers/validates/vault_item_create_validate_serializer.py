@@ -13,7 +13,6 @@ class VaultItemCreateValidateSerializer(CoreValidateSerializer):
     category = serializers.ChoiceField(
         choices=VaultItem.Category.choices,
         required=False,
-        default=VaultItem.Category.ACCOUNT,
         help_text="Phân loại mục bí mật.",
     )
     username = serializers.CharField(
@@ -31,4 +30,8 @@ class VaultItemCreateValidateSerializer(CoreValidateSerializer):
         required=False,
         default=list,
         help_text="Danh sách thẻ phân loại.",
+    )
+
+    category_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục category của chủ sở hữu."
     )

@@ -13,12 +13,18 @@ export type ClassificationRule = {
   updatedAt: string;
 };
 
+/**
+ * Tham số lọc, tìm kiếm hoặc phân trang của quy tắc phân loại thu nhập.
+ */
 export type ClassificationRuleFilters = ListParams & {
   owner?: string;
   platform?: string;
   isActive?: string;
 };
 
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác quy tắc phân loại thu nhập tới API.
+ */
 export type ClassificationRuleInput = {
   name?: string;
   platformId?: string;

@@ -30,7 +30,7 @@ export function AttachmentViewModeToggle({
     <div
       role="group"
       aria-label={t("viewModeGroupAria")}
-      className="border-border/70 bg-muted/30 flex h-10 items-center rounded-xl border p-0.5 shadow-2xs"
+      className="border-border/70 bg-muted/30 flex h-11 items-center rounded-xl border p-0.5 shadow-2xs"
     >
       <Tooltip>
         <TooltipTrigger asChild>
@@ -39,7 +39,7 @@ export function AttachmentViewModeToggle({
             variant="ghost"
             size="icon"
             onClick={() => onViewModeChange("grid")}
-            className={`size-8 rounded-lg transition-all ${
+            className={`size-10 rounded-lg transition-all ${
               viewMode === "grid"
                 ? "bg-background text-foreground font-medium shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -62,7 +62,7 @@ export function AttachmentViewModeToggle({
             variant="ghost"
             size="icon"
             onClick={() => onViewModeChange("compact")}
-            className={`size-8 rounded-lg transition-all ${
+            className={`size-10 rounded-lg transition-all ${
               viewMode === "compact"
                 ? "bg-background text-foreground font-medium shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -85,7 +85,7 @@ export function AttachmentViewModeToggle({
             variant="ghost"
             size="icon"
             onClick={() => onViewModeChange("list")}
-            className={`size-8 rounded-lg transition-all ${
+            className={`size-10 rounded-lg transition-all ${
               viewMode === "list"
                 ? "bg-background text-foreground font-medium shadow-xs"
                 : "text-muted-foreground hover:text-foreground"

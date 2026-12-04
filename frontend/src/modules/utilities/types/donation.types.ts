@@ -1,10 +1,15 @@
 /** Kiểu dữ liệu cho nghiệp vụ quyên góp / ủng hộ (Donation). */
-
 export type DonationTier = "NORMAL" | "BRONZE" | "SILVER" | "GOLD" | "DIAMOND";
 
+/**
+ * Các giá trị hợp lệ của giao dịch quyên góp: `NOODLE`, `COFFEE`, `BREAKFAST`, `BOOK`, `HOTPOT`, `SPECIAL`, `CUSTOM`.
+ */
 export type DonationGiftType =
   "NOODLE" | "COFFEE" | "BREAKFAST" | "BOOK" | "HOTPOT" | "SPECIAL" | "CUSTOM";
 
+/**
+ * Dữ liệu gồm `id`, `pageId`, `pageTitle`, `qrItemId`, `sepayId`, `amount`, `donorTitle`, `message`, `originalContent`, `giftType`, `giftLabel`, `tier`, `tierExpiresAt`, `isHidden`, `isCensored`, `receivedAt`, `createdAt`, `updatedAt`, dùng trong phần xử lý tương ứng của module.
+ */
 export type DonationTransaction = {
   id: string;
   pageId: string;
@@ -26,6 +31,9 @@ export type DonationTransaction = {
   updatedAt: string;
 };
 
+/**
+ * Dữ liệu gồm `id`, `donorTitle`, `amount`, `hideAmount`, `giftType`, `giftLabel`, `tier`, `tierExpiresAt`, `message`, `receivedAt`, dùng trong phần xử lý tương ứng của module.
+ */
 export type DonationPublicFeedItem = {
   id: string;
   donorTitle: string;
@@ -39,6 +47,9 @@ export type DonationPublicFeedItem = {
   receivedAt: string;
 };
 
+/**
+ * Dữ liệu gồm `id`, `donorTitle`, `amount`, `hideAmount`, `giftLabel`, `tier`, `tierExpiresAt`, `message`, `receivedAt`, dùng trong phần xử lý tương ứng của module.
+ */
 export type DonationPublicLeaderboardItem = {
   id: string;
   donorTitle: string;
@@ -51,20 +62,26 @@ export type DonationPublicLeaderboardItem = {
   receivedAt: string;
 };
 
+/**
+ * Dữ liệu gồm `date`, `amount`, `count`, dùng trong phần xử lý tương ứng của module.
+ */
 export type DonationDailyTrend = {
   date: string;
   amount: number;
   count: number;
 };
 
+/**
+ * Dữ liệu gồm `totalAmount`, `totalCount`, `censoredCount`, `hiddenCount`, `byGift`, `activeTierCounts`, `dailyTrend`, dùng trong phần xử lý tương ứng của module.
+ */
 export type DonationStats = {
   totalAmount: number;
   totalCount: number;
   censoredCount: number;
   hiddenCount: number;
   byGift: Array<{
-    gift_type: string;
-    gift_label: string;
+    giftType: string;
+    giftLabel: string;
     count: number;
     total: number;
   }>;
@@ -72,6 +89,9 @@ export type DonationStats = {
   dailyTrend?: DonationDailyTrend[];
 };
 
+/**
+ * Tham số lọc, tìm kiếm hoặc phân trang của giao dịch quyên góp.
+ */
 export type DonationListParams = {
   page?: number;
   pageSize?: number;

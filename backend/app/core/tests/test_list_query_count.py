@@ -9,7 +9,7 @@ import itertools
 import uuid
 from collections.abc import Callable
 from datetime import timedelta
-from typing import Any
+from typing import Any, cast
 
 import pytest
 import segno
@@ -22,6 +22,7 @@ from app.core.views.core_model_view_set import CoreModelViewSet
 from app.system.models.auth_session import AuthSession
 from app.system.models.permission import Permission
 from app.system.models.setting import Setting
+from app.system.models.user import User
 from app.system.services.attachment_folder_service import AttachmentFolderService
 from app.system.services.attachment_service import AttachmentService
 from app.system.tests.factories.role_factory import RoleFactory
@@ -91,7 +92,7 @@ def _donations(owner: Any, count: int) -> None:
 def _sessions(owner: Any, count: int) -> None:
     expires = timezone.now() + timedelta(days=1)
     AuthSession.objects.bulk_create(
-        [AuthSession(user=UserFactory(), expires_at=expires) for _ in range(count)]
+        [AuthSession(user=cast(User, UserFactory()), expires_at=expires) for _ in range(count)]
     )
 
 
@@ -183,7 +184,7 @@ def _tags(owner: Any, count: int) -> None:
         service.create(owner, {"name": f"The {uid}", "slug": f"tag-{uid}"})
 
 
-def _finance(model: str) -> Callable[[Any, int], None]:
+def _finance(model: str) -> Callable[[Any, int], Any]:
     """Bản ghi Tài chính đủ quan hệ để lộ N+1 (nền tảng, tiền tệ, mốc thuế, file, giao dịch)."""
 
     def make(owner: Any, count: int) -> None:
@@ -234,7 +235,7 @@ def _finance(model: str) -> Callable[[Any, int], None]:
     return make
 
 
-def _system(model: str) -> Callable[[Any, int], None]:
+def _system(model: str) -> Callable[[Any, int], Any]:
     """Thông báo, tiền tệ, tỷ giá, thông báo hệ thống."""
 
     def make(owner: Any, count: int) -> None:
@@ -291,7 +292,7 @@ def _system(model: str) -> Callable[[Any, int], None]:
     return make
 
 
-def _workspace(model: str) -> Callable[[Any, int], None]:
+def _workspace(model: str) -> Callable[[Any, int], Any]:
     def make(owner: Any, count: int) -> None:
         from app.core.security.secret_cipher import SecretCipher
         from app.system.models.currency import Currency
@@ -361,7 +362,31 @@ def segno_png() -> bytes:
     return buffer.getvalue()
 
 
-CASES: list[tuple[str, Callable[[Any, int], None]]] = [
+def _personal_lookup(resource: str) -> Callable[[Any, int], Any]:
+    """Tạo dữ liệu thật cho phép đo query-count của danh mục."""
+
+    def make(owner: Any, count: int) -> None:
+        from app.finance.models.invoice_type import InvoiceType
+        from app.workspace.models.subscription_provider import SubscriptionProvider
+        from app.workspace.models.workspace_option import WorkspaceOption
+
+        models: dict[str, type[WorkspaceOption] | type[SubscriptionProvider] | type[InvoiceType]] = {
+            "options": WorkspaceOption,
+            "providers": SubscriptionProvider,
+            "invoice_types": InvoiceType,
+        }
+        model = models[resource]
+        for index in range(count):
+            fields = {"kind": WorkspaceOption.Kind.ASSET_BRAND} if resource == "options" else {}
+            model.objects.create(owner=owner, name=f"Danh mục {uuid.uuid4().hex}-{index}", **fields)
+
+    return make
+
+
+CASES: list[tuple[str, Callable[[Any, int], Any]]] = [
+    ("/api/v1/workspace/workspace-options", _personal_lookup("options")),
+    ("/api/v1/workspace/subscription-providers", _personal_lookup("providers")),
+    ("/api/v1/finance/invoice-types", _personal_lookup("invoice_types")),
     ("/api/v1/finance/platforms", _finance("platforms")),
     ("/api/v1/finance/rules", _finance("rules")),
     ("/api/v1/finance/incomes", _finance("incomes")),
@@ -437,7 +462,7 @@ def _count(api: Any, url: str) -> int:
 
 @pytest.mark.parametrize(("url", "make"), CASES)
 def test_list_query_count_is_stable(
-    url: str, make: Callable[[Any, int], None], superuser: Any, login: Any
+    url: str, make: Callable[[Any, int], Any], superuser: Any, login: Any
 ) -> None:
     api = login(superuser)
     make(superuser, 1)

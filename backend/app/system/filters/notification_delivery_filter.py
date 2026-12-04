@@ -14,5 +14,7 @@ class NotificationDeliveryFilter(django_filters.FilterSet):
     event_code = CoreCharInFilter(field_name="notification__event_code", help_text="Sự kiện; nhiều giá trị.")
 
     class Meta:
+        """Khai báo model NotificationDelivery và các trường được phép lọc."""
+
         model = NotificationDelivery
         fields = ("status", "channel", "event_code")

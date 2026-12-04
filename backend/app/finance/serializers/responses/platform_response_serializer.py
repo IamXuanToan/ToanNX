@@ -18,7 +18,14 @@ class PlatformResponseSerializer(serializers.ModelSerializer[Platform]):
     current_tax = serializers.SerializerMethodField(help_text="Mốc áp dụng hôm nay hoặc null.")
 
     def get_current_tax(self, obj: Platform) -> dict[str, Any] | None:
-        """`{effective_from, tax_withheld, rate}` của mốc mới nhất có hiệu lực hôm nay."""
+        """`{effective_from, tax_withheld, rate}` của mốc mới nhất có hiệu lực hôm nay.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Dict kết quả gồm các khóa `effective_from`, `tax_withheld`, `rate`.
+        """
         today = vn_date(timezone.now())
         entries = sorted(
             (entry for entry in obj.tax_rates.all() if entry.effective_from <= today),
@@ -35,6 +42,8 @@ class PlatformResponseSerializer(serializers.ModelSerializer[Platform]):
         }
 
     class Meta:
+        """Khai báo model Platform và các trường biểu diễn dữ liệu."""
+
         model = Platform
         fields = (
             "id",

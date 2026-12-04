@@ -1,4 +1,4 @@
-"""Response GET /auth/invitation."""
+"""Serializer phản hồi cho GET /auth/invitation."""
 
 from typing import Any
 

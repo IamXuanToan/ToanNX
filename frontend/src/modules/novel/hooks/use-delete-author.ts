@@ -16,6 +16,11 @@ const INVALIDATE = [novelKeys.author.all, novelKeys.novel.all];
  */
 export function useDeleteAuthor() {
   return useResourceMutation({
+    /**
+     * Thực hiện `authorService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => authorService.delete(id),
     invalidate: INVALIDATE,
     success: "deleted",

@@ -44,13 +44,33 @@ class AssistantComposeService:
         config_service: AssistantConfigService | None = None,
         tools_service: AssistantToolsService | None = None,
     ) -> None:
-        """Khởi tạo AI client, cấu hình Bot và service lấy ngữ cảnh RAG cá nhân."""
+        """Khởi tạo AI client, cấu hình Bot và service lấy ngữ cảnh RAG cá nhân.
+
+        Args:
+            xkiro_client: Client `XkiroClient` dùng để gọi dịch vụ ngoài. None để khởi tạo `XkiroClient` mặc
+                định.
+            config_service: Service `AssistantConfigService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantConfigService` mặc định.
+            tools_service: Service `AssistantToolsService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantToolsService` mặc định.
+        """
         self.xkiro_client = xkiro_client or XkiroClient()
         self.config_service = config_service or AssistantConfigService()
         self.tools_service = tools_service or AssistantToolsService()
 
     def compose(self, actor: Any, data: dict[str, Any]) -> dict[str, Any]:
-        """Sinh nội dung HTML chuẩn Tiptap từ yêu cầu, đoạn chọn, ngữ cảnh tài liệu và RAG cá nhân."""
+        """Sinh nội dung HTML chuẩn Tiptap từ yêu cầu, đoạn chọn, ngữ cảnh tài liệu và RAG cá nhân.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Dict kết quả gồm các khóa `html`, `model_used`, `tokens_used`, `rag_sources`.
+
+        Raises:
+            BusinessRuleError: Hệ thống AI tạm thời quá tải hoặc không phản hồi, vui lòng thử lại.
+        """
         if not self.xkiro_client.is_configured():
             raise BusinessRuleError(
                 "Trợ lý AI chưa được cấu hình trên hệ thống.",
@@ -107,7 +127,15 @@ class AssistantComposeService:
         }
 
     def _collect_rag_context(self, actor: Any, prompt: str) -> tuple[list[str], list[str]]:
-        """Truy xuất ngữ cảnh cá nhân phù hợp (kiểm quyền RBAC, không đọc Két sắt/Admin)."""
+        """Truy xuất ngữ cảnh cá nhân phù hợp (kiểm quyền RBAC, không đọc Két sắt/Admin).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            prompt: Nội dung hướng dẫn gửi cho mô hình AI.
+
+        Returns:
+            Tuple theo thứ tự (sources, blocks).
+        """
         lowered = prompt.lower()
         sources: list[str] = []
         blocks: list[str] = []
@@ -150,6 +178,14 @@ class AssistantComposeService:
 
     @staticmethod
     def _mode_instruction(mode: str) -> str:
+        """Chọn hướng dẫn biên tập theo chế độ tạo hoặc sửa nội dung.
+
+        Args:
+            mode: Chế độ tạo mới hoặc chỉnh sửa nội dung.
+
+        Returns:
+            Hướng dẫn biên tập tương ứng chế độ tạo mới, viết lại hoặc chỉnh nội dung.
+        """
         mapping = {
             "generate": "Tạo mới nội dung hoàn chỉnh, chia mục rõ ràng.",
             "rewrite": "Viết lại đoạn đang chọn cho tự nhiên, chuyên nghiệp và mạch lạc hơn.",
@@ -161,6 +197,14 @@ class AssistantComposeService:
 
     @staticmethod
     def _sanitize_tiptap_html(raw: str) -> str:
+        """Loại khung mã và thẻ nguy hiểm khỏi HTML mô hình trả cho editor.
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+
+        Returns:
+            HTML đã bỏ khung mã và nội dung nguy hiểm để tiếp tục xử lý trong editor.
+        """
         cleaned = raw.strip()
         fence_match = CODE_FENCE_RE.match(cleaned)
         if fence_match:

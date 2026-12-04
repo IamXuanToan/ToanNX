@@ -16,6 +16,8 @@ import { PAGE_PERMISSIONS } from "../../permissions/page-permission";
  * Trang soạn trang.
  *
  * @param props - Id và lịch sử thay đổi (Journal, page ghép qua slot).
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện soạn.
  */
 export function PageDetailView({ id, history }: { id: string; history?: ReactNode }) {

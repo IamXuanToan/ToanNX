@@ -22,6 +22,9 @@ import { useSubscriptionRenewDialog } from "./hooks/use-subscription-renew-dialo
  * Dialog Gia hạn Dịch vụ định kỳ: ghi nhận kỳ thanh toán, biên lai riêng tư và cộng lùi `renew_date`.
  *
  * @param props - Dịch vụ, trạng thái mở, callback đóng.
+ * @param props.subscription - Dữ liệu gói định kỳ được cung cấp cho phần hiển thị.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
  * @returns Dialog Gia hạn.
  */
 export function SubscriptionRenewDialog({

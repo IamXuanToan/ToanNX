@@ -94,6 +94,9 @@ class CoreModelViewSet[M: Model](GenericViewSet[M]):
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Kiểm cấu hình ngay lúc import để lỗi khai báo hiện khi khởi động, không đợi request.
 
+        Args:
+            **kwargs: Tùy chọn khởi tạo lớp con chuyển tiếp cho GenericViewSet.
+
         Raises:
             TypeError: Khai quyền cho action mà thiếu serializer, hoặc bật lịch sử mà model không có tracker.
         """
@@ -129,7 +132,11 @@ class CoreModelViewSet[M: Model](GenericViewSet[M]):
 
     @classmethod
     def get_extra_actions(cls) -> list[Any]:
-        """Ẩn action bulk/history chưa bật để router và OpenAPI không có endpoint thừa."""
+        """Ẩn action bulk/history chưa bật để router và OpenAPI không có endpoint thừa.
+
+        Returns:
+            Các action tùy biến được bật theo cấu hình của lớp con.
+        """
         disabled = set()
         if cls.bulk_update_serializer_class is None:
             disabled.add("bulk_update")
@@ -204,34 +211,86 @@ class CoreModelViewSet[M: Model](GenericViewSet[M]):
     # Action chuẩn
     # ==================================================================
     def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`."""
+        """Danh sách có lọc, tìm kiếm, sắp xếp; phân trang khi có `page`/`page_size`.
+
+        Args:
+            request: Request đã xác thực và kiểm quyền list.
+            *args: Tham số vị trí do router truyền; không dùng trong action mặc định.
+            **kwargs: Tham số URL do router truyền; không dùng trong action mặc định.
+
+        Returns:
+            Response danh sách thuộc phạm vi actor, kèm meta khi có phân trang.
+        """
         return self.paginated(self.filter_queryset(self.get_queryset()), self.list_serializer_class)
 
     def retrieve(self, request: Request, *args: Any, **kwargs: Any) -> CoreResponse:
-        """Chi tiết bản ghi."""
+        """Trả chi tiết bản ghi trong phạm vi actor.
+
+        Args:
+            request: Request đã xác thực và kiểm quyền retrieve.
+            *args: Tham số vị trí của router, không dùng trong action mặc định.
+            **kwargs: Tham số URL, bắt buộc có pk của bản ghi.
+
+        Returns:
+            Response chi tiết đã serialize; bản không tồn tại hoặc ngoài owner trả 404.
+        """
         return CoreResponse(self.serialize_detail(self.get_object_for_actor(kwargs["pk"])))
 
     def create(self, request: Request, *args: Any, **kwargs: Any) -> CoreResponse:
-        """Tạo bản ghi (201)."""
+        """Kiểm body, tạo bản ghi qua service rồi đọc lại chi tiết.
+
+        Args:
+            request: Request đã kiểm quyền create, body theo create_serializer_class.
+            *args: Tham số vị trí của router, không dùng trong action mặc định.
+            **kwargs: Tham số URL của router, không dùng trong action mặc định.
+
+        Returns:
+            Response 201 có chi tiết mới; service chịu trách nhiệm transaction và owner.
+        """
         data = self._validate(self.create_serializer_class, request.data)
         instance = self.service.create(self.get_actor(request), data)
         return CoreResponse(self.serialize_detail(self.get_object_for_actor(instance.pk)), status=201)
 
     def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> CoreResponse:
-        """Cập nhật một phần (PATCH)."""
+        """Kiểm body và cập nhật qua service, giữ kiểm owner trước khi ghi.
+
+        Args:
+            request: Request PATCH đã kiểm quyền, body theo update_serializer_class.
+            *args: Tham số vị trí của router, không dùng trong action mặc định.
+            **kwargs: Tham số URL có pk của bản ghi cần sửa.
+
+        Returns:
+            Response 200 có chi tiết đọc lại sau khi ghi thành công.
+        """
         data = self._validate(self.update_serializer_class, request.data)
         self.service.update(self.get_actor(request), kwargs["pk"], data)
         return CoreResponse(self.serialize_detail(self.get_object_for_actor(kwargs["pk"])))
 
     def destroy(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """Xóa bản ghi (204 không body)."""
+        """Xóa bản ghi qua service của tài nguyên.
+
+        Args:
+            request: Request đã kiểm quyền destroy.
+            *args: Tham số vị trí của router, không dùng trong action mặc định.
+            **kwargs: Tham số URL có pk của bản ghi cần xóa.
+
+        Returns:
+            Response 204 không body; xóa mềm mặc định, ngoại lệ do service khai rõ.
+        """
         self.service.delete(self.get_actor(request), kwargs["pk"])
         return Response(status=204)
 
     @extend_schema(responses=CoreBulkResultResponseSerializer)
     @action(detail=False, methods=["post"], url_path="bulk-update")
     def bulk_update(self, request: Request) -> CoreResponse:
-        """Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả)."""
+        """Cập nhật nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+
+        Args:
+            request: Request có ids và các field cho phép trong bulk serializer.
+
+        Returns:
+            Response có count số bản ghi đã cập nhật; lỗi bất kỳ hoàn tác cả lô.
+        """
         data = self._validate(self.bulk_update_serializer_class, request.data)
         ids = data.pop("ids")
         count = self.service.bulk_update(self.get_actor(request), ids, data)
@@ -240,7 +299,14 @@ class CoreModelViewSet[M: Model](GenericViewSet[M]):
     @extend_schema(responses=CoreBulkResultResponseSerializer)
     @action(detail=False, methods=["post"], url_path="bulk-delete")
     def bulk_delete(self, request: Request) -> CoreResponse:
-        """Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả)."""
+        """Xóa nhiều bản ghi trong một transaction (tất cả hoặc không gì cả).
+
+        Args:
+            request: Request có danh sách ids hợp lệ theo bulk delete serializer.
+
+        Returns:
+            Response có count số bản ghi đã xóa; lỗi bất kỳ hoàn tác cả lô.
+        """
         data = self._validate(self.bulk_delete_serializer_class, request.data)
         count = self.service.bulk_delete(self.get_actor(request), data["ids"])
         return CoreResponse(CoreBulkResultResponseSerializer({"count": count}).data)
@@ -248,7 +314,15 @@ class CoreModelViewSet[M: Model](GenericViewSet[M]):
     @extend_schema(responses=CoreJournalEntryResponseSerializer(many=True))
     @action(detail=True, methods=["get"])
     def history(self, request: Request, pk: Any = None) -> Response:
-        """Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`."""
+        """Lịch sử thay đổi của bản ghi (mới nhất trước); quyền owner áp như `retrieve`.
+
+        Args:
+            request: Request đã kiểm quyền history, có thể kèm tham số phân trang.
+            pk: Khóa bản ghi do router truyền; mặc định None không tìm được bản ghi.
+
+        Returns:
+            Response lịch sử theo recorder, danh sách rỗng khi chưa cấu hình recorder.
+        """
         instance = self.get_object_for_actor(pk)
         recorder = get_change_recorder()
         model = type(instance)
@@ -257,7 +331,18 @@ class CoreModelViewSet[M: Model](GenericViewSet[M]):
 
     @staticmethod
     def _validate(serializer_class: type[CoreValidateSerializer] | None, data: Any) -> dict[str, Any]:
-        """Validate body bằng validate serializer của action."""
+        """Kiểm body bằng validate serializer đã khai của action.
+
+        Args:
+            serializer_class: Serializer input của action, không được để None khi gọi.
+            data: Dữ liệu body chưa kiểm tra.
+
+        Returns:
+            Dữ liệu hợp lệ đã được serializer chuẩn hóa.
+
+        Raises:
+            NotImplementedError: Action chưa khai validate serializer.
+        """
         if serializer_class is None:
             raise NotImplementedError("ViewSet chưa khai báo validate serializer cho action này.")
         return serializer_class.validate_data(data)

@@ -13,15 +13,17 @@ Tạo các giao dịch quyên góp mẫu phong phú:
 from datetime import timedelta
 from typing import Any
 
+from django.db import transaction
 from django.utils import timezone
 
-from app.system.repositories.user_repository import UserRepository
+from app.system.services.user_service import UserService
 from app.system.utils.frontend_url import get_frontend_origin
 from app.utilities.models.donation_transaction import DonationTransaction
 from app.utilities.models.page import Page
 from app.utilities.repositories.donation_transaction_repository import (
     DonationTransactionRepository,
 )
+from app.utilities.repositories.page_repository import PageRepository
 from app.utilities.services.donation_transaction_service import DonationTransactionService
 from app.utilities.services.page_seed_service import PageSeedService
 
@@ -31,16 +33,24 @@ class DonationSeedService:
 
     def __init__(
         self,
-        user_repository: UserRepository | None = None,
+        user_service: UserService | None = None,
         donation_repository: DonationTransactionRepository | None = None,
         donation_transaction_service: DonationTransactionService | None = None,
     ) -> None:
-        """Khởi tạo service và inject dependencies."""
-        self.user_repository = user_repository or UserRepository()
+        """Khởi tạo service tài khoản, đồng bộ thu nhập và repository quyên góp.
+
+        Args:
+            user_service: Service tra chủ trang, mặc định service hệ thống.
+            donation_repository: Repository giao dịch mẫu, mặc định tạo mới.
+            donation_transaction_service: Service đồng bộ giao dịch sang thu nhập, mặc định tạo mới.
+        """
+        self.user_service = user_service or UserService()
+        self.page_repository = PageRepository()
         self.donation_repository = donation_repository or DonationTransactionRepository()
         self.donation_transaction_service = donation_transaction_service or DonationTransactionService()
         self.page_seed_service = PageSeedService()
 
+    @transaction.atomic
     def seed_sample_donations(self, email: str) -> list[str]:
         """Tạo danh sách giao dịch quyên góp mẫu phong phú.
 
@@ -49,16 +59,19 @@ class DonationSeedService:
 
         Returns:
             Danh sách thông báo kết quả.
+
+        Raises:
+            ValueError: Không tìm thấy tài khoản hoặc không tạo được trang Donate mẫu.
         """
-        user = self.user_repository.find_by_email(email.strip().lower())
+        user = self.user_service.find_by_identifier(email.strip().lower())
         if not user:
             raise ValueError(f"Không tìm thấy người dùng có email: {email}. Hãy chạy `seed_local` trước.")
 
         # Tìm hoặc tạo trang Donate
-        page = Page.objects.filter(owner=user, page_type=Page.PageType.DONATION).first()
+        page = self.page_repository.find_one(owner=user, page_type=Page.PageType.DONATION)
         if not page:
             self.page_seed_service.seed_sample_pages(email)
-            page = Page.objects.filter(owner=user, page_type=Page.PageType.DONATION).first()
+            page = self.page_repository.find_one(owner=user, page_type=Page.PageType.DONATION)
             if not page:
                 raise ValueError("Không thể tạo trang Donate tự động.")
 
@@ -722,12 +735,13 @@ class DonationSeedService:
 
         for item in sample_transactions:
             sepay_id = item["sepay_id"]
-            donation, created = DonationTransaction.objects.update_or_create(
+            donation, created = self.donation_repository.update_or_create(
+                actor=user,
+                owner=user,
                 sepay_id=sepay_id,
                 defaults={
                     "page": page,
                     "qr_item_id": "qr-seed-1",
-                    "owner": user,
                     "amount": item["amount"],
                     "donor_title": item["donor_title"],
                     "message": item["message"],
@@ -747,7 +761,7 @@ class DonationSeedService:
             else:
                 updated_count += 1
 
-        total_tx = DonationTransaction.objects.filter(page=page).count()
+        total_tx = self.donation_repository.count(page=page)
         total_amount = sum(t["amount"] for t in sample_transactions)
 
         frontend_origin = get_frontend_origin()

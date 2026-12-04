@@ -23,11 +23,56 @@ class VietcombankRateClient:
     """Chỉ đọc; không retry tự động (mỗi ngày mỗi tiền tệ gọi một lần nhờ đệm DB)."""
 
     def __init__(self, session: requests.Session | None = None) -> None:
-        """Khởi tạo client."""
+        """Khởi tạo client.
+
+        Args:
+            session: HTTP session hoặc phiên đăng nhập được caller cung cấp. None để khởi tạo
+                `requests.Session`
+                mặc định.
+        """
         self.session = session or requests.Session()
+
+    def fetch_all_rates(self, day: date) -> tuple[str | None, list[dict[str, str]]]:
+        """Lấy toàn bộ bảng tỷ giá ngoại tệ của Vietcombank trong một ngày.
+
+        Args:
+            day: Ngày cần tra cứu (theo lịch Việt Nam).
+
+        Returns:
+            Tuple gồm `(updated_at, danh_sach_ngoai_te)`. Mỗi phần tử gồm `code`, `name`,
+            `cash`, `transfer`, `sell`.
+
+        Raises:
+            requests.RequestException | ValueError: Lỗi kết nối hoặc dữ liệu phản hồi không hợp lệ.
+        """
+        response = self.session.get(
+            VIETCOMBANK_RATE_URL, params={"date": day.isoformat()}, timeout=EXCHANGE_RATE_TIMEOUT_SECONDS
+        )
+        response.raise_for_status()
+        body = response.json()
+        updated_at = str(body.get("UpdatedDate") or "") or None
+        items: list[dict[str, str]] = []
+        for row in body.get("Data") or []:
+            code = str(row.get("currencyCode") or "").strip().upper()
+            if not code:
+                continue
+            items.append(
+                {
+                    "code": code,
+                    "name": str(row.get("currencyName") or code).strip(),
+                    "cash": str(row.get("cash") or "").replace(",", "").strip(),
+                    "transfer": str(row.get("transfer") or "").replace(",", "").strip(),
+                    "sell": str(row.get("sell") or "").replace(",", "").strip(),
+                }
+            )
+        return updated_at, items
 
     def transfer_buy_rate(self, currency_code: str, day: date) -> Decimal | None:
         """Tỷ giá mua chuyển khoản của một ngày.
+
+        Args:
+            currency_code: Mã tiền tệ cần đối chiếu.
+            day: Ngày tham chiếu dùng khi chọn dữ liệu có hiệu lực.
 
         Returns:
             Tỷ giá; None khi ngày đó chưa có số (ngày nghỉ, ngày chưa tới, mã không có).
@@ -36,16 +81,13 @@ class VietcombankRateClient:
             requests.RequestException | ValueError: Lỗi kết nối hoặc dữ liệu hỏng (nơi gọi đổi thành
                 lỗi nghiệp vụ).
         """
-        response = self.session.get(
-            VIETCOMBANK_RATE_URL, params={"date": day.isoformat()}, timeout=EXCHANGE_RATE_TIMEOUT_SECONDS
-        )
-        response.raise_for_status()
-        body = response.json()
-        for row in body.get("Data") or []:
-            if str(row.get("currencyCode", "")).upper() != currency_code.upper():
+        _, items = self.fetch_all_rates(day)
+        target = currency_code.upper()
+        for row in items:
+            if row["code"] != target:
                 continue
             try:
-                rate = Decimal(str(row.get("transfer") or "0").replace(",", ""))
+                rate = Decimal(row["transfer"] or "0")
             except InvalidOperation:
                 logger.warning("Tỷ giá Vietcombank %s ngày %s không đọc được", currency_code, day)
                 return None

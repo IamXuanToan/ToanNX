@@ -17,6 +17,8 @@ import type { PageFeedbackDetail } from "../../../types/page-feedback.types";
  * State form xử lý chi tiết góp ý (cập nhật trạng thái, ghi chú xử lý và mở hộp thoại cảm ơn).
  *
  * @param options - Chi tiết góp ý hiện tại và callback sau khi lưu.
+ * @param options.feedback - Dữ liệu góp ý được cung cấp cho phần hiển thị.
+ * @param options.onSuccess - Callback sau khi thao tác hoàn tất thành công.
  * @returns Form RHF, state hộp thoại cảm ơn và handler lưu.
  */
 export function usePageFeedbackDetailForm({

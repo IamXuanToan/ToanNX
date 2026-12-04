@@ -26,7 +26,16 @@ class PageFeedbackFilter(django_filters.FilterSet):
         fields = ("status", "feedback_type", "target_type", "owner", "thanked")
 
     def filter_owner(self, queryset, name: str, value: list[Any]):  # type: ignore[no-untyped-def]
-        """Chỉ Admin có `manage_all` mới được lọc theo `?owner=`."""
+        """Chỉ Admin có `manage_all` mới được lọc theo `?owner=`.
+
+        Args:
+            queryset: QuerySet nguồn đã được caller chọn hoặc giới hạn phạm vi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            QuerySet góp ý đã giới hạn theo chủ sở hữu của trang hoặc link liên quan.
+        """
         request = getattr(self, "request", None)
         user = getattr(request, "user", None) if request is not None else None
         if user is None or not user.is_authenticated:
@@ -38,7 +47,16 @@ class PageFeedbackFilter(django_filters.FilterSet):
         return queryset.filter(target_owner_id__in=value)
 
     def filter_thanked(self, queryset, name: str, value: bool):  # type: ignore[no-untyped-def]
-        """Lọc góp ý đã gửi lời cảm ơn hay chưa."""
+        """Lọc góp ý đã gửi lời cảm ơn hay chưa.
+
+        Args:
+            queryset: QuerySet nguồn đã được caller chọn hoặc giới hạn phạm vi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            QuerySet góp ý đã lọc theo trạng thái có hoặc chưa được gửi lời cảm ơn.
+        """
         if value is True:
             return queryset.filter(thanked_at__isnull=False)
         if value is False:

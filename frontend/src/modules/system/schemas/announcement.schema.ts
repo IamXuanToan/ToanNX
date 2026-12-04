@@ -1,8 +1,17 @@
 import { z } from "zod";
 
+/**
+ * Các giá trị hợp lệ của thông báo chung: `required`, `link`, `roles`.
+ */
 type Translate = (key: "required" | "link" | "roles") => string;
 
-/** @param t - Hàm dịch `system.notifications.announcements.validation`. @returns Schema form thông báo hệ thống. */
+/**
+ * Dựng schema thông báo chung với các thông báo kiểm tra đã dịch.
+ *
+ * @param t - Hàm dịch `system.notifications.announcements.validation`.
+ * @returns Schema form thông báo hệ
+ * thống.
+ */
 export function announcementSchema(t: Translate) {
   return z
     .object({
@@ -22,4 +31,7 @@ export function announcementSchema(t: Translate) {
     });
 }
 
+/**
+ * Cấu trúc dữ liệu `AnnouncementFormValues` dùng cho thông báo chung theo các trường được khai báo.
+ */
 export type AnnouncementFormValues = z.infer<ReturnType<typeof announcementSchema>>;

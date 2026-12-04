@@ -36,6 +36,10 @@ import { useNovelForm } from "./hooks/use-novel-form";
  * Form thông tin tiểu thuyết.
  *
  * @param props - Tiểu thuyết hiện tại (nếu sửa), trạng thái disabled, callback lưu và hủy.
+ * @param props.novel - Truyện được chọn để hiển thị hoặc thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
  * @returns Khối form hoàn chỉnh.
  */
 export function NovelForm({
@@ -116,10 +120,11 @@ export function NovelForm({
                       checked={field.value}
                       onCheckedChange={field.onChange}
                       disabled={locked}
-                      id="isPublished-switch"
+                      id={field.id}
+                      aria-label={t("fields.isPublished")}
                     />
                     <Label
-                      htmlFor="isPublished-switch"
+                      htmlFor={field.id}
                       className="text-muted-foreground cursor-pointer text-sm font-normal select-none"
                     >
                       {field.value ? t("fields.published") : t("fields.draft")}

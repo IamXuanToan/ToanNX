@@ -1,4 +1,4 @@
-"""Response `POST /workspace/assistant/chat`."""
+"""Serializer phản hồi cho `POST /workspace/assistant/chat`."""
 
 from typing import Any
 

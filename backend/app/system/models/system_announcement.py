@@ -63,11 +63,17 @@ class SystemAnnouncement(CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model SystemAnnouncement."""
+
         db_table = "system_announcement"
         verbose_name = "Thông báo hệ thống"
         verbose_name_plural = "Thông báo hệ thống"
         ordering = ("-created_at",)
 
     def __str__(self) -> str:
-        """Tiêu đề."""
+        """Tiêu đề.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.title

@@ -7,7 +7,7 @@ Không hardcode mã vai trò: vai trò nào tự nhận quyền do field `Role.a
 from django.db import transaction
 
 from app.core.registry.module_registry import ModuleRegistry, module_registry
-from app.system.models.role_auto_grant import RoleAutoGrant
+from app.system.models.role import RoleAutoGrant
 from app.system.repositories.permission_repository import PermissionRepository
 from app.system.repositories.role_permission_repository import RolePermissionRepository
 from app.system.repositories.role_repository import RoleRepository

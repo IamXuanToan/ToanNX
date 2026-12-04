@@ -23,6 +23,9 @@ import { usePageTable } from "./hooks/use-page-table";
 
 const STATUS_TONE = { DRAFT: "neutral", PUBLISHED: "success", UNPUBLISHED: "warning" } as const;
 
+/**
+ * Hợp đồng hàm dựng đường dẫn chi tiết từ định danh bản ghi.
+ */
 type DetailRouteFn = (id: string) => { pathname: string; params: Record<string, string> };
 
 /**
@@ -31,6 +34,13 @@ type DetailRouteFn = (id: string) => { pathname: string; params: Record<string, 
  * Hỗ trợ truyền detailRoute và ownerId cho Client Portal.
  *
  * @param props - Quyền tạo/sửa/xóa, cờ hiện chủ sở hữu và các tùy biến điều hướng.
+ * @param props.canCreate - Cờ quyền `canCreate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.showOwner - Cờ hiển thị thông tin chủ sở hữu trên bảng hoặc bộ lọc.
+ * @param props.ownerOnly - Cờ yêu cầu giao diện hoặc truy vấn chỉ dùng dữ liệu của chủ sở hữu hiện tại.
+ * @param props.ownerId - Khóa chính chủ sở hữu được dùng làm bộ lọc hoặc dữ liệu thao tác.
+ * @param props.detailRoute - Hàm dựng đường dẫn xem chi tiết từ ID bản ghi.
  * @returns Bảng.
  */
 export function PageTable({
@@ -54,6 +64,12 @@ export function PageTable({
   const state = usePageTable({ ownerOnly, ownerId, detailRoute });
   const { table, query } = state;
 
+  /**
+   * Dựng đường dẫn đích tương ứng bản ghi và ngữ cảnh điều hướng hiện tại.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Href chi tiết trang do detailRoute cung cấp hoặc route trang mặc định.
+   */
   const getTargetHref = (id: string): ComponentProps<typeof Link>["href"] =>
     (detailRoute ? detailRoute(id) : UTILITIES_ROUTES.pageDetail(id)) as ComponentProps<
       typeof Link
@@ -66,6 +82,12 @@ export function PageTable({
       sortKey: "title",
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `title` của bảng trang tùy chỉnh.
+       *
+       * @param page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+       * @returns Nội dung ô bảng trang tùy chỉnh đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (page) => (
         <div className="min-w-0">
           <Link
@@ -95,17 +117,39 @@ export function PageTable({
       id: "pageType",
       header: t("columns.pageType"),
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `pageType` của bảng trang tùy chỉnh.
+       *
+       * @param page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+       * @returns Nội dung ô bảng trang tùy chỉnh đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (page) => (
         <Badge variant="outline" className="text-xs font-normal">
           {t(`pageTypes.${page.pageType}`)}
         </Badge>
       ),
     },
-    { id: "path", header: t("columns.path"), cell: (page) => <span>/{page.path.segment}</span> },
+    {
+      id: "path",
+      header: t("columns.path"),
+      /**
+       * Hiển thị ô `path` của bảng trang tùy chỉnh.
+       *
+       * @param page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+       * @returns Nội dung ô bảng trang tùy chỉnh đã áp dụng định dạng và quyền thao tác khi có.
+       */
+      cell: (page) => <span>/{page.path.segment}</span>,
+    },
     {
       id: "status",
       header: t("columns.status"),
       sortKey: "status",
+      /**
+       * Hiển thị ô `status` của bảng trang tùy chỉnh.
+       *
+       * @param page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+       * @returns Nội dung ô bảng trang tùy chỉnh đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (page) => (
         <StatusBadge tone={STATUS_TONE[page.status]}>{t(`statuses.${page.status}`)}</StatusBadge>
       ),
@@ -116,6 +160,12 @@ export function PageTable({
             id: "owner",
             header: t("columns.owner"),
             hideBelow: "xl" as const,
+            /**
+             * Hiển thị ô `owner` của bảng trang tùy chỉnh.
+             *
+             * @param page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+             * @returns Nội dung ô bảng trang tùy chỉnh đã áp dụng định dạng và quyền thao tác khi có.
+             */
             cell: (page: Page) => {
               const ownerLabel = formatUserDisplayName(page.owner);
               return (
@@ -134,6 +184,12 @@ export function PageTable({
       header: t("columns.updatedAt"),
       sortKey: "updated_at",
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `updatedAt` của bảng trang tùy chỉnh.
+       *
+       * @param page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+       * @returns Nội dung ô bảng trang tùy chỉnh đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (page) => (
         <span className="text-muted-foreground">
           <TimestampText value={page.updatedAt} />
@@ -186,7 +242,18 @@ export function PageTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("empty") }}
       onReload={() => query.refetch()}
       pagination={
@@ -208,6 +275,11 @@ export function PageTable({
           key: "openPublic",
           label: t("view"),
           icon: ExternalLink,
+          /**
+           * Xử lý thao tác bấm và chuyển tiếp các cập nhật cần thiết cho giao diện.
+           *
+           * @param page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+           */
           onClick: (page) => {
             const safeUrl = toSafeHttpUrl(page.publicUrl);
             if (safeUrl) window.open(safeUrl, "_blank", "noopener,noreferrer");
@@ -221,6 +293,14 @@ export function PageTable({
                 value: status,
                 label: t(`statuses.${status}`),
               })),
+              /**
+               * Nhận giá trị thay đổi từ control và cập nhật trạng thái liên quan.
+               *
+               * @param pages - Các trang tùy chỉnh được chọn để xử lý hàng loạt.
+               * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+               * @returns Kết quả callback cập nhật trạng thái; giá trị số được chuyển tiếp khi callback có
+               * trả về.
+               */
               onChange: (pages, value) => state.bulkSetStatus(pages, value as Page["status"]),
             }
           : undefined

@@ -1,13 +1,16 @@
+import type { ApiModel } from "@/shares/types/api-schema";
 import type { ListParams } from "@/shares/types/api.types";
 
 import type { DOC_TYPES } from "../constants/finance-enums";
 import type { ManualRateSource, RateSource } from "./income.types";
 import type { InvoiceAttachment } from "./invoice-attachment.types";
 
+/** Mã nền của loại chứng từ, tách khỏi nhãn danh mục người dùng quản lý. */
 export type DocType = (typeof DOC_TYPES)[number];
 
 /** Hóa đơn / chứng từ (BE `InvoiceResponseSerializer`). */
 export type Invoice = {
+  docTypeRef?: ApiModel<"InvoiceTypeResponse"> | null;
   id: string;
   ownerId: string;
   ownerEmail: string;
@@ -48,6 +51,7 @@ export type Invoice = {
   updatedAt: string;
 };
 
+/** Phân trang/bộ lọc danh sách hóa đơn theo năm, loại, nền tảng và chủ sở hữu. */
 export type InvoiceFilters = ListParams & {
   year?: number;
   owner?: string;
@@ -57,6 +61,7 @@ export type InvoiceFilters = ListParams & {
 
 /** Dữ liệu tạo/sửa (BE `InvoiceValidateSerializer`). */
 export type InvoiceInput = {
+  docTypeRefId?: string | null;
   docType?: DocType;
   number?: string;
   issuer?: string;

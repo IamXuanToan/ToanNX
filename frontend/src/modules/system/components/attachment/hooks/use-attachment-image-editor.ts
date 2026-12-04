@@ -32,6 +32,9 @@ export type UseAttachmentImageEditorProps = {
  * Hook điều khiển toàn bộ logic crop ảnh (vuông, tròn, tự do), xoay và đóng dấu watermark.
  *
  * @param props - Thuộc tính `UseAttachmentImageEditorProps`.
+ * @param props.file - Tệp ảnh cần chỉnh sửa.
+ * @param props.onSaved - Callback khi lưu tệp ảnh mới thành công.
+ * @param props.onCancel - Callback khi hủy chỉnh sửa ảnh.
  * @returns State và các hàm điều khiển công cụ chỉnh sửa ảnh.
  */
 export function useAttachmentImageEditor({
@@ -78,6 +81,12 @@ export function useAttachmentImageEditor({
       : mediaSize.width / mediaSize.height
     : undefined;
 
+  /**
+   * Ghi nhận vùng cắt ảnh sau khi người dùng hoàn tất điều chỉnh.
+   *
+   * @param _croppedArea - Tham số của callback không được dùng trực tiếp trong nhánh xử lý hiện tại.
+   * @param pixelCrop - Vùng cắt ảnh đã quy đổi sang tọa độ pixel trên ảnh nguồn.
+   */
   const onCropComplete = (
     _croppedArea: { x: number; y: number; width: number; height: number },
     pixelCrop: CropPixelArea,
@@ -85,6 +94,11 @@ export function useAttachmentImageEditor({
     setCroppedAreaPixels(pixelCrop);
   };
 
+  /**
+   * Đổi tỷ lệ khung cắt và cập nhật trạng thái chỉnh sửa ảnh.
+   *
+   * @param ratioId - Khóa chính `ratioId` dùng để định vị bản ghi liên quan.
+   */
   const handleRatioChange = (ratioId: string) => {
     const target = CROP_ASPECT_RATIOS.find((r) => r.id === ratioId);
     if (!target) return;
@@ -105,10 +119,16 @@ export function useAttachmentImageEditor({
     }
   };
 
+  /**
+   * Xoay ảnh theo thao tác người dùng trong trình chỉnh sửa.
+   */
   const handleRotate = () => {
     setRotation((prev) => (prev + 90) % 360);
   };
 
+  /**
+   * Lưu kết quả chỉnh sửa và cập nhật trạng thái chờ của giao diện.
+   */
   const handleSave = async () => {
     if (!isOriginal && !croppedAreaPixels) return;
 
@@ -150,12 +170,31 @@ export function useAttachmentImageEditor({
     isOriginal,
     /** Tỉ lệ khung cắt thực tế: "Ảnh gốc" theo tỉ lệ ảnh, kiểu khác theo lựa chọn. */
     cropperAspect: isOriginal ? originalAspect : aspect,
+    /**
+     * Đọc kích thước ảnh nguồn sau khi media tải xong.
+     *
+     * @param size - Kích thước hiển thị hoặc giới hạn dữ liệu.
+     * @param size.naturalWidth - Chiều rộng gốc của ảnh hoặc media, tính bằng pixel.
+     * @param size.naturalHeight - Chiều cao gốc của ảnh hoặc media, tính bằng pixel.
+     */
     onMediaLoaded: (size: { naturalWidth: number; naturalHeight: number }) =>
       setMediaSize({ width: size.naturalWidth, height: size.naturalHeight }),
-    /** "Ảnh gốc" khóa vị trí và thu phóng (khung luôn phủ trọn ảnh). */
+    /**
+     * "Ảnh gốc" khóa vị trí và thu phóng (khung luôn phủ trọn ảnh).
+     *
+     * @param next - Giá trị kế tiếp cần áp dụng vào trạng thái hiện tại.
+     * @param next.x - Tọa độ ngang cần kẹp hoặc quy đổi.
+     * @param next.y - Tọa độ dọc cần kẹp hoặc quy đổi.
+     */
+
     onCropChange: (next: { x: number; y: number }) => {
       if (!isOriginal) setCrop(next);
     },
+    /**
+     * Cập nhật độ phóng ảnh theo giá trị control.
+     *
+     * @param next - Giá trị kế tiếp cần áp dụng vào trạng thái hiện tại.
+     */
     onZoomChange: (next: number) => {
       if (!isOriginal) setZoom(next);
     },

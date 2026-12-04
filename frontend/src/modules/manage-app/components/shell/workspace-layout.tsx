@@ -22,7 +22,19 @@ import { AdminAttachmentPickerSlot } from "./admin-attachment-picker-slot";
 import { HeaderActions } from "./header-actions";
 import { useGroupBreadcrumb } from "./hooks/use-group-breadcrumb";
 
-/** Khung trong nhóm module: sidebar trái (menu chia theo module), nội dung phải. */
+/**
+ * Khung trong nhóm module: sidebar trái (menu chia theo module), nội dung phải.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `activeGroup`, `canAccessCurrentRoute` =
+ * Boolean(activeGroup), `groups`, `sidebarOpen`, `onSidebarOpenChange`, `children`.
+ * @param props.activeGroup - Nhóm module đang được chọn trong điều hướng.
+ * @param props.canAccessCurrentRoute - Cờ quyền `canAccessCurrentRoute` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `Boolean(activeGroup)`.
+ * @param props.groups - Các nhóm module hoặc lựa chọn cần hiển thị theo cấu trúc đã khai báo.
+ * @param props.sidebarOpen - Trạng thái mở của sidebar.
+ * @param props.onSidebarOpenChange - Callback cho tương tác `onSidebarOpenChange`, do component cha cung cấp.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị khung ứng dụng theo dữ liệu và trạng thái hiện tại.
+ */
 export function WorkspaceLayout({
   activeGroup,
   canAccessCurrentRoute = Boolean(activeGroup),

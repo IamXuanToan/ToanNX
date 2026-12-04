@@ -1,5 +1,8 @@
 import type { CALENDAR_EVENT_TYPES } from "../constants/defaults";
 
+/**
+ * Cấu trúc dữ liệu `CalendarEventType` dùng cho lịch vạn niên theo các trường được khai báo.
+ */
 export type CalendarEventType = (typeof CALENDAR_EVENT_TYPES)[number];
 
 /** Sự kiện hợp nhất trên Lịch cá nhân (khớp `WorkspaceCalendarEventResponse`). */

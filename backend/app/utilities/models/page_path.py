@@ -33,6 +33,8 @@ class PagePath(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model PagePath."""
+
         db_table = "utilities_page_path"
         verbose_name = "Đường dẫn giữa"
         verbose_name_plural = "Đường dẫn giữa"
@@ -43,5 +45,9 @@ class PagePath(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
-        """`segment — tên`."""
+        """`segment — tên`.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.segment} — {self.name}"

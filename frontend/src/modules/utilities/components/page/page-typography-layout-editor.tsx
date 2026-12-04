@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useTranslations } from "next-intl";
 import { type Control, type UseFormSetValue, useWatch } from "react-hook-form";
 
@@ -24,6 +25,9 @@ const FOOTER_STYLES = ["minimal", "pill", "hidden"] as const;
  * Trình biên tập Phông chữ, Độ rộng khung chứa và Khoảng cách khối.
  *
  * @param props - Control form, setValue và cờ khóa.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường.
+ * @param props.setValue - Hàm cập nhật trạng thái `value` của caller.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Khu vực cấu hình typography & khung trang.
  */
 export function PageTypographyLayoutEditor({
@@ -36,6 +40,7 @@ export function PageTypographyLayoutEditor({
   disabled?: boolean;
 }) {
   const t = useTranslations("utilities.customPages.pages.appearance.typography");
+  const id = useId();
   const styleConfig = (useWatch({ control, name: "styleConfig" }) ?? {}) as Record<string, unknown>;
 
   const fontFamily = (styleConfig.fontFamily as string) ?? "inter";
@@ -43,6 +48,11 @@ export function PageTypographyLayoutEditor({
   const blockSpacing = (styleConfig.blockSpacing as string) ?? "normal";
   const footerStyle = (styleConfig.footerStyle as string) ?? "minimal";
 
+  /**
+   * Hợp nhất các thuộc tính giao diện vào cấu hình style của trang.
+   *
+   * @param patch - Các trường cần cập nhật lên trạng thái hoặc bản ghi hiện tại.
+   */
   const patchStyle = (patch: Record<string, unknown>) => {
     setValue(
       "styleConfig",
@@ -56,10 +66,11 @@ export function PageTypographyLayoutEditor({
 
   return (
     <FormSection title={t("title")}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 @lg:grid-cols-2">
         <div className="space-y-2">
-          <Label>{t("fontFamily")}</Label>
+          <Label htmlFor={`${id}-fontFamily`}>{t("fontFamily")}</Label>
           <SelectField
+            id={`${id}-fontFamily`}
             value={fontFamily}
             onValueChange={(val) => patchStyle({ fontFamily: val })}
             disabled={disabled}
@@ -70,8 +81,9 @@ export function PageTypographyLayoutEditor({
           />
         </div>
         <div className="space-y-2">
-          <Label>{t("containerWidth")}</Label>
+          <Label htmlFor={`${id}-containerWidth`}>{t("containerWidth")}</Label>
           <SelectField
+            id={`${id}-containerWidth`}
             value={containerWidth}
             onValueChange={(val) => patchStyle({ containerWidth: val })}
             disabled={disabled}
@@ -82,8 +94,9 @@ export function PageTypographyLayoutEditor({
           />
         </div>
         <div className="space-y-2">
-          <Label>{t("blockSpacing")}</Label>
+          <Label htmlFor={`${id}-blockSpacing`}>{t("blockSpacing")}</Label>
           <SelectField
+            id={`${id}-blockSpacing`}
             value={blockSpacing}
             onValueChange={(val) => patchStyle({ blockSpacing: val })}
             disabled={disabled}
@@ -94,8 +107,9 @@ export function PageTypographyLayoutEditor({
           />
         </div>
         <div className="space-y-2">
-          <Label>{t("footerStyle")}</Label>
+          <Label htmlFor={`${id}-footerStyle`}>{t("footerStyle")}</Label>
           <SelectField
+            id={`${id}-footerStyle`}
             value={footerStyle}
             onValueChange={(val) => patchStyle({ footerStyle: val })}
             disabled={disabled}

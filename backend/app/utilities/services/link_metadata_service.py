@@ -6,6 +6,7 @@ Hỗ trợ nhận diện nền tảng e-commerce và caching trên Redis để t
 import contextlib
 import hashlib
 import json
+import math
 import re
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -49,7 +50,13 @@ class LinkMetadataService:
         cache_service: CacheService | None = None,
         xkiro_client: XkiroClient | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc HTTP Client, Cache Service và AI Client."""
+        """Khai báo HTTP client, cache và dịch vụ AI có thể thay thế trong test.
+
+        Args:
+            http_client: Client kiểm SSRF và đọc HTML; mặc định SafeHttpClient.
+            cache_service: Cache kết quả công khai, Redis lỗi vẫn đọc nguồn.
+            xkiro_client: Client AI bổ sung tiêu đề/mô tả khi đã có manh mối từ nguồn.
+        """
         self.http_client = http_client or SafeHttpClient()
         self.cache_service = cache_service or CacheService()
         self.xkiro_client = xkiro_client or XkiroClient()
@@ -67,6 +74,9 @@ class LinkMetadataService:
 
         Returns:
             Dict chứa title, description, image_url, platform, price, currency...
+
+        Raises:
+            ValidationError: URL không an toàn hoặc không thể đọc HTML hợp lệ từ nguồn.
         """
         clean_url = url.strip()
         # Tự động loại bỏ ký tự gõ nhầm ở đầu URL trước giao thức http:// hoặc https:// (ví dụ 'đhttps://...')
@@ -80,6 +90,8 @@ class LinkMetadataService:
         cached = self.cache_service.get_json(cache_key)
         if isinstance(cached, dict):
             result = dict(cached)
+            # Cache cũ vẫn có thể chứa NaN/Infinity hoặc giá âm từ trước khi siết đầu vào.
+            result["price"] = self._parse_price(result.get("price"))
             if platforms is not None:
                 target_url = str(result.get("canonical_url") or clean_url)
                 result["platform"] = self.detect_platform(
@@ -103,7 +115,17 @@ class LinkMetadataService:
         *,
         platforms: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        """Phân tích nội dung HTML để trích xuất các trường thông tin."""
+        """Kết hợp meta, HTML và slug thành thông tin gợi ý, không ghi dữ liệu nghiệp vụ.
+
+        Args:
+            html: HTML giới hạn dung lượng do HTTP client trả về.
+            original_url: URL người dùng gửi, dùng làm liên kết đích.
+            final_url: URL cuối sau các bước redirect đã kiểm SSRF.
+            platforms: Nơi bán tùy chọn, ưu tiên trước nhận diện mặc định.
+
+        Returns:
+            Metadata có giới hạn độ dài, giá hữu hạn không âm hoặc None.
+        """
         parser = MetadataHtmlParser()
         with contextlib.suppress(Exception):
             parser.feed(html)
@@ -177,7 +199,16 @@ class LinkMetadataService:
         *,
         original_url: str = "",
     ) -> str:
-        """Nhận diện nơi bán theo regex riêng của trang trước, sau đó fallback danh sách mặc định."""
+        """Ưu tiên nơi bán tùy chọn rồi dùng mẫu hostname mặc định.
+
+        Args:
+            url: URL cuối cùng cần nhận diện.
+            platforms: Danh sách code và url_pattern riêng của trang, nếu có.
+            original_url: URL ban đầu để nhận diện link rút gọn của sàn.
+
+        Returns:
+            Code tùy chọn, mã sàn mặc định hoặc custom khi không khớp.
+        """
         targets = [u for u in (url, original_url) if u]
         if platforms:
             for item in platforms:
@@ -197,7 +228,15 @@ class LinkMetadataService:
 
     @staticmethod
     def _match_url_pattern(pattern: str, urls: list[str]) -> bool:
-        """Khớp biểu thức Regex (có timeout chống ReDoS) hoặc danh sách domain phân cách bằng dấu phẩy."""
+        """Khớp regex có timeout, dự phòng bằng chuỗi khi biểu thức lỗi hoặc quá thời gian.
+
+        Args:
+            pattern: Biểu thức người dùng cấu hình; nhánh dự phòng tách bằng dấu phẩy.
+            urls: Các URL nguồn và đích cần so khớp.
+
+        Returns:
+            True khi một URL khớp, False nếu không có kết quả trong ngân sách regex.
+        """
         for target in urls:
             try:
                 if regex.search(pattern, target, flags=regex.IGNORECASE, timeout=0.05):
@@ -211,12 +250,26 @@ class LinkMetadataService:
         return False
 
     def _clean_title(self, raw_title: str) -> str:
-        """Làm sạch tiêu đề, loại bỏ khoảng trắng thừa."""
+        """Chuẩn hóa khoảng trắng của tiêu đề.
+
+        Args:
+            raw_title: Nội dung tiêu đề từ HTML hoặc slug.
+
+        Returns:
+            Chuỗi bỏ khoảng trắng đầu/cuối và gộp khoảng trắng ở giữa.
+        """
         cleaned = re.sub(r"\s+", " ", raw_title).strip()
         return cleaned
 
     def _fallback_title_from_url(self, url: str) -> str:
-        """Trích xuất tiêu đề từ slug của URL khi web không trả OpenGraph (SPA Shopee/Lazada)."""
+        """Lấy tên sản phẩm từ slug khi HTML không có tiêu đề hữu ích.
+
+        Args:
+            url: URL nguồn hoặc đích chứa tên và mã sản phẩm.
+
+        Returns:
+            Tên đã bỏ phần ID/đuôi file, hoặc rỗng khi URL chỉ có mã hay không hợp lệ.
+        """
         try:
             path = unquote(urlsplit(url).path).strip("/")
             if not path:
@@ -259,11 +312,25 @@ class LinkMetadataService:
         return ""
 
     def _extract_domain(self, url: str) -> str:
-        """Lấy hostname của URL."""
+        """Lấy authority hiển thị khi nguồn không có tên website.
+
+        Args:
+            url: URL đích đã được HTTP client kiểm tra.
+
+        Returns:
+            Netloc của URL, hoặc nhãn Website khi rỗng.
+        """
         return urlsplit(url).netloc or "Website"
 
     def _extract_shopee_image_from_url(self, url: str) -> str | None:
-        """Trích ảnh sản phẩm Shopee từ tham số `image_ids` trên URL khi SPA không trả OpenGraph."""
+        """Dựng URL CDN từ mã ảnh Shopee có định dạng hợp lệ.
+
+        Args:
+            url: URL có thể chứa tham số image_ids.
+
+        Returns:
+            URL của mã ảnh hợp lệ đầu tiên, hoặc None nếu thiếu/sai mã.
+        """
         try:
             query = parse_qs(urlsplit(url).query)
             raw_ids = query.get("image_ids") or []
@@ -285,7 +352,18 @@ class LinkMetadataService:
         title: str,
         description: str,
     ) -> tuple[str, str]:
-        """Dùng XkiroClient chuẩn hóa tiêu đề từ slug và tạo mô tả ngắn khi thiếu metadata."""
+        """Nhờ AI chuẩn hóa manh mối nguồn, giữ bản gốc khi chưa cấu hình hoặc không đọc được JSON.
+
+        Args:
+            original_url: URL ban đầu, dùng khi URL cuối rỗng.
+            final_url: URL đích gửi kèm ngữ cảnh có giới hạn độ dài.
+            platform: Code nơi bán đã nhận diện.
+            title: Tiêu đề có sẵn để giữ lại khi AI không trả tên.
+            description: Mô tả có sẵn để giữ lại khi AI không trả mô tả.
+
+        Returns:
+            Cặp tiêu đề/mô tả từ AI hợp lệ hoặc giá trị gốc khi thất bại.
+        """
         if not self.xkiro_client.is_configured():
             return title, description
         user_content = json.dumps(
@@ -313,26 +391,35 @@ class LinkMetadataService:
         raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.IGNORECASE).strip()
         try:
             parsed = json.loads(raw_text)
-        except ValueError:
+        except (ValueError, RecursionError):
             return title, description
         if not isinstance(parsed, dict):
             return title, description
-        ai_title = str(parsed.get("title") or "").strip()
-        ai_desc = str(parsed.get("description") or "").strip()
+        raw_title = parsed.get("title")
+        raw_description = parsed.get("description")
+        ai_title = raw_title.strip() if isinstance(raw_title, str) else ""
+        ai_desc = raw_description.strip() if isinstance(raw_description, str) else ""
         return (ai_title or title, ai_desc or description)
 
     def _extract_price(
         self, meta: dict[str, str], json_ld_scripts: list[str]
     ) -> tuple[float | None, str | None]:
-        """Trích xuất giá bán từ OpenGraph tags hoặc JSON-LD Schema.org Product."""
+        """Ưu tiên giá OpenGraph hợp lệ rồi tìm trong từng JSON-LD, bỏ dữ liệu hỏng.
+
+        Args:
+            meta: Các meta tag từ website không đáng tin cậy.
+            json_ld_scripts: Nội dung các script JSON-LD, có thể sai cú pháp hoặc lồng quá sâu.
+
+        Returns:
+            Giá hữu hạn không âm cùng tiền tệ nguồn; (None, None) khi không tìm thấy.
+        """
         # Thử từ OpenGraph
         og_price = meta.get("og:price:amount") or meta.get("product:price:amount")
         og_currency = meta.get("og:price:currency") or meta.get("product:price:currency")
         if og_price:
-            try:
-                return float(og_price), og_currency
-            except ValueError:
-                pass
+            price = self._parse_price(og_price)
+            if price is not None:
+                return price, og_currency
 
         # Thử từ JSON-LD
         for script in json_ld_scripts:
@@ -341,13 +428,40 @@ class LinkMetadataService:
                 price, currency = self._find_price_in_json_ld(data)
                 if price is not None:
                     return price, currency
-            except (json.JSONDecodeError, TypeError):
+            except (json.JSONDecodeError, TypeError, RecursionError):
                 continue
 
         return None, None
 
+    def _parse_price(self, value: Any) -> float | None:
+        """Chuẩn hóa giá không đáng tin cậy trước khi đưa vào JSON response.
+
+        Args:
+            value: Giá từ meta hoặc JSON-LD, có thể sai kiểu hay ngoài miền số hữu hạn.
+
+        Returns:
+            Số hữu hạn không âm (kể cả 0), hoặc None khi không phải giá hợp lệ.
+        """
+        if isinstance(value, bool) or value is None:
+            return None
+        try:
+            price = float(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return price if math.isfinite(price) and price >= 0 else None
+
     def _find_price_in_json_ld(self, data: Any) -> tuple[float | None, str | None]:
-        """Dò tìm giá trong đối tượng JSON-LD dạng Product / Offer."""
+        """Dò offers của một object hoặc lần lượt các phần tử của mảng JSON-LD.
+
+        Args:
+            data: Dữ liệu JSON đã decode; offers có thể là object hoặc danh sách.
+
+        Returns:
+            Giá hợp lệ đầu tiên cùng tiền tệ, hoặc (None, None).
+
+        Raises:
+            RecursionError: Mảng quá sâu; caller _extract_price bỏ qua script đó.
+        """
         if isinstance(data, list):
             for item in data:
                 price, currency = self._find_price_in_json_ld(item)
@@ -357,21 +471,17 @@ class LinkMetadataService:
             # Kiểm tra offers
             offers = data.get("offers")
             if isinstance(offers, dict):
-                price_val = offers.get("price") or offers.get("lowPrice")
+                price = self._parse_price(offers.get("price"))
+                if price is None:
+                    price = self._parse_price(offers.get("lowPrice"))
                 curr = offers.get("priceCurrency")
-                if price_val is not None:
-                    try:
-                        return float(price_val), curr
-                    except ValueError:
-                        pass
+                if price is not None:
+                    return price, curr
             elif isinstance(offers, list) and offers:
                 first_offer = offers[0]
                 if isinstance(first_offer, dict):
-                    price_val = first_offer.get("price")
+                    price = self._parse_price(first_offer.get("price"))
                     curr = first_offer.get("priceCurrency")
-                    if price_val is not None:
-                        try:
-                            return float(price_val), curr
-                        except ValueError:
-                            pass
+                    if price is not None:
+                        return price, curr
         return None, None

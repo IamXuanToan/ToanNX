@@ -16,5 +16,7 @@ class ExchangeRateFilter(django_filters.FilterSet):
     date_to = django_filters.DateFilter(field_name="rate_date", lookup_expr="lte", help_text="Đến ngày.")
 
     class Meta:
+        """Khai báo model ExchangeRate và các trường được phép lọc."""
+
         model = ExchangeRate
         fields = ("currency", "source", "date_from", "date_to")

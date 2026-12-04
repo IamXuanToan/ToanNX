@@ -9,9 +9,19 @@ class SettingKey(StrEnum):
     AUTH_GOOGLE_ENABLED = "auth_google_enabled"
     AUTH_GITHUB_ENABLED = "auth_github_enabled"
     WORKSPACE_ASSISTANT_CONFIG = "workspace_assistant_config"
+    WORKSPACE_AI_TIMEOUT_SECONDS = "workspace_ai_timeout_seconds"
     SUPPORTED_LANGUAGES = "supported_languages"
+    PUBLIC_FEEDBACK_CONFIG = "public_feedback_config"
+    PUBLIC_FEEDBACK_AVATAR_URL = "public_feedback_avatar_url"
 
     @classmethod
     def social_login(cls, provider: str) -> str:
-        """Khóa bật/tắt đăng nhập mạng xã hội theo provider (`google`, `github`)."""
+        """Khóa bật/tắt đăng nhập mạng xã hội theo provider (`google`, `github`).
+
+        Args:
+            provider: Nhà cung cấp OAuth hoặc dịch vụ bên ngoài.
+
+        Returns:
+            Khóa cấu hình bật/tắt đăng nhập tương ứng nhà cung cấp OAuth.
+        """
         return f"auth_{provider.lower()}_enabled"

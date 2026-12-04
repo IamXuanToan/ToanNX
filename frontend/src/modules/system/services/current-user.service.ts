@@ -25,10 +25,10 @@ export function canAccessAdmin(current: CurrentUser | undefined): boolean {
   return Boolean(current?.user.isActive && (current.user.isStaff || current.user.isSuperuser));
 }
 
-/** Service người dùng hiện tại (BE `authentication/services/current_user_service.py`). */
+/** Service hồ sơ hiện tại (BE `system/services/current_user_service.py`). */
 export const currentUserService = {
   /**
-   * Lấy người dùng đang đăng nhập (kèm quyền và module đang bật).
+   * Lấy người dùng đang đăng nhập kèm vai trò và quyền hiệu lực.
    *
    * @param signal - Tín hiệu hủy.
    * @returns Người dùng hiện tại.
@@ -40,7 +40,7 @@ export const currentUserService = {
   /**
    * Cập nhật thông tin hồ sơ của chính người dùng hiện tại (PATCH `/system/auth/me`).
    *
-   * @param payload - Dữ liệu cập nhật: họ, tên, tên người dùng, mật khẩu...
+   * @param payload - Email, họ tên đầy đủ, username, avatar hoặc mật khẩu đã được form kiểm tra.
    * @param signal - Tín hiệu hủy.
    * @returns Người dùng hiện tại sau cập nhật.
    */

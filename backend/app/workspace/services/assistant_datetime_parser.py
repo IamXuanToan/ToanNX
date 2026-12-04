@@ -37,15 +37,31 @@ class AssistantDateTimeParser:
     """Trả ngày ISO (`YYYY-MM-DD`) / giờ `HH:MM`; câu không có thông tin thì `None` (không tự đoán)."""
 
     def __init__(self, tz_service: WorkspaceTimezoneService | None = None) -> None:
-        """Khởi tạo service múi giờ để tính "hôm nay" theo giờ Việt Nam."""
+        """Khởi tạo service múi giờ để tính "hôm nay" theo giờ Việt Nam.
+
+        Args:
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+        """
         self.tz_service = tz_service or WorkspaceTimezoneService()
 
     def today(self) -> date:
-        """Ngày hiện tại theo múi giờ hệ thống."""
+        """Ngày hiện tại theo múi giờ hệ thống.
+
+        Returns:
+            Ngày hiện tại trong múi giờ được dùng để phân giải cách nhập ngày tự nhiên.
+        """
         return self.tz_service.local_today(DEFAULT_TIMEZONE)
 
     def find_time(self, text: str) -> str | None:
-        """Giờ hẹn trong câu; bỏ qua số sau "trước/sớm/sau" (là khoảng thời gian, VD "nhắc trước 2h")."""
+        """Giờ hẹn trong câu; bỏ qua số sau "trước/sớm/sau" (là khoảng thời gian, VD "nhắc trước 2h").
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Giờ đã phân giải dạng HH:mm, hoặc None khi văn bản không chứa giờ hợp lệ.
+        """
         lowered = self._ascii(text)
         for match in _TIME_PATTERN.finditer(lowered):
             before = lowered[max(0, match.start() - 8) : match.start()].split()
@@ -59,7 +75,14 @@ class AssistantDateTimeParser:
         return None
 
     def parse_time_answer(self, text: str) -> str | None:
-        """Trả lời cho câu hỏi giờ: chấp nhận cả số giờ trơn ("14") ngoài các dạng của `find_time`."""
+        """Trả lời cho câu hỏi giờ: chấp nhận cả số giờ trơn ("14") ngoài các dạng của `find_time`.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Giờ được phân giải từ câu trả lời cho trường bản nháp, hoặc None khi không nhận diện được.
+        """
         found = self.find_time(text)
         if found is not None:
             return found
@@ -70,7 +93,14 @@ class AssistantDateTimeParser:
         return self._to_hhmm(int(bare.group(1)), 0, bare.group(2) or "")
 
     def find_date(self, text: str) -> str | None:
-        """Ngày trong câu dạng ISO hoặc token tương đối (`@today`, `@tomorrow`...) để giải ở lúc tạo."""
+        """Ngày trong câu dạng ISO hoặc token tương đối (`@today`, `@tomorrow`...) để giải ở lúc tạo.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Ngày đã phân giải dạng ISO yyyy-MM-dd, hoặc None nếu không nhận diện được ngày hợp lệ.
+        """
         lowered = self._ascii(text)
         iso = _ISO_PATTERN.search(lowered)
         if iso:
@@ -91,16 +121,41 @@ class AssistantDateTimeParser:
         return None
 
     def resolve_date(self, value: str) -> str:
-        """Đổi token tương đối thành ngày ISO theo giờ Việt Nam; ISO giữ nguyên."""
+        """Đổi token tương đối thành ngày ISO theo giờ Việt Nam; ISO giữ nguyên.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Ngày ISO đã phân giải từ câu nhập theo mốc hiện tại và múi giờ người dùng.
+        """
         if value in RELATIVE_DAYS:
             return (self.today() + timedelta(days=RELATIVE_DAYS[value])).isoformat()
         return value
 
     # ------------------------------------------------------------------ Nội bộ
     def _ascii(self, text: str) -> str:
+        """Chuẩn hóa văn bản về chữ thường không dấu và gộp khoảng trắng.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+
+        Returns:
+            Văn bản chữ thường không dấu, các nhóm khoảng trắng được gộp thành một dấu cách.
+        """
         return " ".join(to_ascii(text or "").lower().split())
 
     def _to_hhmm(self, hour: int, minute: int, tail: str) -> str | None:
+        """Phân giải giờ theo từ chỉ buổi và dựng chuỗi HH:mm.
+
+        Args:
+            hour: Giờ trong ngày theo chu kỳ 24 giờ.
+            minute: Phút trong giờ.
+            tail: Phần văn bản sau giá trị giờ để nhận diện buổi trong ngày.
+
+        Returns:
+            Giờ dạng HH:mm sau khi xử lý buổi trong ngày, hoặc None nếu giờ/phút ngoài giới hạn.
+        """
         words = tail.split()
         qualifier = words[0] if words else ""
         if qualifier in _PM_WORDS and hour < 12 or qualifier in _NOON_WORDS and hour < 11:
@@ -110,6 +165,16 @@ class AssistantDateTimeParser:
         return f"{hour:02d}:{minute:02d}"
 
     def _with_year(self, day: int, month: int, year_raw: str | None) -> str | None:
+        """Chọn năm từ câu nhập hoặc suy ra lần đến tiếp theo của ngày tháng.
+
+        Args:
+            day: Số ngày trong tháng dùng để dựng hoặc chuyển đổi ngày lịch.
+            month: Tháng dương lịch cần tra cứu; None biểu thị toàn năm khi được hỗ trợ.
+            year_raw: Năm nhập dạng văn bản, có thể gồm hai hoặc bốn chữ số.
+
+        Returns:
+            Ngày ISO hợp lệ có năm được nhập hoặc suy ra từ ngày hiện tại, hoặc None khi không hợp lệ.
+        """
         today = self.today()
         if year_raw:
             year = int(year_raw) + (2000 if len(year_raw) == 2 else 0)
@@ -121,6 +186,16 @@ class AssistantDateTimeParser:
         return candidate
 
     def _safe_iso(self, year: int, month: int, day: int) -> str | None:
+        """Dựng ngày ISO và trả None khi tổ hợp ngày tháng năm không tồn tại.
+
+        Args:
+            year: Năm dương lịch cần tra cứu hoặc tổng hợp.
+            month: Tháng dương lịch cần tra cứu; None biểu thị toàn năm khi được hỗ trợ.
+            day: Số ngày trong tháng dùng để dựng hoặc chuyển đổi ngày lịch.
+
+        Returns:
+            Ngày dạng yyyy-MM-dd, hoặc None khi tổ hợp ngày tháng năm không tồn tại.
+        """
         try:
             return date(year, month, day).isoformat()
         except ValueError:

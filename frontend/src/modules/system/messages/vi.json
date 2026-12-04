@@ -416,7 +416,8 @@
     "session": {
       "expired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
       "logoutSuccess": "Đăng xuất thành công.",
-      "logoutAllSuccess": "Đã đăng xuất khỏi mọi thiết bị."
+      "logoutAllSuccess": "Đã đăng xuất khỏi mọi thiết bị.",
+      "logoutFailed": "Chưa thể đăng xuất trên máy chủ. Vui lòng kết nối lại và thử đăng xuất lần nữa."
     },
     "verifyEmail": {
       "pageTitle": "Xác minh email",
@@ -531,7 +532,7 @@
       "firstName": "Tên",
       "firstNamePlaceholder": "An",
       "connectedAccounts": "Tài khoản liên kết",
-      "connectedAccountsDesc": "Liên kết tài khoản Google và GitHub để đăng nhập tiện lợi hơn.",
+      "connectedAccountsDesc": "Quản lý liên kết Google, GitHub và Telegram của bạn.",
       "connect": "Liên kết",
       "connecting": "Đang chuyển hướng...",
       "disconnect": "Hủy liên kết",
@@ -569,7 +570,8 @@
         "lastSeen": "Hoạt động gần nhất",
         "dateJoined": "Ngày tham gia",
         "never": "Chưa từng đăng nhập"
-      }
+      },
+      "socialProviderHint": "Liên kết {provider} để đăng nhập."
     }
   },
   "iam": {
@@ -761,8 +763,24 @@
       "editValueDesc": "Chỉnh sửa giá trị cho khóa {key}. Định dạng giá trị JSON/chuỗi/số/boolean.",
       "valueLabel": "Giá trị (JSON)",
       "saveValue": "Lưu cấu hình",
-      "jsonInvalid": "Giá trị phải là JSON hợp lệ."
-    }
+      "jsonInvalid": "Giá trị phải là JSON hợp lệ.",
+      "categoryFilter": "Nhóm cấu hình",
+      "allCategories": "Tất cả nhóm",
+      "categories": {
+        "auth": "Đăng nhập",
+        "assistant": "Trợ lý AI",
+        "general": "Cấu hình chung",
+        "notification": "Thông báo",
+        "system": "Hệ thống",
+        "workspace": "Cá nhân",
+        "public_pages": "Trang công khai"
+      }
+    },
+    "tabs": {
+      "parameters": "Tham số hệ thống",
+      "auth": "Đăng nhập"
+    },
+    "internalHint": "Các tham số nội bộ chỉ được xem và chỉnh sửa. Không hỗ trợ xóa hoặc xóa hàng loạt."
   },
   "fileAccess": {
     "title": "Không mở được tệp",
@@ -786,16 +804,20 @@
       "pushEnable": "Bật"
     },
     "settings": {
-      "hint": "Chọn nơi nhận và sự kiện muốn nhận. Thông báo lỗi luôn hiện trong ứng dụng."
+      "hint": "Chọn nơi nhận và sự kiện muốn nhận. Thông báo lỗi luôn hiện trong ứng dụng.",
+      "channelsTitle": "Kênh nhận thông báo"
     },
     "push": {
       "title": "Thông báo trình duyệt",
       "enable": "Bật trên trình duyệt này",
-      "hint": "Hiện popup kể cả khi đã đóng tab.",
+      "hint": "Nhận thông báo trên thiết bị này, kể cả khi không mở trang.",
       "granted": "Đã bật trên trình duyệt này.",
-      "denied": "Trình duyệt đang chặn thông báo; mở lại quyền trong cài đặt trang.",
+      "denied": "Đang bị chặn. Mở cài đặt trang trên trình duyệt để cho phép thông báo.",
       "unsupported": "Trình duyệt chưa hỗ trợ hoặc hệ thống chưa cấu hình Firebase.",
-      "browserFallback": "Trình duyệt"
+      "browserFallback": "Trình duyệt",
+      "enabledBadge": "Đã bật",
+      "blockedBadge": "Đang bị chặn",
+      "disabledBadge": "Chưa bật"
     },
     "telegramBot": {
       "title": "Bot Telegram hệ thống",
@@ -819,7 +841,7 @@
       "title": "Nơi nhận Telegram",
       "empty": "Chưa có nơi nhận nào.",
       "addGroup": "Thêm nhóm",
-      "addPrivate": "Chat riêng với bot",
+      "addPrivate": "Liên kết Telegram cá nhân",
       "pendingHint": "Mở Telegram bằng nút dưới (mã {code}, hết hạn sau 10 phút) rồi bấm Kiểm tra.",
       "openTelegram": "Mở Telegram",
       "verify": "Kiểm tra",
@@ -827,7 +849,7 @@
       "groupReplyModeLabel": "Chế độ trả lời AI trong nhóm",
       "groupReplyModes": {
         "mention_only": "Chỉ trả lời khi @mention / lệnh",
-        "all_messages": "Đọc mọi tin nhắn (nhóm 2 người)"
+        "all_messages": "Trả lời mọi tin nhắn"
       },
       "status": {
         "pending": "Chờ xác minh",
@@ -835,7 +857,29 @@
         "unreachable": "Không gửi được",
         "removed": "Bot đã bị xóa"
       },
-      "remove": "Xóa"
+      "remove": "Xóa",
+      "queued": "Đã xếp hàng gửi thử",
+      "sent": "Telegram đã nhận tin thử",
+      "failed": "Không gửi được tin thử",
+      "waiting": "Đang chờ kết quả. Hãy tải lại sau.",
+      "refresh": "Tải lại trạng thái",
+      "expired": "Mã đã hết hạn. Hãy tạo liên kết mới.",
+      "loading": "Đang tải nơi nhận…",
+      "accountTitle": "Tài khoản Telegram",
+      "accountHint": "Liên kết chat riêng để xác minh bạn là ai. Khi chat trong nhóm, Trợ lý chỉ dùng dữ liệu cá nhân và quyền của tài khoản đã liên kết này.",
+      "groupHint": "Gửi thông báo tới các nhóm Telegram đã kết nối.",
+      "checkPermissions": "Kiểm tra quyền bot",
+      "permissionsUnknown": "Chưa kiểm tra quyền bot",
+      "canSend": "Có quyền gửi tin",
+      "cannotSend": "Bot không có quyền gửi tin",
+      "canReadAll": "Có thể nhận mọi tin nhóm",
+      "privacyHint": "Để nhận mọi tin, tắt Privacy Mode tại BotFather hoặc cấp quyền quản trị phù hợp.",
+      "identityHint": "Liên kết để xác minh danh tính khi chat với Trợ lý.",
+      "verifyAccountHint": "Mở Telegram, bấm Start rồi quay lại xác minh.",
+      "unlinkAccountDescription": "Hủy liên kết Telegram với tài khoản này? Bạn cần liên kết lại để dùng Trợ lý và nhận tin riêng qua bot.",
+      "emptyGroupHint": "Chưa kết nối nhóm. Thêm nhóm để nhận thông báo tại đây.",
+      "removeGroupTitle": "Gỡ nơi nhận Telegram?",
+      "removeGroupDescription": "Nhóm {name} sẽ không còn nhận thông báo từ tài khoản này."
     },
     "preferences": {
       "event": "Sự kiện",
@@ -843,7 +887,27 @@
       "push": "Trình duyệt",
       "email": "Email",
       "telegram": "Telegram",
-      "save": "Lưu tùy chọn"
+      "save": "Lưu tùy chọn",
+      "searchEvents": "Tìm sự kiện thông báo…",
+      "eventKind": "Loại sự kiện",
+      "businessEvents": "Thông báo nghiệp vụ",
+      "technicalEvents": "Thông báo kỹ thuật",
+      "allEvents": "Tất cả sự kiện",
+      "moduleFilter": "Nhóm chức năng",
+      "allModules": "Tất cả chức năng",
+      "emptyEvents": "Không có sự kiện phù hợp bộ lọc.",
+      "modules": {
+        "system": "Hệ thống",
+        "workspace": "Cá nhân",
+        "finance": "Tài chính",
+        "utilities": "Tiện ích",
+        "novel": "Truyện"
+      },
+      "scrollChannels": "Vuốt ngang bảng để chọn kênh Trình duyệt, Email hoặc Telegram.",
+      "groupsTitle": "Thông báo theo chức năng",
+      "groupsHint": "Mở từng cụm để chọn kênh nhận. Thông báo lỗi luôn bật trong ứng dụng.",
+      "eventCount": "{count} sự kiện",
+      "technicalLabel": "Kỹ thuật"
     },
     "deliveries": {
       "title": "Nhật ký thông báo",
@@ -1001,6 +1065,10 @@
     "title": "Mẫu email",
     "description": "Quản lý mẫu email hệ thống và mẫu email cá nhân với trình soạn thảo Tiptap và trường trộn.",
     "createTitle": "Tạo mẫu email",
+    "sections": {
+      "general": "Thông tin chung",
+      "email": "Nội dung email"
+    },
     "createDescription": "Thiết kế mẫu email mới hỗ trợ biến trộn động.",
     "detailTitle": "Chi tiết mẫu email",
     "searchPlaceholder": "Tìm theo mã, tên hoặc tiêu đề...",
@@ -1047,7 +1115,7 @@
     "placeholders": {
       "name": "Ví dụ: Thư cảm ơn báo lỗi link",
       "description": "Ghi chú mục đích sử dụng của mẫu...",
-      "subject": "Ví dụ: Cảm ơn '{{sender_name}}' đã góp ý cho '{{page_title}}'"
+      "subject": "Cảm ơn '{{sender_name}}'"
     },
     "hints": {
       "code": "Chỉ gồm chữ thường, số và dấu gạch dưới (_)."
@@ -1122,6 +1190,56 @@
       "isDefault": "Mặc định",
       "isActive": "Kích hoạt",
       "updatedAt": "Cập nhật"
+    }
+  },
+  "notificationEvents": {
+    "telegram_chat": {
+      "linked": {
+        "name": "Kết nối Telegram",
+        "description": "Xác nhận vào đúng chat vừa liên kết."
+      },
+      "test_requested": {
+        "name": "Kiểm tra Telegram",
+        "description": "Tin thử vào đúng nơi nhận đã chọn."
+      }
+    },
+    "auth": {
+      "login": {
+        "name": "Có lượt đăng nhập",
+        "description": "Đăng nhập thành công bằng mật khẩu hoặc Google/GitHub."
+      },
+      "new_device": {
+        "name": "Đăng nhập từ thiết bị mới",
+        "description": "Đăng nhập từ trình duyệt/IP chưa thấy trong 30 ngày."
+      },
+      "password_changed": {
+        "name": "Đổi mật khẩu",
+        "description": "Mật khẩu vừa được đổi hoặc đặt lại."
+      }
+    },
+    "announcement": {
+      "published": {
+        "name": "Thông báo hệ thống",
+        "description": "Quản trị viên gửi thông báo tới mọi người hoặc theo vai trò."
+      }
+    },
+    "notification": {
+      "delivery_failed": {
+        "name": "Gửi thông báo thất bại",
+        "description": "Một lần gửi thông báo thất bại hẳn (gom theo giờ)."
+      }
+    },
+    "database": {
+      "quota_warning": {
+        "name": "Dung lượng database sắp đầy",
+        "description": "Database vượt ngưỡng cảnh báo của DATABASE_MAX_BYTES (Neon free 1 GB)."
+      }
+    },
+    "storage": {
+      "quota_warning": {
+        "name": "Dung lượng lưu trữ sắp đầy",
+        "description": "Dung lượng R2 vượt ngưỡng cảnh báo."
+      }
     }
   }
 }

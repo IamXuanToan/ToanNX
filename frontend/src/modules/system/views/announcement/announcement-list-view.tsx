@@ -14,7 +14,11 @@ import { SYSTEM_ROUTES } from "../../constants/routes";
 import { usePermission } from "../../hooks/use-permission";
 import { ANNOUNCEMENT_PERMISSIONS } from "../../permissions/announcement-permission";
 
-/** Trang Hệ thống → Gửi thông báo. */
+/**
+ * Trang Hệ thống → Gửi thông báo.
+ *
+ * @returns Cây React hiển thị thông báo chung theo dữ liệu và trạng thái hiện tại.
+ */
 export function AnnouncementListView() {
   const t = useTranslations("system.notifications.announcements");
   const canRead = usePermission(ANNOUNCEMENT_PERMISSIONS.read);

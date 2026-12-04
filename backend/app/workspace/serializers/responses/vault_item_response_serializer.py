@@ -3,6 +3,9 @@
 from rest_framework import serializers
 
 from app.workspace.models.vault_item import VaultItem
+from app.workspace.serializers.responses.workspace_option_response_serializer import (
+    WorkspaceOptionResponseSerializer,
+)
 
 
 class VaultItemResponseSerializer(serializers.ModelSerializer[VaultItem]):
@@ -39,7 +42,11 @@ class VaultItemResponseSerializer(serializers.ModelSerializer[VaultItem]):
         help_text="Tên đăng nhập người mở xem lần cuối.",
     )
 
+    category_ref = WorkspaceOptionResponseSerializer(read_only=True, allow_null=True)
+
     class Meta:
+        """Khai báo model VaultItem và các trường biểu diễn dữ liệu."""
+
         model = VaultItem
         fields = (
             "id",
@@ -59,6 +66,7 @@ class VaultItemResponseSerializer(serializers.ModelSerializer[VaultItem]):
             "last_revealed_by_email",
             "last_revealed_by_name",
             "last_revealed_by_username",
+            "category_ref",
             "created_at",
             "updated_at",
         )

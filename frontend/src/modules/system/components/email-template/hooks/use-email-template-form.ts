@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
+import { useTabState } from "@/shares/hooks/use-tab-state";
 import { createEditorBaseExtensions } from "@/shares/components/common/tiptap-editor-extensions";
 import type { TiptapDocument } from "@/shares/components/common/tiptap-editor.types";
 
@@ -27,8 +28,14 @@ import type {
 } from "../../../types/email-template.types";
 import { MergeFieldNode } from "../merge-field-node";
 
+/**
+ * Giá trị context chia sẻ dữ liệu và thao tác mẫu email trong cây component.
+ */
 type RouteContext = "admin" | "portal";
 
+/**
+ * Dữ liệu gồm `name`, `subject`, `content`, dùng trong phần xử lý tương ứng của module.
+ */
 type TranslationDraft = {
   name: string;
   subject: string;
@@ -40,6 +47,13 @@ const DEFAULT_DOC: TiptapDocument = {
   content: [{ type: "paragraph" }],
 };
 
+/**
+ * Ghép các bản dịch hiện có thành dữ liệu khởi tạo cho form mẫu email.
+ *
+ * @param initial - Dữ liệu khởi tạo của bản ghi hoặc biểu mẫu.
+ * @param langCodes - Các mã ngôn ngữ cần dựng bản dịch.
+ * @returns Bản đồ mã ngôn ngữ sang TranslationDraft đã hợp nhất dữ liệu ban đầu và các ngôn ngữ cần có.
+ */
 function buildInitialTranslations(
   initial: EmailTemplateDetail | null | undefined,
   langCodes: string[],
@@ -78,6 +92,10 @@ function buildInitialTranslations(
  * tự sinh `htmlBody` cho từng bản dịch và hỗ trợ xem trước trộn biến theo tab đang mở.
  *
  * @param options - Mẫu hiện có (nếu sửa), quyền `manageAll`, ngữ cảnh và callback sau khi lưu.
+ * @param options.initial - Dữ liệu khởi tạo của bản ghi hoặc biểu mẫu.
+ * @param options.canManageAll - Cờ quyền `canManageAll` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param options.routeContext - Ngữ cảnh Admin hoặc Client Portal để chọn đường dẫn và cách hiển thị. Mặc định `"admin"`.
+ * @param options.onSuccess - Callback sau khi thao tác hoàn tất thành công.
  * @returns Form RHF, danh sách ngôn ngữ, state từng tab ngôn ngữ và state xem trước.
  */
 export function useEmailTemplateForm({
@@ -95,7 +113,11 @@ export function useEmailTemplateForm({
   const router = useRouter();
   const { languages } = useSupportedLanguages();
   const langCodes = useMemo(() => languages.map((l) => l.code), [languages]);
-  const [activeLang, setActiveLang] = useState<string>("vi");
+  const [activeLang, setActiveLang] = useTabState({
+    validTabs: langCodes,
+    defaultTab: "vi",
+    paramName: "language",
+  });
   const [draftOverrides, setDraftOverrides] = useState<Record<string, TranslationDraft>>({});
 
   const translations = useMemo(() => {
@@ -145,6 +167,13 @@ export function useEmailTemplateForm({
     });
   }, [form, initial]);
 
+  /**
+   * Cập nhật một trường trong bản dịch mẫu email của ngôn ngữ được chọn.
+   *
+   * @param lang - Mã ngôn ngữ của nội dung cần hiển thị.
+   * @param key - Khóa dữ liệu hoặc cấu hình cần đọc.
+   * @param val - Giá trị mới nhận từ control hoặc dữ liệu nguồn.
+   */
   const updateTranslationField = <K extends keyof TranslationDraft>(
     lang: string,
     key: K,
@@ -236,6 +265,11 @@ export function useEmailTemplateForm({
     }
   });
 
+  /**
+   * Mở xem trước nội dung cho mẫu email.
+   *
+   * @param sampleData - Dữ liệu mẫu dùng khi xem trước mẫu nội dung.
+   */
   const openPreview = async (sampleData: Record<string, unknown>) => {
     if (!initial) return;
     const result = await previewMutation.mutateAsync({

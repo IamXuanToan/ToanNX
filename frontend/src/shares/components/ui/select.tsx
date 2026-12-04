@@ -5,10 +5,23 @@ import { cn } from "cn";
 import { Select as SelectPrimitive } from "radix-ui";
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react";
 
+/**
+ * Hiển thị lựa chọn `select` từ dữ liệu và callback được cung cấp.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectGroup({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return (
     <SelectPrimitive.Group
@@ -19,10 +32,26 @@ function SelectGroup({ className, ...props }: React.ComponentProps<typeof Select
   );
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `size` = "default", `children`,
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"default"`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectTrigger({
   className,
   size = "default",
@@ -49,6 +78,17 @@ function SelectTrigger({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `position` =
+ * "item-aligned", `align` = "center", `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.position - Giá trị thứ tự của phần giao diện hiện tại. Mặc định `"item-aligned"`.
+ * @param props.align - Cách căn chỉnh nội dung hoặc cột bảng. Mặc định `"center"`.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectContent({
   className,
   children,
@@ -87,6 +127,13 @@ function SelectContent({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
   return (
     <SelectPrimitive.Label
@@ -97,6 +144,14 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   );
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectItem({
   className,
   children,
@@ -121,6 +176,13 @@ function SelectItem({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectSeparator({
   className,
   ...props
@@ -134,6 +196,13 @@ function SelectSeparator({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectScrollUpButton({
   className,
   ...props
@@ -152,6 +221,13 @@ function SelectScrollUpButton({
   );
 }
 
+/**
+ * Hiển thị phần giao diện `select` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị `select` theo dữ liệu và trạng thái hiện tại.
+ */
 function SelectScrollDownButton({
   className,
   ...props

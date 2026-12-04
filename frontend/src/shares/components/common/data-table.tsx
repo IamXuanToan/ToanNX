@@ -57,7 +57,39 @@ const STICKY_TD =
  * cột Thao tác gồm Sửa / Sao chép / Xoá + thao tác riêng (`rowActions`), trạng thái tải/lỗi/rỗng, phân trang.
  * Dưới `md` mỗi dòng là một card. State tìm/sắp xếp/phân trang lấy từ `useTableState` (đồng bộ URL).
  *
+ * Thuộc tính `props["aria-label"]`: Nhãn trợ năng của phần tử khi nội dung trực quan chưa đủ mô tả.
+ *
  * @param props - Xem `DataTableProps`.
+ * @param props.tableId - Mã bảng, dùng làm khoá lưu cột đang ẩn trên trình duyệt.
+ * @param props.columns - Số cột hoặc cấu hình các cột của phần hiển thị.
+ * @param props.rows - Các bản ghi được chọn để thao tác hàng loạt.
+ * @param props.getRowId - Callback `getRowId` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.getRowLabel - Tên hiển thị của dòng (dùng trong hộp xác nhận xoá).
+ * @param props.isLoading - Lần tải đầu (chưa có dữ liệu): khung chờ.
+ * @param props.isFetching - Tải lại khi đã có dữ liệu cũ (đổi trang, từ khóa, sắp xếp): làm mờ bảng.
+ * @param props.error - Lỗi nhận được từ request hoặc bước xử lý trước.
+ * @param props.empty - Rỗng khi chưa có dữ liệu (rỗng do tìm kiếm `DataTable` tự lo).
+ * @param props.search - Từ khóa tìm kiếm hiện tại.
+ * @param props.ordering - Sắp xếp hiện tại theo cú pháp `ordering` của backend (`email`, `-email`).
+ * @param props.onOrderingChange - Callback cho tương tác `onOrderingChange`, do component cha cung cấp.
+ * @param props.pagination - Dữ liệu phân trang được cung cấp cho phần hiển thị.
+ * @param props.onReload - Callback cho tương tác `onReload`, do component cha cung cấp.
+ * @param props.toolbar - Control thêm trên toolbar, bên phải ô tìm.
+ * @param props.filters - Control lọc của module, đặt cùng khu vực tìm kiếm, tự xuống hàng khi thiếu chỗ.
+ * @param props.onClearFilters - Có bộ lọc đang áp dụng: hiện nút xóa và trạng thái rỗng do lọc.
+ * @param props.onView - Cột Thao tác chuẩn, thứ tự cố định: Xem → Sửa → Sao chép → Xoá (xoá có xác nhận), rồi tới `rowActions`. Tài nguyên có trang chi tiết thì **luôn** truyền đủ `onView`/`onEdit`/`onDelete`; thiếu quyền thì khai ở `can` để nút hiện mờ (disabled + tooltip lý do), không truyền `undefined` để ẩn nút. Chỉ bỏ handler khi nghiệp vụ không có thao tác đó (bảng ngoại lệ ở rule frontend §3.1). Thêm ở toolbar. Bật/tắt trạng thái (khoá, kích hoạt…) đặt ở cột Trạng thái (`TableStatusSwitch`), không ở đây.
+ * @param props.onEdit - Callback mở chế độ sửa bản ghi đã chọn.
+ * @param props.onCopy - Callback cho tương tác `onCopy`, do component cha cung cấp.
+ * @param props.onDelete - Callback yêu cầu xóa bản ghi đã chọn.
+ * @param props.can - Quyền của người dùng cho thao tác chuẩn (mặc định có). `false` = nút mờ, tooltip "không có quyền".
+ * @param props.canEditRow - Dòng không được sửa (nút Sửa mờ), ví dụ bản ghi hệ thống.
+ * @param props.canDeleteRow - Dòng không được xoá (nút Xoá mờ), ví dụ chính mình, bản ghi hệ thống.
+ * @param props.rowActions - Thao tác riêng của dòng (Thu hồi…), sau các thao tác chuẩn trong cột Thao tác.
+ * @param props.onBulkDelete - Có bất kỳ thao tác hàng loạt nào thì hiện cột chọn dòng.
+ * @param props.bulkStatus - Cấu hình thay đổi trạng thái cho các bản ghi được chọn.
+ * @param props.bulkActions - Các thao tác hàng loạt bổ sung được caller cho phép.
+ * @param props.canSelectRow - Dòng không được chọn (ví dụ chính mình, bản ghi hệ thống).
+ * @param props.showIndex - Hiện cột `#` (mặc định có).
  * @returns Bảng dữ liệu.
  */
 export function DataTable<T>(props: DataTableProps<T>) {
@@ -127,21 +159,57 @@ export function DataTable<T>(props: DataTableProps<T>) {
     hasActions ? [ACTIONS_COL] : [],
     sizingReady,
   );
+  /**
+   * Kiểm cột có được cấu hình cố định khi bảng cuộn ngang.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns `true` khi ID cột thuộc tập ghim bên trái hoặc bên phải.
+   */
   const isSticky = (id: string) => leftSticky.includes(id) || rightSticky.includes(id);
+  /**
+   * Chọn class đường biên cho cột cố định của bảng.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Chuỗi class đường biên hoặc đổ bóng của cột cố định.
+   */
   const edgeClass = (id: string) =>
     cn(
       id === leftSticky.at(-1) && "md:shadow-[inset_-1px_0_0_var(--color-border)]",
       id === rightSticky[0] && "md:shadow-[inset_1px_0_0_var(--color-border)]",
     );
+  /**
+   * Chọn style cố định cho ô tiêu đề bảng.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Chuỗi class hoặc style token phục vụ cố định ô tiêu đề khi cuộn ngang.
+   */
   const thSticky = (id: string) => cn(isSticky(id) && STICKY_TH, edgeClass(id));
+  /**
+   * Chọn style cố định cho ô dữ liệu bảng.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Chuỗi class hoặc style token phục vụ cố định ô dữ liệu khi cuộn ngang.
+   */
   const tdSticky = (id: string) => cn(isSticky(id) && STICKY_TD, edgeClass(id));
 
+  /**
+   * Chọn class bố cục và căn lề của ô dữ liệu.
+   *
+   * @param column - Cấu hình hoặc đối tượng cột bảng đang được xử lý.
+   * @returns Chuỗi class của ô bảng theo cấu hình căn lề, độ rộng và trạng thái cột.
+   */
   const cellClass = (column: DataTableColumn<T>) =>
     cn(
       column.align === "end" && "md:text-right",
       column.hideBelow && HIDE_BELOW_CLASS[column.hideBelow],
       column.className,
     );
+  /**
+   * Chọn class hiển thị cột theo cấu hình trên màn hình nhỏ.
+   *
+   * @param column - Cấu hình hoặc đối tượng cột bảng đang được xử lý.
+   * @returns Chuỗi class hiển thị cột theo các breakpoint của cấu hình bảng.
+   */
   const mobileClass = (column: DataTableColumn<T>) => {
     const role = column.mobile ?? "field";
     if (role === "title")
@@ -153,6 +221,13 @@ export function DataTable<T>(props: DataTableProps<T>) {
     return "max-md:col-span-full max-md:flex max-md:min-h-6 max-md:items-center max-md:justify-between max-md:gap-3";
   };
 
+  /**
+   * Dựng một dòng bảng từ các ô và cấu hình thao tác hiện tại.
+   *
+   * @param row - Dòng dữ liệu hiện tại của bảng.
+   * @param index - Chỉ số phần tử, tính từ 0.
+   * @returns Cây React hiển thị bảng dữ liệu theo dữ liệu và trạng thái hiện tại.
+   */
   const renderRow = (row: Row<T>, index: number) => {
     const item = row.original;
     return (
@@ -248,6 +323,11 @@ export function DataTable<T>(props: DataTableProps<T>) {
     );
   };
 
+  /**
+   * Dựng nội dung giữ chỗ khi bảng đang tải dữ liệu.
+   *
+   * @returns Cây React hiển thị bảng dữ liệu theo dữ liệu và trạng thái hiện tại.
+   */
   const renderSkeleton = () =>
     Array.from({ length: Math.min(pageSize || 5, 8) }, (_, index) => (
       <TableRow
@@ -268,6 +348,11 @@ export function DataTable<T>(props: DataTableProps<T>) {
       </TableRow>
     ));
 
+  /**
+   * Dựng phần thân bảng theo trạng thái dữ liệu, tải và rỗng.
+   *
+   * @returns Cây React hiển thị bảng dữ liệu theo dữ liệu và trạng thái hiện tại.
+   */
   const renderBody = () => {
     if (error) {
       return (

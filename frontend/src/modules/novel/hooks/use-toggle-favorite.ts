@@ -37,10 +37,23 @@ export function useToggleFavorite() {
   const t = useTranslations("novel.toast");
 
   return useMutation<{ isFavorited: boolean }, Error, ToggleFavoriteVariables>({
+    /**
+     * Thực hiện `favoriteService.toggleFavorite` cho thao tác ghi dữ liệu.
+     *
+     * @param variables - Tham số của mutation đã hoàn tất hoặc phát sinh lỗi.
+     * @returns Dữ liệu phản hồi của `favoriteService.toggleFavorite`; lỗi API được chuyển tới cơ chế xử lý
+     * lỗi của React Query.
+     */
     mutationFn: (variables) => {
       const novelId = typeof variables === "string" ? variables : variables.novelId;
       return favoriteService.toggleFavorite(novelId);
     },
+    /**
+     * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+     *
+     * @param data - Dữ liệu đã được caller hoặc request cung cấp.
+     * @param variables - Tham số của mutation đã hoàn tất hoặc phát sinh lỗi.
+     */
     onSuccess: (data, variables) => {
       if (data.isFavorited) {
         toast.success(t("favoriteAdded"));
@@ -55,6 +68,11 @@ export function useToggleFavorite() {
         });
       }
     },
+    /**
+     * Chuyển lỗi thao tác thành trạng thái hoặc thông báo giao diện.
+     *
+     * @param error - Lỗi nhận được từ request hoặc bước xử lý trước.
+     */
     onError: (error) => {
       toast.error(errorMessage(error));
     },

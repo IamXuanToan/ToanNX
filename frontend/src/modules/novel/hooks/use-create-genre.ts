@@ -17,6 +17,13 @@ const INVALIDATE = [novelKeys.genre.all, novelKeys.novel.all];
  */
 export function useCreateGenre() {
   return useResourceMutation({
+    /**
+     * Thực hiện `genreService.create` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `genreService.create`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (input: GenreCreateInput) => genreService.create(input),
     invalidate: INVALIDATE,
     toastError: false,

@@ -106,6 +106,8 @@ class SubscriptionPayment(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model SubscriptionPayment."""
+
         db_table = "workspace_subscription_payment"
         indexes = (
             models.Index(
@@ -118,5 +120,9 @@ class SubscriptionPayment(JournalTracker, CoreModel):
         verbose_name_plural = "Thanh toán gia hạn"
 
     def __str__(self) -> str:
-        """Mô tả kỳ thanh toán."""
+        """Mô tả kỳ thanh toán.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.subscription.name} ({self.paid_on})"

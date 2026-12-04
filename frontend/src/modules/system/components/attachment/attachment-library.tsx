@@ -88,7 +88,7 @@ export function AttachmentLibrary(capabilities: AttachmentCapabilities) {
             placeholder={t("search")}
             className="h-10 min-w-0 flex-1 rounded-xl"
           />
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <div className="w-44 sm:w-48">
               <SelectField
                 aria-label={t("ordering")}
@@ -177,7 +177,7 @@ export function AttachmentLibrary(capabilities: AttachmentCapabilities) {
         {/* Hàng 3: Thanh thao tác hàng loạt (Bulk Bar) chuẩn đơn dòng sang trọng */}
         {(capabilities.canDelete || capabilities.canMove) && state.selected.length > 0 ? (
           <div className="bg-primary/5 border-primary/20 animate-in fade-in-50 flex min-h-12 w-full flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-1.5 shadow-2xs duration-150 sm:flex-nowrap">
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <span className="bg-primary/10 text-primary border-primary/20 inline-flex h-8 items-center rounded-lg border px-2.5 text-xs font-semibold tabular-nums">
                 {t("selectedCount", { count: state.selected.length, total: state.items.length })}
               </span>
@@ -187,7 +187,7 @@ export function AttachmentLibrary(capabilities: AttachmentCapabilities) {
                 size="sm"
                 disabled={state.locked}
                 onClick={state.clearSelection}
-                className="text-muted-foreground hover:text-foreground h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
+                className="text-muted-foreground hover:text-foreground h-10 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
               >
                 <X className="size-3.5" />
                 <span>{t("clearSelection")}</span>
@@ -199,7 +199,7 @@ export function AttachmentLibrary(capabilities: AttachmentCapabilities) {
                 size="sm"
                 disabled={state.locked || state.selected.length === state.items.length}
                 onClick={state.selectAll}
-                className="h-8 rounded-lg px-3 text-xs font-medium"
+                className="h-10 rounded-lg px-3 text-xs font-medium"
               >
                 {tChoice("selectAll")}
               </Button>
@@ -209,7 +209,7 @@ export function AttachmentLibrary(capabilities: AttachmentCapabilities) {
                   size="sm"
                   disabled={state.locked}
                   onClick={() => state.setPendingMove(state.selected)}
-                  className="h-8 gap-1.5 rounded-lg px-3 text-xs font-medium"
+                  className="h-10 gap-1.5 rounded-lg px-3 text-xs font-medium"
                 >
                   <FolderInput className="size-3.5" />
                   <span>{t("moveFiles")}</span>
@@ -221,7 +221,7 @@ export function AttachmentLibrary(capabilities: AttachmentCapabilities) {
                   size="sm"
                   disabled={state.locked}
                   onClick={() => state.setPendingDelete(state.selected)}
-                  className="h-8 gap-1.5 rounded-lg px-3 text-xs font-medium"
+                  className="h-10 gap-1.5 rounded-lg px-3 text-xs font-medium"
                 >
                   <Trash2 className="size-3.5" />
                   <span>{t("deleteSelected", { count: state.selected.length })}</span>

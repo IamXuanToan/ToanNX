@@ -14,6 +14,12 @@ import { env } from "@/shares/config/env";
  * @returns Metadata `alternates`.
  */
 export function buildAlternates(href: AppPathname, locale: AppLocale): Metadata["alternates"] {
+  /**
+   * Dựng URL tuyệt đối của đường dẫn hiện tại theo một ngôn ngữ.
+   *
+   * @param target - Ngôn ngữ dùng để dịch pathname và thêm tiền tố locale.
+   * @returns URL từ siteUrl cấu hình và pathname đã bản địa hóa.
+   */
   const url = (target: AppLocale) =>
     `${env.siteUrl}${getPathname({ href: href as never, locale: target })}`;
   return {
@@ -25,6 +31,7 @@ export function buildAlternates(href: AppPathname, locale: AppLocale): Metadata[
   };
 }
 
+/** Tùy chọn tiêu đề i18n, quyền lập chỉ mục và URL thay thế khi tạo metadata trang. */
 type PageMetadataOptions = {
   /** Khóa tiêu đề dạng `<namespace>.<key>` (ví dụ `common.nav.users`); bỏ trống = tiêu đề mặc định. */
   title?: string;
@@ -38,6 +45,9 @@ type PageMetadataOptions = {
  * Tạo `generateMetadata` cho một page, để `page.tsx` chỉ khai báo, không tự viết logic.
  *
  * @param options - Khóa tiêu đề, cờ index, đường dẫn alternates.
+ * @param options.title - Khóa tiêu đề dạng `<namespace>.<key>` (ví dụ `common.nav.users`); bỏ trống = tiêu đề mặc định.
+ * @param options.index - `false` để chặn index (trang đăng nhập, quản trị).
+ * @param options.alternates - Đường dẫn nội bộ để sinh canonical + hreflang.
  * @returns Hàm `generateMetadata` của Next.js.
  */
 export function createPageMetadata(options: PageMetadataOptions) {

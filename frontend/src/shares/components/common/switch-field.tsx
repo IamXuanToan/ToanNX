@@ -15,6 +15,12 @@ import { Switch } from "@/shares/components/ui/switch";
  * Hàng công tắc có nhãn và mô tả (dùng trong form).
  *
  * @param props - Nhãn, mô tả, giá trị và callback.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.description - Giá trị giới thiệu / Tóm tắt của phần giao diện hiện tại.
+ * @param props.checked - Trạng thái chọn hoặc bật mới của control.
+ * @param props.onCheckedChange - Callback cho tương tác `onCheckedChange`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.error - Lỗi nhận được từ request hoặc bước xử lý trước.
  * @returns Field công tắc.
  */
 export function SwitchField({

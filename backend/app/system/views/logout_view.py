@@ -1,4 +1,4 @@
-"""API POST /auth/logout."""
+"""Endpoint HTTP POST /auth/logout."""
 
 from typing import Any
 

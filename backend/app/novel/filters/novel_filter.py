@@ -22,5 +22,7 @@ class NovelFilter(django_filters.FilterSet):
     tag = CoreUUIDInFilter(field_name="tags__id", help_text="Lọc theo ID thẻ.")
 
     class Meta:
+        """Khai báo model Novel và các trường được phép lọc."""
+
         model = Novel
         fields = ("status", "is_published", "author", "genre", "tag")

@@ -24,11 +24,13 @@ export const settingService = {
   /**
    * Lấy cấu hình công khai cho client (không cần đăng nhập).
    *
+   * @param signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
    * @returns Cấu hình công khai (auth_google_enabled, auth_github_enabled...).
    */
   async getPublicSettings(signal?: AbortSignal): Promise<PublicSettings> {
     const res = await apiClient.get<PublicSettings>(SYSTEM_API_ENDPOINTS.publicSettings, {
       signal,
+      opaqueKeys: ["settings"],
     });
     return res.data;
   },

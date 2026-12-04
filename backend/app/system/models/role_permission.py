@@ -28,6 +28,8 @@ class RolePermission(CoreModel):
     )
 
     class Meta:
+        """Ánh xạ bảng và ràng buộc duy nhất giữa vai trò với quyền."""
+
         db_table = "system_role_permission"
         verbose_name = "Quyền của vai trò"
         verbose_name_plural = "Quyền của vai trò"
@@ -36,5 +38,9 @@ class RolePermission(CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Biểu diễn dạng role → permission."""
+        """Biểu diễn liên kết bằng ID, không tải thêm đối tượng liên quan.
+
+        Returns:
+            Chuỗi ID vai trò → ID quyền.
+        """
         return f"{self.role_id} → {self.permission_id}"

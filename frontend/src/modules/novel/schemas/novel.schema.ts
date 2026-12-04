@@ -8,7 +8,7 @@ import type { UploadedFile } from "@/shares/components/common/image-upload.types
 
 import type { Novel, NovelCreateInput, NovelDetail, NovelStatus } from "../types/novel.types";
 
-type Translate = (key: string) => string;
+import type { NovelFormTranslate } from "../types/novel-form.types";
 
 /**
  * Tạo schema xác thực form tiểu thuyết.
@@ -16,23 +16,44 @@ type Translate = (key: string) => string;
  * @param t - Hàm dịch i18n thông báo lỗi.
  * @returns Zod schema.
  */
-export function novelSchema(t: Translate) {
+export function novelSchema(t: NovelFormTranslate) {
   return z.object({
-    title: z.string().trim().min(1, t("required")).max(255),
-    slug: z.string().trim().max(255).optional(),
-    originalTitle: z.string().trim().max(255).optional(),
+    title: z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .max(255, t("maxLength", { count: 255 })),
+    slug: z
+      .string()
+      .trim()
+      .max(255, t("maxLength", { count: 255 }))
+      .optional(),
+    originalTitle: z
+      .string()
+      .trim()
+      .max(255, t("maxLength", { count: 255 }))
+      .optional(),
     authorId: z.string().uuid().nullable().optional(),
     status: z.enum(["ONGOING", "COMPLETED", "PAUSED"] as const),
     genreIds: z.array(z.string().uuid()),
     tagIds: z.array(z.string().uuid()),
-    description: z.string().max(10000).optional(),
+    description: z
+      .string()
+      .max(10000, t("maxLength", { count: 10000 }))
+      .optional(),
     thumbnail: z.custom<UploadedFile | null>().nullable().optional(),
     isPublished: z.boolean(),
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `NovelFormValues` dùng cho truyện theo các trường được khai báo.
+ */
 export type NovelFormValues = z.infer<ReturnType<typeof novelSchema>>;
 
+/**
+ * Giá trị mặc định của truyện khi người dùng chưa cấu hình riêng.
+ */
 export const NOVEL_DEFAULTS: NovelFormValues = {
   title: "",
   slug: "",
@@ -69,7 +90,7 @@ export function fromNovel(novel: NovelDetail | Novel): NovelFormValues {
           name: "",
         }
       : null,
-    isPublished: true,
+    isPublished: novel.isPublished ?? false,
   };
 }
 

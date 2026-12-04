@@ -54,7 +54,29 @@ class WorkspaceAlertsCacheService:
         asset_repository: AssetRepository | None = None,
         subscription_repository: SubscriptionRepository | None = None,
     ) -> None:
-        """Khởi tạo cache Redis, QStash và các repository tối giản để re-warm."""
+        """Khởi tạo cache Redis, QStash và các repository tối giản để re-warm.
+
+        Args:
+            cache_service: Service `CacheService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `CacheService`
+                mặc định.
+            qstash_client: Client `QstashClient` dùng để gọi dịch vụ ngoài. None để khởi tạo `QstashClient`
+                mặc
+                định.
+            reminder_repository: Repository `ReminderRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `ReminderRepository` mặc định.
+            config_service: Service `AssistantConfigService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantConfigService` mặc định.
+            user_service: Service `UserService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo `UserService`
+                mặc
+                định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+            asset_repository: Repository `AssetRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `AssetRepository` mặc định.
+            subscription_repository: Repository `SubscriptionRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi tạo `SubscriptionRepository` mặc định.
+        """
         self.cache_service = cache_service or CacheService()
         self.qstash_client = qstash_client or QstashClient()
         self.reminder_repository = reminder_repository or ReminderRepository()
@@ -65,7 +87,12 @@ class WorkspaceAlertsCacheService:
         self.subscription_repository = subscription_repository or SubscriptionRepository()
 
     def acquire_w4_lock(self) -> bool:
-        """Chiếm lock quét Digest/Reminder/Cảnh báo (TTL 30s)."""
+        """Chiếm lock quét Digest/Reminder/Cảnh báo (TTL 30s).
+
+        Returns:
+            True khi CacheService cho phép giữ lượt chạy W4, gồm nhánh dự phòng khi cache không khả dụng;
+                False khi khóa đang tồn tại.
+        """
         return self.cache_service.set_if_absent(REDIS_W4_LOCK_KEY, "1", CRON_LOCK_TTL_SECONDS)
 
     def release_w4_lock(self) -> None:
@@ -73,52 +100,108 @@ class WorkspaceAlertsCacheService:
         self.cache_service.delete(REDIS_W4_LOCK_KEY)
 
     def acquire_digest_slot_lock(self, owner_id: Any, date_str: str, slot: str) -> bool:
-        """Chống gửi trùng Digest cho cùng owner + ngày + khung giờ."""
+        """Chống gửi trùng Digest cho cùng owner + ngày + khung giờ.
+
+        Args:
+            owner_id: Khóa chính chủ sở hữu dùng để giới hạn dữ liệu.
+            date_str: Ngày dạng chuỗi cần phân tích hoặc hiển thị.
+            slot: Khung giờ bản tin cá nhân dùng làm một phần của khóa chống gửi trùng.
+
+        Returns:
+            True khi CacheService chấp nhận khóa cho khung giờ, gồm nhánh dự phòng khi cache không khả dụng;
+                False khi khóa đã tồn tại.
+        """
         key = REDIS_DIGEST_SENT_KEY.format(owner_id=owner_id, date_str=date_str, slot=slot)
         return self.cache_service.set_if_absent(key, "1", DIGEST_SENT_TTL_SECONDS)
 
     def is_digest_slot_sent(self, owner_id: Any, date_str: str, slot: str) -> bool:
-        """Kiểm tra khung giờ Digest đã được phát trước đó chưa."""
+        """Kiểm tra khung giờ Digest đã được phát trước đó chưa.
+
+        Args:
+            owner_id: Khóa chính chủ sở hữu dùng để giới hạn dữ liệu.
+            date_str: Ngày dạng chuỗi cần phân tích hoặc hiển thị.
+            slot: Khung giờ bản tin cá nhân dùng làm một phần của khóa chống gửi trùng.
+
+        Returns:
+            True khi khóa chống gửi trùng cho khung giờ bản tin đã được lưu.
+        """
         if not self.cache_service.enabled:
             return False
         key = REDIS_DIGEST_SENT_KEY.format(owner_id=owner_id, date_str=date_str, slot=slot)
         return self.cache_service.get_json(key) is not None
 
     def mark_reminder_notified(self, reminder_id: Any, due_date_str: str) -> None:
-        """Đánh dấu nhắc việc đã được xử lý trong Redis để không đánh thức W4 lặp lại."""
+        """Đánh dấu nhắc việc đã được xử lý trong Redis để không đánh thức W4 lặp lại.
+
+        Args:
+            reminder_id: Khóa chính nhắc việc cần xử lý.
+            due_date_str: Ngày đến hạn dạng chuỗi của nhắc việc.
+        """
         if not self.cache_service.enabled:
             return
         key = REDIS_REMINDER_SENT_KEY.format(reminder_id=reminder_id, due_date=due_date_str)
         self.cache_service.set_json(key, "1", REMINDER_SENT_TTL_SECONDS)
 
     def is_reminder_notified(self, reminder_id: Any, due_date_str: str) -> bool:
-        """Kiểm tra nhắc việc đã được xử lý trước đó hay chưa."""
+        """Kiểm tra nhắc việc đã được xử lý trước đó hay chưa.
+
+        Args:
+            reminder_id: Khóa chính nhắc việc cần xử lý.
+            due_date_str: Ngày đến hạn dạng chuỗi của nhắc việc.
+
+        Returns:
+            True khi lịch hẹn và mốc nhắc hiện tại đã được gửi cảnh báo.
+        """
         if not self.cache_service.enabled:
             return False
         key = REDIS_REMINDER_SENT_KEY.format(reminder_id=reminder_id, due_date=due_date_str)
         return self.cache_service.get_json(key) is not None
 
     def mark_alert_notified(self, alert_key: str) -> None:
-        """Đánh dấu cảnh báo bảo hành/dịch vụ đã xử lý hôm nay để tránh lặp W4."""
+        """Đánh dấu cảnh báo bảo hành/dịch vụ đã xử lý hôm nay để tránh lặp W4.
+
+        Args:
+            alert_key: Khóa định danh cảnh báo dùng để chống gửi trùng.
+        """
         if not self.cache_service.enabled:
             return
         key = REDIS_ALERT_SENT_KEY.format(alert_key=alert_key)
         self.cache_service.set_json(key, "1", ALERT_SENT_TTL_SECONDS)
 
     def is_alert_notified(self, alert_key: str) -> bool:
-        """Kiểm tra cảnh báo bảo hành/dịch vụ đã xử lý hôm nay chưa."""
+        """Kiểm tra cảnh báo bảo hành/dịch vụ đã xử lý hôm nay chưa.
+
+        Args:
+            alert_key: Khóa định danh cảnh báo dùng để chống gửi trùng.
+
+        Returns:
+            True khi cảnh báo tương ứng khóa chống trùng đã được ghi nhận.
+        """
         if not self.cache_service.enabled:
             return False
         key = REDIS_ALERT_SENT_KEY.format(alert_key=alert_key)
         return self.cache_service.get_json(key) is not None
 
     def reminder_schedule_key(self, reminder: Any) -> str:
-        """Khóa lịch hẹn của reminder theo ngày, giờ và phút nhắc trước để sửa giờ vẫn gửi lại."""
+        """Khóa lịch hẹn của reminder theo ngày, giờ và phút nhắc trước để sửa giờ vẫn gửi lại.
+
+        Args:
+            reminder: Bản ghi nhắc việc cần tính hạn hoặc dựng nội dung.
+
+        Returns:
+            Khóa lịch hẹn gắn với ngày, giờ và mốc nhắc trước để thay đổi giờ tạo lịch mới.
+        """
         time_part = reminder.due_time.strftime("%H%M") if reminder.due_time else "default"
         return f"{reminder.due_date.isoformat()}:{time_part}:{int(reminder.notify_minutes_before or 0)}"
 
     @staticmethod
     def _register_on_commit_once(key: str, callback: Any) -> None:
+        """Đăng ký callback sau commit, tránh lặp cùng khóa trong transaction.
+
+        Args:
+            key: Khóa cấu hình hoặc cache cần tra cứu.
+            callback: Callback cần đăng ký hoặc thực thi sau commit.
+        """
         conn = transaction.get_connection()
         if conn.in_atomic_block and any(
             getattr(entry[1], "_ws_on_commit_key", None) == key for entry in conn.run_on_commit
@@ -126,13 +209,18 @@ class WorkspaceAlertsCacheService:
             return
 
         def _wrapped() -> None:
+            """Thực thi callback đã đăng ký sau khi transaction commit."""
             callback()
 
         cast(Any, _wrapped)._ws_on_commit_key = key
         transaction.on_commit(_wrapped)
 
     def read_alerts_next_due(self) -> int | None:
-        """Đọc epoch giây tới hạn tiếp theo từ Redis (`None` khi miss hoặc Redis tắt)."""
+        """Đọc epoch giây tới hạn tiếp theo từ Redis (`None` khi miss hoặc Redis tắt).
+
+        Returns:
+            Mốc epoch đến hạn tiếp theo từ cache, hoặc None khi thiếu dữ liệu hay cache không khả dụng.
+        """
         data = self.cache_service.get_json(REDIS_ALERTS_NEXT_DUE_KEY)
         if isinstance(data, dict) and isinstance(data.get("epoch"), int):
             return int(data["epoch"])
@@ -141,7 +229,11 @@ class WorkspaceAlertsCacheService:
         return None
 
     def write_alerts_next_due(self, epoch: int) -> None:
-        """Ghi epoch giây `alerts_next_due` vào Redis (TTL 24h để mỗi ngày kiểm DB lại ít nhất 1 lần)."""
+        """Ghi epoch giây `alerts_next_due` vào Redis (TTL 24h để mỗi ngày kiểm DB lại ít nhất 1 lần).
+
+        Args:
+            epoch: Mốc epoch dùng để quy đổi thời gian.
+        """
         self.cache_service.set_json(
             REDIS_ALERTS_NEXT_DUE_KEY,
             {"epoch": int(epoch)},
@@ -150,7 +242,16 @@ class WorkspaceAlertsCacheService:
 
     @staticmethod
     def _pick_earliest(earliest: int | None, candidate_ts: int, window_end_ts: int) -> int | None:
-        """Giữ mốc sớm nhất nằm trong cửa sổ 7 ngày."""
+        """Giữ mốc sớm nhất nằm trong cửa sổ 7 ngày.
+
+        Args:
+            earliest: Mốc sớm nhất cần xem xét khi lên lịch.
+            candidate_ts: Timestamp ứng viên cần đối chiếu với cửa sổ xử lý.
+            window_end_ts: Timestamp kết thúc cửa sổ gửi hiện tại.
+
+        Returns:
+            Timestamp nhỏ nhất trong các ứng viên hợp lệ, hoặc None khi không có mốc nào.
+        """
         if candidate_ts > window_end_ts:
             return earliest
         if earliest is None or candidate_ts < earliest:
@@ -167,7 +268,19 @@ class WorkspaceAlertsCacheService:
         tz_name: str,
         dedup_prefix: str,
     ) -> int | None:
-        """Tìm thời điểm cảnh báo sớm nhất trong 7 ngày theo danh sách ngưỡng ngày trước hạn."""
+        """Tìm thời điểm cảnh báo sớm nhất trong 7 ngày theo danh sách ngưỡng ngày trước hạn.
+
+        Args:
+            current: Trạng thái hoặc bản ghi hiện tại dùng làm mốc so sánh.
+            now_ts: Timestamp của thời điểm hiện tại.
+            target_date: Ngày mục tiêu cần tính lịch hoặc đối chiếu.
+            thresholds: Các mốc ngày nhắc trước được cấu hình.
+            tz_name: Tên múi giờ IANA dùng trong phép chuyển đổi.
+            dedup_prefix: Tiền tố khóa chống gửi trùng cho loại cảnh báo.
+
+        Returns:
+            Timestamp sớm nhất của mốc nhắc trước còn cần xử lý, hoặc None khi không có.
+        """
         local_today = self.tz_service.local_today(tz_name, now=current)
         window_end_ts = now_ts + MAX_NEXT_DUE_WINDOW_DAYS * 24 * 3600
         earliest: int | None = None
@@ -188,7 +301,16 @@ class WorkspaceAlertsCacheService:
         return earliest
 
     def compute_next_due_epoch(self, *, now: datetime | None = None) -> int | None:
-        """Tính mốc UTC epoch sớm nhất trong 7 ngày tới cần đánh thức W4 (`None` khi hoàn toàn rảnh)."""
+        """Tính mốc UTC epoch sớm nhất trong 7 ngày tới cần đánh thức W4 (`None` khi hoàn toàn rảnh).
+
+        Args:
+            now: Mốc thời gian hiện tại dùng để tính hạn và các cửa sổ xử lý. None để khởi tạo
+                `dj_timezone.now`
+                mặc định.
+
+        Returns:
+            Epoch sớm nhất cần chạy cảnh báo trong các nguồn đã tổng hợp, hoặc None khi không có việc đến hạn.
+        """
         current = now or dj_timezone.now()
         now_ts = int(current.timestamp())
         window_end_ts = now_ts + MAX_NEXT_DUE_WINDOW_DAYS * 24 * 3600
@@ -287,7 +409,17 @@ class WorkspaceAlertsCacheService:
         return earliest
 
     def refresh_alerts_next_due(self, *, now: datetime | None = None) -> int:
-        """Tính lại `alerts_next_due`, nạp Redis TTL 24h; hẹn QStash khi có việc trong 7 ngày."""
+        """Tính lại `alerts_next_due`, nạp Redis TTL 24h; hẹn QStash khi có việc trong 7 ngày.
+
+        Args:
+            now: Mốc thời gian hiện tại dùng để tính hạn và các cửa sổ xử lý. None để khởi tạo
+                `dj_timezone.now`
+                mặc định.
+
+        Returns:
+            Epoch đến hạn tiếp theo; khi không có việc chờ, dùng cuối cửa sổ dự phòng
+                MAX_NEXT_DUE_WINDOW_DAYS tính từ hiện tại.
+        """
         current = now or dj_timezone.now()
         now_ts = int(current.timestamp())
         next_due = self.compute_next_due_epoch(now=current)

@@ -27,7 +27,24 @@ class WorkspaceDashboardService:
         subscription_repository: SubscriptionRepository | None = None,
         reminder_repository: ReminderRepository | None = None,
     ) -> None:
-        """Khởi tạo các service và repository phục vụ KPI dashboard."""
+        """Khởi tạo các service và repository phục vụ KPI dashboard.
+
+        Args:
+            spending_service: Service `WorkspaceSpendingService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo
+                `WorkspaceSpendingService` mặc định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+            user_service: Service `UserService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo `UserService`
+                mặc
+                định.
+            asset_repository: Repository `AssetRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `AssetRepository` mặc định.
+            subscription_repository: Repository `SubscriptionRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi tạo `SubscriptionRepository` mặc định.
+            reminder_repository: Repository `ReminderRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `ReminderRepository` mặc định.
+        """
         self.spending_service = spending_service or WorkspaceSpendingService()
         self.tz_service = tz_service or WorkspaceTimezoneService()
         self.user_service = user_service or UserService()
@@ -36,7 +53,22 @@ class WorkspaceDashboardService:
         self.reminder_repository = reminder_repository or ReminderRepository()
 
     def summary(self, actor: Any, *, target_owner_id: Any | None = None) -> dict[str, Any]:
-        """Trả 3 nhóm KPI theo đúng chủ sở hữu (chỉ xem user khác nếu có `manage_all`)."""
+        """Trả 3 nhóm KPI theo đúng chủ sở hữu (chỉ xem user khác nếu có `manage_all`).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            target_owner_id: Khóa chính chủ sở hữu được chọn làm phạm vi thao tác. Mặc định None.
+
+        Returns:
+            Dict kết quả gồm các khóa `owner_id`, `timezone`, `today`, `monthly_spending_vnd`,
+            `subscription_paid_vnd`, `asset_purchase_vnd`, `warranty_repair_vnd`,
+                `projected_subscriptions_vnd`,
+            `pending_reminders_today`, `overdue_reminders`, `expiring_warranties_30d`,
+            `upcoming_subscriptions_14d`, `upcoming_subscriptions_14d_vnd`, `today_reminders`.
+
+        Raises:
+            NotFoundError: Không tìm thấy bản ghi trong phạm vi dữ liệu được phép.
+        """
         target_owner = actor
         if (
             target_owner_id

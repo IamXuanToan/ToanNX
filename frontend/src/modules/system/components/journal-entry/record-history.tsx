@@ -25,6 +25,8 @@ const FILTER_ACTION_ORDER: readonly HistoryEntry["action"][] = [
  * Hỗ trợ bộ lọc theo loại hành động, tải thêm 10 mục cũ hơn mỗi lần bấm và hiển thị chuẩn UI/UX.
  *
  * @param props - Path lịch sử (`…/{id}/history`) và tiền tố khóa dịch nhãn field của module.
+ * @param props.path - Đường dẫn hoặc khóa truy cập tới dữ liệu cần xử lý.
+ * @param props.fieldPrefix - Tiền tố khóa dịch tương ứng trường model trong lịch sử.
  * @returns Card lịch sử thay đổi.
  */
 export function RecordHistory({ path, fieldPrefix }: { path: string; fieldPrefix: MessageKey }) {

@@ -40,6 +40,11 @@ export function useNovelReader(novelSlug: string, chapterNumber: number | string
 
   // Hỗ trợ phím tắt điều hướng bàn phím (Mũi tên Trái / Phải)
   useEffect(() => {
+    /**
+     * Xử lý phím bấm theo các thao tác bàn phím của control.
+     *
+     * @param e - Sự kiện tương tác cần xử lý.
+     */
     function handleKeyDown(e: KeyboardEvent) {
       if (
         document.activeElement?.tagName === "INPUT" ||

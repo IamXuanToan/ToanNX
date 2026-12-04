@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { usePathname } from "next/navigation";
@@ -17,7 +19,12 @@ const ANALYTICS_EXCLUDED_SEGMENTS = [
   "/verify",
 ] as const;
 
-/** Kiểm tra xem đường dẫn có thuộc khu vực quản trị, portal cá nhân hoặc xác thực không. */
+/**
+ * Kiểm tra đường dẫn có thuộc khu vực nội bộ hoặc xác thực.
+ *
+ * @param pathname - Đường dẫn hiện tại; null khi router chưa sẵn sàng.
+ * @returns True nếu không được theo dõi phân tích.
+ */
 function isExcludedPath(pathname: string | null): boolean {
   if (!pathname) return false;
   return ANALYTICS_EXCLUDED_SEGMENTS.some((segment) => pathname.includes(segment));
@@ -45,13 +52,19 @@ const GTM_ID_PATTERN = /^GTM-[A-Z0-9]+$/;
 
 const GTM_SCRIPT_URL = "https://www.googletagmanager.com/gtm.js";
 
-/** Khởi tạo `dataLayer`/`gtag` và phát sự kiện `gtm.js` để trigger "All Pages" của container chạy. */
-const GTM_INIT_SCRIPT = `
+/**
+ * Dựng script dataLayer/gtag với mốc giờ server.
+ *
+ * @returns JavaScript khởi tạo GTM, không đọc đồng hồ trình duyệt trong script.
+ */
+function gtmInitScript() {
+  return `
   window.dataLayer = window.dataLayer || [];
   function gtag(){window.dataLayer.push(arguments);}
-  gtag('js', new Date());
-  window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  gtag('js', new Date(${getSyncedNow().getTime()}));
+  window.dataLayer.push({ "gtm.start": ${getSyncedNow().getTime()}, event: "gtm.js" });
 `;
+}
 
 /**
  * Nhúng các công cụ phân tích truy cập và số liệu hiệu năng (Umami Analytics, Google Tag Manager & Vercel
@@ -70,14 +83,16 @@ export function AppAnalytics() {
       {gtmId && !isExcluded ? (
         <>
           <Script id="gtm-init" strategy="afterInteractive">
-            {GTM_INIT_SCRIPT}
+            {gtmInitScript()}
           </Script>
           <Script async src={`${GTM_SCRIPT_URL}?id=${gtmId}`} strategy="afterInteractive" />
         </>
       ) : null}
       {env.umamiWebsiteId && !isExcluded ? (
         <>
-          <script dangerouslySetInnerHTML={{ __html: BEFORE_SEND_SCRIPT }} />
+          <Script id="umami-before-send" strategy="afterInteractive">
+            {BEFORE_SEND_SCRIPT}
+          </Script>
           <Script
             defer
             src="https://cloud.umami.is/script.js"

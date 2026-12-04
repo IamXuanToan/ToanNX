@@ -7,6 +7,8 @@ import { SubscriptionPaymentTable } from "../subscription-payment/subscription-p
  * tái sử dụng `SubscriptionPaymentTable` (tìm kiếm, sắp xếp, xóa, xóa hàng loạt) khóa theo dịch vụ.
  *
  * @param props - ID dịch vụ định kỳ và quyền xóa bản ghi gia hạn.
+ * @param props.subscriptionId - Khóa chính gói định kỳ liên quan.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
  * @returns Bảng các kỳ thanh toán đã ghi nhận của dịch vụ.
  */
 export function SubscriptionPaymentsTab({

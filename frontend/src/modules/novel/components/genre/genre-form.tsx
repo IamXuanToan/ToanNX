@@ -26,6 +26,10 @@ import { useGenreForm } from "./hooks/use-genre-form";
  * Form thể loại tiểu thuyết.
  *
  * @param props - Thể loại hiện tại, trạng thái disabled, callback lưu thành công và hủy.
+ * @param props.genre - Thể loại được chọn để hiển thị hoặc thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
  * @returns Khối form hoàn chỉnh.
  */
 export function GenreForm({

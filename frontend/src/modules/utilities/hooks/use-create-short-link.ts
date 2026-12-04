@@ -15,6 +15,13 @@ const INVALIDATE = [shortLinkKeys.all];
  */
 export function useCreateShortLink() {
   return useResourceMutation({
+    /**
+     * Thực hiện `shortLinkService.create` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `shortLinkService.create`; lỗi API được chuyển tới cơ chế xử lý lỗi
+     * của React Query.
+     */
     mutationFn: (input: ShortLinkInput) => shortLinkService.create(input),
     invalidate: INVALIDATE,
     toastError: false,

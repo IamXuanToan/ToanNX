@@ -14,6 +14,14 @@ import { assistantConfigService } from "../services/assistant-config.service";
 export function useAssistantBotProfile(enabled = true) {
   return useQuery({
     queryKey: workspaceKeys.assistantBotProfile(),
+    /**
+     * Thực hiện `assistantConfigService.getBotProfile` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `assistantConfigService.getBotProfile`; lỗi API được chuyển tới cơ chế
+     * xử lý lỗi của React Query.
+     */
     queryFn: ({ signal }) => assistantConfigService.getBotProfile(signal),
     enabled,
   });

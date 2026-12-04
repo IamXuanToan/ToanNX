@@ -1,4 +1,4 @@
-"""Validate PATCH /utilities/pages/{id}."""
+"""Serializer kiểm dữ liệu PATCH /utilities/pages/{id}."""
 
 from typing import Any
 
@@ -44,7 +44,17 @@ class PageUpdateValidateSerializer(CoreValidateSerializer):
     )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        """Bắt buộc `content_version` khi sửa nội dung."""
+        """Bắt buộc `content_version` khi sửa nội dung.
+
+        Args:
+            attrs: Các giá trị trường đã qua bước kiểm tra riêng lẻ của serializer.
+
+        Returns:
+            Các trường đã kiểm tra ràng buộc liên trường và chuẩn hóa theo contract serializer.
+
+        Raises:
+            serializers.ValidationError: Giá trị trường không đáp ứng contract serializer.
+        """
         if "content" in attrs and "content_version" not in attrs:
             raise serializers.ValidationError({"content_version": ["Bắt buộc khi sửa nội dung."]})
         return attrs

@@ -3,6 +3,18 @@ import { describe, expect, it } from "vitest";
 import { keysToCamel, keysToSnake, toCamelKey, toSnakeKey } from "@/shares/lib/api/case-conversion";
 
 describe("case conversion", () => {
+  it("khóa JSON __proto__ không đổi prototype hoặc biến mất khi chuyển sang snake_case", () => {
+    const input = JSON.parse('{"__proto__":{"inheritedFlag":true},"normalKey":1}');
+    const result = keysToSnake<Record<string, unknown>>(input);
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(Object.hasOwn(result, "__proto__")).toBe(true);
+    expect(result.inherited_flag).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(result))).toEqual({
+      ["__proto__"]: { inherited_flag: true },
+      normal_key: 1,
+    });
+  });
+
   it("chuyển khóa đơn", () => {
     expect(toSnakeKey("isSuperuser")).toBe("is_superuser");
     expect(toSnakeKey("pageSize")).toBe("page_size");

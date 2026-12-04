@@ -31,3 +31,5 @@ Chi tiết: `docs/rules/backend.md` §9, `docs/features/permission-scope.md`, `d
 
 Kiểm thử với tài khoản `_VIEWER`, `_MEMBER`, `_MANAGER`; `core/tests/test_endpoint_access.py` (ẩn danh 401, thiếu
 quyền 403).
+
+- **Danh mục shortcode dùng chung theo RBAC**: WorkspaceOption, SubscriptionProvider, InvoiceType, ReminderTopic, Platform, ClassificationRule và PagePath không giới hạn người tạo khi đọc/sửa/xóa. Chỉ cần quyền CRUD tương ứng, kể cả mục mặc định đã seed; không thêm SYSTEM/PERSONAL. Field owner legacy chỉ ghi nhận nguồn tạo, không dùng làm ranh giới truy cập danh mục. Không mở phạm vi dữ liệu nghiệp vụ tham chiếu: thay thế danh mục vẫn kiểm quyền và owner của từng tài sản/dịch vụ/hóa đơn, transaction rollback nếu không được phép.

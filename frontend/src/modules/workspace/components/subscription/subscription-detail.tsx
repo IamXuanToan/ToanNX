@@ -21,6 +21,11 @@ import { SubscriptionRenewDialog } from "./subscription-renew-dialog";
  * kèm nút Gia hạn ngay trên header.
  *
  * @param props - ID dịch vụ, quyền sửa, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canRenew - Cờ quyền `canRenew` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDeletePayment - Cờ quyền `canDeletePayment` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Chi tiết Dịch vụ định kỳ.
  */
 export function SubscriptionDetail({

@@ -17,7 +17,11 @@ const NAV_LINK_CLASS =
  * thứ hai trở đi có vạch ngăn ở trên; tooltip của icon ghi "Cụm › Mục" để vẫn biết mục thuộc cụm nào.
  *
  * @param props - Cụm, thứ tự cụm trong module (0 = cụm đầu, không vạch ngăn), hàm kiểm mục đang mở, hàm
- *   đóng drawer mobile khi chọn.
+ * đóng drawer mobile khi chọn.
+ * @param props.section - Khóa mục nội dung đang được chọn hoặc bỏ chọn.
+ * @param props.index - Chỉ số phần tử, tính từ 0.
+ * @param props.isActive - Trạng thái kích hoạt mới cần áp dụng.
+ * @param props.onNavigate - Callback cho tương tác `onNavigate`, do component cha cung cấp.
  * @returns Khối cụm.
  */
 export function SidebarNavSection({

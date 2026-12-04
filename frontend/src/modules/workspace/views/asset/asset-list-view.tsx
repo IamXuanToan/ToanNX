@@ -13,7 +13,11 @@ import { AssetTable } from "../../components/asset/asset-table";
 import { WORKSPACE_ROUTES } from "../../constants/routes";
 import { ASSET_PERMISSIONS } from "../../permissions/asset-permission";
 
-/** @returns Trang danh sách Thiết bị cá nhân. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang thiết bị.
+ *
+ * @returns Trang danh sách Thiết bị cá nhân.
+ */
 export function AssetListView() {
   const t = useTranslations("workspace.assets");
   const canRead = usePermission(ASSET_PERMISSIONS.read);

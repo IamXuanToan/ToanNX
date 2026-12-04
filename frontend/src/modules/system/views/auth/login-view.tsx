@@ -9,6 +9,8 @@ import { LoginForm } from "../../components/auth/login-form";
  * Trang đăng nhập (không có đăng ký).
  *
  * @param props - Trang chủ (logo, nút về trang chủ) và trang mở sau đăng nhập.
+ * @param props.homeHref - Đường dẫn trang đích dùng cho thao tác về trang chủ.
+ * @param props.redirectTo - Đường dẫn nội bộ cần tới sau khi hoàn tất luồng hiện tại.
  * @returns Giao diện đăng nhập.
  */
 export function LoginView({

@@ -138,7 +138,11 @@ describe("AttachmentDetailDialog", () => {
     expect(screen.getByText("Sao chép liên kết")).toBeDefined();
     expect(screen.getByText("Mở tệp")).toBeDefined();
     expect(screen.getByText("Xóa tệp")).toBeDefined();
-    expect(screen.getByText("Đóng")).toBeDefined();
+    expect(
+      screen
+        .getAllByRole("button", { name: "Đóng" })
+        .find((button) => button.closest('[data-slot="dialog-footer"]')),
+    ).toBeDefined();
   });
 
   it("chuyển sang chế độ inline edit và hủy bỏ thành công", () => {

@@ -1,8 +1,8 @@
-"""Service khởi tạo và chuẩn hóa vai trò mẫu: `ADMIN` và hai vai trò cho mỗi module.
+"""Service khởi tạo và chuẩn hóa vai trò mẫu: `ADMIN` và ba vai trò cho mỗi module có quyền.
 
 Là nguồn duy nhất tạo vai trò mẫu: sau mỗi `migrate` (post_migrate) chỉ tạo/chuẩn hóa vai trò hệ thống
 `ADMIN`; lệnh `seed_roles` tạo thêm `<MÃ_MODULE>_MANAGER` (mọi quyền của module) và `<MÃ_MODULE>_VIEWER`
-(chỉ quyền `read`).
+(chỉ quyền `read`) và `<MÃ_MODULE>_MEMBER` (các quyền thành viên module khai báo).
 """
 
 from collections.abc import Sequence
@@ -27,8 +27,7 @@ from app.system.constants.predefined_roles import (
     MODULE_VIEWER_PATTERN,
 )
 from app.system.models.permission import Permission
-from app.system.models.role import Role
-from app.system.models.role_auto_grant import RoleAutoGrant
+from app.system.models.role import Role, RoleAutoGrant
 from app.system.repositories.permission_repository import PermissionRepository
 from app.system.repositories.role_permission_repository import RolePermissionRepository
 from app.system.repositories.role_repository import RoleRepository
@@ -36,7 +35,7 @@ from app.system.services.iam_sync_service import IamSyncService
 from app.system.types.predefined_role_spec import PredefinedRoleSpec
 
 # Field của vai trò lấy theo khai báo mẫu; `code` là khóa tìm nên không nằm ở đây.
-SPEC_FIELDS = ("name", "description", "is_system", "auto_grant")
+_SPEC_FIELDS = ("name", "description", "is_system", "auto_grant")
 
 
 class RoleSeedService:
@@ -166,7 +165,7 @@ class RoleSeedService:
         Returns:
             (vai trò, có tạo mới, có cập nhật).
         """
-        values = {field: getattr(spec, field) for field in SPEC_FIELDS}
+        values = {field: getattr(spec, field) for field in _SPEC_FIELDS}
         role = self.role_repository.find_one(code=spec.code)
         if role is None:
             return self.role_repository.create(code=spec.code, **values), True, False

@@ -1,6 +1,14 @@
 import * as React from "react";
 import { cn } from "cn";
 
+/**
+ * Hiển thị phần giao diện `input` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `type`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.type - Loại phần tử hoặc thao tác cần xử lý.
+ * @returns Cây React hiển thị `input` theo dữ liệu và trạng thái hiện tại.
+ */
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
   return (
     <input

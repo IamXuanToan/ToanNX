@@ -51,6 +51,8 @@ export type DataTableRowAction<T> = {
   hidden?: (row: T) => boolean;
   /** Tô đỏ khi rê (thao tác phá huỷ). */
   destructive?: boolean;
+  /** Có lý do đã dịch thì giữ nút nhưng khóa và hiển thị lý do qua tooltip. */
+  disabledReason?: string;
 };
 
 /** Quyền cho thao tác chuẩn của dòng: Sửa (`update`), Sao chép (`create`), Xoá (`delete`). Xem luôn được. */

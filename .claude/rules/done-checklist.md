@@ -2,6 +2,12 @@
 
 # Bảng kiểm trước khi báo xong
 
+**Review code là rà tĩnh và sửa lỗi đơn giản**: `tnx-review-code` và `tnx-review-code-global` đối chiếu rule, tìm bug/lỗ hổng và tự sửa lỗi đơn giản đã rõ từ source: bản sửa cục bộ, ít rủi ro, giữ contract và kiến trúc. Lỗi phức tạp, liên quan quyết định nghiệp vụ, quyền/bảo mật nhạy cảm, migration hoặc phải kiểm chứng rộng thì báo finding/hướng sửa, không tự mở rộng xử lý. Sau sửa chạy kiểm tra tối thiểu đúng phần thay đổi; không mặc định dựng DB/server/tài khoản QA, tạo test hàng loạt, mở browser hay kiểm ma trận UI/quyền/locale/theme. Global quét inventory rồi đọc sâu phần rủi ro; phân biệt đã quét và đã đọc. Hoàn tất sau lượt rà, sửa lỗi đơn giản và báo lỗi phức tạp còn lại; không lặp kiểm–sửa vô hạn. Công việc sửa lớn hoặc kiểm thử chuyên sâu chỉ thực hiện khi được giao rõ.
+
+- [ ] Ngày/giờ lấy từ server và DEFAULT_TIMEZONE, không đọc giờ/múi giờ thiết bị; kiểm biên ngày trên UTC/Việt Nam/Los Angeles và test đồng hồ thiết bị lệch.
+
+- [ ] Docstring Python Google-style/JSDoc khớp signature của cả hàm public và helper private: tham số, kết quả, lỗi/side effect có ý nghĩa; comment tại logic khó, không mô tả lỗi thời; route/segment/key cùng vai trò không khai lặp. Review không đánh PASS chỉ vì có `/**` hoặc lint xanh.
+
 Tự chạy trước **mọi báo cáo hoàn thành**, không đợi người dùng gọi lệnh. Áp dụng cho **từng file đã mở hoặc sửa**
 trong lần làm việc; mục không liên quan thì bỏ qua. Vi phạm thì sửa luôn; không sửa được thì ghi vào báo cáo
 kèm lý do. Bản đầy đủ: `prompt.md` mục 5.
@@ -39,10 +45,13 @@ kèm lý do. Bản đầy đủ: `prompt.md` mục 5.
 - [ ] Form và bảng kiểm bàn phím, nhãn trường, tooltip nút bị khóa, desktop/mobile và i18n.
 - [ ] Không `any`, `console.log`, `process.env` ngoài `shares/config`; không tiền tố `toannx` trong key.
 
+- [ ] Shortcut CRUD cạnh ô chọn chỉ một icon `+` qua `InlineLookupManager`/`InlineLookupSelect`, một màn thêm/sửa ngay trên danh sách và Sửa/Xóa từng dòng theo RBAC dùng chung; giữ form cha, giữ focus khi lưu và trả focus khi đóng.
+
 ## Tài liệu và kiểm tra
 
+- [ ] Lịch âm/dương dùng thư viện nội bộ UTC+7, không công thức tự viết/API lịch ngoài; điểm gọi ngoài mới/đổi/xóa có trong `docs/architecture/external-api-inventory.md`.
 - [ ] `docs/modules/<m>/README.md`, `docs/features/*.md`, `docs/common-catalog.md` khớp code.
-- [ ] Đã cập nhật `docs/reports/code-audit-tracker.md` qua `scripts/audit_tracker.py` (`mark-changed` khi sửa/thêm file hoặc `mark-checked` khi xong audit).
+- [ ] Đã cập nhật `docs/audit/code-audit-tracker.md` qua `scripts/audit_tracker.py` (`mark-changed` khi sửa/thêm file hoặc `mark-checked` khi xong audit).
 - [ ] Đổi `docs/rules/` → đã sửa rule AI trong `.agents/rules/` và chạy `python scripts/sync-ai-rules.py`.
 - [ ] `CLAUDE.md` ↔ `AGENTS.md` khớp; `prompt.md` cập nhật nếu đổi quy trình/bảng kiểm; nếu người dùng có rule/quy chuẩn mới chưa có trong tài liệu, đã tự động cập nhật vào `docs/rules/` + `.agents/rules/` + `AGENTS.md`/`CLAUDE.md`/`prompt.md` và chạy `sync-ai-rules.py --check`.
 - [ ] Đã chạy lint/type/test của phần sửa; ghi rõ phần chưa kiểm (đặc biệt giao diện thật).
@@ -50,11 +59,19 @@ kèm lý do. Bản đầy đủ: `prompt.md` mục 5.
       trạng thái, tương tác, console và network; nếu không thể chạy thì ghi rõ lý do.
 - [ ] Skill được chọn đúng việc: bảo mật khi được yêu cầu; `vitest` cho unit FE; `playwright-best-practices` cho
       spec E2E; `django-perf-review` cho rà Django; `web-perf` cho đo trang thật; không dùng skill để ghi đè rule repo.
-- [ ] Workflow chính đúng mục đích: `start-task` cho việc mới, `fix` cho lỗi, `review-code` chỉ khi được yêu cầu
-      rà cuối; mỗi skill đã đọc source và `docs/` liên quan, review cuối đã tự sửa lỗi xác nhận được và kiểm lại.
+- [ ] Workflow chính đúng mục đích: `tnx-start-task` cho việc mới, `tnx-fix` cho sửa lỗi; hai skill review code
+      rà tĩnh, tự sửa lỗi đơn giản theo rule/source và báo lỗi phức tạp; không tự mở rộng kiểm thử.
       Nếu sửa skill workflow, `python scripts/check-workflow-skills.py` đã đạt.
 - [ ] Trước việc đã đọc rule `always_on`, chọn rule `model_decision` theo nghĩa yêu cầu, nạp rule `glob` khi file khớp;
       skill cần dùng đã có ở cả `.agents/skills/` và `.claude/skills/` hoặc đã cài vào project.
 - [ ] Không tự thao tác Git và không tự gợi ý nội dung commit khi chưa được yêu cầu; nếu có soạn/tạo commit
-      (`commit-demo` / `commit-push`), nội dung đúng `docs/rules/git.md` và tuyệt đối không có `Co-Authored-By:` hay
+      (soạn commit khi được yêu cầu / `tnx-commit-push`), nội dung đúng `docs/rules/git.md` và tuyệt đối không có `Co-Authored-By:` hay
       nguồn AI bên ngoài.
+
+- [ ] Khi reviewcode: rà tĩnh shortcode theo phạm vi, đối chiếu source/rule; tự sửa lỗi đơn giản; không buộc CRUD/UI/ma trận runtime hoặc sửa lớn.
+
+- [ ] Shortcut chỉ áp dụng danh mục đơn giản 2–3 trường; tài nguyên nhiều cấu hình dùng trang riêng, không ẩn trường để ép thành popup. Ngoại lệ `PagePath` và `ClassificationRule` theo nền tảng giữ popup form đầy đủ, regex tester/quy tắc nháp khi có. Nền tảng Thu nhập không có nút `+` hoặc popup CRUD.
+
+- [ ] Khi dùng `tnx-review-ui`: đúng phạm vi Git diff code (staged/unstaged/untracked); không có thay đổi thì ghi báo cáo và dừng; toàn hệ thống chỉ dùng `tnx-review-ui-global`; inventory đủ màn/tab/tab lồng/biến thể, đã bấm và xem ảnh/console/network; báo từng hàng Đạt/Đã sửa/Chưa kiểm, không lấy tracker PASS hoặc kiểm tĩnh thay cho thao tác thật.
+
+- **Review chuyên trách tự sửa theo skill**: UI/security/i18n/permission và review plan giữ hợp đồng sửa/tái kiểm riêng. Hai skill review code là ngoại lệ: mặc định rà tĩnh, tự sửa lỗi đơn giản và báo lỗi phức tạp; không tự mở rộng kiểm thử.

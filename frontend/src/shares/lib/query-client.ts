@@ -14,7 +14,11 @@ import { isApiError } from "./api/api-error";
  * Quyết định React Query có tự thử lại khi gặp lỗi hay không.
  * - Thử lại tối đa 2 lần cho lỗi tạm thời (mất mạng, timeout, 5xx ngoài danh sách chặn).
  * - Không tự thử lại lỗi không thể phục hồi: validation, auth/session hỏng sau refresh,
- *   permission denied, not found, rate limit (429 / RATE_LIMITED), quota exceeded, conflict.
+ * permission denied, not found, rate limit (429 / RATE_LIMITED), quota exceeded, conflict.
+ *
+ * @param failureCount - Số lần thất bại đã được React Query ghi nhận cho lượt hiện tại.
+ * @param error - Lỗi vừa phát sinh; ApiError cho biết status và mã lỗi ổn định.
+ * @returns True khi lỗi còn được phép thử lại trong giới hạn chung.
  */
 export function shouldRetryQuery(failureCount: number, error: unknown): boolean {
   if (isApiError(error)) {

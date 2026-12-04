@@ -23,7 +23,19 @@ class EmailTemplateTranslationRepository(CoreRepository[EmailTemplateTranslation
         content: dict,
         html_body: str,
     ) -> EmailTemplateTranslation:
-        """Tạo mới hoặc cập nhật bản dịch cho cặp `(template, language)`."""
+        """Tạo mới hoặc cập nhật bản dịch cho cặp `(template, language)`.
+
+        Args:
+            template: Mẫu email hoặc nội dung mẫu dùng để dựng kết quả.
+            language: Ngôn ngữ cần dùng cho nội dung thông báo.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            subject: Tiêu đề email.
+            content: Nội dung chuyển khoản hoặc nội dung văn bản cần phân tích.
+            html_body: Nội dung HTML của email cần gửi.
+
+        Returns:
+            Bản dịch mẫu email sau khi tạo mới hoặc cập nhật theo ngôn ngữ.
+        """
         existing = self.get_queryset().filter(template=template, language=language).first()
         if existing is not None:
             return self.update(
@@ -43,7 +55,12 @@ class EmailTemplateTranslationRepository(CoreRepository[EmailTemplateTranslation
         )
 
     def remove_missing_languages(self, template: EmailTemplate, keep_language_ids: list[Any]) -> None:
-        """Xóa mềm các bản dịch không còn nằm trong danh sách giữ lại."""
+        """Xóa mềm các bản dịch không còn nằm trong danh sách giữ lại.
+
+        Args:
+            template: Mẫu email hoặc nội dung mẫu dùng để dựng kết quả.
+            keep_language_ids: Các ngôn ngữ cần giữ lại khi đồng bộ mẫu nội dung.
+        """
         qs = self.get_queryset().filter(template=template)
         if keep_language_ids:
             qs = qs.exclude(language_id__in=keep_language_ids)

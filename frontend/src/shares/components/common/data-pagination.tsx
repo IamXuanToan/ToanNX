@@ -22,6 +22,12 @@ import { useDataPagination } from "./hooks/use-data-pagination";
  * "Trang x/y", ‹, ô nhập trang (Enter để nhảy), ›. Dùng qua `DataTable`.
  *
  * @param props - Thông tin phân trang và callback.
+ * @param props.pagination - Dữ liệu phân trang được cung cấp cho phần hiển thị.
+ * @param props.onPageChange - Callback cho tương tác `onPageChange`, do component cha cung cấp.
+ * @param props.onPageSizeChange - Callback cho tương tác `onPageSizeChange`, do component cha cung cấp.
+ * @param props.pageSizeOptions - Các kích thước trang người dùng được phép chọn. Mặc định `PAGE_SIZE_OPTIONS`.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Thanh phân trang.
  */
 export function DataPagination({

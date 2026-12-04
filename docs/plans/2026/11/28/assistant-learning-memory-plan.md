@@ -673,7 +673,7 @@ Mỗi phase: BE → `spectacular` + `pnpm api:types` → FE → test liên quan 
 
 Tài liệu cập nhật cùng lần code: `docs/modules/workspace/README.md` (model, quyền, route, sự kiện mới),
 `docs/features/assistant-ai.md` (mục mới "Trí nhớ & tự học", bảng slash mới), `docs/common-catalog.md` (chỉ nếu thêm
-common), `docs/reports/code-audit-tracker.md`, `docs/architecture/infrastructure.md` (bảng ngân sách: QStash reflect,
+common), `docs/audit/code-audit-tracker.md`, `docs/architecture/infrastructure.md` (bảng ngân sách: QStash reflect,
 pgvector, cleanup task mới, Gemini embedding), `backend/.env.example` + `docs/guides/deployment.md`
 (`GEMINI_API_KEY`, `GEMINI_EMBEDDING_MODEL`), hướng dẫn cài pgvector native Windows trong `docs/guides/`,
 `.github/workflows/ci.yml` (image pgvector), `docs/features/assistant-ai.md` (dữ liệu gửi sang Google).

@@ -1,3 +1,4 @@
+import { getSyncedNow } from "@/shares/lib/server-time";
 import "../globals.css";
 
 import { Inter } from "next/font/google";
@@ -18,6 +19,10 @@ const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-sans",
  * Khung trung gian công khai cho URL ngắn:
  * Không header hay footer website, bố cục không gian đa tầng với ánh sáng ambient,
  * sử dụng thuần semantic tokens (primary, canvas, card, border), chuẩn shadcn UI và Tailwind CSS.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `children`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị bố cục trang theo dữ liệu và trạng thái hiện tại.
  */
 export default async function ShortLinkLayout({ children }: LayoutProps<"/s">) {
   const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()]);
@@ -31,7 +36,7 @@ export default async function ShortLinkLayout({ children }: LayoutProps<"/s">) {
     <html lang={locale} suppressHydrationWarning className={inter.variable}>
       <body className="bg-canvas text-foreground selection:bg-primary/20 relative h-svh min-h-svh overflow-hidden font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={messages} timeZone={DEFAULT_TIMEZONE}>
-          <AppProviders>
+          <AppProviders serverNowMs={getSyncedNow().getTime()}>
             {/* Không gian ánh sáng ambient dùng chuẩn token primary */}
             <div
               aria-hidden="true"
@@ -62,9 +67,9 @@ export default async function ShortLinkLayout({ children }: LayoutProps<"/s">) {
             <main className="relative flex h-svh min-h-svh w-full items-center justify-center overflow-y-auto p-3 sm:p-5">
               {children}
             </main>
+            <AppAnalytics />
           </AppProviders>
         </NextIntlClientProvider>
-        <AppAnalytics />
       </body>
     </html>
   );

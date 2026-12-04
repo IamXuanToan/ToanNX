@@ -1,4 +1,4 @@
-"""Model refresh token."""
+"""Model refresh token dùng trong vòng đời phiên đăng nhập."""
 
 import uuid
 
@@ -63,10 +63,16 @@ class RefreshToken(models.Model):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model RefreshToken."""
+
         db_table = "system_auth_refresh_token"
         verbose_name = "Refresh token"
         verbose_name_plural = "Refresh token"
 
     def __str__(self) -> str:
-        """Biểu diễn bằng id (không bao giờ in hash)."""
+        """Biểu diễn bằng id (không bao giờ in hash).
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return str(self.id)

@@ -790,7 +790,7 @@ Mỗi bước 1–6 phải xong và đạt kiểm tra mới sang bước sau. L�
 | `frontend/AGENTS.md` | Nếu có nhắc cấu trúc thư mục |
 
 Kiểm: grep dạng phẳng cũ `modules/<m>/components/<tên>.tsx` và `components/hooks/` cấp gốc trong `docs/`,
-`CLAUDE.md`, `AGENTS.md`, `prompt.md` phải trả về rỗng (trừ `docs/reports/` là lịch sử).
+`CLAUDE.md`, `AGENTS.md`, `prompt.md` phải trả về rỗng (trừ `docs/audit/` là lịch sử).
 
 ## 9. Kiểm tra cuối (đã chốt chạy đầy đủ)
 

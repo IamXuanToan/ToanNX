@@ -67,7 +67,22 @@ class AccountSeedService:
         is_staff: bool,
         role_codes: list[str],
     ) -> tuple[User, bool]:
-        """Tạo/cập nhật tài khoản thử nghiệm theo bộ vai trò IAM (không bật superuser)."""
+        """Tạo/cập nhật tài khoản thử nghiệm và thay toàn bộ vai trò trong một giao dịch.
+
+        Args:
+            email: Email đăng nhập, được chuẩn hóa chữ thường.
+            username: Tên người dùng, cũng dùng tìm tài khoản nếu email chưa tồn tại.
+            password: Mật khẩu thô được đặt lại cả khi tài khoản đã tồn tại.
+            full_name: Họ tên hiển thị.
+            is_staff: Cờ cho phép vào khu vực quản trị.
+            role_codes: Mã vai trò IAM cần gán thay cho các vai trò hiện tại.
+
+        Returns:
+            Người dùng và cờ True nếu vừa tạo; tài khoản không có cờ superuser.
+
+        Raises:
+            ValueError: Có mã vai trò chưa được seed; toàn bộ thay đổi được hoàn tác.
+        """
         normalized_email = email.strip().lower()
         user = self.repository.find_by_email(normalized_email) or self.repository.find_by_username(username)
         fields: dict[str, Any] = {

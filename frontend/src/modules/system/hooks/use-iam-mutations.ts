@@ -16,36 +16,81 @@ import type { RoleInput } from "../types/iam.types";
 /** Đổi vai trò/quyền có thể ảnh hưởng chính người đang đăng nhập nên luôn làm mới `authKeys.me()`. */
 const INVALIDATE = [iamKeys.all, authKeys.me()];
 
-/** @returns Mutation tạo vai trò (lỗi do form tự hiển thị). */
+/**
+ * Quản lý thao tác ghi `iam-mutations`, trạng thái chờ và cập nhật cache liên quan.
+ *
+ * @returns Mutation tạo vai trò (lỗi do form tự hiển thị).
+ */
 export function useCreateRole() {
   return useResourceMutation({
+    /**
+     * Thực hiện `roleService.create` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `roleService.create`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (input: RoleInput) => roleService.create(input),
     invalidate: INVALIDATE,
     toastError: false,
   });
 }
 
-/** @param id - Id vai trò. @returns Mutation cập nhật vai trò (lỗi do form tự hiển thị). */
+/**
+ * Quản lý thao tác ghi `iam-mutations`, trạng thái chờ và cập nhật cache liên quan.
+ *
+ * @param id - Id vai trò.
+ * @returns Mutation cập nhật vai trò (lỗi do form tự hiển thị).
+ */
 export function useUpdateRole(id: string) {
   return useResourceMutation({
+    /**
+     * Thực hiện `roleService.update` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `roleService.update`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (input: Omit<RoleInput, "code">) => roleService.update(id, input),
     invalidate: INVALIDATE,
     toastError: false,
   });
 }
 
-/** @returns Mutation xoá mềm một vai trò. */
+/**
+ * Quản lý thao tác ghi `iam-mutations`, trạng thái chờ và cập nhật cache liên quan.
+ *
+ * @returns Mutation xoá mềm một vai trò.
+ */
 export function useDeleteRole() {
   return useResourceMutation({
+    /**
+     * Thực hiện `roleService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => roleService.delete(id),
     invalidate: INVALIDATE,
     success: "deleted",
   });
 }
 
-/** @returns Mutation bật/tắt nhiều vai trò. */
+/**
+ * Quản lý thao tác ghi `iam-mutations`, trạng thái chờ và cập nhật cache liên quan.
+ *
+ * @returns Mutation bật/tắt nhiều vai trò.
+ */
 export function useBulkSetRolesActive() {
   return useResourceMutation({
+    /**
+     * Thực hiện `roleService.bulkSetActive` cho thao tác ghi dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `ids`, `isActive`.
+     * @param options.ids - Danh sách khóa chính các bản ghi được chọn.
+     * @param options.isActive - Trạng thái kích hoạt mới cần áp dụng.
+     * @returns Dữ liệu phản hồi của `roleService.bulkSetActive`; lỗi API được chuyển tới cơ chế xử lý lỗi
+     * của React Query.
+     */
     mutationFn: ({ ids, isActive }: { ids: string[]; isActive: boolean }) =>
       roleService.bulkSetActive(ids, isActive),
     invalidate: INVALIDATE,
@@ -53,9 +98,20 @@ export function useBulkSetRolesActive() {
   });
 }
 
-/** @returns Mutation xoá mềm nhiều vai trò. */
+/**
+ * Quản lý thao tác ghi `iam-mutations`, trạng thái chờ và cập nhật cache liên quan.
+ *
+ * @returns Mutation xoá mềm nhiều vai trò.
+ */
 export function useBulkDeleteRoles() {
   return useResourceMutation({
+    /**
+     * Thực hiện `roleService.bulkDelete` cho thao tác ghi dữ liệu.
+     *
+     * @param ids - Danh sách khóa chính các bản ghi được chọn.
+     * @returns Dữ liệu phản hồi của `roleService.bulkDelete`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (ids: string[]) => roleService.bulkDelete(ids),
     invalidate: INVALIDATE,
     success: "bulkDeleted",
@@ -88,6 +144,14 @@ function useSyncMutation(sync: (ownerId: string, ids: readonly string[]) => Prom
   const queryClient = useQueryClient();
   const errorMessage = useApiErrorMessage();
   return useMutation({
+    /**
+     * Gửi yêu cầu ghi dữ liệu bằng tham số của mutation.
+     *
+     * @param options - Các tham số của thao tác, gồm `id`, `from`, `to`.
+     * @param options.id - Khóa chính bản ghi cần thao tác.
+     * @param options.from - Vị trí hoặc mốc bắt đầu của khoảng cần xét.
+     * @param options.to - Vị trí hoặc mốc kết thúc của khoảng cần xét.
+     */
     mutationFn: async ({
       id,
       from,
@@ -100,7 +164,18 @@ function useSyncMutation(sync: (ownerId: string, ids: readonly string[]) => Prom
       const { added, removed } = diffIds(from, to);
       if (added.length || removed.length) await sync(id, to);
     },
+    /**
+     * Chuyển lỗi thao tác thành trạng thái hoặc thông báo giao diện.
+     *
+     * @param error - Lỗi nhận được từ request hoặc bước xử lý trước.
+     * @returns ID thông báo lỗi do toast.error tạo để caller có thể tham chiếu thông báo.
+     */
     onError: (error: unknown) => toast.error(errorMessage(error)),
+    /**
+     * Dọn hoặc đồng bộ trạng thái sau khi thao tác kết thúc, kể cả thành công hay lỗi.
+     *
+     * @returns Tuple kết quả các bước đồng bộ cache đã thực hiện sau mutation.
+     */
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: iamKeys.all }),
@@ -109,12 +184,20 @@ function useSyncMutation(sync: (ownerId: string, ids: readonly string[]) => Prom
   });
 }
 
-/** @returns Mutation đồng bộ vai trò của một người dùng (`id` = id người dùng). */
+/**
+ * Điều phối dữ liệu và các tương tác của giao diện `iam-mutations`.
+ *
+ * @returns Mutation đồng bộ vai trò của một người dùng (`id` = id người dùng).
+ */
 export function useSyncUserRoles() {
   return useSyncMutation((userId, roleIds) => userRoleService.sync(userId, roleIds));
 }
 
-/** @returns Mutation đồng bộ quyền của một vai trò (`id` = id vai trò). */
+/**
+ * Điều phối dữ liệu và các tương tác của giao diện `iam-mutations`.
+ *
+ * @returns Mutation đồng bộ quyền của một vai trò (`id` = id vai trò).
+ */
 export function useSyncRolePermissions() {
   return useSyncMutation((roleId, permissionIds) =>
     rolePermissionService.sync(roleId, permissionIds),

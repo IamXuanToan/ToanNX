@@ -17,25 +17,40 @@ from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from django.db import transaction
+
 from app.core.constants.defaults import DEFAULT_CURRENCY_CODE, DEFAULT_TIMEZONE
-from app.finance.models.classification_rule import ClassificationRule
 from app.finance.models.income import Income
 from app.finance.models.platform import Platform
 from app.finance.models.platform_tax_rate import PlatformTaxRate
-from app.system.models.currency import Currency
-from app.system.repositories.user_repository import UserRepository
+from app.finance.repositories.classification_rule_repository import ClassificationRuleRepository
+from app.finance.repositories.income_repository import IncomeRepository
+from app.finance.repositories.platform_repository import PlatformRepository
+from app.finance.repositories.platform_tax_rate_repository import PlatformTaxRateRepository
+from app.system.services.currency_service import CurrencyService
+from app.system.services.user_service import UserService
 from app.system.utils.frontend_url import get_frontend_origin
 
-VN_TZ = ZoneInfo(DEFAULT_TIMEZONE)
+_VN_TZ = ZoneInfo(DEFAULT_TIMEZONE)
 
 
 class FinanceSeedService:
     """Tạo dữ liệu tài chính mẫu phong phú cho Dashboard và báo cáo tài chính."""
 
-    def __init__(self, user_repository: UserRepository | None = None) -> None:
-        """Khởi tạo service."""
-        self.user_repository = user_repository or UserRepository()
+    def __init__(self, user_service: UserService | None = None) -> None:
+        """Khởi tạo service hệ thống và các repository tài chính.
 
+        Args:
+            user_service: Service tra tài khoản sở hữu, mặc định service hệ thống.
+        """
+        self.user_service = user_service or UserService()
+        self.currency_service = CurrencyService()
+        self.platform_repository = PlatformRepository()
+        self.platform_tax_rate_repository = PlatformTaxRateRepository()
+        self.classification_rule_repository = ClassificationRuleRepository()
+        self.income_repository = IncomeRepository()
+
+    @transaction.atomic
     def seed_sample_finance(self, email: str) -> list[str]:
         """Tạo dữ liệu nền tảng và thu nhập mẫu cho người dùng.
 
@@ -44,12 +59,15 @@ class FinanceSeedService:
 
         Returns:
             Danh sách thông báo kết quả.
+
+        Raises:
+            ValueError: Không tìm thấy tài khoản hoặc tiền tệ mặc định.
         """
-        user = self.user_repository.find_by_email(email.strip().lower())
+        user = self.user_service.find_by_identifier(email.strip().lower())
         if not user:
             raise ValueError(f"Không tìm thấy người dùng có email: {email}.")
 
-        currency = Currency.objects.filter(code=DEFAULT_CURRENCY_CODE).first()
+        currency = self.currency_service.find_by_code(DEFAULT_CURRENCY_CODE)
         if not currency:
             raise ValueError(f"Không tìm thấy tiền tệ {DEFAULT_CURRENCY_CODE} trong hệ thống.")
 
@@ -108,20 +126,22 @@ class FinanceSeedService:
         platform_map: dict[str, Platform] = {}
         tax_rate_map: dict[str, PlatformTaxRate] = {}
         for index, p_def in enumerate(platforms_def):
-            plat, _ = Platform.objects.get_or_create(
-                owner=user,
-                code=p_def["code"],
-                defaults={
-                    "name": p_def["name"],
-                    "color": p_def["color"],
-                    "default_currency": currency,
-                },
-            )
+            # Danh mục nền tảng dùng chung; seed cho user khác không tạo thêm bộ riêng.
+            plat = self.platform_repository.find_one(code=p_def["code"])
+            if plat is None:
+                plat = self.platform_repository.create(
+                    actor=user,
+                    owner=user,
+                    code=p_def["code"],
+                    name=p_def["name"],
+                    color=p_def["color"],
+                    default_currency=currency,
+                )
             if not plat.color and p_def.get("color"):
-                plat.color = p_def["color"]
-                plat.save(update_fields=["color", "updated_at"])
+                plat = self.platform_repository.update(plat, actor=user, color=p_def["color"])
             platform_map[p_def["code"]] = plat
-            tax_rate_entry, _ = PlatformTaxRate.objects.get_or_create(
+            tax_rate_entry, _ = self.platform_tax_rate_repository.get_or_create(
+                actor=user,
                 platform=plat,
                 effective_from=date(2025, 1, 1),
                 defaults={
@@ -131,16 +151,17 @@ class FinanceSeedService:
                 },
             )
             tax_rate_map[p_def["code"]] = tax_rate_entry
-            ClassificationRule.objects.get_or_create(
-                owner=user,
-                platform=plat,
-                name=f"Nhận diện {p_def['name']}",
-                defaults={
-                    "pattern": p_def["pattern"],
-                    "priority": 100 - index * 10,
-                    "is_active": True,
-                },
-            )
+            rule_name = f"Nhận diện {p_def['name']}"
+            if self.classification_rule_repository.find_one(platform=plat, name=rule_name) is None:
+                self.classification_rule_repository.create(
+                    actor=user,
+                    owner=user,
+                    platform=plat,
+                    name=rule_name,
+                    pattern=p_def["pattern"],
+                    priority=100 - index * 10,
+                    is_active=True,
+                )
 
         # 2. Tạo thu nhập mẫu 12 tháng năm 2026
         # Số tiền phong phú mô phỏng thu nhập thực tế của một lập trình viên/content creator
@@ -409,7 +430,7 @@ class FinanceSeedService:
         # Nạp năm 2026
         for item in incomes_2026:
             r_date: date = item["date"]
-            r_datetime = datetime(r_date.year, r_date.month, r_date.day, 10, 0, 0, tzinfo=VN_TZ)
+            r_datetime = datetime(r_date.year, r_date.month, r_date.day, 10, 0, 0, tzinfo=_VN_TZ)
             platform = platform_map.get(item["platform"])
             amount = Decimal(item["amount"])
             tax_withheld = item["tax_withheld"]
@@ -424,7 +445,8 @@ class FinanceSeedService:
                 gross_amount = amount
                 tax_status = Income.TaxStatus.NOT_WITHHELD
 
-            _, created = Income.objects.update_or_create(
+            _, created = self.income_repository.update_or_create(
+                actor=user,
                 owner=user,
                 content=item["content"],
                 received_date=r_date,
@@ -451,12 +473,13 @@ class FinanceSeedService:
         for item in incomes_2025:
             m = item["month"]
             r_date = date(2025, m, 15)
-            r_datetime = datetime(2025, m, 15, 14, 0, 0, tzinfo=VN_TZ)
+            r_datetime = datetime(2025, m, 15, 14, 0, 0, tzinfo=_VN_TZ)
             amount = Decimal(item["amount"])
             tax_amount = (amount * Decimal("10.00") / Decimal("100")).quantize(Decimal("1"))
             gross_amount = amount + tax_amount
 
-            _, created = Income.objects.update_or_create(
+            _, created = self.income_repository.update_or_create(
+                actor=user,
                 owner=user,
                 content=f"Thu nhập hợp đồng Freelance tháng {m}/2025",
                 received_date=r_date,
@@ -479,7 +502,7 @@ class FinanceSeedService:
             if created:
                 created_incomes += 1
 
-        total_incomes = Income.objects.filter(owner=user).count()
+        total_incomes = self.income_repository.count(owner=user)
 
         frontend_origin = get_frontend_origin()
         return [

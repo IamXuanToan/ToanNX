@@ -20,25 +20,32 @@ const crud = createCrudService<Page, PageFilters, PageInput, Partial<PageInput>,
   { opaqueKeys: OPAQUE },
 );
 
-/** Service trang (BE `utilities/services/page_service.py`). */
+/** Dịch vụ API quản lý trang tùy chỉnh, tương ứng `utilities/services/page_service.py` ở backend. */
 export const pageService = {
   ...crud,
 
-  /** @param ids - Id trang. @param status - Trạng thái mới. @returns Số bản ghi đã đổi. */
+  /**
+   * Đổi trạng thái một nhóm trang.
+   *
+   * @param ids - ID trang trong phạm vi quyền.
+   * @param status - Trạng thái mới.
+   * @returns Số bản ghi đã đổi.
+   */
   bulkSetStatus(ids: string[], status: PageStatus): Promise<number> {
     return crud.bulkUpdate(ids, { status });
   },
 
-  /** @param id - Trang gốc. @returns Bản sao (nháp) của người thực hiện. */
+  /**
+   * Sao chép trang trong phạm vi quyền.
+   *
+   * @param id - Trang gốc.
+   * @returns Bản sao nháp của người thực hiện.
+   */
   async duplicate(id: string): Promise<PageDetail> {
     return (
-      await apiClient.post<PageDetail>(
-        `${UTILITIES_API_ENDPOINTS.pages}/${id}/duplicate`,
-        undefined,
-        {
-          opaqueKeys: OPAQUE,
-        },
-      )
+      await apiClient.post<PageDetail>(UTILITIES_API_ENDPOINTS.pageDuplicate(id), undefined, {
+        opaqueKeys: OPAQUE,
+      })
     ).data;
   },
 
@@ -46,6 +53,7 @@ export const pageService = {
    * Lấy thông tin metadata sản phẩm/liên kết từ URL.
    *
    * @param url - Đường dẫn sản phẩm.
+   * @param platforms - Danh mục nền tảng của bản nháp để nhận diện; bỏ trống dùng nhận diện mặc định.
    * @returns Thông tin metadata đã trích xuất.
    */
   async fetchMetadata(

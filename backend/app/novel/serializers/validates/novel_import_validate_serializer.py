@@ -19,7 +19,17 @@ class NovelImportValidateSerializer(CoreValidateSerializer):
     chapters = NovelChapterImportItemSerializer(many=True, help_text="Danh sách các chương truyện.")
 
     def validate_chapters(self, chapters: list[dict[str, object]]) -> list[dict[str, object]]:
-        """Giới hạn số chương trong một gói import để tránh nghẽn transaction DB."""
+        """Giới hạn số chương trong một gói import để tránh nghẽn transaction DB.
+
+        Args:
+            chapters: Danh sách chương trong gói nhập truyện.
+
+        Returns:
+            Chính danh sách chương đầu vào khi số lượng không vượt MAX_IMPORT_CHAPTERS.
+
+        Raises:
+            serializers.ValidationError: Giá trị trường không đáp ứng contract serializer.
+        """
         if len(chapters) > MAX_IMPORT_CHAPTERS:
             raise serializers.ValidationError(f"Mỗi lần import tối đa {MAX_IMPORT_CHAPTERS} chương.")
         return chapters

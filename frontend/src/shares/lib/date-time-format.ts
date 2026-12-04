@@ -1,3 +1,4 @@
+import { getSyncedNow } from "@/shares/lib/server-time";
 import { formatDistanceStrict, isValid, parseISO } from "date-fns";
 
 import { DEFAULT_LOCALE_CODE, DEFAULT_TIMEZONE } from "@/shares/constants/locale";
@@ -12,6 +13,13 @@ export const EXPLICIT_DATE_TIME_FORMAT = "dd/MM/yyyy HH:mm:ss";
 const ISO_DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const dateTimeFormatterCache = new Map<string, Intl.DateTimeFormat>();
 
+/**
+ * Lấy bộ tách ngày giờ từ cache, tạo và lưu lại khi gặp múi giờ mới.
+ *
+ * @param timeZone - Múi giờ IANA dùng khi chuyển mốc thời gian sang các phần ngày giờ.
+ * @returns Bộ định dạng có đủ ngày, tháng, năm, giờ, phút, giây theo chu kỳ 00–23.
+ * @throws {RangeError} Khi múi giờ không được Intl hỗ trợ.
+ */
 function getDateTimePartsFormatter(timeZone: string): Intl.DateTimeFormat {
   let cached = dateTimeFormatterCache.get(timeZone);
   if (!cached) {
@@ -30,6 +38,14 @@ function getDateTimePartsFormatter(timeZone: string): Intl.DateTimeFormat {
   return cached;
 }
 
+/**
+ * Tách mốc thời gian thành các chuỗi để ghép định dạng ngày giờ chuẩn hệ thống.
+ *
+ * @param date - Mốc thời gian hợp lệ cần hiển thị.
+ * @param timeZone - Múi giờ IANA để xác định ngày và giờ địa phương.
+ * @returns Object gồm day, month, year, hour, minute, second; giờ 24 được đổi thành 00.
+ * @throws {RangeError} Khi ngày không hợp lệ hoặc múi giờ không được hỗ trợ.
+ */
 function getFormattedDateParts(date: Date, timeZone: string) {
   const parts = getDateTimePartsFormatter(timeZone).formatToParts(date);
   const map = new Map<string, string>();
@@ -54,7 +70,7 @@ export type DateInputValue = Date | string | number | null | undefined;
  * Tùy chọn định dạng thời gian kèm khoảng đếm tương đối (`6 giây trước`).
  */
 export type DateTimeRelativeOptions = {
-  /** Mốc thời gian hiện tại (ưu tiên lấy từ `useNow()` của `next-intl` để đồng bộ SSR/CSR). */
+  /** Mốc server hiện tại (ưu tiên lấy từ common useSystemNow). */
   now?: Date;
   /** Locale hiện tại (dùng khi fallback sang `date-fns`). */
   locale?: string;
@@ -146,7 +162,7 @@ export function formatRelativeTimeLabel(
   date: Date,
   options?: Omit<DateTimeRelativeOptions, "customStatusLabel">,
 ): string {
-  const baseNow = options?.now ?? new Date();
+  const baseNow = options?.now ?? getSyncedNow();
   if (options?.relativeFormatter) {
     const formatted = options.relativeFormatter(date, baseNow);
     if (formatted) return formatted;

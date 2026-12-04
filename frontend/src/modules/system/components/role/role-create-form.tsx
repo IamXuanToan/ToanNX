@@ -11,6 +11,9 @@ import { useRoleCreateForm } from "./hooks/use-role-create-form";
  * sao chép thì điền sẵn thông tin và tick sẵn quyền của vai trò nguồn.
  *
  * @param props - Id vai trò nguồn và quyền xem/gán quyền.
+ * @param props.copyFrom - Khóa chính bản ghi nguồn dùng khi tạo bản sao.
+ * @param props.canReadPermissions - Cờ quyền `canReadPermissions` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canAssignPermissions - Cờ quyền `canAssignPermissions` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Form tạo vai trò.
  */
 export function RoleCreateForm({

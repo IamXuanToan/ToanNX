@@ -4,10 +4,27 @@ from typing import Any
 
 
 def _paragraph(text: str) -> dict[str, Any]:
+    """Dựng node đoạn văn Tiptap từ chuỗi văn bản.
+
+    Args:
+        text: Nội dung văn bản cần xử lý.
+
+    Returns:
+        Dict kết quả gồm các khóa `type`, `content`.
+    """
     return {"type": "paragraph", "content": [{"type": "text", "text": text}]}
 
 
 def _heading(text: str, level: int = 1) -> dict[str, Any]:
+    """Dựng node tiêu đề Tiptap từ văn bản và cấp tiêu đề.
+
+    Args:
+        text: Nội dung văn bản cần xử lý.
+        level: Mức thông báo hoặc cấp tiêu đề cần biểu diễn. Mặc định 1.
+
+    Returns:
+        Dict kết quả gồm các khóa `type`, `attrs`, `content`.
+    """
     return {"type": "heading", "attrs": {"level": level}, "content": [{"type": "text", "text": text}]}
 
 

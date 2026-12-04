@@ -29,6 +29,13 @@ import { useFilterSelect } from "./hooks/use-filter-select";
  * (controlled), giá trị là mảng.
  *
  * @param props - Tên bộ lọc, lựa chọn, giá trị và callback.
+ * @param props.label - Tên bộ lọc, cũng là `aria-label`.
+ * @param props.options - Cấu hình tùy chọn cho thao tác hoặc hook.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onValueChange - Callback nhận giá trị mới của control.
+ * @param props.searchable - Ép có/không ô tìm; mặc định tự bật khi có từ 8 lựa chọn.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Bộ lọc chọn nhiều.
  */
 export function FilterSelect({
@@ -113,12 +120,14 @@ export function FilterSelect({
                   return (
                     <CommandItem
                       key={option.value}
+                      aria-label={option.label}
                       value={option.label}
                       disabled={option.disabled}
                       onSelect={() => !option.disabled && state.toggle(option.value)}
                       className="cursor-pointer gap-2"
                     >
                       <Checkbox
+                        aria-label={option.label}
                         checked={checked}
                         disabled={option.disabled}
                         onCheckedChange={() => state.toggle(option.value)}

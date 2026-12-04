@@ -39,7 +39,12 @@ export function useJournalTable() {
     (resources.data ?? []).map((item) => [item.resource, item.fieldLabels]),
   );
 
-  /** Tối đa `SUMMARY_FIELDS` dòng "Nhãn: cũ → mới" và số field còn lại. */
+  /**
+   * Tối đa `SUMMARY_FIELDS` dòng "Nhãn: cũ → mới" và số field còn lại.
+   *
+   * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+   * @returns Tối đa SUMMARY_FIELDS dòng nhãn/giá trị trước-sau trong lines và số trường còn lại trong more.
+   */
   const summarize = (entry: JournalEntry) => {
     const all = Object.entries(entry.changes);
     const lines = all.slice(0, SUMMARY_FIELDS).map(([field, [before, after]]) => {
@@ -66,7 +71,17 @@ export function useJournalTable() {
     resources,
     resourceName,
     summarize,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+     */
     view: (entry: JournalEntry) => router.push(SYSTEM_ROUTES.journalEntryDetail(entry.id)),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+     */
     remove: (entry: JournalEntry) => remove.mutateAsync(entry.id),
     bulkDelete: bulk.bulkDelete,
   };

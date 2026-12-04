@@ -6,6 +6,9 @@ import type { ReactNode } from "react";
  * (ảnh, trạng thái, vai trò…). Dưới `lg` hai cột xếp chồng, cột phụ xuống dưới.
  *
  * @param props - Nội dung cột chính và cột phụ.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.aside - Nội dung phụ được ghép cạnh phần chính của trang.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Lưới form.
  */
 export function FormLayout({

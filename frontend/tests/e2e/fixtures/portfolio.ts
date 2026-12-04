@@ -1,0 +1,93 @@
+/** Dữ liệu Hồ sơ năng lực độc lập cho kiểm thử cấu hình, không ghi vào DB. */
+export function makePortfolio(style: Record<string, unknown> = {}) {
+  return {
+    id: "11111111-1111-4111-8111-111111111111",
+    title: "Portfolio kiểm thử",
+    slug: "portfolio-qa",
+    segment: "p",
+    status: "PUBLISHED",
+    preview: false,
+    pageType: "PORTFOLIO",
+    templateKey: "blank",
+    templateVersion: 1,
+    contentVersion: 1,
+    description: "Mô tả hồ sơ năng lực kiểm thử",
+    seoTitle: "",
+    seoDescription: "",
+    canonicalUrl: "",
+    publicUrl: "/p/portfolio-qa",
+    path: { id: "22222222-2222-4222-8222-222222222222", segment: "p", name: "Trang" },
+    owner: { id: "", username: "qa", fullName: "Kiểm thử", email: "qa@example.com" },
+    theme: {
+      mode: "light",
+      primaryColor: "#7C3AED",
+      backgroundColor: "#FFFFFF",
+      textColor: "#0F172A",
+      buttonStyle: "rounded",
+    },
+    avatar: null,
+    avatarUrl: null,
+    cover: null,
+    coverUrl: null,
+    backgroundImage: null,
+    backgroundImageUrl: null,
+    responsiveConfig: {},
+    content: { type: "doc", content: [] },
+    contentConfig: {
+      profile: {
+        displayName: "Portfolio kiểm thử",
+        headline: "Kỹ sư phần mềm",
+        bioText: "Giới thiệu kiểm thử",
+        location: "Việt Nam",
+        email: "qa@example.com",
+        website: "https://example.com",
+      },
+      links: [
+        {
+          id: "link-1",
+          title: "Liên kết kiểm thử",
+          url: "https://example.com",
+          isVisible: true,
+          highlight: Boolean(style.highlightEffect),
+        },
+      ],
+      experiences: [
+        {
+          id: "exp-1",
+          company: "Công ty kiểm thử",
+          role: "Kỹ sư phần mềm",
+          period: "2024–2026",
+          description: "Mô tả kinh nghiệm",
+        },
+      ],
+      skills: [
+        { id: "skill-1", name: "React", level: "Expert" },
+        { id: "skill-2", name: "Django", level: "Advanced" },
+        { id: "skill-3", name: "PostgreSQL", level: "Advanced" },
+        {
+          id: "skill-4",
+          name: "Kiến trúc hệ thống và triển khai ứng dụng có tên kỹ năng rất dài",
+          level: "Expert",
+        },
+        { id: "skill-5", name: "TypeScript" },
+        { id: "skill-6", name: "Tailwind", level: "Advanced" },
+      ],
+      projects: [
+        {
+          id: "project-1",
+          title: "Dự án kiểm thử",
+          url: "https://example.com/project",
+          description: "Dự án có mô tả dài để kiểm tra xuống dòng.",
+          tags: ["React", "Django"],
+        },
+      ],
+    },
+    styleConfig: {
+      backgroundType: "solid",
+      surfaceStyle: "solid",
+      hoverEffect: "none",
+      entranceAnimation: "none",
+      ...style,
+    },
+  };
+}

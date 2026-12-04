@@ -23,7 +23,13 @@ class ReadableConsoleFormatter(logging.Formatter):
         *,
         use_color: bool | None = None,
     ) -> None:
-        """Khởi tạo formatter với tùy chọn tự phát hiện TTY."""
+        """Khởi tạo formatter với tùy chọn tự phát hiện TTY trên stderr.
+
+        Args:
+            fmt: Mẫu dòng log, mặc định gồm thời gian/mức/request_id/logger/thông báo.
+            datefmt: Mẫu thời gian của logging.Formatter.
+            use_color: Bật/tắt ANSI; None tự nhận biết TTY để tránh mã màu trong log cloud.
+        """
         super().__init__(fmt=fmt, datefmt=datefmt)
         if use_color is None:
             self.use_color = bool(getattr(sys.stderr, "isatty", lambda: False)())
@@ -31,7 +37,14 @@ class ReadableConsoleFormatter(logging.Formatter):
             self.use_color = use_color
 
     def format(self, record: logging.LogRecord) -> str:
-        """Định dạng bản ghi log, giữ nguyên `record.levelname` gốc cho các handler khác."""
+        """Định dạng và tô màu nhãn mức log, giữ record gốc cho các handler khác.
+
+        Args:
+            record: Bản ghi đã được filter bổ sung request_id theo cấu hình hệ thống.
+
+        Returns:
+            Dòng log thuần văn bản, hoặc có mã ANSI khi bật màu và nhận diện được mức log.
+        """
         rendered = super().format(record)
         if not self.use_color:
             return rendered

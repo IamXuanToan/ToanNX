@@ -13,6 +13,13 @@ import { useSlugInput } from "./hooks/use-slug-input";
  * Điều khiển (controlled): dùng với `Controller` của react-hook-form; validate bằng common `slugField`.
  *
  * @param props - Giá trị, callback và prop còn lại của `<input>`.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.maxLength - Số ký tự tối đa control cho phép nhập. Mặc định `SLUG_INPUT_MAX_LENGTH`.
+ * @param props.preserveCase - Cờ giữ nguyên chữ hoa/thường khi chuẩn hóa slug. Mặc định `false`.
+ * @param props.onBlur - Callback: chuyển tiếp trạng thái mất focus của editor cho biểu mẫu.
  * @returns Ô nhập slug.
  */
 export function SlugInput({

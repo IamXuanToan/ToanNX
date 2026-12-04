@@ -29,6 +29,17 @@ def _schema(
     *,
     required: list[str] | None = None,
 ) -> dict[str, Any]:
+    """Dựng JSON Schema dạng function cho một công cụ Trợ lý AI.
+
+    Args:
+        name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+        description: Mô tả nghiệp vụ của công cụ hoặc trường dữ liệu.
+        properties: Metadata của từng tham số trong JSON Schema.
+        required: Các tên tham số bắt buộc trong JSON Schema công cụ. Mặc định None.
+
+    Returns:
+        Schema function gồm name, description và parameters dạng object với properties/required đã khai báo.
+    """
     return {
         "type": "function",
         "function": {
@@ -44,7 +55,16 @@ def _schema(
 
 
 def build_assistant_tool_schemas(*, is_owner: bool = True, actor: Any | None = None) -> list[dict[str, Any]]:
-    """Trả danh sách schema tool Client Portal đã lọc đúng theo quyền RBAC của `actor`."""
+    """Trả danh sách schema tool Client Portal đã lọc đúng theo quyền RBAC của `actor`.
+
+    Args:
+        is_owner: Cờ cho biết người gửi là chủ sở hữu cấu hình hoặc cuộc hội thoại. Mặc định True.
+        actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi. Mặc định None.
+
+    Returns:
+        Các function schema sau khi bổ sung metadata model và giới hạn theo is_owner cùng quyền actor nếu
+            được cung cấp.
+    """
     schemas: list[dict[str, Any]] = [
         _schema(
             "get_my_capabilities",
@@ -160,6 +180,15 @@ def build_assistant_tool_schemas(*, is_owner: bool = True, actor: Any | None = N
 
 
 def _filter_schemas_for_actor(schemas: list[dict[str, Any]], actor: Any) -> list[dict[str, Any]]:
+    """Lọc schema công cụ theo quyền IAM của người thực hiện.
+
+    Args:
+        schemas: Danh sách schema công cụ có thể gửi cho mô hình AI.
+        actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+
+    Returns:
+        Các schema actor được phép gọi; schema xóa chỉ còn những resource_type actor có quyền xóa.
+    """
     filtered: list[dict[str, Any]] = []
     for schema in schemas:
         fn = schema["function"]
@@ -191,6 +220,11 @@ def _filter_schemas_for_actor(schemas: list[dict[str, Any]], actor: Any) -> list
 
 
 def _owner_only_schemas() -> list[dict[str, Any]]:
+    """Khai báo các schema công cụ chỉ đọc hoặc thao tác dữ liệu của chính người dùng.
+
+    Returns:
+        Các function schema chỉ dành cho chủ tài khoản, gồm hồ sơ cá nhân, két sắt và các thao tác riêng tư.
+    """
     return [
         _schema(
             "get_my_profile",
@@ -218,6 +252,7 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "create_vault_item",
             "Lưu mục bí mật mới vào Két sắt cá nhân.",
             {
+                "category_ref_id": {"type": ["string", "null"]},
                 "title": {"type": "string", "minLength": 1, "maxLength": 200},
                 "secret": {"type": "string", "minLength": 1},
                 "username": {"type": "string", "maxLength": 150},
@@ -231,6 +266,7 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "update_vault_item",
             "Cập nhật mục Két sắt cá nhân (đổi tiêu đề, tài khoản, mã bí mật, ghi chú).",
             {
+                "category_ref_id": {"type": ["string", "null"]},
                 "vault_item_id": {"type": "string"},
                 "title": {"type": "string", "maxLength": 200},
                 "secret": {"type": "string"},
@@ -249,6 +285,11 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             ),
             {
                 "title": {"type": "string", "minLength": 1, "maxLength": 200},
+                "calendar_type": {"type": "string"},
+                "lunar_day": {"type": "integer"},
+                "lunar_month": {"type": "integer"},
+                "lunar_year": {"type": "integer"},
+                "lunar_is_leap_month": {"type": "boolean"},
                 "due_date": {"type": "string", "description": "YYYY-MM-DD (mặc định hôm nay)"},
                 "due_time": {"type": "string", "description": "HH:MM tùy chọn"},
                 "notify_minutes_before": {
@@ -287,6 +328,11 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             {
                 "reminder_id": {"type": "string"},
                 "title": {"type": "string", "maxLength": 200},
+                "calendar_type": {"type": "string"},
+                "lunar_day": {"type": "integer"},
+                "lunar_month": {"type": "integer"},
+                "lunar_year": {"type": "integer"},
+                "lunar_is_leap_month": {"type": "boolean"},
                 "due_date": {"type": "string"},
                 "due_time": {"type": "string"},
                 "notify_minutes_before": {"type": "integer", "minimum": 0, "maximum": 1440},
@@ -350,6 +396,11 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "create_asset",
             "Thêm thiết bị cá nhân mới (tên, hãng, model, serial, giá, nơi mua, bảo hành, ghi chú).",
             {
+                "brand_ref_id": {"type": ["string", "null"]},
+                "category_ref_id": {"type": ["string", "null"]},
+                "status_ref_id": {"type": ["string", "null"]},
+                "purchase_channel_ref_id": {"type": ["string", "null"]},
+                "warranty_type_ref_id": {"type": ["string", "null"]},
                 "name": {"type": "string", "minLength": 1, "maxLength": 200},
                 "category": {"type": "string", "enum": [c[0] for c in Asset.Category.choices]},
                 "brand": {"type": "string", "maxLength": 100},
@@ -371,6 +422,11 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "update_asset",
             "Cập nhật thiết bị cá nhân (đổi tên, hãng, model, serial, nơi mua, trạng thái, giá, bảo hành).",
             {
+                "brand_ref_id": {"type": ["string", "null"]},
+                "category_ref_id": {"type": ["string", "null"]},
+                "status_ref_id": {"type": ["string", "null"]},
+                "purchase_channel_ref_id": {"type": ["string", "null"]},
+                "warranty_type_ref_id": {"type": ["string", "null"]},
                 "asset_id": {"type": "string"},
                 "name": {"type": "string", "maxLength": 200},
                 "brand": {"type": "string", "maxLength": 100},
@@ -423,6 +479,9 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "create_subscription",
             "Tạo dịch vụ định kỳ mới (VPS, domain, SaaS...) kèm ngày nhắc trước & tự động gia hạn.",
             {
+                "manage_url": {"type": "string"},
+                "provider_ref_id": {"type": ["string", "null"]},
+                "category_ref_id": {"type": ["string", "null"]},
                 "name": {"type": "string", "minLength": 1, "maxLength": 200},
                 "provider": {"type": "string", "maxLength": 150},
                 "category": {"type": "string", "maxLength": 80},
@@ -447,6 +506,9 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
             "update_subscription",
             "Cập nhật dịch vụ định kỳ (đổi tên, nhà cung cấp, chu kỳ, giá, ngày gia hạn, nhắc trước).",
             {
+                "manage_url": {"type": "string"},
+                "provider_ref_id": {"type": ["string", "null"]},
+                "category_ref_id": {"type": ["string", "null"]},
                 "subscription_id": {"type": "string"},
                 "name": {"type": "string", "maxLength": 200},
                 "provider": {"type": "string", "maxLength": 150},

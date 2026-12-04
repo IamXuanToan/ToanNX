@@ -1,5 +1,7 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import { Controller, useWatch } from "react-hook-form";
@@ -33,6 +35,11 @@ import { useShortLinkForm } from "./hooks/use-short-link-form";
  * cột phụ cách mở, mật khẩu và hết hạn.
  *
  * @param props - Link (khi sửa), khoá sửa, callback sau lưu và hủy (dialog).
+ * @param props.link - Link rút gọn hoặc liên kết đang được hiển thị.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.backHref - Đường dẫn nội bộ của thao tác Quay lại.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
  * @returns Form.
  */
 export function ShortLinkForm({
@@ -139,7 +146,7 @@ export function ShortLinkForm({
                     <DateTimePicker
                       value={field.value}
                       onChange={field.onChange}
-                      fromDate={new Date()}
+                      fromDate={getSystemCalendarDate()}
                       disabled={locked}
                       invalid={field["aria-invalid"]}
                     />

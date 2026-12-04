@@ -5,6 +5,9 @@ import {
   TELEGRAM_GROUP_TOOL_POLICIES,
 } from "../constants/defaults";
 
+/**
+ * Các giá trị hợp lệ của cấu hình Trợ lý AI: `positiveInt`, `timeSlot`, `alertDay`.
+ */
 type Translate = (key: "positiveInt" | "timeSlot" | "alertDay") => string;
 
 /** Tên trường form Cấu hình Chatbot AI dùng chung trên màn Admin. */
@@ -61,4 +64,7 @@ export function assistantConfigSchema(t: Translate) {
     });
 }
 
+/**
+ * Cấu trúc dữ liệu `AssistantConfigFormValues` dùng cho cấu hình Trợ lý AI theo các trường được khai báo.
+ */
 export type AssistantConfigFormValues = z.infer<ReturnType<typeof assistantConfigSchema>>;

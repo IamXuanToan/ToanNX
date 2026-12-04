@@ -25,7 +25,13 @@ class WorkspaceExchangeService:
         exchange_rate_service: ExchangeRateService | None = None,
         converter: CurrencyConverter | None = None,
     ) -> None:
-        """Khởi tạo service tiền tệ, tỷ giá và bộ làm tròn Decimal."""
+        """Khởi tạo service tiền tệ, tỷ giá và bộ làm tròn Decimal.
+
+        Args:
+            currency_service: Service lấy tiền tệ đang bật.
+            exchange_rate_service: Service phân giải tỷ giá theo ngày, không dùng tỷ giá ở tương lai.
+            converter: Bộ làm tròn nguyên tệ và quy đổi VNĐ bằng Decimal.
+        """
         self.currency_service = currency_service or CurrencyService()
         self.exchange_rate_service = exchange_rate_service or ExchangeRateService()
         self.converter = converter or CurrencyConverter()
@@ -40,9 +46,17 @@ class WorkspaceExchangeService:
     ) -> tuple[Currency, Decimal, Decimal, Decimal]:
         """Kiểm tra tiền tệ, làm tròn nguyên tệ, tra tỷ giá <= `rate_date` và tính số VNĐ.
 
+        Args:
+            currency_id: UUID tiền tệ gốc cần xác minh đang bật.
+            raw_amount: Số nguyên tệ cần làm tròn theo decimal_places của tiền tệ.
+            rate_date: Ngày tối đa được dùng để tra tỷ giá tham chiếu.
+            explicit_rate: Tỷ giá người dùng nhập, bỏ trống để tra theo ngày.
+
+        Returns:
+            Bộ tiền tệ, số nguyên tệ đã làm tròn, tỷ giá và VNĐ; caller kiểm precision theo model đích.
+
         Raises:
-            ValidationError: `WORKSPACE_EXCHANGE_RATE_INVALID` nếu `explicit_rate <= 0`,
-                hoặc `WORKSPACE_CURRENCY_RATE_REQUIRED` nếu ngoại tệ chưa có tỷ giá tham chiếu.
+            ValidationError: Tỷ giá nhập không dương hoặc ngoại tệ chưa có tỷ giá theo ngày.
         """
         currency = self.currency_service.get_active(currency_id)
         rounded_amount = self.converter.round_original(Decimal(str(raw_amount)), currency.decimal_places)

@@ -33,13 +33,33 @@ class SystemAnnouncementValidateSerializer(CoreValidateSerializer):
     )
 
     def validate_link(self, value: str) -> str:
-        """Chỉ đường dẫn nội bộ (chống chuyển hướng ra ngoài)."""
+        """Chỉ đường dẫn nội bộ (chống chuyển hướng ra ngoài).
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Đường dẫn nội bộ hợp lệ hoặc chuỗi rỗng, không chấp nhận URL chuyển hướng ra ngoài.
+
+        Raises:
+            serializers.ValidationError: Đường dẫn phải bắt đầu bằng /.
+        """
         if value and (not value.startswith("/") or value.startswith("//")):
             raise serializers.ValidationError("Đường dẫn phải bắt đầu bằng /.")
         return value
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        """Theo vai trò thì phải chọn ít nhất một vai trò."""
+        """Theo vai trò thì phải chọn ít nhất một vai trò.
+
+        Args:
+            attrs: Các giá trị trường đã qua bước kiểm tra riêng lẻ của serializer.
+
+        Returns:
+            Các trường đã kiểm tra ràng buộc liên trường và chuẩn hóa theo contract serializer.
+
+        Raises:
+            serializers.ValidationError: Giá trị trường không đáp ứng contract serializer.
+        """
         if attrs["target"] == SystemAnnouncement.Target.ROLES and not attrs.get("role_ids"):
             raise serializers.ValidationError({"role_ids": "Chọn ít nhất một vai trò."})
         return attrs

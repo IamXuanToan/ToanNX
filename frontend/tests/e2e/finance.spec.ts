@@ -87,12 +87,13 @@ test.describe("Tài chính", () => {
     await page.getByTestId("platform-rules-shortcut-btn").click();
     const rulesDialog = page.getByTestId("platform-rules-dialog");
     await expect(rulesDialog).toBeVisible();
-    await rulesDialog.getByTestId("add-rule-btn").click();
     await rulesDialog.getByLabel("Tên", { exact: false }).fill(`Quy tắc ${run}`);
     await rulesDialog.getByLabel("Regex", { exact: false }).fill(keyword);
     await rulesDialog.getByRole("button", { name: "Lưu", exact: true }).click();
+    await expect(rulesDialog).toHaveCount(0);
+    await page.getByTestId("platform-rules-shortcut-btn").click();
     await expect(rulesDialog.getByText(`Quy tắc ${run}`)).toBeVisible();
-    await rulesDialog.getByRole("button", { name: "Đóng" }).click();
+    await rulesDialog.getByRole("button", { name: "Close", exact: true }).click();
     await expect(rulesDialog).toHaveCount(0);
 
     await page.getByRole("button", { name: "Tạo", exact: true }).click();

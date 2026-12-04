@@ -20,8 +20,20 @@ const ALL_QUERIES = [[]] as const;
 export function useDeleteAttachments() {
   const t = useTranslations("system.attachment");
   return useResourceMutation({
+    /**
+     * Xóa lô tệp có kiểm quyền ở API.
+     *
+     * @param ids - ID tệp được chọn.
+     * @returns Số tệp đã xóa mềm.
+     */
     mutationFn: (ids: string[]) => attachmentService.bulkDelete(ids),
     invalidate: ALL_QUERIES,
+    /**
+     * Tạo thông báo sau xóa.
+     *
+     * @param count - Số tệp API đã xóa.
+     * @returns Nội dung toast đã dịch.
+     */
     success: (count) => t("deleted", { count }),
   });
 }

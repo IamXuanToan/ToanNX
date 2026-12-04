@@ -15,5 +15,9 @@ class ResolvedChannels:
 
     @property
     def any(self) -> bool:
-        """Có ít nhất một kênh."""
+        """Có ít nhất một kênh.
+
+        Returns:
+            True nếu ít nhất một kênh email, push hoặc Telegram được bật, ngược lại False.
+        """
         return self.in_app or self.push or self.email or bool(self.chat_ids)

@@ -10,6 +10,8 @@ import { IAM_PERMISSIONS } from "../../permissions/iam-permission";
  * có `system.role.assign`. Tạo mới thì cần cả quyền đọc danh mục vai trò mới chọn được.
  *
  * @param props - Id người dùng đang sửa hoặc id nguồn khi sao chép.
+ * @param props.userId - Khóa chính người dùng liên quan.
+ * @param props.copyFrom - Khóa chính bản ghi nguồn dùng khi tạo bản sao.
  * @returns Card vai trò hoặc không gì.
  */
 export function UserRolePickerView({ userId, copyFrom }: { userId?: string; copyFrom?: string }) {

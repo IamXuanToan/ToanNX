@@ -11,6 +11,9 @@ import { type ChillTrack, useChillAudio } from "./hooks/use-chill-audio";
 
 export type { ChillTrack };
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho `chill-audio`.
+ */
 export interface ChillAudioProps {
   /** Chế độ ban ngày / ban đêm */
   isDay?: boolean;
@@ -22,17 +25,22 @@ export interface ChillAudioProps {
 
 /**
  * Trình phát thanh âm thư giãn & Hệ thống mô phỏng âm thanh thời tiết (Web Audio API Synthesizer):
- * - Tự động phát âm thanh theo thời tiết thực tế (Mưa, Dông bão, Nắng, Sương mù).
+ * - Chỉ phát sau nút Phát; thời tiết gợi ý track khi đang dừng.
  * - Điều khiển âm lượng chuẩn Shadcn UI Slider kèm lưu trạng thái vào Storage.
  * - 4 chế độ âm thanh: Lofi Chill Melody, Mưa rơi êm dịu, Dông bão & Sấm sét, Sóng biển bình yên.
  *
  * @param props - Thuộc tính `ChillAudioProps`.
+ * @param props.isDay - Chế độ ban ngày / ban đêm Mặc định `true`.
+ * @param props.suggestedTrack - Track âm thanh gợi ý theo thời tiết
+ * @param props.thunderTrigger - Tín hiệu tia sét từ canvas để phát tiếng sấm
  * @returns Giao diện trình phát nhạc.
  */
 export function ChillAudio({ isDay = true, suggestedTrack, thunderTrigger }: ChillAudioProps) {
   const t = useTranslations("common.home.audio");
   const {
     isPlaying,
+    audioUnavailable,
+    isStarting,
     currentTrack,
     volume,
     isMuted,
@@ -44,7 +52,7 @@ export function ChillAudio({ isDay = true, suggestedTrack, thunderTrigger }: Chi
 
   return (
     <div
-      className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border p-3.5 shadow-lg backdrop-blur-xl transition-all duration-700 sm:px-5 sm:py-3.5 ${
+      className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 shadow-lg backdrop-blur-xl transition-all duration-700 sm:px-5 sm:py-3.5 ${
         isDay
           ? "border-white/50 bg-white/40 text-slate-800 shadow-black/5"
           : "border-white/10 bg-black/40 text-slate-100 shadow-black/20"
@@ -56,8 +64,10 @@ export function ChillAudio({ isDay = true, suggestedTrack, thunderTrigger }: Chi
           type="button"
           size="icon"
           onClick={togglePlay}
-          aria-label={isPlaying ? t("paused") : t("nowPlaying")}
-          className={`size-8.5 rounded-full shadow-md transition-transform hover:scale-105 active:scale-95 ${
+          disabled={isStarting}
+          aria-label={isPlaying ? t("pauseAction") : t("playAction")}
+          aria-pressed={isPlaying}
+          className={`size-10 rounded-full shadow-md transition-transform hover:scale-105 active:scale-95 ${
             isDay ? "bg-slate-900 text-white" : "bg-white text-slate-950"
           }`}
         >
@@ -95,16 +105,16 @@ export function ChillAudio({ isDay = true, suggestedTrack, thunderTrigger }: Chi
         {/* Thanh equalizer chuyển động */}
         {isPlaying ? (
           <div className="hidden h-3.5 items-end gap-0.5 px-0.5 sm:flex" aria-hidden="true">
-            <span className="h-full w-0.5 animate-[pulse_0.6s_ease-in-out_infinite] bg-emerald-500" />
-            <span className="h-2/3 w-0.5 animate-[pulse_0.9s_ease-in-out_infinite_0.2s] bg-emerald-500" />
-            <span className="h-4/5 w-0.5 animate-[pulse_0.75s_ease-in-out_infinite_0.4s] bg-emerald-500" />
+            <span className="h-full w-0.5 animate-[pulse_0.6s_ease-in-out_infinite] bg-emerald-500 motion-reduce:animate-none" />
+            <span className="h-2/3 w-0.5 animate-[pulse_0.9s_ease-in-out_infinite_0.2s] bg-emerald-500 motion-reduce:animate-none" />
+            <span className="h-4/5 w-0.5 animate-[pulse_0.75s_ease-in-out_infinite_0.4s] bg-emerald-500 motion-reduce:animate-none" />
           </div>
         ) : null}
       </div>
 
       {/* 2. Bộ chọn không gian âm thanh (chỉ hiển thị trên tablet/desktop md trở lên đồng bộ với canvas) */}
       <div
-        className={`hidden items-center gap-1 rounded-lg border p-1 md:flex ${
+        className={`order-3 flex w-full flex-wrap items-center justify-center gap-1 rounded-xl border p-1 sm:order-none sm:w-auto ${
           isDay ? "border-white/40 bg-white/30" : "border-white/5 bg-white/[0.03]"
         }`}
       >
@@ -125,7 +135,9 @@ export function ChillAudio({ isDay = true, suggestedTrack, thunderTrigger }: Chi
               variant="ghost"
               size="sm"
               onClick={() => switchTrack(item.key)}
-              className={`h-6.5 gap-1 rounded-md px-2 text-[11px] font-medium transition-all ${
+              disabled={isStarting}
+              aria-pressed={isActive}
+              className={`h-10 gap-1 rounded-md px-2 text-[11px] font-medium transition-all ${
                 isActive
                   ? isDay
                     ? "bg-white font-semibold text-slate-900 shadow-xs"
@@ -151,7 +163,7 @@ export function ChillAudio({ isDay = true, suggestedTrack, thunderTrigger }: Chi
             size="icon"
             onClick={toggleMute}
             aria-label={isMuted ? t("trackMute") : `${t("volume")}: ${volume}%`}
-            className={`size-7.5 rounded-full transition-colors ${
+            className={`size-10 rounded-full transition-colors ${
               isDay
                 ? "text-slate-600 hover:bg-slate-900/5 hover:text-slate-900"
                 : "text-slate-400 hover:bg-white/10 hover:text-slate-200"
@@ -187,6 +199,11 @@ export function ChillAudio({ isDay = true, suggestedTrack, thunderTrigger }: Chi
           </span>
         </div>
       </div>
+      {audioUnavailable ? (
+        <p className="text-warning w-full text-xs" role="status">
+          {t("unavailable")}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -83,7 +83,11 @@ class AuthSessionService:
         return session
 
     def _record_activity(self, session: AuthSession) -> None:
-        """Cập nhật lần dùng gần nhất của phiên và người dùng, tối đa mỗi `ACTIVITY_TOUCH_INTERVAL`."""
+        """Cập nhật lần dùng gần nhất của phiên và người dùng, tối đa mỗi `ACTIVITY_TOUCH_INTERVAL`.
+
+        Args:
+            session: Phiên đang được xác thực, kèm người dùng để ghi nhận hoạt động.
+        """
         now = timezone.now()
         if session.last_used_at is not None and now - session.last_used_at < ACTIVITY_TOUCH_INTERVAL:
             return

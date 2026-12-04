@@ -14,7 +14,7 @@ from app.system.models.attachment import Attachment
 
 
 class AttachmentFilter(django_filters.FilterSet):
-    """`?content_type=image/png`."""
+    """Bộ lọc file đính kèm theo MIME type và các trường được hỗ trợ."""
 
     content_type = CoreCharInFilter(help_text="MIME type; nhận nhiều giá trị phân tách dấu phẩy.")
     kind = CoreChoiceInFilter(
@@ -42,14 +42,35 @@ class AttachmentFilter(django_filters.FilterSet):
     def filter_kind(
         self, queryset: QuerySet[Attachment], name: str, values: list[str]
     ) -> QuerySet[Attachment]:
-        """Kết hợp OR các loại được chọn trên queryset đã giới hạn quyền."""
+        """Kết hợp OR các loại được chọn trên queryset đã giới hạn quyền.
+
+        Args:
+            queryset: QuerySet nguồn đã được caller chọn hoặc giới hạn phạm vi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            values: Tập giá trị cần chuyển đổi hoặc cập nhật.
+
+        Returns:
+            QuerySet Attachment với điều kiện content_type__in; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         content_types = [content_type for kind in values for content_type in CONTENT_TYPES_BY_KIND[kind]]
         return queryset.filter(content_type__in=content_types)
 
     def filter_folder(
         self, queryset: QuerySet[Attachment], name: str, values: list[str]
     ) -> QuerySet[Attachment]:
-        """Kết hợp nhóm cụ thể và chưa phân loại; không mở rộng queryset owner."""
+        """Kết hợp nhóm cụ thể và chưa phân loại; không mở rộng queryset owner.
+
+        Args:
+            queryset: QuerySet nguồn đã được caller chọn hoặc giới hạn phạm vi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            values: Tập giá trị cần chuyển đổi hoặc cập nhật.
+
+        Returns:
+            QuerySet Attachment theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         ids = []
         for value in values:
             if value == UNFILED_FOLDER:
@@ -66,12 +87,23 @@ class AttachmentFilter(django_filters.FilterSet):
     def filter_scope(
         self, queryset: QuerySet[Attachment], name: str, values: list[str]
     ) -> QuerySet[Attachment]:
-        """Chỉ lọc thu hẹp; không mở rộng quyền truy cập file của người khác."""
+        """Chỉ lọc thu hẹp; không mở rộng quyền truy cập file của người khác.
+
+        Args:
+            queryset: QuerySet nguồn đã được caller chọn hoặc giới hạn phạm vi.
+            name: Tên trường, công cụ hoặc tài nguyên cần đối chiếu.
+            values: Tập giá trị cần chuyển đổi hoặc cập nhật.
+
+        Returns:
+            QuerySet Attachment theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         if len(values) != 1 or self.request is None:
             return queryset
         own = Q(created_by_id=self.request.user.pk)
         return queryset.filter(own if values[0] == "MINE" else ~own)
 
     class Meta:
+        """Khai báo model Attachment và các trường được phép lọc."""
+
         model = Attachment
         fields = ("content_type", "kind", "scope", "folder", "visibility", "created_by")

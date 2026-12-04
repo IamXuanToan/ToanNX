@@ -7,4 +7,14 @@ from app.finance.models.platform import Platform
 from app.finance.models.platform_tax_rate import PlatformTaxRate
 from app.finance.models.sepay_connection import SepayConnection
 
-__all__ = ["ClassificationRule", "Income", "Invoice", "Platform", "PlatformTaxRate", "SepayConnection"]
+__all__ = [
+    "InvoiceType",
+    "ClassificationRule",
+    "Income",
+    "Invoice",
+    "Platform",
+    "PlatformTaxRate",
+    "SepayConnection",
+]
+
+from app.finance.models.invoice_type import InvoiceType

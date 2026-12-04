@@ -26,5 +26,12 @@ class SepayStatusResponseSerializer(serializers.Serializer[Any]):
     last_error = serializers.CharField(source="connection.last_error", default="", help_text="Lỗi gần nhất.")
 
     def get_environment(self, obj: Any) -> str:
-        """Môi trường SePay đang dùng."""
+        """Môi trường SePay đang dùng.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Tên môi trường SePay lấy từ cấu hình SEPAY_ENV.
+        """
         return str(settings.SEPAY_ENV)

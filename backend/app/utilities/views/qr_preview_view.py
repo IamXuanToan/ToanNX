@@ -25,7 +25,11 @@ class QrPreviewView(CoreApiView):
     """Payload + SVG để form hiển thị trực tiếp khi gõ."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.qr_code_service = QrCodeService()
 

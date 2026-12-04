@@ -29,5 +29,9 @@ class WebhookDefinition:
 
     @property
     def module(self) -> str:
-        """Mã module (phần đầu của mã)."""
+        """Đọc module sở hữu webhook từ mã khai báo.
+
+        Returns:
+            Phân đoạn trước dấu chấm đầu tiên của code.
+        """
         return self.code.split(".", 1)[0]

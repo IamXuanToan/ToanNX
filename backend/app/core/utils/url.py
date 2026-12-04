@@ -15,7 +15,18 @@ from app.core.exceptions.validation_error import ValidationError
 
 
 def validate_public_url(value: str, field: str = "destination_url") -> str:
-    """Chỉ nhận URL http(s) tuyệt đối, có host, không chứa credential hay control character."""
+    """Kiểm URL HTTP(S) tuyệt đối, có host, không chứa credential hoặc control character.
+
+    Args:
+        value: URL chưa tin cậy, tối đa 2.048 ký tự.
+        field: Tên trường gắn chi tiết lỗi; mặc định destination_url.
+
+    Returns:
+        Chuỗi URL đầu vào sau khi được xác nhận an toàn về cú pháp, không gọi DNS.
+
+    Raises:
+        ValidationError: Sai kiểu/độ dài/giao thức/hostname/cổng hoặc có credential/control character.
+    """
     if (
         not isinstance(value, str)
         or len(value) > 2048
@@ -71,6 +82,13 @@ def build_absolute_url(url: str) -> str:
 
 
 def _server_host(meta: Any) -> str:
-    """Host từ SERVER_NAME/SERVER_PORT khi request không có header Host (client nội bộ, test)."""
+    """Dựng host dự phòng từ metadata server, bỏ cổng mặc định HTTP/HTTPS.
+
+    Args:
+        meta: Mapping META của request, có SERVER_NAME và SERVER_PORT nếu server cung cấp.
+
+    Returns:
+        Host kèm cổng không chuẩn; chuỗi rỗng nếu metadata không có tên/cổng.
+    """
     name, port = str(meta.get("SERVER_NAME", "")), str(meta.get("SERVER_PORT", ""))
     return name if port in ("", "80", "443") else f"{name}:{port}"

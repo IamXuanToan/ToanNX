@@ -2,6 +2,9 @@ import { z } from "zod";
 
 import { passwordField } from "@/shares/lib/field-schemas";
 
+/**
+ * Các giá trị hợp lệ của `invitation.schema`: `fullNameRequired`, `passwordMin`, `passwordMismatch`, `usernameFormat`.
+ */
 type Translate = (
   key: "fullNameRequired" | "passwordMin" | "passwordMismatch" | "usernameFormat",
 ) => string;
@@ -34,4 +37,7 @@ export function createInvitationSchema(t: Translate) {
     });
 }
 
+/**
+ * Cấu trúc dữ liệu `InvitationFormValues` dùng cho `invitation.schema` theo các trường được khai báo.
+ */
 export type InvitationFormValues = z.infer<ReturnType<typeof createInvitationSchema>>;

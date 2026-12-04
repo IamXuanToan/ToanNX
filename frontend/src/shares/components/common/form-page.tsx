@@ -23,6 +23,10 @@ import {
  * `--tiptap-sticky-top` để thanh công cụ `TiptapToolbar` hoặc khung xem trước dính ngay mép dưới card này.
  *
  * @param props - Tiêu đề, đường dẫn nút Quay lại cố định, nút phụ thêm ở đầu trang và nội dung (form / tabs).
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.backHref - Đường dẫn nội bộ của thao tác Quay lại.
+ * @param props.actions - Các nút hoặc thao tác được ghép vào khu vực hành động.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
  * @returns Trang form.
  */
 export function FormPage({

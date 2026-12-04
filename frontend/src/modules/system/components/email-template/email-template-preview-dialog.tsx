@@ -20,6 +20,9 @@ import type { EmailTemplatePreviewResult } from "../../types/email-template.type
  * Dùng `<iframe sandbox="">` để cô lập hoàn toàn HTML email xem trước, không chạy script.
  *
  * @param props - Trạng thái mở/đóng và kết quả xem trước từ API.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onOpenChange - Callback cập nhật trạng thái mở của hộp thoại hoặc menu.
+ * @param props.preview - Dữ liệu xem trước đã được API hoặc caller dựng.
  * @returns Dialog xem trước email.
  */
 export function EmailTemplatePreviewDialog({

@@ -202,6 +202,8 @@ class AssetWarrantyClaim(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model AssetWarrantyClaim."""
+
         db_table = "workspace_asset_warranty_claim"
         constraints = (
             models.UniqueConstraint(
@@ -221,5 +223,9 @@ class AssetWarrantyClaim(JournalTracker, CoreModel):
         verbose_name_plural = "Phiếu bảo hành"
 
     def __str__(self) -> str:
-        """Mã phiếu bảo hành."""
+        """Mã phiếu bảo hành.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.claim_code

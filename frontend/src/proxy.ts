@@ -15,6 +15,13 @@ const SESSION_HINT_COOKIE = "session_hint";
 
 const intlProxy = createMiddleware(routing);
 
+/**
+ * Dựng đường dẫn bản địa hóa theo locale hiện tại.
+ *
+ * @param href - Đường dẫn nội bộ hoặc URL đích của liên kết.
+ * @param locale - Mã ngôn ngữ dùng để dịch nội dung và dựng URL.
+ * @returns Đường dẫn đã gắn locale theo quy tắc định tuyến hiện tại.
+ */
 function localizedPath(
   href: typeof MANAGE_APP_ROUTES.admin | typeof SYSTEM_ROUTES.login,
   locale: AppLocale,
@@ -96,17 +103,23 @@ function matchPublicPage(pathname: string): { segment: string; slug: string } | 
   let segment: string;
   let slug: string;
   try {
-    [segment, slug] = parts.map((part) => decodeURIComponent(part).toLowerCase());
+    [segment, slug] = parts.map((part) => decodeURIComponent(part));
   } catch {
     return null;
   }
-  if (RESERVED_SEGMENTS.has(segment) || (routing.locales as readonly string[]).includes(segment))
+  if (
+    RESERVED_SEGMENTS.has(segment.toLowerCase()) ||
+    (routing.locales as readonly string[]).includes(segment.toLowerCase())
+  )
     return null;
-  return /^[a-z0-9-]{1,64}$/.test(segment) && /^[a-z0-9-]{1,64}$/.test(slug)
+  return /^[a-z0-9-]{1,64}$/.test(segment) && /^[a-z0-9-]{1,64}$/i.test(slug)
     ? { segment, slug }
     : null;
 }
 
+/**
+ * Cấu hình `proxy` gồm `matcher`.
+ */
 export const config = {
   // Bỏ qua API (rewrite sang Django), file nội bộ Next, file tĩnh và link rút gọn `/s/{slug}` (route handler).
   matcher: ["/((?!api|_next|_vercel|s/|.*\\..*).*)"],

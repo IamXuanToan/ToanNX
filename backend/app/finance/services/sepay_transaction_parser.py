@@ -21,7 +21,14 @@ class SepayTransactionParser:
     """Chỉ đọc dữ liệu; không ghi DB."""
 
     def from_webhook(self, payload: dict[str, Any]) -> IncomingSepayTransaction:
-        """Payload webhook (`transferType` đã là `in`)."""
+        """Payload webhook (`transferType` đã là `in`).
+
+        Args:
+            payload: Payload đã nhận hoặc chuẩn bị để chuyển sang bước xử lý tiếp theo.
+
+        Returns:
+            IncomingSepayTransaction đã chuẩn hóa số tiền, nội dung, ngày nhận và mã giao dịch từ webhook.
+        """
         amount, problem = self._amount(payload.get("transferAmount"), payload.get("currency"))
         received_at = parse_sepay_datetime(payload.get("transactionDate"))
         if received_at is None:
@@ -40,7 +47,14 @@ class SepayTransactionParser:
         )
 
     def from_api(self, row: dict[str, Any]) -> IncomingSepayTransaction | None:
-        """Dòng `/v2/transactions`; tiền ra hoặc thiếu id/ngày thì None."""
+        """Dòng `/v2/transactions`; tiền ra hoặc thiếu id/ngày thì None.
+
+        Args:
+            row: Một dòng dữ liệu nguồn để chuẩn hóa hoặc tổng hợp.
+
+        Returns:
+            Bản ghi IncomingSepayTransaction phù hợp điều kiện tra cứu, hoặc None khi không tìm thấy.
+        """
         received_at = parse_sepay_datetime(row.get("transaction_date"))
         if not row.get("id") or received_at is None or not self._is_incoming(row):
             return None
@@ -59,6 +73,15 @@ class SepayTransactionParser:
 
     @staticmethod
     def _is_incoming(row: dict[str, Any]) -> bool:
+        """Nhận diện giao dịch tiền vào từ loại chuyển khoản hoặc số tiền nhận.
+
+        Args:
+            row: Một dòng dữ liệu nguồn để chuẩn hóa hoặc tổng hợp.
+
+        Returns:
+            True khi giao dịch là tiền vào theo transfer_type hoặc amount_in; False nếu không phải hoặc sai số
+            tiền.
+        """
         transfer_type = row.get("transfer_type")
         if transfer_type:
             return transfer_type == "in"
@@ -69,7 +92,15 @@ class SepayTransactionParser:
 
     @staticmethod
     def _amount(raw: Any, currency: Any) -> tuple[Decimal | None, str]:
-        """Số nguyên dương VNĐ; còn lại → (None, lý do)."""
+        """Số nguyên dương VNĐ; còn lại → (None, lý do).
+
+        Args:
+            raw: Giá trị đầu vào chưa được chuẩn hóa.
+            currency: Tiền tệ áp dụng cho số tiền hoặc tỷ giá.
+
+        Returns:
+            Tuple theo thứ tự (value, '').
+        """
         if currency not in (None, "", BASE_CURRENCY):
             return None, f"SePay trả tiền tệ chưa hỗ trợ: {currency}"
         if raw is None or isinstance(raw, bool):

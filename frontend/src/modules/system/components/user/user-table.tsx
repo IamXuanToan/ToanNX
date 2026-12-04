@@ -1,9 +1,11 @@
 "use client";
 
+import { useSystemNow } from "@/shares/hooks/use-system-now";
+
 import { cn } from "cn";
 import Image from "next/image";
 import { CheckCircle2 } from "lucide-react";
-import { useNow, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { Link } from "@/i18n/navigation";
@@ -28,6 +30,10 @@ import { useUserTable } from "./hooks/use-user-table";
  * Thao tác nào hiện tuỳ quyền view truyền xuống.
  *
  * @param props - Quyền tạo, sửa và xoá của người xem.
+ * @param props.canCreate - Cờ quyền `canCreate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.roleFilter - Nội dung bộ lọc vai trò được ghép từ caller.
  * @returns Bảng người dùng.
  */
 export function UserTable({
@@ -43,7 +49,7 @@ export function UserTable({
 }) {
   const t = useTranslations("system.account.users");
   const tStatus = useTranslations("common.status");
-  const now = useNow({ updateInterval: 60_000 });
+  const now = useSystemNow(60_000);
   const { query, table, isSelf, view, edit, copy, setActive, remove, bulkSetActive, bulkDelete } =
     useUserTable();
 
@@ -54,6 +60,12 @@ export function UserTable({
       sortKey: "email",
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `user` của bảng người dùng.
+       *
+       * @param user - Thông tin người dùng cần hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng người dùng đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (user) => {
         const google = user.socialAccounts?.find((s) => s.provider === "google");
         const github = user.socialAccounts?.find((s) => s.provider === "github");
@@ -106,6 +118,12 @@ export function UserTable({
     {
       id: "verification",
       header: t("columns.verification"),
+      /**
+       * Hiển thị ô `verification` của bảng người dùng.
+       *
+       * @param user - Thông tin người dùng cần hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng người dùng đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (user) => {
         const google = user.socialAccounts?.find((s) => s.provider === "google");
         const github = user.socialAccounts?.find((s) => s.provider === "github");
@@ -154,6 +172,12 @@ export function UserTable({
       id: "access",
       header: t("columns.access"),
       sortKey: "is_superuser",
+      /**
+       * Hiển thị ô `access` của bảng người dùng.
+       *
+       * @param user - Thông tin người dùng cần hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng người dùng đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (user) => (
         <div className="flex flex-wrap gap-1">
           {user.isSuperuser ? (
@@ -173,6 +197,12 @@ export function UserTable({
       id: "status",
       header: t("columns.status"),
       sortKey: "is_active",
+      /**
+       * Hiển thị ô `status` của bảng người dùng.
+       *
+       * @param user - Thông tin người dùng cần hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng người dùng đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (user) => (
         <TableStatusSwitch
           checked={user.isActive}
@@ -188,6 +218,12 @@ export function UserTable({
       id: "lastSeen",
       header: t("columns.lastSeen"),
       sortKey: "last_seen_at",
+      /**
+       * Hiển thị ô `lastSeen` của bảng người dùng.
+       *
+       * @param user - Thông tin người dùng cần hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng người dùng đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (user) =>
         user.lastSeenAt ? (
           <span className="inline-flex items-center gap-2">
@@ -216,6 +252,12 @@ export function UserTable({
       header: t("columns.lastLogin"),
       sortKey: "last_login",
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `lastLogin` của bảng người dùng.
+       *
+       * @param user - Thông tin người dùng cần hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng người dùng đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (user) => (
         <span className="text-muted-foreground">
           <TimestampText value={user.lastLogin} />
@@ -261,7 +303,18 @@ export function UserTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("empty") }}
       onReload={() => query.refetch()}
       pagination={
@@ -287,6 +340,14 @@ export function UserTable({
                 { value: "active", label: tStatus("active") },
                 { value: "inactive", label: tStatus("inactive") },
               ],
+              /**
+               * Nhận giá trị thay đổi từ control và cập nhật trạng thái liên quan.
+               *
+               * @param users - Các người dùng được chọn để xử lý hàng loạt.
+               * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+               * @returns Kết quả callback cập nhật trạng thái; giá trị số được chuyển tiếp khi callback có
+               * trả về.
+               */
               onChange: (users, value) => bulkSetActive(users, value === "active"),
             }
           : undefined

@@ -1,5 +1,9 @@
 # AGENTS.md — ToanNX
 
+**Review code là rà tĩnh và sửa lỗi đơn giản**: `tnx-review-code` và `tnx-review-code-global` đối chiếu rule, tìm bug/lỗ hổng và tự sửa lỗi đơn giản đã rõ từ source: bản sửa cục bộ, ít rủi ro, giữ contract và kiến trúc. Lỗi phức tạp, liên quan quyết định nghiệp vụ, quyền/bảo mật nhạy cảm, migration hoặc phải kiểm chứng rộng thì báo finding/hướng sửa, không tự mở rộng xử lý. Sau sửa chạy kiểm tra tối thiểu đúng phần thay đổi; không mặc định dựng DB/server/tài khoản QA, tạo test hàng loạt, mở browser hay kiểm ma trận UI/quyền/locale/theme. Global quét inventory rồi đọc sâu phần rủi ro; phân biệt đã quét và đã đọc. Hoàn tất sau lượt rà, sửa lỗi đơn giản và báo lỗi phức tạp còn lại; không lặp kiểm–sửa vô hạn. Công việc sửa lớn hoặc kiểm thử chuyên sâu chỉ thực hiện khi được giao rõ.
+
+**Kiểm UI từng màn/tab (`tnx-review-ui`)**: ưu tiên phạm vi người dùng; mặc định theo code Git diff gồm staged/unstaged/untracked và caller/common/API liên quan; không có code thay đổi thì bản git-diff ghi Không có thay đổi và dừng; muốn toàn hệ thống dùng biến thể global Admin/Portal/Public. Lập inventory, mở từng màn và bấm từng tab/tab lồng, kiểm dialog/form/bảng, desktop/mobile, theme/locale/quyền, xem ảnh và console/network; báo Đạt/Đã sửa/Chưa kiểm kèm bằng chứng. Không suy ra đạt từ đọc source hoặc vài màn mẫu, không tự chạy full suite/E2E/Git. Tạo/cập nhật skill không phải lệnh chạy audit UI. Chi tiết: `docs/rules/frontend.md` mục Rà UI theo màn hình và tab.
+
 Đọc theo thứ tự trước khi viết code:
 
 1. [SYSTEM_CONTEXT.md](SYSTEM_CONTEXT.md) — bối cảnh và quyết định đã chốt.
@@ -14,8 +18,8 @@ kiểm thử), `docs/guides/` (triển khai, R2, OAuth, thông báo, tài chính
 module), `docs/features/` (mô tả từng chức năng: phạm vi quyền, ẩn/khóa theo quyền, cột Thao tác, sidebar, file
 công khai/riêng tư, Web Push). Lý do của các chuẩn: [docs/plans/2026/11/15/system-standardization-plan.md](docs/plans/2026/11/15/system-standardization-plan.md).
 
-Ba skill workflow đã chứa quy trình giao việc: Claude Code gọi `/start-task`, `/fix`, `/review-code`; Codex gọi
-`$start-task`, `$fix`, `$review-code`, hoặc chỉ chat thường để AI tự chọn. [prompt.md](prompt.md) là bản tra cứu tùy chọn,
+Ba skill workflow đã chứa quy trình giao việc: Claude Code gọi `/tnx-start-task`, `/tnx-fix`, `/tnx-review-code`; Codex gọi
+`$tnx-start-task`, `$tnx-fix`, `$tnx-review-code`, hoặc chỉ chat thường để AI tự chọn. [prompt.md](prompt.md) là bản tra cứu tùy chọn,
 không cần dán khi gọi skill. Rule cho AI (tóm tắt, có trigger): [.agents/rules/](.agents/rules/);
 sinh bản cho Claude Code: `python scripts/sync-ai-rules.py` (kiểm lệch: `--check`).
 
@@ -26,6 +30,12 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
 `.claude/skills/`, rồi kiểm trigger trước khi dùng. Người dùng chỉ cần giao việc bằng chat thường.
 
 ## Quy tắc cốt lõi
+
+- **Không bao giờ dùng giờ của trình duyệt**: thời điểm hiện tại lấy từ giờ server; lịch/ngày/giờ nghiệp vụ luôn theo `DEFAULT_TIMEZONE = Asia/Ho_Chi_Minh` (UTC+7), không theo timezone hay đồng hồ thiết bị. Client dùng `getSyncedNow` / `useSystemNow`; giá trị mặc định và ô lịch dùng `getSystemCalendarDate`, datetime gửi API dùng `parseSystemDateTime`. Không dùng `Date.now()`, `new Date()` không đối số hoặc timezone ngầm ở code client. DatePicker được dùng Date làm tọa độ lịch đã quy đổi, không coi Date đó là instant để gửi API. Test phải giữ cùng kết quả khi đổi timezone và làm lệch đồng hồ thiết bị; không sửa kỳ vọng theo giờ máy để làm CI xanh.
+
+- **Tạo/đổi skill nội bộ**: dùng tiền tố `tnx-` (ToanNX), tên thư mục và frontmatter `name` khớp ở `.agents/skills/` và `.claude/skills/`; cập nhật lệnh gọi, link, bảng workflow và registry `scripts/check-workflow-skills.py`, chạy kiểm parity. Skill bên ngoài giữ tên gốc; `rule-*` là bản sinh. Không giữ bản skill trùng dưới tên cũ.
+
+- **Docstring/comment/DRY bắt buộc**: Python Google-style và JSDoc tiếng Việt phải khớp signature, cả helper private/named handler; đủ tham số, kết quả và lỗi/side effect có ý nghĩa. Comment giải thích logic khó; route/segment/key/config cùng vai trò khai gốc một lần. Chạy `python scripts/check-code-docs.py --files <source...>` rồi đọc source để kiểm chất lượng. Khi người dùng yêu cầu review toàn hệ thống, `tnx-review-code` lập inventory toàn source, kể cả PASS/ngoài diff, ghi đã kiểm/chưa kiểm; không tự chạy full test suite. Chuẩn đầy đủ: `docs/rules/common.md` §4, `backend.md` mục Docstring Python, `frontend.md` §2.
 
 - **Đồng bộ `AGENTS.md` ↔ `CLAUDE.md`**: sửa file này thì sửa luôn phần tương ứng trong `CLAUDE.md` (và ngược
   lại) trong cùng lần đó; nội dung rule hai file phải khớp. Đổi rule trong `docs/rules/` có tóm tắt ở đây thì
@@ -39,18 +49,18 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
   sinh ra. Đổi rule trong `docs/rules/` (hoặc quy trình/bảng kiểm) thì sửa rule AI tương ứng, chạy lại script, và
   cập nhật `CLAUDE.md`, `AGENTS.md`, `prompt.md` trong cùng lần; `--check` chạy trong `scripts/check-all.*`
   (rule chung mục 4).
-- **Skill project**: `start-task` cho việc mới, `fix` cho lỗi, `review-code` cho lượt rà cuối do người dùng yêu
-  cầu, cùng các skill hỗ trợ `create-plan`, `review-plan`, `test`, `refactor`, `review-security`, `i18n-audit`,
-  `permission-audit`, `db-migration`, `commit-demo`, `commit-push`; mỗi skill đọc source, `docs/` và rule
+- **Skill project**: `tnx-start-task` cho việc mới, `tnx-fix` cho lỗi, `tnx-review-code` cho lượt rà cuối do người dùng yêu
+  cầu, cùng các skill hỗ trợ `tnx-create-plan`, `tnx-review-plan`, `tnx-test`, `tnx-refactor`, `tnx-review-security`, `tnx-i18n-audit`,
+  `tnx-permission-audit`, `tnx-db-migration`, `tnx-commit-push`; mỗi skill đọc source, `docs/` và rule
   liên quan trước khi làm/sửa. Skill nội bộ ở `.agents/skills/`
   được liên kết sang `.claude/skills/`; skill ngoài cài qua CLI có nguồn/commit ở `skills-lock.json`. Chỉ
   `.claude/skills/rule-*/` do script rule sinh; chọn theo `.agents/rules/01-workflow.md`, ưu tiên `docs/rules/`.
   Đổi các skill project hoặc chuyên môn thì chạy `python scripts/check-workflow-skills.py` để kiểm trigger và bản Claude.
 - **Không tự thao tác Git và không tự gợi ý commit**: không tạo nhánh, commit, push, merge, xóa nhánh **và không tự
-  gợi ý nội dung commit ở cuối task** (kể cả `create-plan`, `review-plan`, `review-code`, `review-security`,
-  `start-task`, `fix`...) khi chưa được người dùng yêu cầu rõ; làm trên nhánh hiện tại. Chỉ soạn nội dung commit
+  gợi ý nội dung commit ở cuối task** (kể cả `tnx-create-plan`, `tnx-review-plan`, `tnx-review-code`, `tnx-review-security`,
+  `tnx-start-task`, `tnx-fix`...) khi chưa được người dùng yêu cầu rõ; làm trên nhánh hiện tại. Chỉ soạn nội dung commit
   theo [docs/rules/git.md](docs/rules/git.md) trong khối `text` để dán vào VS Code khi được yêu cầu (skill
-  `commit-demo`), và chỉ thực hiện commit + push khi người dùng gọi (skill `commit-push`). Tuyệt đối không thêm dòng
+  soạn commit theo yêu cầu), và chỉ thực hiện commit + push khi người dùng gọi (skill `tnx-commit-push`). Tuyệt đối không thêm dòng
   ghi công nguồn bên ngoài như `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` hay `Generated with ...` vào
   commit.
 - **Một file một đơn vị**: mỗi class, component, hook một file (kể cả phần không export). Ngoại lệ: file APIView
@@ -72,6 +82,7 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
   không gọi `XxxService().method()`/`XxxService.method()` trong method (rule backend §1, §4, §5.2).
 - **Mở file nào, kiểm rule file đó**: thấy vi phạm trong file đang mở/sửa thì sửa luôn và ghi vào báo cáo; sửa lan
   sang nhiều file hoặc đổi contract API thì báo trước.
+  Trong review code: tự sửa lỗi đơn giản, cục bộ và ít rủi ro; lỗi phức tạp ghi finding/hướng sửa, không sửa lan.
 - **Dùng common có sẵn, giữ danh mục cập nhật**: tra [docs/common-catalog.md](docs/common-catalog.md) trước khi
   viết; đã có thì dùng, gần giống thì mở rộng, không viết bản thứ hai. Thêm/đổi tên/xóa/đổi công dụng common
   (`app/core/`, `src/shares/`, phần dùng chung của `system`/`manage-app`) thì sửa danh mục trong cùng lần
@@ -113,12 +124,11 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
   `docs/modules/<module>/README.md`; đổi cách một chức năng chạy → `docs/features/<chức-năng>.md`; module mới thêm
   thư mục `docs/modules/<module>/`; kế hoạch triển khai lưu theo ngày lập ở `docs/plans/<YYYY>/<MM>/<DD>/`
   (không đặt file ở gốc `docs/plans/`) (rule chung mục 4).
-- **Sổ theo dõi rà soát code (`docs/reports/code-audit-tracker.md`)**: các skill thêm/sửa file (`start-task`, `fix`,
-  `refactor`, `test`, `db-migration`, `create-plan`, `review-plan`) ghi nhận ngày thay đổi qua
-  `uv run --no-project python scripts/audit_tracker.py mark-changed --files ...`; 4 skill rà soát (`review-code`,
-  `review-security`, `i18n-audit`, `permission-audit`) mặc định gọi `list-pending --axis <trục>` để chỉ kiểm
+- **Sổ theo dõi rà soát code (`docs/audit/code-audit-tracker.md`)**: các skill thêm/sửa file (`tnx-start-task`, `tnx-fix`,
+  `tnx-refactor`, `tnx-test`, `tnx-db-migration`, `tnx-create-plan`, `tnx-review-plan`) ghi nhận ngày thay đổi qua
+  `uv run --no-project python scripts/audit_tracker.py mark-changed --files ...`; 3 skill rà soát chuyên trách (`tnx-review-security`, `tnx-i18n-audit`, `tnx-permission-audit`) mặc định gọi `list-pending --axis <trục>` để chỉ kiểm
   các file mới đổi / `NEEDS_CHECK` (cùng caller/contract liên quan), rồi đóng dấu `mark-checked` sau khi đạt
-  (chỉ quét toàn repo khi người dùng yêu cầu) (rule chung mục 4).
+  (chỉ quét toàn repo khi người dùng yêu cầu). Hai skill code lấy phạm vi Git diff/global theo tên và báo kết quả rà tĩnh; tracker không buộc chạy test/UI (rule chung mục 4).
 - **Thông báo chỉ qua `NotificationService.notify`**: sự kiện khai `scope`/`audience`/`permission` trong
   `ModuleDescriptor.notification_events`; sự kiện `OWNER` phải truyền `recipient`; không tự gửi email/Telegram/push.
   Request không bao giờ gọi FCM/SMTP/Telegram: `notify` chỉ ghi outbox rồi đá QStash sau commit (cron là lưới an
@@ -146,12 +156,12 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
   `test_<resource>_<action>_api.py`, FE đúng file Vitest/spec E2E của luồng). Chạy toàn bộ (`scripts/check-all.*`,
   `pnpm e2e` đầy đủ, `uv run pytest`/`pnpm test` không chỉ định file) chỉ khi người dùng yêu cầu, kể cả khi sửa
   nhiều file (rule chung mục 7).
-- **Chọn workflow theo câu chat**: lên kế hoạch/viết plan vào `docs/plans/<YYYY>/<MM>/<DD>/` → `create-plan`;
-  review/thẩm định plan trong `docs/plans/<YYYY>/<MM>/<DD>/` → `review-plan`; task/tính năng mới → `start-task`; sửa lỗi/regression/test fail → `fix`;
-  người dùng yêu cầu review code cuối → `review-code` (tự sửa lỗi xác nhận được và kiểm lại). Yêu cầu tự tạo test/chụp ảnh Playwright/monkey test → `test`; tái cấu trúc code → `refactor`;
-  audit bảo mật kèm giả lập tấn công và file xác nhận trong `docs/` → `review-security`; rà thiếu i18n → `i18n-audit`;
-  rà ma trận quyền BE–FE → `permission-audit`; thiết kế model/migration → `db-migration`; soạn gợi ý nội dung
-  commit → `commit-demo`; kiểm tra/tái lập đầy đủ cổng GitHub CI, stage, commit và push khi được gọi → `commit-push`. Chỉ một workflow chính; thêm
+- **Chọn workflow theo câu chat**: lên kế hoạch/viết plan vào `docs/plans/<YYYY>/<MM>/<DD>/` → `tnx-create-plan`;
+  review/thẩm định plan trong `docs/plans/<YYYY>/<MM>/<DD>/` → `tnx-review-plan`; task/tính năng mới → `tnx-start-task`; sửa lỗi/regression/test fail → `tnx-fix`;
+  người dùng yêu cầu review code cuối → `tnx-review-code` (rà tĩnh, tự sửa lỗi đơn giản và báo lỗi phức tạp). Yêu cầu tự tạo test/chụp ảnh Playwright/monkey test → `tnx-test`; tái cấu trúc code → `tnx-refactor`;
+  audit bảo mật kèm giả lập tấn công và file xác nhận trong `docs/` → `tnx-review-security`; rà thiếu i18n → `tnx-i18n-audit`;
+  rà ma trận quyền BE–FE → `tnx-permission-audit`; thiết kế model/migration → `tnx-db-migration`; soạn gợi ý nội dung
+  commit → soạn commit theo yêu cầu; kiểm tra/tái lập đầy đủ cổng GitHub CI, stage, commit và push khi được gọi → `tnx-commit-push`. Chỉ một workflow chính; thêm
   skill chuyên môn theo phần việc. Yêu cầu audit bảo mật/code an toàn → `security-best-practices`; rà hiệu năng Django
   → `django-perf-review`; đo tốc độ trang/Core Web Vitals → `web-perf`; viết/sửa unit test FE → `vitest`;
   viết/sửa E2E spec → `playwright-best-practices`;
@@ -163,7 +173,7 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
   Dùng `playwright-cli` mở UI thật, chụp ảnh và xem lại, kiểm responsive, trạng thái, tương tác, console và network.
   Nếu không mở được UI thì báo rõ phần chưa kiểm; không chạy toàn bộ E2E nếu chưa được yêu cầu.
 - **Chạy test Backend trên PostgreSQL local**: khi chạy test backend (`pytest`), `DATABASE_URL` bắt buộc trỏ về
-  PostgreSQL local (`postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer`, user `postgress`, pass `123456`),
+  PostgreSQL local (`postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer`, user `postgres`, pass `123456`),
   không trỏ tới DB cloud/server (Neon) để tránh quá lâu và timeout; luôn chạy với `--reuse-db`
   (`uv run pytest --reuse-db ...`).
 - Làm đúng phạm vi, không thêm dependency khi chưa được đồng ý; docstring/comment tiếng Việt.
@@ -188,6 +198,9 @@ khớp đường dẫn. Chọn skill project theo mô tả trong `.agents/skills
 - **`graphify update .` chỉ chạy khi thay đổi lớn** (thêm/xóa/gộp module, đổi cấu trúc thư mục, di chuyển/đổi tên
   khoảng 10 file trở lên, refactor kiến trúc) **hoặc graph đã cũ** (`graphify-out/graph.json` quá 7 ngày, hay
   `graphify query` trả về file/symbol không còn). Sửa nhỏ thì không chạy.
+
+- **Lịch âm/dương nội bộ và API ngoài**: lịch Việt Nam UTC+7 qua `LunarCalendarService` dùng `lunar-vn`, không tự viết công thức thiên văn và không gọi API lịch bên ngoài; giới hạn nhập khớp thư viện. Lặp tính cả tháng thường và tháng nhuận cùng số; ngày 30 mặc định nhắc cuối tháng nếu chỉ có 29 ngày, giữ ngày gốc. Thêm/đổi/xóa điểm gọi ngoài (kể cả SDK/ảnh/script/iframe) cập nhật `docs/architecture/external-api-inventory.md`, không ghi bí mật.
+- **Shortcut danh mục gọn, dùng chung**: một icon `+` mở một màn danh sách duy nhất; thêm ở đầu danh sách; bấm Sửa thì form xuất hiện ngay tại dòng đó, hai icon bút/thùng rác đổi thành ✓ Lưu và × Hủy bên phải. Dòng đang sửa có nền/viền nhận diện, không đổ dữ liệu lên form thêm và không lặp nút lưu ở footer. Chỉ một dòng sửa tại một thời điểm; Enter gửi form, Escape hủy nháp tại dòng (không đóng popup), không tự lưu khi blur. Lỗi giữ nháp và hiện ngay tại dòng; đang lưu khóa thao tác gửi/hủy nhưng giữ focus ô nhập. Lưu thành công hoặc hủy trả dòng về chế độ xem và focus về nút Sửa của dòng; popup vẫn mở. Chỉ field cơ bản, ô nhập và nút cùng một hàng khi đủ chỗ; không hiện nhóm nghiệp vụ nền, checkbox cho phép hoặc trường phạm vi. Danh mục dùng chung toàn hệ thống: ai có quyền Thêm/Sửa/Xóa tương ứng thì thao tác, kể cả mục mặc định; không giới hạn theo người tạo. Không thêm cơ chế cá nhân/hệ thống cho shortcode. Dữ liệu nghiệp vụ Portal (nhắc việc, tài sản, thu nhập, hóa đơn…) vẫn giữ phạm vi riêng. Khi lưu không disable ô đang gõ làm mất focus; sau thêm focus về ô tên; chọn Sửa focus vào ô tên của chính dòng.
 
 ## Thêm module mới (ví dụ `links`) — chỉ khai báo theo base
 
@@ -263,3 +276,39 @@ Tài liệu: thêm `docs/modules/links/README.md` (mục đích, model, quyền 
 webhook/callback) và dòng mục lục ở `docs/README.md`.
 
 Không cần sửa core hay IAM.
+
+
+- **Ngoại lệ metadata SEO**: Ngoại lệ SEO công khai đã được duyệt: `generateMetadata` được đọc endpoint metadata công khai có cache để tạo title, description, canonical và preview mạng xã hội riêng từng slug. Không gửi cookie/token, không đọc nội dung riêng tư, không gọi endpoint resolve ghi lượt xem; timeout tối đa 5 giây và có metadata dự phòng khi lỗi. Nội dung trang vẫn tải hoàn toàn ở Client qua React Query.
+
+- **Tiêu đề và footer**: tiêu đề trang có hậu tố `- ToanNX`, tránh lặp hậu tố ở metadata absolute; footer công khai cơ bản, sát đáy và không tạo khoảng trống thừa.
+
+## Ngày/tháng và ô nhập nhiều giá trị
+
+- Ngày/tháng nhập rời dùng common `DaySelect` / `MonthSelect`, giới hạn ngày đúng loại lịch (âm tối đa 30, dương tối đa 31); không cho nhập số ngày/tháng tự do.
+- Ô nhập nhiều giá trị dùng `TagsInput` / `ChipListInput`: chip nằm trong cùng khung nhập, Enter hoặc dấu phẩy để thêm, dán danh sách phân cách bằng dấu phẩy/xuống dòng, xóa bằng nút × hoặc Backspace khi ô trống; không có nút Thêm riêng. Giữ kiểm tra giá trị, chống trùng, sắp xếp và xử lý bộ gõ IME; phần nhập sai phải được giữ để sửa.
+
+- Select dùng common `SelectField` có tìm kiếm mặc định, gồm cả `DaySelect` / `MonthSelect` / `YearSelect`. Ô mở cao 40px; dropdown vừa nội dung khi ít mục hoặc lọc ít/rỗng, tối đa 320px và không vượt viewport; danh sách dài cuộn kết quả bên trong.
+
+- **Sonner chỉ một nơi báo cho mỗi kết quả thao tác**: chỉ một `Toaster` ở `AppProviders`. `useResourceMutation` mặc định phát thành công/lỗi; form, bảng và callback cha không phát lại. Cần câu riêng thì truyền `success` vào mutation; chỉ dùng `success: false` khi nơi gọi chịu trách nhiệm báo (ví dụ thao tác nháp hoặc nhiều bước). Lỗi hiển thị theo field/root dùng `toastError: false`; không vừa để mutation báo lỗi vừa `toast.error` trong catch. Không dùng ID toàn cục, debounce hoặc giới hạn số toast để che lỗi gọi trùng; các thao tác độc lập vẫn được báo riêng. Test `toast-ownership.test.ts` quét mọi module và `resource-mutation-toast.test.tsx` kiểm số lần thông báo.
+
+- **Cài đặt nội bộ (`Setting`) không được xóa**, kể cả Admin: bảng chỉ Xem/Sửa, không nút Xóa/chọn nhiều/xóa lô; API từ chối DELETE và không đăng ký bulk-delete. Telegram AI phải xác minh liên kết riêng một-một và dùng quyền/dữ liệu cá nhân của người gửi; nhóm không kế thừa dữ liệu chủ phòng. Tin AI tự nhiên phản hồi ngay trạng thái đang xử lý rồi sửa chính tin đó thành kết quả; kiểm quyền gửi/đọc nhóm thực tế trước khi bật nhận mọi tin.
+
+- **Danh mục có CRUD/shortcut chỉ liệt kê bản ghi đã lưu DB**: không ghép enum hoặc chuỗi ngoài vào danh sách chọn như một danh mục thật. Mẫu mặc định phải seed DB; enum chỉ dùng ánh xạ nghiệp vụ. Snapshot cũ chưa có FK chỉ hiện nhãn giữ chỗ, không thành lựa chọn có thể chọn/tạo ngầm. Thêm/sửa chờ API thành công và dùng ID trả về; lỗi giữ nháp.
+
+- **Review shortcode theo phạm vi**: global kiểm toàn bộ, git-diff kiểm mục bị đổi và caller/common bị tác động; không lấy tracker PASS để bỏ qua phần trong inventory, không tự lan sang phần độc lập.
+
+- **Shortcut chỉ cho danh mục đơn giản 2–3 trường cơ bản**: tài nguyên nhiều cấu hình, quy tắc hoặc luồng phụ dùng trang quản lý riêng; không rút gọn hoặc ẩn trường để ép thành shortcut. Nền tảng thu nhập (`Platform`) chỉ có ô chọn có search trên form Thu nhập, không nút `+`/popup CRUD. Reviewcode phải kiểm điều kiện được phép có shortcut trước các bước CRUD.
+
+- **Ngoại lệ đã chốt: `PagePath` và `ClassificationRule`** (quy tắc theo nền tảng) giữ popup quản lý với form đầy đủ dù vượt 2–3 trường. Giữ regex tester, quy tắc nháp, trạng thái và thứ tự khi luồng có dùng; không rút gọn trường. Vẫn áp dụng common, quyền CRUD, sửa tại dòng, Enter/Escape, giữ nháp/focus và một toast. Ngoại lệ chỉ cho hai tài nguyên này, không mở lại popup CRUD `Platform` trên form Thu nhập.
+
+## Chuẩn phạm vi review và kho audit
+
+Review code/UI/security/i18n/permission dùng tên gốc `tnx-*` để kiểm Git diff và hậu tố `-global` để kiểm toàn hệ thống. Không có hậu tố `-git-diff`. Review plan chỉ có `tnx-review-plan`: kiểm đủ case của plan được giao, không phân loại Git/global và không tự mở rộng sang mọi plan. Git diff sạch ở review mặc định phải lưu Không có thay đổi và dừng; không tự chuyển global. Phạm vi người dùng chỉ định được ưu tiên.
+
+Mọi kết quả review, kể cả lượt sạch hoặc bị chặn, lưu trong `docs/audit/<trục>/<mode>/` (plan dùng `docs/audit/plan/`, không chia mode) theo mẫu `docs/audit/review-template.md`. Trước khi kiểm phải đọc báo cáo/finding cũ liên quan, chuẩn bị môi trường/quyền/dữ liệu/công cụ và inventory; cập nhật tiến độ, tái kiểm bằng chứng mới, ghi phần chưa kiểm và link vào `docs/audit/README.md`. Tracker ở `docs/audit/code-audit-tracker.md` chỉ là lịch sử, không thay thế phạm vi hoặc bằng chứng. UI/plan không tự mark-checked trục khác. Không tự chạy full suite/E2E hoặc Git vì có chữ global. Chi tiết và bảng lệnh tại `docs/audit/README.md`.
+
+- **Review chuyên trách tự sửa theo skill**: UI/security/i18n/permission và review plan giữ hợp đồng sửa/tái kiểm riêng. Hai skill review code là ngoại lệ: mặc định rà tĩnh, tự sửa lỗi đơn giản và báo lỗi phức tạp; không tự mở rộng kiểm thử.
+
+- **Giải phóng unique khi xóa mềm**: `CoreModel.mark_deleted` dùng hậu tố `_deleted_` kèm UUID mã hóa URL-safe (31 ký tự), tránh xung đột khi xóa mã dài cùng mili giây; chuỗi `_deleted_` trong dữ liệu nhập không chứng minh bản ghi đã xóa. Field quá ngắn dùng unique có điều kiện theo `docs/rules/backend.md`.
+
+- Artifact `.json`/`.txt`/`.log`/`.csv` trong `docs/audit/` chỉ lưu local qua `.gitignore`, không đưa lên Git; giữ báo cáo Markdown. File đã tracked thì bỏ theo dõi đúng đường dẫn và giữ bản local.

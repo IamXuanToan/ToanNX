@@ -13,5 +13,7 @@ class AttachmentFolderResponseSerializer(serializers.ModelSerializer[AttachmentF
     parent_id = serializers.UUIDField(read_only=True, allow_null=True, help_text="ID thư mục cha.")
 
     class Meta:
+        """Giới hạn trường phản hồi thư mục và số tệp được annotate sẵn."""
+
         model = AttachmentFolder
         fields = ("id", "name", "parent_id", "file_count", "created_by_id", "created_at")

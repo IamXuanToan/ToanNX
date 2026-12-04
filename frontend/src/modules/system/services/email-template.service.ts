@@ -25,6 +25,21 @@ export const emailTemplateService = {
   ...crud,
 
   /**
+   * Đọc chi tiết trong phạm vi Portal kể cả khi tài khoản có quyền Admin.
+   *
+   * @param id - ID mẫu email.
+   * @param signal - Tín hiệu hủy từ React Query.
+   * @returns Mẫu Portal được phép; API trả 404 cho mẫu vận hành hoặc người khác.
+   */
+  async getForPortal(id: string, signal?: AbortSignal): Promise<EmailTemplateDetail> {
+    const response = await apiClient.get<EmailTemplateDetail>(
+      `${SYSTEM_API_ENDPOINTS.emailTemplates}/${id}`,
+      { query: { portalOnly: true }, signal },
+    );
+    return response.data;
+  },
+
+  /**
    * Nhân bản một mẫu `SYSTEM` hoặc `PERSONAL` thành bản `PERSONAL` của người dùng hiện tại.
    *
    * @param id - ID mẫu nguồn.
@@ -42,6 +57,7 @@ export const emailTemplateService = {
    *
    * @param id - ID mẫu email.
    * @param sampleData - Giá trị biến giả lập.
+   * @param locale - Ngôn ngữ nội dung xem trước.
    * @returns Tiêu đề, HTML và text sau trộn.
    */
   async preview(

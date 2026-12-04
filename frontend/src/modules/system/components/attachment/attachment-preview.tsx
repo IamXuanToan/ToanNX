@@ -11,7 +11,16 @@ import type { Attachment } from "../../types/attachment.types";
 import { AttachmentVideoPlayer } from "./attachment-video-player";
 import { useAttachmentPreview } from "./hooks/use-attachment-preview";
 
-/** @param props - File, chế độ hiển thị chi tiết và class tùy biến. @returns Ảnh xem trước hoặc icon phù hợp. */
+/**
+ * Hiển thị phần giao diện file đính kèm và kết nối các tương tác của component.
+ *
+ * @param props - File, chế độ hiển thị chi tiết và class tùy biến.
+ * @param props.file - File người dùng chọn hoặc bản ghi file đang được xử lý.
+ * @param props.contain - Cờ hiển thị ảnh trọn khung thay vì cắt lấp vùng chứa. Mặc định `false`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Ảnh xem trước hoặc icon phù
+ * hợp.
+ */
 export function AttachmentPreview({
   file,
   contain = false,

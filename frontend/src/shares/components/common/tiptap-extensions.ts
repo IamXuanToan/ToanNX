@@ -15,6 +15,9 @@ export const LINK_PROTOCOLS = ["http", "https", "mailto", "tel"] as const;
 
 /** Các kiểu căn lề của node ảnh trong tài liệu Tiptap. */
 export const TIPTAP_IMAGE_ALIGNS = ["left", "center", "right", "full"] as const;
+/**
+ * Cấu trúc dữ liệu `TiptapImageAlign` dùng cho `tiptap-extensions` theo các trường được khai báo.
+ */
 export type TiptapImageAlign = (typeof TIPTAP_IMAGE_ALIGNS)[number];
 
 /** Các mức kích thước nhanh cho ảnh. */
@@ -59,7 +62,13 @@ export const TIPTAP_SLASH_COMMANDS: readonly {
   { id: "youtube", group: "media", keywords: ["youtube", "video", "embed"] },
 ];
 
-/** Chuẩn hóa giá trị `width` thành chuỗi CSS an toàn cho thẻ ảnh/khung ảnh. */
+/**
+ * Chuẩn hóa giá trị `width` thành chuỗi CSS an toàn cho thẻ ảnh/khung ảnh.
+ *
+ * @param width - Chiều rộng dùng khi hiển thị hoặc tính bố cục.
+ * @param align - Cách căn chỉnh nội dung hoặc cột bảng.
+ * @returns `100%` cho align=full, độ rộng px hoặc % hợp lệ cho ảnh; `undefined` nếu đầu vào không phù hợp.
+ */
 export function formatTiptapImageWidth(width: unknown, align?: string | null): string | undefined {
   if (align === "full") return "100%";
   if (typeof width === "number" && Number.isFinite(width) && width > 0) {
@@ -73,7 +82,12 @@ export function formatTiptapImageWidth(width: unknown, align?: string | null): s
   return undefined;
 }
 
-/** Lớp căn lề flex ngoài khung ảnh (dùng chung cho Editor NodeView và TiptapContent). */
+/**
+ * Lớp căn lề flex ngoài khung ảnh (dùng chung cho Editor NodeView và TiptapContent).
+ *
+ * @param align - Cách căn chỉnh nội dung hoặc cột bảng.
+ * @returns Class flex căn wrapper: justify-center, justify-end hoặc justify-start theo align.
+ */
 export function getTiptapImageWrapperAlignClass(align?: string | null): string {
   switch (align) {
     case "center":
@@ -87,7 +101,12 @@ export function getTiptapImageWrapperAlignClass(align?: string | null): string {
   }
 }
 
-/** Lớp căn lề trực tiếp trên thẻ img khi render HTML thuần. */
+/**
+ * Lớp căn lề trực tiếp trên thẻ img khi render HTML thuần.
+ *
+ * @param align - Cách căn chỉnh nội dung hoặc cột bảng.
+ * @returns Class căn ảnh ở giữa, phải, toàn chiều rộng hoặc trái theo align.
+ */
 export function getTiptapImageElementAlignClass(align?: string | null): string {
   switch (align) {
     case "center":
@@ -108,27 +127,72 @@ export function getTiptapImageElementAlignClass(align?: string | null): string {
  * bản hiển thị `TiptapContent`.
  */
 export const LibraryImage = Image.extend({
+  /**
+   * Khai báo thuộc tính cùng mặc định và cách chuyển đổi của node Tiptap.
+   *
+   * @returns Bản đồ thuộc tính node cùng mặc định và cách đọc/ghi HTML.
+   */
   addAttributes() {
     return {
       ...this.parent?.(),
       attachmentId: {
         default: null,
+        /**
+         * Khai báo các phần tử HTML được nhận diện khi đọc nội dung vào Tiptap.
+         *
+         * @param element - Phần tử DOM cần đo, đọc thuộc tính hoặc gắn tương tác.
+         * @returns Các quy tắc nhận diện thẻ HTML và cách đọc thuộc tính của node.
+         */
         parseHTML: (element: HTMLElement) => element.getAttribute("data-attachment-id"),
+        /**
+         * Dựng biểu diễn HTML của node Tiptap từ thuộc tính hiện tại.
+         *
+         * @param attributes - Các thuộc tính của node editor cần kiểm tra hoặc biểu diễn.
+         * @param attributes.attachmentId - Khóa chính file đính kèm đang được tham chiếu.
+         * @returns Cấu trúc HTML hoặc DOMOutputSpec để editor kết xuất node.
+         */
         renderHTML: (attributes: { attachmentId?: string | null }) =>
           attributes.attachmentId ? { "data-attachment-id": attributes.attachmentId } : {},
       },
       align: {
         default: null,
+        /**
+         * Khai báo các phần tử HTML được nhận diện khi đọc nội dung vào Tiptap.
+         *
+         * @param element - Phần tử DOM cần đo, đọc thuộc tính hoặc gắn tương tác.
+         * @returns Các quy tắc nhận diện thẻ HTML và cách đọc thuộc tính của node.
+         */
         parseHTML: (element: HTMLElement) => element.getAttribute("data-align"),
+        /**
+         * Dựng biểu diễn HTML của node Tiptap từ thuộc tính hiện tại.
+         *
+         * @param attributes - Các thuộc tính của node editor cần kiểm tra hoặc biểu diễn.
+         * @param attributes.align - Cách căn chỉnh nội dung hoặc cột bảng.
+         * @returns Cấu trúc HTML hoặc DOMOutputSpec để editor kết xuất node.
+         */
         renderHTML: (attributes: { align?: string | null }) =>
           attributes.align ? { "data-align": attributes.align } : {},
       },
       width: {
         default: null,
+        /**
+         * Khai báo các phần tử HTML được nhận diện khi đọc nội dung vào Tiptap.
+         *
+         * @param element - Phần tử DOM cần đo, đọc thuộc tính hoặc gắn tương tác.
+         * @returns Các quy tắc nhận diện thẻ HTML và cách đọc thuộc tính của node.
+         */
         parseHTML: (element: HTMLElement) =>
           element.getAttribute("data-width") ||
           element.style?.width ||
           element.getAttribute("width"),
+        /**
+         * Dựng biểu diễn HTML của node Tiptap từ thuộc tính hiện tại.
+         *
+         * @param attributes - Các thuộc tính của node editor cần kiểm tra hoặc biểu diễn.
+         * @param attributes.width - Chiều rộng dùng khi hiển thị hoặc tính bố cục.
+         * @param attributes.align - Cách căn chỉnh nội dung hoặc cột bảng.
+         * @returns Cấu trúc HTML hoặc DOMOutputSpec để editor kết xuất node.
+         */
         renderHTML: (attributes: { width?: string | number | null; align?: string | null }) => {
           const cssWidth = formatTiptapImageWidth(attributes.width, attributes.align);
           if (!cssWidth) return {};
@@ -140,6 +204,14 @@ export const LibraryImage = Image.extend({
       },
     };
   },
+  /**
+   * Dựng biểu diễn HTML của node Tiptap từ thuộc tính hiện tại.
+   *
+   * @param options - Các tham số của thao tác, gồm `node`, `HTMLAttributes`.
+   * @param options.node - Node nội dung hiện tại cần đọc hoặc chuyển đổi.
+   * @param options.HTMLAttributes - Các thuộc tính HTML do Tiptap cung cấp để ghép vào DOM của node.
+   * @returns Cấu trúc HTML hoặc DOMOutputSpec để editor kết xuất node.
+   */
   renderHTML({ node, HTMLAttributes }) {
     return [
       "img",
@@ -155,6 +227,8 @@ export const LibraryImage = Image.extend({
 /**
  * Extension nền của bộ Full (editor và `TiptapContent` dùng cùng danh sách nên hiển thị khớp 100%).
  * Chỉ dùng node/mark có trong danh sách cho phép của BE.
+ *
+ * @returns Các extension Tiptap cho nội dung đầy đủ: định dạng, căn lề, màu, task, bảng, ảnh thư viện và YouTube.
  */
 export function createBaseExtensions(): AnyExtension[] {
   return [
@@ -182,6 +256,10 @@ export function createBaseExtensions(): AnyExtension[] {
 /**
  * Extension tối giản cho bộ `TiptapBasicEditor` (mô tả): chỉ văn bản, xuống dòng, lịch sử hoàn tác,
  * in đậm, in nghiêng (và gạch chân nếu bật). Vẫn tương thích schema JSON của `TiptapContent`.
+ *
+ * @param options - Các tham số của thao tác, gồm `allowUnderline` = false.
+ * @param options.allowUnderline - Cờ cho phép định dạng gạch chân trong editor. Mặc định `false`.
+ * @returns Danh sách chứa StarterKit tối giản, tắt block/danh sách/liên kết và chỉ bật underline theo allowUnderline.
  */
 export function createBasicExtensions({
   allowUnderline = false,
@@ -206,6 +284,8 @@ export function createBasicExtensions({
 /**
  * Extension gọn nhẹ cho bộ `TiptapCommentEditor` (bình luận): văn bản, đậm, nghiêng, gạch ngang,
  * code nội tuyến, liên kết an toàn, trích dẫn và danh sách đơn giản.
+ *
+ * @returns Danh sách chứa StarterKit cho bình luận, tắt heading/đường kẻ/underline và cấu hình link theo LINK_PROTOCOLS.
  */
 export function createCommentExtensions(): AnyExtension[] {
   return [

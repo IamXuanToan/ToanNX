@@ -14,7 +14,11 @@ import { SYSTEM_ROUTES } from "../../constants/routes";
 import { usePermission } from "../../hooks/use-permission";
 import { CURRENCY_PERMISSIONS } from "../../permissions/currency-permission";
 
-/** Trang Hệ thống → Tiền tệ. */
+/**
+ * Trang Hệ thống → Tiền tệ.
+ *
+ * @returns Cây React hiển thị tiền tệ theo dữ liệu và trạng thái hiện tại.
+ */
 export function CurrencyListView() {
   const t = useTranslations("system.currencies");
   const canRead = usePermission(CURRENCY_PERMISSIONS.read);

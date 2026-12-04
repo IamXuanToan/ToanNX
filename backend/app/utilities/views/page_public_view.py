@@ -31,12 +31,20 @@ class PagePublicView(CoreApiView):
     permission_classes: list[type[BasePermission]] = [AllowAny]
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service theo vòng đời request."""
+        """Khởi tạo service theo vòng đời request.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.page_service = PageService()
 
     def perform_authentication(self, request: Request) -> None:
-        """Token hỏng/hết hạn = khách (không trả 401 trên trang công khai)."""
+        """Token hỏng/hết hạn = khách (không trả 401 trên trang công khai).
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+        """
         try:
             request.user  # noqa: B018 - truy cập để DRF chạy xác thực
         except (exceptions.APIException, AppException):

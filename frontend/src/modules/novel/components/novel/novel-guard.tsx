@@ -3,7 +3,7 @@
  *
  * Kiểm tra điều kiện:
  * 1. Nếu người dùng chưa đăng nhập: chuyển hướng về trang đăng nhập với query `redirect`.
- * 2. Nếu đã đăng nhập nhưng tài khoản không có quyền đọc truyện (`!isNovel && !isSuperuser`):
+ * 2. Nếu đã đăng nhập nhưng tài khoản chưa thuộc nhóm nghiệp vụ Novel (`!isNovel && !isSuperuser`):
  *    hiển thị toast từ chối và đưa về trang chủ.
  */
 
@@ -18,15 +18,16 @@ import { useNovelGuard } from "./hooks/use-novel-guard";
 /**
  * Thuộc tính của component `NovelGuard`.
  */
-export type NovelGuardProps = {
+type NovelGuardProps = {
   /** Nội dung được bảo vệ cần hiển thị khi có quyền */
   children: ReactNode;
 };
 
 /**
- * Guard bọc ngoài các trang của module Novel để kiểm tra xác thực và quyền `isNovel`.
+ * Guard kiểm tra xác thực và cờ nhóm Novel; quyền IAM của trang vẫn do view kiểm riêng.
  *
  * @param props - Thuộc tính `NovelGuardProps`.
+ * @param props.children - Nội dung được bảo vệ cần hiển thị khi có quyền
  * @returns Khung nội dung nếu đủ quyền, hoặc skeleton trong thời gian kiểm tra.
  */
 export function NovelGuard({ children }: NovelGuardProps) {

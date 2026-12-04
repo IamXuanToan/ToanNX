@@ -1,4 +1,4 @@
-"""Trình duyệt đã bật thông báo (token Firebase Cloud Messaging); token là định danh, không phải bí mật."""
+"""Trình duyệt nhận thông báo qua FCM; không đưa token định danh đích gửi vào log."""
 
 from django.conf import settings
 from django.db import models
@@ -52,11 +52,17 @@ class PushDevice(CoreModel):
     )
 
     class Meta:
+        """Ánh xạ bảng và sắp thiết bị được thấy gần nhất lên trước."""
+
         db_table = "system_push_device"
         verbose_name = "Thiết bị nhận thông báo"
         verbose_name_plural = "Thiết bị nhận thông báo"
         ordering = ("-last_seen_at",)
 
     def __str__(self) -> str:
-        """Tên thiết bị."""
-        return self.label or self.fcm_token[:16]
+        """Dùng nhãn hoặc UUID làm định danh hiển thị, không lộ token qua log.
+
+        Returns:
+            Nhãn thiết bị, hoặc UUID khi chưa đặt nhãn.
+        """
+        return self.label or str(self.pk)

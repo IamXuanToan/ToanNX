@@ -9,7 +9,11 @@ import { CallbackList } from "../../components/callback/callback-list";
 import { usePermission } from "../../hooks/use-permission";
 import { CALLBACK_PERMISSIONS } from "../../permissions/callback-permission";
 
-/** Trang Hệ thống → Callback. */
+/**
+ * Trang Hệ thống → Callback.
+ *
+ * @returns Cây React hiển thị callback tích hợp theo dữ liệu và trạng thái hiện tại.
+ */
 export function CallbackListView() {
   const t = useTranslations("system.callbacks");
   if (!usePermission(CALLBACK_PERMISSIONS.read)) return <ForbiddenView />;

@@ -28,20 +28,43 @@ const DARK_CARD_LUMINANCE = 0.008;
 const MIN_LIGHT_CONTRAST = 3.5;
 const MIN_DARK_CONTRAST = 4.8;
 
-/** @param index - Thứ tự (xoay vòng 8 màu). @returns Giá trị CSS cho Recharts/ChartConfig. */
+/**
+ * Chọn màu biểu đồ theo chỉ số chuỗi dữ liệu.
+ *
+ * @param index - Thứ tự (xoay vòng 8 màu).
+ * @returns Giá trị CSS cho Recharts/ChartConfig.
+ */
 export function chartColor(index: number): string {
   return CHART_COLORS[index % CHART_COLORS.length];
 }
 
+/**
+ * Kiểm màu có đúng định dạng HEX được biểu đồ hỗ trợ.
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` nếu value là chuỗi màu HEX được HEX_COLOR_RE chấp nhận sau khi trim; ngược lại `false`.
+ */
 export function isValidHexColor(value: string | null | undefined): value is string {
   return typeof value === "string" && HEX_COLOR_RE.test(value.trim());
 }
 
+/**
+ * Chuyển một kênh sRGB sang giá trị tuyến tính để tính độ sáng.
+ *
+ * @param channel - Giá trị một kênh màu hoặc kênh xử lý đang xét.
+ * @returns Giá trị kênh màu đã tuyến tính hóa từ sRGB.
+ */
 function srgbToLinear(channel: number): number {
   const c = channel / 255;
   return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
+/**
+ * Tách các kênh đỏ, xanh lá và xanh dương từ mã màu HEX.
+ *
+ * @param hex - Mã màu HEX cần chuyển đổi.
+ * @returns Tuple [đỏ, xanh lá, xanh dương] đã đọc từ mã HEX.
+ */
 function parseHexRgb(hex: string): [number, number, number] {
   const clean = hex.trim().slice(1);
   return [
@@ -51,7 +74,21 @@ function parseHexRgb(hex: string): [number, number, number] {
   ];
 }
 
+/**
+ * Ghép các kênh RGB thành mã màu HEX.
+ *
+ * @param r - Giá trị kênh màu đỏ.
+ * @param g - Giá trị kênh màu xanh lá.
+ * @param b - Giá trị kênh màu xanh dương hoặc giá trị đối chiếu thứ hai theo phép tính.
+ * @returns Chuỗi màu HEX gồm ba kênh RGB đã chuẩn hóa.
+ */
 function rgbToHex(r: number, g: number, b: number): string {
+  /**
+   * Kẹp giá trị số trong cận nhỏ nhất và lớn nhất.
+   *
+   * @param v - Giá trị số cần kẹp trong khoảng hợp lệ.
+   * @returns Giá trị số đã được kẹp giữa cận nhỏ nhất và lớn nhất.
+   */
   const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
   return `#${[clamp(r), clamp(g), clamp(b)]
     .map((v) => v.toString(16).padStart(2, "0"))
@@ -59,17 +96,38 @@ function rgbToHex(r: number, g: number, b: number): string {
     .toUpperCase()}`;
 }
 
+/**
+ * Tính độ sáng tương đối từ mã màu HEX.
+ *
+ * @param hex - Mã màu HEX cần chuyển đổi.
+ * @returns Độ sáng tương đối của màu theo các kênh sRGB đã tuyến tính hóa.
+ */
 export function hexLuminance(hex: string): number {
   const [r, g, b] = parseHexRgb(hex);
   return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
 }
 
+/**
+ * Tính tỷ lệ tương phản của hai màu theo độ sáng tương đối.
+ *
+ * @param lumA - Độ sáng tương đối của màu thứ nhất.
+ * @param lumB - Độ sáng tương đối của màu thứ hai.
+ * @returns Tỷ lệ tương phản giữa màu sáng hơn và màu tối hơn.
+ */
 export function contrastRatio(lumA: number, lumB: number): number {
   const lighter = Math.max(lumA, lumB);
   const darker = Math.min(lumA, lumB);
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+/**
+ * Chuyển bộ ba màu RGB sang HSL.
+ *
+ * @param r - Giá trị kênh màu đỏ.
+ * @param g - Giá trị kênh màu xanh lá.
+ * @param b - Giá trị kênh màu xanh dương hoặc giá trị đối chiếu thứ hai theo phép tính.
+ * @returns Tuple [sắc độ, độ bão hòa, độ sáng] theo thang của helper chuyển màu.
+ */
 function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
   const rn = r / 255;
   const gn = g / 255;
@@ -87,11 +145,27 @@ function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
   return [h / 6, s, l];
 }
 
+/**
+ * Chuyển bộ ba màu HSL sang RGB.
+ *
+ * @param h - Thành phần sắc độ H của màu HSL.
+ * @param s - Thành phần độ bão hòa S của màu HSL.
+ * @param l - Thành phần độ sáng L của màu HSL.
+ * @returns Tuple [đỏ, xanh lá, xanh dương] sau khi chuyển từ HSL.
+ */
 function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   if (s === 0) {
     const v = l * 255;
     return [v, v, v];
   }
+  /**
+   * Tính giá trị một kênh RGB từ các thành phần HSL.
+   *
+   * @param p - Thành phần trung gian p của phép chuyển HSL sang RGB.
+   * @param q - Thành phần trung gian q của phép chuyển HSL sang RGB.
+   * @param t - Hàm dịch trong namespace hiện tại.
+   * @returns Giá trị một kênh RGB suy ra từ p, q và sắc độ đang xét.
+   */
   const hue2rgb = (p: number, q: number, t: number) => {
     let tn = t;
     if (tn < 0) tn += 1;
@@ -106,6 +180,15 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   return [hue2rgb(p, q, h + 1 / 3) * 255, hue2rgb(p, q, h) * 255, hue2rgb(p, q, h - 1 / 3) * 255];
 }
 
+/**
+ * Điều chỉnh độ sáng màu để đạt mức tương phản được yêu cầu.
+ *
+ * @param hex - Mã màu HEX cần chuyển đổi.
+ * @param backgroundLum - Độ sáng tương đối của màu nền.
+ * @param minContrast - Tỷ lệ tương phản nhỏ nhất cần đạt.
+ * @param direction - Hướng di chuyển hoặc hướng căn chỉnh.
+ * @returns Mã HEX đã điều chỉnh độ sáng để đáp ứng ngưỡng tương phản khi có thể.
+ */
 function tuneLightnessForContrast(
   hex: string,
   backgroundLum: number,
@@ -159,6 +242,7 @@ export function resolveLightDarkChartColor(hexColor: string): { light: string; d
  * @param label - Tên hiển thị trên chú giải/tooltip.
  * @param color - Mã màu HEX từ backend (có thể rỗng).
  * @param fallbackIndex - Chỉ số xoay vòng mặc định.
+ * @returns Cấu hình nhãn và màu hợp lệ của nền tảng cho ChartConfig, dùng màu dự phòng khi cần.
  */
 export function platformChartConfigItem(
   label: string,

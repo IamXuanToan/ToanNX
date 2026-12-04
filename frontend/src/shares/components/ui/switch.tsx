@@ -4,6 +4,14 @@ import * as React from "react";
 import { cn } from "cn";
 import { Switch as SwitchPrimitive } from "radix-ui";
 
+/**
+ * Hiển thị phần giao diện `switch` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `size` = "default", `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"default"`.
+ * @returns Cây React hiển thị `switch` theo dữ liệu và trạng thái hiện tại.
+ */
 function Switch({
   className,
   size = "default",

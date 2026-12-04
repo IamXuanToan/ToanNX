@@ -18,6 +18,8 @@ import { TAG_PERMISSIONS } from "../../permissions/tag-permission";
  * Giao diện chi tiết và cập nhật thẻ truyện: kiểm quyền rồi ghép hồ sơ.
  *
  * @param props - ID bản ghi và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Hồ sơ thẻ truyện hoặc màn không có quyền.
  */
 export function TagDetailView({ id, history }: { id: string; history?: ReactNode }) {

@@ -27,14 +27,32 @@ class SystemAnnouncementService(CoreCrudService[SystemAnnouncement, SystemAnnoun
         user_repository: UserRepository | None = None,
         notification_service: NotificationService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            repository: Repository truy cập dữ liệu của service. None để khởi tạo
+                `SystemAnnouncementRepository`
+                mặc định.
+            user_repository: Repository `UserRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `UserRepository` mặc định.
+            notification_service: Service `NotificationService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NotificationService` mặc định.
+        """
         super().__init__(repository or SystemAnnouncementRepository())
         self.user_repository = user_repository or UserRepository()
         self.notification_service = notification_service or NotificationService()
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> SystemAnnouncement:
-        """Lưu rồi phát tới đối tượng đã chọn."""
+        """Lưu rồi phát tới đối tượng đã chọn.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Bản ghi SystemAnnouncement sau khi thao tác được lưu thành công.
+        """
         data = dict(data)
         role_ids = data.pop("role_ids", [])
         announcement = self.repository.create(actor=actor, **data)
@@ -61,7 +79,12 @@ class SystemAnnouncementService(CoreCrudService[SystemAnnouncement, SystemAnnoun
 
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
-        """Thu hồi: xóa thông báo đã tách cho từng người rồi xóa mềm bản ghi."""
+        """Thu hồi: xóa thông báo đã tách cho từng người rồi xóa mềm bản ghi.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            pk: Khóa chính bản ghi cần xử lý.
+        """
         announcement = self.get_for_write(actor, pk)
         self.notification_service.revoke(EVENT, f"announcement:{announcement.pk}")
         self.repository.delete(announcement, actor=actor)

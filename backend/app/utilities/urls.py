@@ -12,6 +12,8 @@ from app.utilities.views.page_feedback_view_set import PageFeedbackViewSet
 from app.utilities.views.page_path_view_set import PagePathViewSet
 from app.utilities.views.page_public_view import PagePublicView
 from app.utilities.views.page_view_set import PageViewSet
+from app.utilities.views.public_seo_view import PublicSeoView
+from app.utilities.views.public_sitemap_view import PublicSitemapView
 from app.utilities.views.qr_bank_view import QrBankView
 from app.utilities.views.qr_code_view_set import QrCodeViewSet
 from app.utilities.views.qr_preview_view import QrPreviewView
@@ -29,6 +31,20 @@ router.register("page-feedbacks", PageFeedbackViewSet, basename="page-feedbacks"
 router.register("donations", DonationTransactionViewSet, basename="donations")
 
 urlpatterns: list[URLPattern | URLResolver] = [
+    path(
+        "public/seo/pages/<str:segment>/<str:slug>",
+        PublicSeoView.as_view(),
+        {"kind": "pages"},
+        name="page-seo",
+    ),
+    path(
+        "public/seo/short-links/<slug:slug>",
+        PublicSeoView.as_view(),
+        {"kind": "short-links"},
+        name="short-link-seo",
+    ),
+    path("public/sitemap.xml", PublicSitemapView.as_view(), name="public-sitemap"),
+    path("public/sitemap/<str:kind>/<int:page>.xml", PublicSitemapView.as_view(), name="public-sitemap-part"),
     path("short-links/resolve/<slug:slug>", ShortLinkResolveView.as_view(), name="short-link-resolve"),
     path("qr-codes/preview", QrPreviewView.as_view(), name="qr-code-preview"),
     path("qr-codes/banks", QrBankView.as_view(), name="qr-code-banks"),

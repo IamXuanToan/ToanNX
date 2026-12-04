@@ -17,6 +17,7 @@ Repository KHÔNG chứa business logic.
 from collections.abc import Iterable
 from typing import Any, cast
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, models, transaction
@@ -34,7 +35,7 @@ _FIELD_NAMES: dict[type, frozenset[str]] = {}
 
 
 class CoreRepository[M: models.Model]:
-    """Repository generic.
+    """Lớp truy cập dữ liệu dùng chung cho truy vấn, thao tác ghi và xóa mềm của model.
 
     Attributes:
         model: Lớp model được quản lý.
@@ -199,6 +200,85 @@ class CoreRepository[M: models.Model]:
     # ==================================================================
     # Ghi
     # ==================================================================
+    def lock_owner(self, owner_id: Any) -> None:
+        """Khóa user làm mốc tuần tự hóa kiểm quota trong transaction của service.
+
+        Args:
+            owner_id: Khóa user chủ sở hữu; user không tồn tại thì không khóa.
+
+        Giữ truy vấn trong repository để core không phụ thuộc repository module system.
+        Khóa được giữ đến khi transaction bao ngoài kết thúc.
+        """
+        get_user_model()._default_manager.select_for_update().filter(pk=owner_id).first()
+
+    def get_or_create(self, *, defaults: dict[str, Any], actor: Any = None, **lookup: Any) -> tuple[M, bool]:
+        """Tìm theo khóa hoặc tạo mặc định có audit, không ghi đè bản ghi đã có.
+
+        Args:
+            defaults: Giá trị chỉ dùng khi tạo mới.
+            actor: Người thực hiện; None dùng actor trong context.
+            **lookup: Khóa tìm kiếm được service chốt, cần ràng buộc unique khi chạy đồng thời.
+
+        Returns:
+            Bản ghi và cờ True nếu vừa tạo; bản ghi đã xóa mềm không nằm trong tập tìm.
+
+        Raises:
+            ConflictError: Dữ liệu tạo mới vi phạm ràng buộc khác khóa tìm kiếm.
+        """
+        fields = dict(defaults)
+        if self.has_audit():
+            resolved = self.resolve_actor(actor)
+            fields.setdefault("created_by", resolved)
+            fields.setdefault("updated_by", resolved)
+        try:
+            with transaction.atomic():
+                # Không mang annotation/join phục vụ danh sách vào truy vấn ghi của repository con.
+                return CoreRepository.get_queryset(self).get_or_create(defaults=fields, **lookup)
+        except IntegrityError as exc:
+            raise ConflictError() from exc
+
+    def update_or_create(
+        self,
+        *,
+        defaults: dict[str, Any],
+        actor: Any = None,
+        include_deleted: bool = False,
+        **lookup: Any,
+    ) -> tuple[M, bool]:
+        """Tìm và khóa bản ghi để cập nhật, hoặc tạo mới có audit trong savepoint.
+
+        Args:
+            defaults: Các field nghiệp vụ cần tạo hoặc cập nhật.
+            actor: Người thực hiện; None dùng actor trong context.
+            include_deleted: Tìm cả bản ghi đã xóa khi nghiệp vụ cho phép khôi phục tường minh.
+            **lookup: Khóa tìm kiếm được service chốt, cần unique để tránh tạo trùng đồng thời.
+
+        Returns:
+            Bản ghi và cờ True nếu vừa tạo; mặc định không khôi phục bản ghi đã xóa mềm.
+            Khi include_deleted=True, caller khai deleted_at/deleted_by trong defaults để khôi phục.
+
+        Raises:
+            ConflictError: Dữ liệu tạo hoặc cập nhật vi phạm ràng buộc.
+        """
+        fields = dict(defaults)
+        creation_fields = dict(defaults)
+        if self.has_audit():
+            resolved = self.resolve_actor(actor)
+            fields.setdefault("updated_by", resolved)
+            creation_fields.setdefault("created_by", resolved)
+            creation_fields.setdefault("updated_by", resolved)
+        try:
+            with transaction.atomic():
+                # Queryset chi tiết có thể chứa LEFT JOIN/GROUP BY, không khóa được trên PostgreSQL.
+                queryset = (
+                    CoreRepository.get_queryset_with_deleted(self)
+                    if include_deleted
+                    else CoreRepository.get_queryset(self)
+                )
+                return queryset.update_or_create(defaults=fields, create_defaults=creation_fields, **lookup)
+        except IntegrityError as exc:
+            raise ConflictError() from exc
+
     def create(self, *, actor: Any | None = None, **fields: Any) -> M:
         """Tạo bản ghi kèm audit.
 
@@ -301,7 +381,7 @@ class CoreRepository[M: models.Model]:
             **filters: Điều kiện.
 
         Returns:
-            Số bản ghi đã xóa (của model này).
+            Tổng số bản ghi đã xóa, gồm bản ghi liên quan bị xóa cascade theo Django.
         """
         deleted, _ = self.model._default_manager.filter(**filters).delete()
         return deleted
@@ -341,6 +421,9 @@ class CoreRepository[M: models.Model]:
 
         Returns:
             Bản ghi đã tạo.
+
+        Raises:
+            ConflictError: Vi phạm ràng buộc khi tạo; transaction của cả lô bị hoàn tác.
         """
         items = list(instances)
         for item in items:
@@ -417,7 +500,14 @@ class CoreRepository[M: models.Model]:
             )
 
     def _tracks(self, values: dict[str, Any]) -> bool:
-        """Lần cập nhật hàng loạt có chạm field mà JournalTracker theo dõi không."""
+        """Xác định cập nhật có cần lưu từng bản ghi để giữ lịch sử không.
+
+        Args:
+            values: Các field hoặc attname FK và giá trị dự định cập nhật.
+
+        Returns:
+            True khi model theo dõi lịch sử và có field được theo dõi hoặc deleted_at.
+        """
         if not (isinstance(self.model, type) and issubclass(self.model, JournalTracker)):
             return False
         tracked = {field.name for field in self.model.journal_tracked_fields()}

@@ -33,6 +33,7 @@ hóa đơn) giữ nguyên chế độ; trợ lý không đổi chế độ hiể
 - Tải file mới làm trên giao diện. Xóa: `delete_personal_record(resource_type="file")` (vào thùng rác).
 
 ## Giao dịch ủng hộ — /ca-nhan/quyen-gop
+Trang nhận ủng hộ tạo tại `/ca-nhan/trang`: chọn Donate, nhập lời ngỏ, lời cảm ơn, tiền tố và lời nhắn chuyển khoản mặc định ngay khi tạo. Tiền tố mặc định là `donate`, có thể đổi hoặc xóa trống; các đoạn chữ hướng dẫn, nhãn số tiền và lời nhắn cũng tùy chỉnh trong nội dung Donate. Trang đã tạo tiếp tục sửa được các nội dung này. Không cần sửa bằng webhook hoặc tạo lại trang. Nội dung QR và nút sao chép được chuẩn hóa không dấu, tối đa 30 ký tự.
 Giao dịch ủng hộ đến tự động từ SePay (chuyển khoản), gồm người ủng hộ, số tiền, lời nhắn, thời điểm nhận.
 - "Ai ủng hộ tôi gần đây" → `list_my_records(resource="donation")`.
 - "Ẩn bình luận của người đó", "hiện lại lời nhắn" → `update_my_record(resource="donation", fields={"is_hidden":
@@ -44,3 +45,10 @@ Mỗi lần gia hạn dịch vụ định kỳ (tên miền, hosting, VPS...) l�
   query="hosting")`.
 - Ghi lần thanh toán mới: `renew_subscription` (không qua tool chung). Xóa lần ghi nhầm:
   `delete_personal_record(resource_type="subscription_payment")`.
+
+## Loại hóa đơn
+Loại chứng từ có danh mục dùng chung theo quyền CRUD và nút CRUD tại ô chọn, mã nền không đổi sau tạo. Công cụ chung nhận tài nguyên `invoice_type` để xem/sửa tên, trạng thái; loại đang dùng không xóa trực tiếp.
+
+Danh mục có shortcut chung chỉ một icon `+` cạnh ô chọn. Bấm mở một màn danh sách có thêm/sửa trực tiếp; trong danh sách có Sửa/Xóa từng dòng theo quyền. Tạo xong chọn mục mới, sửa/xóa mục khác không thay mục đang chọn của form cha.
+
+Danh mục shortcode là danh mục dùng chung toàn hệ thống, ai có quyền CRUD tương ứng thì thao tác, không chia phạm vi cá nhân/hệ thống. Các bản ghi nghiệp vụ gắn danh mục vẫn riêng theo owner. Ô thêm/sửa và nút chung một hàng khi đủ chỗ; lưu xong giữ popup và focus về ô tên.

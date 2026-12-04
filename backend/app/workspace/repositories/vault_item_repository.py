@@ -12,5 +12,9 @@ class VaultItemRepository(CoreRepository[VaultItem]):
     model = VaultItem
 
     def get_queryset(self) -> QuerySet[VaultItem]:
-        """Nạp trước chủ sở hữu và người mở xem gần nhất."""
-        return super().get_queryset().select_related("owner", "last_revealed_by")
+        """Nạp trước chủ sở hữu và người mở xem gần nhất.
+
+        Returns:
+            QuerySet VaultItem theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
+        return super().get_queryset().select_related("owner", "last_revealed_by", "category_ref")

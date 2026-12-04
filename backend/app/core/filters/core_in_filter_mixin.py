@@ -31,6 +31,9 @@ class CoreInFilterMixin:
     def ensure_max_values(self, value: Any) -> None:
         """Ném lỗi khi danh sách vượt giới hạn (lớp con gọi trước khi biến đổi giá trị).
 
+        Args:
+            value: Danh sách đã được django-filter tách; None hoặc danh sách rỗng không lọc.
+
         Raises:
             ValidationError: Quá 50 giá trị.
         """

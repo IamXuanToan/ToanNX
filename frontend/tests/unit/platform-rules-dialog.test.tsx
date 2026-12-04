@@ -65,6 +65,7 @@ vi.mock("@/modules/finance/services/platform.service", () => ({
 
 vi.mock("@/modules/finance/services/classification-rule.service", () => ({
   classificationRuleService: {
+    listAll: vi.fn().mockResolvedValue([]),
     list: vi.fn().mockResolvedValue({
       items: [],
       pagination: { total: 0, page: 1, pageSize: 100, totalPages: 1 },
@@ -107,19 +108,19 @@ describe("PlatformForm + PlatformRulesDialog (+ shortcut)", () => {
     fireEvent.keyDown(window, { key: "r", altKey: true });
     const dialog = await screen.findByTestId("platform-rules-dialog");
     expect(dialog).toBeTruthy();
+    expect(within(dialog).getByLabelText(/Ưu tiên/)).toBeTruthy();
 
     // Thêm nhanh 1 quy tắc nháp
-    fireEvent.click(within(dialog).getByTestId("add-rule-btn"));
     fireEvent.change(within(dialog).getByLabelText(/Tên/), { target: { value: "Shopee Payout" } });
     fireEvent.change(within(dialog).getByLabelText(/Regex/), { target: { value: "SHOPEE" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Lưu" }));
 
-    await waitFor(() => {
-      expect(within(dialog).getByText("Shopee Payout")).toBeTruthy();
-    });
-
-    fireEvent.click(within(dialog).getByRole("button", { name: "Đóng" }));
-    expect(screen.queryByTestId("platform-rules-dialog")).toBeNull();
+    await waitFor(() => expect(within(dialog).getByText("Shopee Payout")).toBeTruthy());
+    const listDialog = await screen.findByTestId("platform-rules-dialog");
+    expect(within(listDialog).queryByRole("tab")).toBeNull();
+    expect(within(listDialog).getByText("Shopee Payout")).toBeTruthy();
+    fireEvent.click(listDialog.querySelector('[data-slot="dialog-close"]')!);
+    await waitFor(() => expect(screen.queryByTestId("platform-rules-dialog")).toBeNull());
 
     // Đã cập nhật badge số quy tắc chờ lưu
     expect(screen.getByText("1 quy tắc chờ lưu khi tạo")).toBeTruthy();

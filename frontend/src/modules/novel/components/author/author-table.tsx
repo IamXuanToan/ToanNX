@@ -19,6 +19,8 @@ import { useAuthorTable } from "./hooks/use-author-table";
  * Bảng danh sách tác giả tiểu thuyết.
  *
  * @param props - Quyền sửa, quyền xóa.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
  * @returns DataTable tác giả.
  */
 export function AuthorTable({
@@ -39,6 +41,12 @@ export function AuthorTable({
       sortKey: "name",
       mobile: "title",
       className: "md:w-1/3",
+      /**
+       * Hiển thị ô `name` của bảng tác giả.
+       *
+       * @param author - Tác giả được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng tác giả đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (author) => (
         <div className="flex min-w-0 items-center gap-3">
           {author.avatar?.url ? (
@@ -78,6 +86,12 @@ export function AuthorTable({
     {
       id: "bio",
       header: t("fields.bio"),
+      /**
+       * Hiển thị ô `bio` của bảng tác giả.
+       *
+       * @param author - Tác giả được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng tác giả đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (author) => (
         <span className="text-muted-foreground line-clamp-2 text-xs">{author.bio || "—"}</span>
       ),
@@ -96,7 +110,18 @@ export function AuthorTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("noAuthors") }}
       onReload={() => query.refetch()}
       pagination={

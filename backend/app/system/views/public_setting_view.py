@@ -1,4 +1,4 @@
-"""API GET /system/settings/public."""
+"""Endpoint HTTP GET /system/settings/public."""
 
 from typing import Any
 

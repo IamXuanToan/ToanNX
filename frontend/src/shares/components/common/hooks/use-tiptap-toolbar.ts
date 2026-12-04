@@ -9,7 +9,12 @@ import type { TiptapEditorProps } from "../tiptap-editor.types";
 /** Kiểu căn lề của đoạn/tiêu đề/ảnh. */
 export type TextAlignValue = "left" | "center" | "right" | "justify";
 
-/** URL hợp lệ cho liên kết (http, https, mailto, tel). */
+/**
+ * URL hợp lệ cho liên kết (http, https, mailto, tel).
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` khi URL parse được và protocol thuộc LINK_PROTOCOLS; ngược lại `false`.
+ */
 export function isAllowedLink(value: string): boolean {
   try {
     return LINK_PROTOCOLS.includes(new URL(value).protocol.replace(":", "") as never);
@@ -18,7 +23,12 @@ export function isAllowedLink(value: string): boolean {
   }
 }
 
-/** URL https (ảnh ngoài, video). */
+/**
+ * URL https (ảnh ngoài, video).
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` khi URL parse được và dùng HTTPS; ngược lại `false`.
+ */
 function isHttps(value: string): boolean {
   try {
     return new URL(value).protocol === "https:";
@@ -43,6 +53,13 @@ export function useTiptapToolbar(
   const [pending, setPending] = useState(false);
   const active = useEditorState({
     editor,
+    /**
+     * Chọn phần trạng thái editor cần theo dõi để cập nhật toolbar.
+     *
+     * @param options - Các tham số của thao tác, gồm `editor`.
+     * @param options.editor - Đối tượng editor Tiptap hiện tại.
+     * @returns Snapshot định dạng, loại block, căn lề, trạng thái ảnh và khả năng undo/redo của editor, dùng để cập nhật toolbar.
+     */
     selector: ({ editor: current }) => {
       const isImageSelected = current?.isActive("image") ?? false;
       const imageAlign = current?.getAttributes("image").align as string | undefined;
@@ -88,13 +105,26 @@ export function useTiptapToolbar(
       };
     },
   });
+  /**
+   * Tạo chuỗi lệnh editor để ghép các thay đổi trong một thao tác.
+   *
+   * @returns Chuỗi lệnh Tiptap đã focus để caller ghép thao tác và gọi run.
+   */
   const chain = () => editor?.chain().focus();
 
   return {
     active,
     error,
     pending,
+    /**
+     * Xóa trạng thái lỗi hiển thị cho `tiptap-toolbar`.
+     */
     clearError: () => setError(""),
+    /**
+     * Cập nhật loại block editor cho `tiptap-toolbar`.
+     *
+     * @param block - Block Markdown cần chuyển đổi hoặc kết xuất.
+     */
     setBlock: (block: string) => {
       if (block === "paragraph") chain()?.setParagraph().run();
       else if (block === "blockquote") chain()?.toggleBlockquote().run();
@@ -104,6 +134,11 @@ export function useTiptapToolbar(
           ?.setHeading({ level: Number(block.slice(1)) as 1 | 2 | 3 })
           .run();
     },
+    /**
+     * Cập nhật căn lề nội dung cho `tiptap-toolbar`.
+     *
+     * @param nextAlign - Giá trị căn lề mới cần áp dụng cho editor.
+     */
     setAlign: (nextAlign: TextAlignValue) => {
       if (editor?.isActive("image")) {
         chain()
@@ -116,6 +151,13 @@ export function useTiptapToolbar(
       }
       chain()?.setTextAlign(nextAlign).run();
     },
+    /**
+     * Cập nhật liên kết cho `tiptap-toolbar`.
+     *
+     * @param href - Đường dẫn nội bộ hoặc URL đích của liên kết.
+     * @param invalid - Thông báo i18n khi giá trị không hợp lệ.
+     * @returns `true` khi href rỗng hoặc URL được chấp nhận và lệnh được yêu cầu; `false` khi URL bị từ chối. Kết quả không xác nhận editor đã thực thi lệnh.
+     */
     setLink: (href: string, invalid: string) => {
       if (!href) {
         chain()?.extendMarkRange("link").unsetLink().run();
@@ -129,6 +171,13 @@ export function useTiptapToolbar(
       setError("");
       return true;
     },
+    /**
+     * Kiểm URL ảnh rồi chèn node ảnh vào editor.
+     *
+     * @param src - URL nguồn ảnh hoặc video cần chèn vào editor.
+     * @param invalid - Thông báo i18n khi giá trị không hợp lệ.
+     * @returns `true` khi src là HTTPS và lệnh chèn ảnh được yêu cầu; `false` khi URL bị từ chối, đồng thời đặt thông báo lỗi.
+     */
     insertImageUrl: (src: string, invalid: string) => {
       if (!isHttps(src)) {
         setError(invalid);
@@ -138,6 +187,13 @@ export function useTiptapToolbar(
       setError("");
       return true;
     },
+    /**
+     * Kiểm URL YouTube rồi chèn node video vào editor.
+     *
+     * @param src - URL nguồn ảnh hoặc video cần chèn vào editor.
+     * @param invalid - Thông báo i18n khi giá trị không hợp lệ.
+     * @returns `true` khi src là HTTPS trên miền YouTube được hỗ trợ và lệnh chèn được yêu cầu; `false` khi URL bị từ chối.
+     */
     insertYoutube: (src: string, invalid: string) => {
       if (
         !isHttps(src) ||
@@ -150,6 +206,11 @@ export function useTiptapToolbar(
       setError("");
       return true;
     },
+    /**
+     * Chọn ảnh từ Thư viện và chèn node vào editor.
+     *
+     * @param failed - Callback hoặc thông tin dùng để báo chọn/chèn ảnh không thành công.
+     */
     selectImage: async (failed: string) => {
       if (!selectImage || pending) return;
       setPending(true);

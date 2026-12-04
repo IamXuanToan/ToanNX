@@ -22,10 +22,10 @@ class SubscriptionUpdateValidateSerializer(CoreValidateSerializer):
         choices=Subscription.BillingCycle.choices, required=False, help_text="Chu kỳ gia hạn."
     )
     custom_cycle_days = serializers.IntegerField(
-        min_value=1, required=False, allow_null=True, help_text="Số ngày chu kỳ tùy chỉnh."
+        min_value=1, max_value=3650, required=False, allow_null=True, help_text="Số ngày chu kỳ tùy chỉnh."
     )
     anchor_day = serializers.IntegerField(
-        min_value=1, max_value=31, required=False, help_text="Ngày chốt định kỳ (1–31)."
+        min_value=1, max_value=31, required=False, allow_null=True, help_text="Ngày chốt định kỳ (1–31)."
     )
     amount = serializers.DecimalField(
         max_digits=18,
@@ -44,12 +44,14 @@ class SubscriptionUpdateValidateSerializer(CoreValidateSerializer):
         help_text="Tỷ giá quy đổi VNĐ.",
     )
     renew_date = serializers.DateField(required=False, help_text="Ngày gia hạn tiếp theo.")
-    auto_renew = serializers.BooleanField(required=False, help_text="Tự động trừ tiền.")
+    auto_renew = serializers.BooleanField(
+        required=False, help_text="Ghi nhận tự động gia hạn tại nhà cung cấp; ứng dụng không tự thanh toán."
+    )
     payment_method = serializers.CharField(
         max_length=150, required=False, allow_blank=True, help_text="Phương thức thanh toán."
     )
     manage_url = serializers.URLField(
-        max_length=500, required=False, allow_blank=True, help_text="Link trang quản trị."
+        max_length=2048, required=False, allow_blank=True, help_text="Link trang quản trị."
     )
     reminder_days_before = serializers.ListField(
         child=serializers.IntegerField(min_value=0, max_value=365),
@@ -58,3 +60,13 @@ class SubscriptionUpdateValidateSerializer(CoreValidateSerializer):
     )
     is_active = serializers.BooleanField(required=False, help_text="Đang theo dõi gia hạn.")
     notes = serializers.CharField(required=False, allow_blank=True, help_text="Ghi chú.")
+
+    provider_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục provider của chủ sở hữu."
+    )
+    category_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục category của chủ sở hữu."
+    )
+    payment_method_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục phương thức thanh toán dùng chung."
+    )

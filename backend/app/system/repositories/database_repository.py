@@ -16,7 +16,11 @@ class DatabaseRepository:
             cursor.execute("SELECT 1")
 
     def size_bytes(self) -> int:
-        """Dung lượng database hiện tại (byte), tính như Neon tính hạn mức lưu trữ của project."""
+        """Dung lượng database hiện tại (byte), tính như Neon tính hạn mức lưu trữ của project.
+
+        Returns:
+            Dung lượng cơ sở dữ liệu tính bằng byte.
+        """
         with connection.cursor() as cursor:
             cursor.execute("SELECT pg_database_size(current_database())")
             row = cursor.fetchone()

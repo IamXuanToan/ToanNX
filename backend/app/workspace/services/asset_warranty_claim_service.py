@@ -5,9 +5,11 @@ from typing import Any
 
 from django.db import IntegrityError, transaction
 
+from app.core.constants.validation_details import VALIDATION_FIELD_CODES_KEY
 from app.core.exceptions.conflict_error import ConflictError
 from app.core.exceptions.validation_error import ValidationError
 from app.core.services.core_crud_service import CoreCrudService
+from app.core.utils.model_decimal_fields import validate_model_decimal_fields
 from app.system.models.attachment import Attachment
 from app.system.services.attachment_service import AttachmentService
 from app.workspace.constants.workspace_error_code import WorkspaceErrorCode
@@ -15,7 +17,6 @@ from app.workspace.models.asset import Asset
 from app.workspace.models.asset_warranty_claim import AssetWarrantyClaim
 from app.workspace.permissions.asset_warranty_claim_permission import AssetWarrantyClaimPermission
 from app.workspace.repositories.asset_warranty_claim_repository import (
-    OPEN_STATUSES,
     AssetWarrantyClaimRepository,
 )
 from app.workspace.services.asset_service import AssetService
@@ -23,6 +24,7 @@ from app.workspace.services.workspace_exchange_service import WorkspaceExchangeS
 from app.workspace.utils.date_math import add_months_clamped
 
 MAX_CLAIM_CODE_RETRIES = 5
+_DECIMAL_ERROR_FIELDS = {"cost_vnd": "cost"}
 DEVICE_BUSY_STATUSES = (
     Asset.Status.IN_USE,
     Asset.Status.BACKUP,
@@ -45,7 +47,14 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
         exchange_service: WorkspaceExchangeService | None = None,
         attachment_service: AttachmentService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc AssetService, tỷ giá và hóa đơn riêng tư."""
+        """Khởi tạo phụ thuộc AssetService, tỷ giá và hóa đơn riêng tư.
+
+        Args:
+            repository: Repository của tài nguyên, mặc định tạo khi không truyền.
+            asset_service: Service kiểm quyền thiết bị cha và đồng bộ trạng thái.
+            exchange_service: Service quy đổi Decimal theo tiền tệ/ngày và tỷ giá nhập tay hoặc tham chiếu.
+            attachment_service: Service xác minh quyền và bảo vệ chứng từ riêng tư.
+        """
         super().__init__(repository or AssetWarrantyClaimRepository())
         self.asset_service = asset_service or AssetService()
         self.exchange_service = exchange_service or WorkspaceExchangeService()
@@ -53,7 +62,18 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> AssetWarrantyClaim:
-        """Tạo phiếu bảo hành cho thiết bị thuộc owner và đồng bộ trạng thái thiết bị."""
+        """Tạo phiếu bảo hành cho thiết bị thuộc owner và đồng bộ trạng thái thiết bị.
+
+        Args:
+            actor: Người thao tác dùng để kiểm quyền, phạm vi và ghi nhận thay đổi.
+            data: Dữ liệu đã qua serializer validate, chỉ chứa field được endpoint cho phép.
+
+        Returns:
+            Bản ghi đã tạo; dữ liệu suy ra được kiểm precision trước khi ghi.
+
+        Raises:
+            ValidationError: Số suy ra vượt precision hoặc dữ liệu nghiệp vụ không hợp lệ.
+        """
         payload = dict(data)
         asset_id = payload.pop("asset_id")
         asset = self.asset_service.get_by_id_for(actor, asset_id)
@@ -74,6 +94,7 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
         payload["exchange_rate"] = rate
         payload["cost_vnd"] = cost_vnd
         self._apply_part_warranty_end(payload)
+        validate_model_decimal_fields(AssetWarrantyClaim, payload, field_aliases=_DECIMAL_ERROR_FIELDS)
 
         explicit_code = str(payload.pop("claim_code", "") or "").strip()
         if explicit_code:
@@ -94,14 +115,27 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
                 self.attachment_service.set_visibility(actor, att_id, Attachment.Visibility.PRIVATE)
                 for att_id in attachment_ids
             ]
-            claim.attachments.set(files)
+            self.repository.set_attachments(claim, files)
 
         self._sync_parent_asset_status(actor, asset)
         return claim
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> AssetWarrantyClaim:
-        """Cập nhật phiếu bảo hành, tính lại chi phí & trạng thái thiết bị cha."""
+        """Cập nhật phiếu bảo hành, tính lại chi phí & trạng thái thiết bị cha.
+
+        Args:
+            actor: Người thao tác dùng để kiểm quyền, phạm vi và ghi nhận thay đổi.
+            pk: UUID tài nguyên cần thao tác, được kiểm quyền/phạm vi trước khi ghi.
+            data: Dữ liệu đã qua serializer validate, chỉ chứa field được endpoint cho phép.
+
+        Returns:
+            Bản ghi sau cập nhật trong cùng giao dịch, lỗi không để lại dữ liệu dở dang.
+
+        Raises:
+            NotFoundError: Tài nguyên không tồn tại hoặc ngoài phạm vi thao tác.
+            ValidationError: Số suy ra vượt precision hoặc dữ liệu nghiệp vụ không hợp lệ.
+        """
         claim = self.get_for_write(actor, pk)
         payload = dict(data)
         attachment_ids = payload.pop("attachment_ids", None)
@@ -154,6 +188,7 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
             payload["cost_vnd"] = cost_vnd
 
         self._apply_part_warranty_end(payload, existing=claim)
+        validate_model_decimal_fields(AssetWarrantyClaim, payload, field_aliases=_DECIMAL_ERROR_FIELDS)
 
         old_asset = claim.asset
         updated = self.repository.update(claim, actor=actor, **payload)
@@ -163,7 +198,7 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
                 self.attachment_service.set_visibility(actor, att_id, Attachment.Visibility.PRIVATE)
                 for att_id in attachment_ids
             ]
-            updated.attachments.set(files)
+            self.repository.set_attachments(updated, files)
 
         self._sync_parent_asset_status(actor, updated.asset)
         if old_asset.pk != updated.asset.pk:
@@ -172,7 +207,12 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
 
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
-        """Xóa mềm phiếu bảo hành và đưa thiết bị về `IN_USE` nếu không còn phiếu mở."""
+        """Xóa mềm phiếu bảo hành và đưa thiết bị về `IN_USE` nếu không còn phiếu mở.
+
+        Args:
+            actor: Người thao tác dùng để kiểm quyền, phạm vi và ghi nhận thay đổi.
+            pk: UUID tài nguyên cần thao tác, được kiểm quyền/phạm vi trước khi ghi.
+        """
         claim = self.get_for_write(actor, pk)
         asset = claim.asset
         self.repository.delete(claim, actor=actor)
@@ -181,7 +221,20 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
     def _create_with_generated_code(
         self, actor: Any, owner: Any, asset: Asset, payload: dict[str, Any]
     ) -> AssetWarrantyClaim:
-        """Sinh mã `BH-YYYYMM-NNN` có retry chống trùng khi tạo đồng thời."""
+        """Sinh mã `BH-YYYYMM-NNN` có retry chống trùng khi tạo đồng thời.
+
+        Args:
+            actor: Người thao tác dùng để kiểm quyền, phạm vi và ghi nhận thay đổi.
+            owner: Chủ dữ liệu của thiết bị, được giữ khi admin thao tác thay.
+            asset: Thiết bị đã tải và kiểm quyền tại service.
+            payload: Dict đã validate, được bổ sung field suy ra ngay tại chỗ.
+
+        Returns:
+            Phiếu đã tạo với mã chưa trùng sau tối đa MAX_CLAIM_CODE_RETRIES lần thử.
+
+        Raises:
+            ConflictError: Hết số lần thử mà không cấp được mã phiếu chưa trùng.
+        """
         prefix = f"BH-{payload['submitted_date']:%Y%m}-"
         base_seq = self.repository.count_with_code_prefix(owner.pk, prefix) + 1
         for offset in range(MAX_CLAIM_CODE_RETRIES):
@@ -199,14 +252,15 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
         )
 
     def _sync_parent_asset_status(self, actor: Any, asset: Asset) -> None:
-        """Đang có phiếu mở → `IN_WARRANTY`/`IN_REPAIR`; đóng hết phiếu → về `IN_USE`."""
+        """Đang có phiếu mở → `IN_WARRANTY`/`IN_REPAIR`; đóng hết phiếu → về `IN_USE`.
+
+        Args:
+            actor: Người thao tác dùng để kiểm quyền, phạm vi và ghi nhận thay đổi.
+            asset: Thiết bị đã tải và kiểm quyền tại service.
+        """
         if asset.status not in DEVICE_BUSY_STATUSES:
             return
-        open_claim = (
-            self.repository.filter(asset_id=asset.pk, status__in=OPEN_STATUSES)
-            .order_by("-submitted_date", "-created_at")
-            .first()
-        )
+        open_claim = self.repository.find_latest_open_for_asset(asset.pk)
         if open_claim is not None:
             target = (
                 Asset.Status.IN_WARRANTY
@@ -220,17 +274,36 @@ class AssetWarrantyClaimService(CoreCrudService[AssetWarrantyClaim, AssetWarrant
             self.asset_service.sync_warranty_status(actor, asset, Asset.Status.IN_USE)
 
     def _validate_dates(self, payload: dict[str, Any]) -> None:
+        """Kiểm ngày nhận lại không đi trước ngày gửi phiếu.
+
+        Args:
+            payload: Dict đã validate, được bổ sung field suy ra ngay tại chỗ.
+
+        Raises:
+            ValidationError: Ngày nhận lại trước ngày gửi phiếu.
+        """
         submitted = payload.get("submitted_date")
         returned = payload.get("returned_date")
         if submitted and returned and returned < submitted:
             raise ValidationError(
                 "Ngày nhận lại không được trước ngày gửi.",
-                details={"returned_date": ["Ngày nhận lại phải lớn hơn hoặc bằng ngày gửi."]},
+                details={
+                    "returned_date": ["Ngày nhận lại phải lớn hơn hoặc bằng ngày gửi."],
+                    VALIDATION_FIELD_CODES_KEY: {
+                        "returned_date": WorkspaceErrorCode.CLAIM_RETURN_BEFORE_SUBMISSION,
+                    },
+                },
             )
 
     def _apply_part_warranty_end(
         self, payload: dict[str, Any], *, existing: AssetWarrantyClaim | None = None
     ) -> None:
+        """Tự tính hạn bảo hành linh kiện khi có ngày nhận lại và số tháng, giữ hạn nhập tay.
+
+        Args:
+            payload: Dict đã validate, được bổ sung field suy ra ngay tại chỗ.
+            existing: Bản ghi cũ khi sửa, bỏ trống khi tạo.
+        """
         if "part_warranty_end_date" in payload and payload["part_warranty_end_date"] is not None:
             return
         returned = payload.get("returned_date", existing.returned_date if existing else None)

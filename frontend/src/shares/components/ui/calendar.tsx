@@ -7,6 +7,22 @@ import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from "re
 import { Button, buttonVariants } from "@/shares/components/ui/button";
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "lucide-react";
 
+/**
+ * Hiển thị phần giao diện lịch vạn niên và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `classNames`, `showOutsideDays` =
+ * true, `captionLayout` = "label", `buttonVariant` = "ghost", `locale`, `formatters`, `components`,
+ * `props`.
+ * @param props.className - Class name to add to the root element.
+ * @param props.classNames - Change the class names used by DayPicker. Use this prop when you need to change the default class names — for example, when importing the style via CSS modules or when using a CSS framework.
+ * @param props.showOutsideDays - Show the outside days (days falling in the next or the previous month). **Note:** when a {@link broadcastCalendar} is set, this prop defaults to true. Mặc định `true`.
+ * @param props.captionLayout - Show dropdowns to navigate between months or years. - `label`: Displays the month and year as a label. Default value. - `dropdown`: Displays dropdowns for both month and year navigation. - `dropdown-months`: Displays a dropdown only for the month navigation. - `dropdown-years`: Displays a dropdown only for the year navigation. **Note:** By default, showing the dropdown will set the {@link startMonth} to 100 years ago and {@link endMonth} to the end of the current year. You can override this behavior by explicitly setting `startMonth` and `endMonth`. Mặc định `"label"`.
+ * @param props.buttonVariant - Biến thể giao diện của nút mở control. Mặc định `"ghost"`.
+ * @param props.locale - Object locale của react-day-picker dùng để dịch ngày và nhãn của lịch.
+ * @param props.formatters - Formatters used to format dates to strings. Use this prop to override the default functions.
+ * @param props.components - Change the components used for rendering the calendar elements.
+ * @returns Cây React hiển thị lịch vạn niên theo dữ liệu và trạng thái hiện tại.
+ */
 function Calendar({
   className,
   classNames,
@@ -34,6 +50,12 @@ function Calendar({
       captionLayout={captionLayout}
       locale={locale}
       formatters={{
+        /**
+         * Định dạng tên tháng trong menu chọn tháng của lịch.
+         *
+         * @param date - Ngày hoặc mốc thời gian cần xử lý.
+         * @returns Tên tháng viết tắt theo locale của lịch hoặc locale mặc định của môi trường.
+         */
         formatMonthDropdown: (date) => date.toLocaleString(locale?.code, { month: "short" }),
         ...formatters,
       }}
@@ -113,9 +135,25 @@ function Calendar({
         ...classNames,
       }}
       components={{
+        /**
+         * Hiển thị phần giao diện lịch vạn niên và kết nối các tương tác của component.
+         *
+         * @param props - Dữ liệu và callback của component, gồm `className`, `rootRef`, `props`.
+         * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+         * @param props.rootRef - Ref for the root element, used when `animate` is `true`.
+         * @returns Cây React hiển thị lịch vạn niên theo dữ liệu và trạng thái hiện tại.
+         */
         Root: ({ className, rootRef, ...props }) => {
           return <div data-slot="calendar" ref={rootRef} className={cn(className)} {...props} />;
         },
+        /**
+         * Hiển thị phần giao diện lịch vạn niên và kết nối các tương tác của component.
+         *
+         * @param props - Dữ liệu và callback của component, gồm `className`, `orientation`, `props`.
+         * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+         * @param props.orientation - Hướng hiển thị biểu tượng chevron của lịch.
+         * @returns Cây React hiển thị lịch vạn niên theo dữ liệu và trạng thái hiện tại.
+         */
         Chevron: ({ className, orientation, ...props }) => {
           if (orientation === "left") {
             return <ChevronLeftIcon className={cn("size-4", className)} {...props} />;
@@ -127,7 +165,20 @@ function Calendar({
 
           return <ChevronDownIcon className={cn("size-4", className)} {...props} />;
         },
+        /**
+         * Hiển thị phần giao diện lịch vạn niên và kết nối các tương tác của component.
+         *
+         * @param props - Dữ liệu và callback của component, gồm `props`.
+         * @returns Cây React hiển thị lịch vạn niên theo dữ liệu và trạng thái hiện tại.
+         */
         DayButton: ({ ...props }) => <CalendarDayButton locale={locale} {...props} />,
+        /**
+         * Hiển thị phần giao diện lịch vạn niên và kết nối các tương tác của component.
+         *
+         * @param props - Dữ liệu và callback của component, gồm `children`, `props`.
+         * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+         * @returns Cây React hiển thị lịch vạn niên theo dữ liệu và trạng thái hiện tại.
+         */
         WeekNumber: ({ children, ...props }) => {
           return (
             <td {...props}>
@@ -144,6 +195,17 @@ function Calendar({
   );
 }
 
+/**
+ * Hiển thị phần giao diện lịch vạn niên và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `day`, `modifiers`, `locale`,
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.day - Đối tượng ngày cần kết xuất trong ô lịch.
+ * @param props.modifiers - Các cờ trạng thái áp dụng cho ngày, như được chọn, bị khóa hoặc nằm ngoài tháng.
+ * @param props.locale - Mã ngôn ngữ dùng để dịch nội dung và dựng URL.
+ * @returns Cây React hiển thị lịch vạn niên theo dữ liệu và trạng thái hiện tại.
+ */
 function CalendarDayButton({
   className,
   day,

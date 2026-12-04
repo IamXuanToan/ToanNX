@@ -33,7 +33,9 @@ def test_webhook_deduplicates_update_id_and_activates_chat(
 ) -> None:
     settings.TELEGRAM_BOT_TOKEN = "123:SECRET"
     secret = TelegramBotService().webhook_secret()
-    pending = TelegramChat.objects.create(owner=user, registration_code="abc123def456")
+    pending = TelegramChat.objects.create(
+        owner=user, registration_code="abc123def456", registration_kind="private"
+    )
 
     seen: list[int] = []
 
@@ -47,6 +49,7 @@ def test_webhook_deduplicates_update_id_and_activates_chat(
             "message": {
                 "text": "/start abc123def456",
                 "chat": {"id": 100200, "type": "private", "first_name": "Toan"},
+                "from": {"id": 100200, "is_bot": False},
             },
         }
         with patch(f"{CLIENT}.send_message", return_value=TelegramSendResult(ok=True)) as send:
@@ -64,7 +67,15 @@ def test_webhook_deduplicates_update_id_and_activates_chat(
             )
         assert first.status_code == 200 and first.json()["data"]["duplicate"] is False
         assert duplicate.status_code == 200 and duplicate.json()["data"]["duplicate"] is True
-        assert send.call_count == 1
+        send.assert_not_called()
+        from app.system.models.notification_delivery import NotificationDelivery
+
+        assert (
+            NotificationDelivery.objects.filter(
+                notification__event_code="system.telegram_chat.linked", target=str(pending.pk)
+            ).count()
+            == 1
+        )
         assert seen == [777]
 
         pending.refresh_from_db()

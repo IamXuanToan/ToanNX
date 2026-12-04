@@ -28,6 +28,8 @@ import { TaxStatusBadge } from "./tax-status-badge";
  * trước VNĐ và khấu trừ theo mốc của nền tảng, cho phép nhập khấu trừ tay (theo chứng từ).
  *
  * @param props - Giao dịch (khi sửa), khóa sửa.
+ * @param props.income - Dữ liệu khoản thu được cung cấp cho phần hiển thị.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form.
  */
 export function IncomeForm({ income, disabled = false }: { income?: Income; disabled?: boolean }) {
@@ -42,6 +44,7 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
   const rateSource = useWatch({ control: form.control, name: "rateSource" });
   const rootError = form.formState.errors.root?.message;
   const decimals = state.currency?.decimalPlaces ?? 0;
+  const amountUnavailable = preview.rateLoading || preview.rateError;
   return (
     <Form onSubmit={state.onSubmit} className="space-y-6">
       {rootError ? (
@@ -58,11 +61,13 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted-foreground">{t("fields.exchangeRate")}</dt>
                     <dd className="text-end">
-                      {preview.rateError ? (
+                      {preview.rateLoading ? (
+                        t("rateLoading")
+                      ) : preview.rateError ? (
                         <span className="text-destructive">{t("rateUnavailable")}</span>
                       ) : (
                         <>
-                          <MoneyText value={preview.rate} />
+                          <MoneyText value={preview.rate} decimals={6} />
                           {preview.rateDate ? (
                             <span className="text-muted-foreground block text-xs">
                               {t("rateDate", { date: preview.rateDate })}
@@ -75,8 +80,8 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
                 ) : null}
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{t("fields.amount")}</dt>
-                  <dd className="font-medium">
-                    <MoneyText value={preview.amount} />
+                  <dd className="text-base font-semibold">
+                    <MoneyText value={amountUnavailable ? null : preview.amount} />
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
@@ -86,18 +91,33 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{t("fields.taxAmount")}</dt>
                   <dd>
-                    <MoneyText value={preview.tax} />
+                    <MoneyText value={amountUnavailable ? null : preview.tax} />
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{t("fields.grossAmount")}</dt>
                   <dd>
-                    <MoneyText value={preview.gross} />
+                    <MoneyText value={amountUnavailable ? null : preview.gross} />
                   </dd>
                 </div>
               </dl>
               {income ? <TaxStatusBadge status={income.taxStatus} rate={income.taxRate} /> : null}
-              {!preview.hasTaxEntry && form.getValues("platformId") && !isTaxManual ? (
+              <p className="text-muted-foreground text-xs text-pretty">{t("previewHint")}</p>
+              {preview.taxLoading && !isTaxManual ? (
+                <p role="status" className="text-muted-foreground text-sm">
+                  {t("taxLoading")}
+                </p>
+              ) : null}
+              {preview.taxError && !isTaxManual ? (
+                <p role="alert" className="text-destructive text-sm">
+                  {t("taxUnavailable")}
+                </p>
+              ) : null}
+              {!preview.taxLoading &&
+              !preview.taxError &&
+              !preview.hasTaxEntry &&
+              form.getValues("platformId") &&
+              !isTaxManual ? (
                 <p className="text-warning text-sm">{t("noTaxEntry")}</p>
               ) : null}
             </FormSection>
@@ -139,7 +159,7 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
                     )}
                   />
                   {taxWithheld ? (
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-4">
                       <FormField
                         control={form.control}
                         name="taxRate"
@@ -151,7 +171,8 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
                             {...field}
                             min={0}
                             max={99.99}
-                            onChange={(value) => field.onChange(String(value))}
+                            onChange={undefined}
+                            onStringChange={field.onChange}
                             disabled={locked}
                           />
                         )}
@@ -167,7 +188,8 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
                             {...field}
                             integer
                             min={0}
-                            onChange={(value) => field.onChange(String(value))}
+                            onChange={undefined}
+                            onStringChange={field.onChange}
                             disabled={locked}
                           />
                         )}
@@ -190,10 +212,12 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
             >
               {(field) => (
                 <DateTimePicker
+                  id={field.id}
                   value={field.value}
                   onChange={field.onChange}
                   disabled={locked || preview.sepayLocked}
                   invalid={field["aria-invalid"]}
+                  clearable={false}
                 />
               )}
             </FormField>
@@ -205,10 +229,12 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
             >
               {(field) => (
                 <SelectField
+                  id={field.id}
                   options={[{ value: "", label: t("autoDetect") }, ...state.platformOptions]}
                   value={field.value}
                   onValueChange={state.onPlatformChange}
                   disabled={locked}
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>
@@ -220,9 +246,10 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
             >
               {(field) => (
                 <SelectField
+                  id={field.id}
                   options={state.currencyOptions}
                   value={field.value}
-                  onValueChange={field.onChange}
+                  onValueChange={state.onCurrencyChange}
                   disabled={locked}
                   invalid={field["aria-invalid"]}
                 />
@@ -241,7 +268,8 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
                   {...field}
                   min={0}
                   integer={decimals === 0}
-                  onChange={(value) => field.onChange(String(value))}
+                  onChange={undefined}
+                  onStringChange={field.onChange}
                   disabled={locked}
                 />
               )}
@@ -276,7 +304,8 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
                     <NumberInput
                       {...field}
                       min={0}
-                      onChange={(value) => field.onChange(String(value))}
+                      onChange={undefined}
+                      onStringChange={field.onChange}
                       disabled={locked}
                     />
                   )}
@@ -285,7 +314,15 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
             </div>
           ) : null}
           <FormField control={form.control} name="content" label={t("fields.content")}>
-            {(field) => <Textarea {...field} rows={2} disabled={locked} />}
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={2}
+                maxLength={1000}
+                className="min-h-20"
+                disabled={locked}
+              />
+            )}
           </FormField>
           <FormField
             control={form.control}
@@ -293,7 +330,15 @@ export function IncomeForm({ income, disabled = false }: { income?: Income; disa
             label={t("fields.note")}
             description={t("fields.noteHint")}
           >
-            {(field) => <Textarea {...field} rows={2} disabled={locked} />}
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={2}
+                maxLength={2000}
+                className="min-h-20"
+                disabled={locked}
+              />
+            )}
           </FormField>
           {income?.source === "SEPAY" ? (
             <p className="text-muted-foreground text-sm">

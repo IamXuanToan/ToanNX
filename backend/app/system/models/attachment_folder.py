@@ -40,6 +40,8 @@ class AttachmentFolder(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai bảng và tên duy nhất trong cùng chủ/cha cho thư mục chưa xóa."""
+
         db_table = "system_attachment_folder"
         verbose_name = "Thư mục thư viện"
         verbose_name_plural = "Thư mục thư viện"
@@ -60,5 +62,9 @@ class AttachmentFolder(JournalTracker, CoreModel):
         ]
 
     def __str__(self) -> str:
-        """Tên hiển thị của thư mục."""
+        """Lấy tên hiển thị của thư mục.
+
+        Returns:
+            Tên thư mục hiện tại.
+        """
         return self.name

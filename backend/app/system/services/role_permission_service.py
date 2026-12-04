@@ -50,6 +50,10 @@ class RolePermissionService:
 
         Returns:
             Vai trò.
+
+        Raises:
+            NotFoundError: Vai trò/quyền không tồn tại, đã xóa hoặc quyền đã tắt.
+            AuthorizationError: Vai trò hệ thống được bảo vệ hoặc actor không có quyền cần cấp.
         """
         role = self.role_service.get_editable_role(actor, role_id)
         permission = self.permission_repository.get_by_id(permission_id)
@@ -69,8 +73,8 @@ class RolePermissionService:
         """Đưa quyền của vai trò về đúng danh sách trong **một transaction** (số query cố định).
 
         Cùng luật với `assign_permission`: chỉ cấp được quyền mình có, vai trò hệ thống cần superuser. Lỗi thì
-        không thay đổi nào được lưu. Journal ghi một sự kiện `iam.permissions_changed` với danh sách mã quyền
-        trước và sau khi lưu.
+        không thay đổi nào được lưu. Journal ghi sự kiện `system.permissions_changed` với danh sách mã quyền
+        trước/sau khi lưu.
 
         Args:
             actor: Người thực hiện.
@@ -126,6 +130,7 @@ class RolePermissionService:
 
         Raises:
             NotFoundError: Vai trò không có quyền này.
+            AuthorizationError: Actor không được sửa vai trò hệ thống.
         """
         role = self.role_service.get_editable_role(actor, role_id)
         code = self.repository.permission_codes(role.pk).get(str(permission_id))

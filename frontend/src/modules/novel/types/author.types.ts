@@ -12,6 +12,9 @@ import type { ApiModel } from "@/shares/types/api-schema";
 
 /** Kiểu dữ liệu tóm tắt của tác giả (khớp `AuthorSummaryResponse`). */
 export type Author = ApiModel<"AuthorSummaryResponse">;
+/**
+ * Cấu trúc dữ liệu `AuthorSummary` dùng cho tác giả theo các trường được khai báo.
+ */
 export type AuthorSummary = Author;
 
 /** Input tạo mới tác giả. */

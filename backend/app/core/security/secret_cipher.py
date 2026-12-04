@@ -1,4 +1,4 @@
-"""Mã hóa bí mật bên thứ ba của từng người dùng (token SePay, token bot Telegram) để lưu DB.
+"""Mã hóa bí mật của từng người dùng (token SePay, dữ liệu Két sắt) để lưu DB.
 
 Khóa Fernet dẫn xuất từ `DJANGO_SECRET_KEY` theo từng mục đích (`salted_hmac`), không thêm biến env. Đổi
 `DJANGO_SECRET_KEY` thì bản mã cũ không giải được nữa: nơi gọi bắt `SecretCipherError` và yêu cầu nhập lại.
@@ -49,5 +49,13 @@ class SecretCipher:
             raise SecretCipherError() from exc
 
     def _fernet(self, purpose: str) -> Fernet:
+        """Dẫn xuất khóa Fernet riêng cho mục đích từ DJANGO_SECRET_KEY, không lưu khóa ra ngoài.
+
+        Args:
+            purpose: Định danh mục đích ổn định, phải khớp giữa mã hóa và giải mã.
+
+        Returns:
+            Fernet dùng khóa 32 byte dẫn xuất bằng HMAC-SHA256 theo salt riêng.
+        """
         digest = salted_hmac(f"{KEY_SALT_PREFIX}{purpose}", KEY_VALUE, algorithm="sha256").digest()
         return Fernet(base64.urlsafe_b64encode(digest))

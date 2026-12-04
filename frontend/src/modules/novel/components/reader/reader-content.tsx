@@ -10,6 +10,9 @@ import type { ChapterDetail } from "../../types/chapter.types";
 import type { ReaderSettings } from "../../types/reader-settings.types";
 import { useReaderContent } from "./hooks/use-reader-content";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho trình đọc truyện.
+ */
 export type ReaderContentProps = {
   chapter: ChapterDetail;
   settings: ReaderSettings;
@@ -21,6 +24,8 @@ export type ReaderContentProps = {
  * Tự động phân tách nội dung theo dòng trống và bọc từng đoạn `<p>` để tối ưu trải nghiệm đọc.
  *
  * @param props - Thuộc tính `ReaderContentProps`.
+ * @param props.chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+ * @param props.settings - Cấu hình hiện tại đã được phân giải cho phần giao diện sử dụng.
  * @returns Khối nội dung văn bản chương.
  */
 export function ReaderContent({ chapter, settings }: ReaderContentProps) {

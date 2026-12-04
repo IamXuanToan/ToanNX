@@ -2,10 +2,17 @@
 
 import { useStoredPreference } from "@/shares/hooks/use-stored-preference";
 
+/** Ba cách trình bày tệp; dùng chung cho tùy chọn storage và nhóm nút chuyển chế độ. */
 export type AttachmentViewMode = "grid" | "compact" | "list";
 
 const VIEW_MODE_KEY = "attachment_view_mode";
 
+/**
+ * Kiểm giá trị lưu trước khi dùng làm chế độ xem.
+ *
+ * @param value - Dữ liệu chưa tin cậy đọc từ storage.
+ * @returns True với một trong ba chế độ hỗ trợ.
+ */
 function isAttachmentViewMode(value: unknown): value is AttachmentViewMode {
   return value === "grid" || value === "compact" || value === "list";
 }

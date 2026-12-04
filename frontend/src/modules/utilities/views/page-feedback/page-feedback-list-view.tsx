@@ -13,6 +13,7 @@ import { PAGE_FEEDBACK_PERMISSIONS } from "../../permissions/page-feedback-permi
  * Màn hình danh sách góp ý / báo lỗi ẩn danh (dùng chung cho Admin và Client Portal).
  *
  * @param props - Ngữ cảnh điều hướng (`admin` hoặc `portal`).
+ * @param props.routeContext - Ngữ cảnh Admin hoặc Client Portal để chọn đường dẫn và cách hiển thị. Mặc định `"admin"`.
  * @returns Danh sách góp ý hoặc `ForbiddenView`.
  */
 export function PageFeedbackListView({

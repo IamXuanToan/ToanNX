@@ -14,7 +14,11 @@ import { WORKSPACE_ROUTES } from "../../constants/routes";
 import { SUBSCRIPTION_PAYMENT_PERMISSIONS } from "../../permissions/subscription-payment-permission";
 import { SUBSCRIPTION_PERMISSIONS } from "../../permissions/subscription-permission";
 
-/** @returns Trang danh sách Dịch vụ định kỳ kèm nút mở nhanh Lịch sử gia hạn. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang gói định kỳ.
+ *
+ * @returns Trang danh sách Dịch vụ định kỳ kèm nút mở nhanh Lịch sử gia hạn.
+ */
 export function SubscriptionListView() {
   const t = useTranslations("workspace.subscriptions");
   const canRead = usePermission(SUBSCRIPTION_PERMISSIONS.read);

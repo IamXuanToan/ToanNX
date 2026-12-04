@@ -25,6 +25,9 @@ const COMMAND_ICONS: Record<AssistantSlashCommandSpec["key"], typeof CalendarChe
  * Dùng chung ở thanh lệnh nhanh, menu gợi ý `/` và trong bong bóng tin nhắn người dùng.
  *
  * @param props - Khóa lệnh chuẩn, nhãn đã dịch và kích thước/class tuỳ biến.
+ * @param props.commandKey - Mã lệnh Trợ lý dùng để định tuyến hoặc nhận diện lựa chọn.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Badge trường trộn gọn, sắc nét theo token Light/Dark.
  */
 export function AssistantCommandBadge({

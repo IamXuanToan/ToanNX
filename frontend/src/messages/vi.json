@@ -1,5 +1,12 @@
 {
   "common": {
+    "accessibility": {
+      "breadcrumb": "Đường dẫn điều hướng",
+      "more": "Xem thêm",
+      "sidebar": "Thanh điều hướng",
+      "mobileSidebar": "Thanh điều hướng trên thiết bị di động.",
+      "toggleSidebar": "Đóng hoặc mở thanh điều hướng"
+    },
     "markdownTable": {
       "dimensions": "{rows} dòng · {cols} cột",
       "copyTooltip": "Sao chép bảng",
@@ -44,7 +51,9 @@
       },
       "locations": {
         "danang": "Đà Nẵng",
-        "quangtri": "Quảng Trị"
+        "quangtri": "Quảng Trị",
+        "hanoi": "Hà Nội",
+        "hochiminh": "TP. HCM"
       },
       "weather": {
         "temp": "Nhiệt độ",
@@ -88,6 +97,20 @@
         "windStrength": {
           "breeze": "Gió nhẹ",
           "gust": "Gió giật"
+        },
+        "attribution": "Nguồn: Open-Meteo (CC-BY 4.0)",
+        "widgetLabel": "Thời tiết thực tế",
+        "refreshCooldown": "Vui lòng chờ 30 giây giữa các lần làm mới",
+        "stormObserved": "Nguồn thời tiết ghi nhận dông bão",
+        "sceneAuto": "Khung cảnh theo thời tiết thực tế",
+        "simulation": "Mô phỏng: {effect} — không thay đổi số đo thực tế",
+        "simulatedWind": "Gió mô phỏng: ×{multiplier}",
+        "updatedAt": "Lấy dữ liệu lúc",
+        "sourceStatus": {
+          "live": "Dữ liệu gần nhất từ nguồn",
+          "stale": "Dữ liệu cũ — chưa cập nhật được",
+          "fallback": "Số liệu minh họa — chưa có dữ liệu thực tế",
+          "loading": "Đang tải dữ liệu thực tế"
         }
       },
       "audio": {
@@ -104,11 +127,125 @@
         "tabOcean": "Sóng",
         "trackMute": "Tắt âm",
         "volume": "Âm lượng",
-        "testThunder": "Thử sấm sét"
+        "testThunder": "Thử sấm sét",
+        "playAction": "Phát âm thanh",
+        "pauseAction": "Tạm dừng âm thanh",
+        "unavailable": "Chưa phát được âm thanh. Vui lòng bấm Phát để thử lại."
       },
       "footer": {
         "copyright": "© 2026 Xuân Toàn · toannx.com",
         "tech": "Không gian chill cá nhân · Đà Nẵng & Quảng Trị"
+      },
+      "utilities": {
+        "refresh": "Làm mới",
+        "loading": "Đang tải dữ liệu...",
+        "loadError": "Không tải được dữ liệu mới. Vui lòng thử lại sau.",
+        "weatherTitle": "Thời tiết & Chất lượng không khí",
+        "weatherSubtitle": "Hai điểm cố định: Đà Nẵng & Ninh Châu, Quảng Trị",
+        "weatherDanangNote": "TP. Đà Nẵng (16.08°N, 108.22°E)",
+        "weatherQuangtriNote": "Ninh Châu, Quảng Trị",
+        "weatherCurrent": "Hiện tại",
+        "weatherFeelsLike": "Cảm giác như",
+        "weatherHumidity": "Độ ẩm",
+        "weatherWind": "Gió",
+        "weatherPressure": "Áp suất",
+        "weatherAqiTitle": "Chất lượng không khí (CAMS)",
+        "weatherEuAqi": "AQI Châu Âu",
+        "weatherUsAqi": "AQI Mỹ",
+        "weatherUv": "Chỉ số UV",
+        "weatherForecast7d": "Dự báo 7 ngày tới",
+        "weatherRainSum": "Mưa",
+        "weatherSource": "Nguồn: Open-Meteo Forecast & Air Quality (CC-BY 4.0)",
+        "goldTitle": "Bảng giá vàng",
+        "goldSubtitle": "Đơn vị trong nước: quy đổi chuẩn 1 lượng = 10 chỉ · Vàng thế giới: USD/Ounce (oz)",
+        "goldSectionTitle": "Bảng giá vàng (Vang.today)",
+        "goldType": "Loại vàng",
+        "goldBuy": "Mua vào",
+        "goldSell": "Bán ra",
+        "goldChange": "Thay đổi",
+        "goldSource": "Nguồn: vang.today (giá gốc VNĐ/lượng, quy đổi 1 lượng = 10 chỉ) · Cache 15 phút",
+        "cryptoSectionTitle": "Tài sản số (CoinGecko)",
+        "cryptoPriceUsd": "Giá (USD)",
+        "cryptoPriceVnd": "Quy đổi (VND)",
+        "cryptoChange24h": "24h",
+        "cryptoSource": "Nguồn: CoinGecko Public API · Cache 15 phút",
+        "ratesTitle": "Tỷ giá & Quy đổi đa quốc gia",
+        "ratesSubtitle": "Bảng 20 ngoại tệ Vietcombank kết hợp tỷ giá tham chiếu quốc tế (ECB)",
+        "ratesConverterTitle": "Quy đổi tiền tệ đa quốc gia",
+        "ratesAmount": "Số tiền",
+        "ratesFrom": "Từ tiền tệ",
+        "ratesTo": "Sang tiền tệ",
+        "ratesSwap": "Đảo chiều",
+        "ratesTypeLabel": "Loại giá VCB",
+        "ratesTypeSell": "Bán ra",
+        "ratesTypeTransfer": "Mua chuyển khoản",
+        "ratesTypeCash": "Mua tiền mặt",
+        "ratesTableTitle": "Bảng tỷ giá Vietcombank",
+        "ratesCode": "Mã",
+        "ratesName": "Tên ngoại tệ",
+        "ratesCash": "Mua tiền mặt",
+        "ratesTransfer": "Mua chuyển khoản",
+        "ratesSell": "Bán ra",
+        "ratesSource": "Nguồn: Vietcombank (cache 30p) & Frankfurter ECB",
+        "ratesStale": "Vietcombank tạm thời gián đoạn, vui lòng thử lại sau.",
+        "todayLabel": "Hôm nay",
+        "tomorrowLabel": "Ngày mai",
+        "aqiGood": "Tốt",
+        "aqiVeryGood": "Rất tốt",
+        "aqiModerate": "Trung bình",
+        "aqiPoor": "Kém",
+        "aqiUnhealthy": "Có hại",
+        "aqiSummaryGood": "Không khí trong lành, thích hợp ra ngoài",
+        "aqiSummaryModerate": "Chấp nhận được, nhóm nhạy cảm nên hạn chế",
+        "aqiSummaryPoor": "Ô nhiễm cao, nên đeo khẩu trang khi ra ngoài",
+        "uvLow": "Thấp",
+        "uvModerate": "Trung bình",
+        "uvHigh": "Cao",
+        "uvVeryHigh": "Rất cao",
+        "pmSafe": "An toàn",
+        "pmModerate": "Trung bình",
+        "pmHigh": "Cao",
+        "weatherHanoiNote": "Thủ đô Hà Nội (21.03°N, 105.85°E)",
+        "weatherHochiminhNote": "TP. Hồ Chí Minh (10.78°N, 106.70°E)",
+        "rainChance": "Tỷ lệ mưa",
+        "goldUnitChi": "Theo Chỉ",
+        "goldUnitLuong": "Theo Lượng",
+        "goldUnitChiLabel": "VNĐ / chỉ",
+        "goldUnitLuongLabel": "VNĐ / lượng",
+        "goldUnitOunceLabel": "USD / oz",
+        "ratesSearchPlaceholder": "Tìm mã hoặc tên ngoại tệ...",
+        "ratesOfficialLink": "Vietcombank",
+        "lunarTitle": "Lịch Âm Dương Việt Nam",
+        "lunarSubtitle": "Tra cứu ngày âm/dương, ngày Rằm, Mùng 1, ngày lễ Việt Nam và xem ngày tốt xấu",
+        "lunarTodayBtn": "Hôm nay",
+        "lunarPrevMonth": "Tháng trước",
+        "lunarNextMonth": "Tháng sau",
+        "lunarMonthPrefix": "Tháng",
+        "lunarYearPrefix": "Năm",
+        "lunarRamBadge": "Ngày Rằm (15 ÂL)",
+        "lunarMung1Badge": "Mùng 1 ÂL",
+        "lunarOfficialHolidayBadge": "Nghỉ lễ chính thức",
+        "lunarCanChiDay": "Ngày",
+        "lunarCanChiMonth": "Tháng",
+        "lunarCanChiYear": "Năm",
+        "lunarGoodHours": "Giờ Hoàng Đạo",
+        "lunarShouldDo": "Việc nên làm",
+        "lunarShouldAvoid": "Việc nên tránh",
+        "lunarDirections": "Hướng xuất hành",
+        "lunarSource": "Nguồn: Dữ liệu lễ VN nội bộ & API Lịch Vạn Niên LIUGEMS (liu.com.vn)",
+        "lunarDetailFallback": "Chưa tải được đánh giá ngày tốt/xấu từ LIUGEMS; lịch âm và ngày lễ vẫn chính xác.",
+        "lunarLegendHoliday": "Tết / Nghỉ lễ",
+        "lunarLegendRam": "Rằm / Mùng 1",
+        "lunarLegendEvent": "Kỷ niệm VN"
+      },
+      "scene": {
+        "controls": "Điều khiển khung cảnh",
+        "pause": "Tạm dừng cảnh",
+        "resume": "Tiếp tục cảnh",
+        "auto": "Chất lượng: Tự động",
+        "low": "Chất lượng: Tiết kiệm",
+        "reduced": "Đang giảm chuyển động theo thiết bị",
+        "choose": "Khung cảnh"
       }
     },
     "nav": {
@@ -126,7 +263,11 @@
       "sessions": "Phiên",
       "permissions": "Quyền",
       "attachments": "Thư viện",
-      "settings": "Cài đặt"
+      "settings": "Cài đặt",
+      "weather": "Thời tiết",
+      "goldPrice": "Giá vàng",
+      "exchangeRates": "Tỷ giá",
+      "lunarCalendar": "Lịch âm dương"
     },
     "theme": {
       "toggle": "Đổi giao diện",
@@ -282,7 +423,7 @@
     "chipListInput": {
       "placeholder": "Nhập giá trị...",
       "add": "Thêm",
-      "tooltip": "Nhập giá trị rồi nhấn Enter hoặc bấm Thêm.",
+      "tooltip": "Nhập giá trị rồi nhấn Enter hoặc dấu phẩy (,) để thêm. Có thể dán nhiều giá trị.",
       "tooltipLabel": "Hướng dẫn thêm mục",
       "remove": "Xoá {item}"
     },
@@ -307,6 +448,13 @@
     "monthSelect": {
       "placeholder": "Chọn tháng",
       "month": "Tháng {month}"
+    },
+    "yearSelect": {
+      "currentYear": "Năm hiện tại",
+      "placeholder": "Chọn năm"
+    },
+    "daySelect": {
+      "placeholder": "Chọn ngày"
     },
     "loadingState": {
       "label": "Đang tải"
@@ -499,6 +647,30 @@
     },
     "sortable": {
       "dragAriaLabel": "Kéo thả để sắp xếp thứ tự"
+    },
+    "inlineLookup": {
+      "create": "Thêm",
+      "view": "Xem",
+      "edit": "Sửa",
+      "delete": "Xóa",
+      "unavailable": "Không có quyền thao tác hoặc mục này được bảo vệ.",
+      "name": "Tên danh mục",
+      "nameRequired": "Vui lòng nhập tên danh mục.",
+      "semantic": "Nhóm nghiệp vụ tương ứng",
+      "semanticHint": "Ý nghĩa nghiệp vụ không đổi sau tạo; có thể đổi tên hoặc tắt sử dụng.",
+      "manageUrl": "Trang quản lý dịch vụ",
+      "active": "Cho phép chọn vào bản ghi mới",
+      "loadError": "Không tải được danh mục. Vui lòng thử lại.",
+      "deleteTitle": "Xóa “{name}”?",
+      "deleteDescription": "Danh mục đang được sử dụng sẽ cần thay thế hoặc tắt sử dụng trước.",
+      "openFullPage": "Mở trang quản lý đầy đủ",
+      "replacement": "Thay bằng danh mục",
+      "replaceAndDelete": "Thay thế rồi xóa",
+      "manage": "Quản lý",
+      "list": "Danh sách",
+      "empty": "Chưa có danh mục.",
+      "loading": "Đang tải…",
+      "inactive": "Đã tắt"
     }
   },
   "errors": {
@@ -635,7 +807,9 @@
       "WORKSPACE_AI_NOT_CONFIGURED": "Trợ lý AI chưa được cấu hình endpoint, đang dùng chế độ lệnh Slash.",
       "WORKSPACE_AI_UNAVAILABLE": "Hệ thống AI tạm thời quá tải hoặc không phản hồi, vui lòng thử lại.",
       "WORKSPACE_AI_DAILY_LIMIT_EXCEEDED": "Bạn đã dùng hết hạn mức token AI trong ngày hôm nay.",
-      "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "Chủ đề mặc định của hệ thống không thể chỉnh sửa hoặc xóa."
+      "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "Chủ đề mặc định của hệ thống không thể chỉnh sửa hoặc xóa.",
+      "DECIMAL_PRECISION_EXCEEDED": "Giá trị sau tính toán vượt giới hạn lưu trữ. Hãy giảm số tiền hoặc tỷ giá.",
+      "WORKSPACE_CLAIM_RETURN_BEFORE_SUBMISSION": "Ngày nhận lại phải lớn hơn hoặc bằng ngày gửi."
     },
     "generic": {
       "title": "Không tải được dữ liệu",

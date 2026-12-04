@@ -18,6 +18,12 @@ import { useAssetDetail } from "./hooks/use-asset-detail";
  * và chế độ chỉ xem / sửa qua `EditModeProvider`.
  *
  * @param props - ID thiết bị, quyền sửa, quyền tạo phiếu BH, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canCreateClaim - Cờ quyền `canCreateClaim` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdateClaim - Cờ quyền `canUpdateClaim` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDeleteClaim - Cờ quyền `canDeleteClaim` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Chi tiết Thiết bị.
  */
 export function AssetDetail({

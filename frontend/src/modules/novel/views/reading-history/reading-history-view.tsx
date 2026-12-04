@@ -17,7 +17,7 @@ import { ReadingHistory } from "../../components/reading-history/reading-history
 export function ReadingHistoryView() {
   return (
     <NovelGuard>
-      <div className="container max-w-5xl py-6 sm:py-10">
+      <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
         <ReadingHistory />
       </div>
     </NovelGuard>

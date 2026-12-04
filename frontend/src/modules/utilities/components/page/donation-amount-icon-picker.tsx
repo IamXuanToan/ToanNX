@@ -19,6 +19,9 @@ import { DonationAmountIcon } from "./donation-amount-icon";
  * Bộ chọn biểu tượng trực quan (Icon Picker Popover) cho các mốc số tiền ủng hộ gợi ý.
  *
  * @param props - Giá trị icon hiện tại, callback thay đổi và trạng thái vô hiệu hóa.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Nút kích hoạt và popover chọn icon.
  */
 export function DonationAmountIconPicker({

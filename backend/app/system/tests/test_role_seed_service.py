@@ -4,20 +4,30 @@ import pytest
 
 from app.core.registry.module_registry import module_registry
 from app.system.models.permission import Permission
-from app.system.models.role import Role
-from app.system.models.role_auto_grant import RoleAutoGrant
+from app.system.models.role import Role, RoleAutoGrant
 from app.system.services.role_seed_service import RoleSeedService
 
 pytestmark = pytest.mark.django_db
 
 
 def _module_codes() -> list[str]:
-    """Mã các module có khai quyền (mỗi module sinh ba vai trò)."""
+    """Đọc mã module có quyền để tính danh sách vai trò được seed.
+
+    Returns:
+        Danh sách mã module theo thứ tự registry, mỗi module sinh ba vai trò.
+    """
     return [module.code for module in module_registry.all() if module.permissions]
 
 
 def _codes(role: Role) -> set[str]:
-    """Mã quyền đang gán cho vai trò."""
+    """Đọc tập mã quyền đang gán để so sánh với khai báo vai trò mẫu.
+
+    Args:
+        role: Vai trò được kiểm sau seed hoặc migrate.
+
+    Returns:
+        Tập mã quyền trong quan hệ role_permissions của vai trò.
+    """
     return set(role.role_permissions.values_list("permission__code", flat=True))
 
 

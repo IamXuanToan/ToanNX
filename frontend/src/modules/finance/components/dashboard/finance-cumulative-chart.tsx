@@ -16,7 +16,13 @@ import { formatCompactDisplayNumber, getNumberLocale } from "@/shares/lib/number
 
 import type { MonthPoint } from "../../lib/report-series";
 
-/** @param props - Dữ liệu 12 tháng. @returns Đường lũy kế từ đầu năm (tổng, đã/chưa khấu trừ). */
+/**
+ * Hiển thị phần giao diện tổng quan số liệu và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu 12 tháng.
+ * @param props.points - Các điểm số liệu dùng để dựng biểu đồ.
+ * @returns Đường lũy kế từ đầu năm (tổng, đã/chưa khấu trừ).
+ */
 export function FinanceCumulativeChart({ points }: { points: MonthPoint[] }) {
   const t = useTranslations("finance.dashboard");
   const locale = useLocale();
@@ -27,7 +33,7 @@ export function FinanceCumulativeChart({ points }: { points: MonthPoint[] }) {
     cumulativeNotWithheld: { label: t("kpi.notWithheld"), color: "var(--chart-3)" },
   } satisfies ChartConfig;
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t("charts.cumulative")}</CardTitle>
       </CardHeader>

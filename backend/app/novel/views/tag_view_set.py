@@ -29,6 +29,7 @@ class TagViewSet(CoreModelViewSet[Tag]):
     create_serializer_class = TagValidateSerializer
     update_serializer_class = TagUpdateValidateSerializer
     bulk_delete_enabled = True
+    history_enabled = True
     action_permissions = {
         "list": permission_rule(P.READ),
         "retrieve": permission_rule(P.READ),
@@ -36,4 +37,5 @@ class TagViewSet(CoreModelViewSet[Tag]):
         "partial_update": permission_rule(P.UPDATE),
         "destroy": permission_rule(P.DELETE),
         "bulk_delete": permission_rule(P.DELETE),
+        "history": permission_rule(P.READ),
     }

@@ -73,5 +73,9 @@ class Language(JournalTracker, CoreModel):
         verbose_name_plural = "Danh sách Ngôn ngữ"
 
     def __str__(self) -> str:
-        """Chuỗi đại diện gồm mã và tên ngôn ngữ."""
+        """Chuỗi đại diện gồm mã và tên ngôn ngữ.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.code} — {self.name}"

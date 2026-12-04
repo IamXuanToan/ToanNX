@@ -35,13 +35,26 @@ class AssistantConfigService:
         attachment_service: AttachmentService | None = None,
         telegram_bot_service: TelegramBotService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc `system.SettingService`, `AttachmentService` và `TelegramBotService`."""
+        """Khởi tạo phụ thuộc `system.SettingService`, `AttachmentService` và `TelegramBotService`.
+
+        Args:
+            setting_service: Service `SettingService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `SettingService` mặc định.
+            attachment_service: Service `AttachmentService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AttachmentService` mặc định.
+            telegram_bot_service: Service `TelegramBotService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `TelegramBotService` mặc định.
+        """
         self.setting_service = setting_service or SettingService()
         self.attachment_service = attachment_service or AttachmentService()
         self.telegram_bot_service = telegram_bot_service or TelegramBotService()
 
     def available_ai_models(self) -> list[str]:
-        """Danh sách model AI hợp lệ từ ENV (`XKIRO_MODEL` + `XKIRO_FALLBACK_MODELS`)."""
+        """Danh sách model AI hợp lệ từ ENV (`XKIRO_MODEL` + `XKIRO_FALLBACK_MODELS`).
+
+        Returns:
+            Tên model chính rồi các model dự phòng theo cấu hình, bỏ khoảng trắng, tên rỗng và tên trùng.
+        """
         candidates = [settings.XKIRO_MODEL, *settings.XKIRO_FALLBACK_MODELS]
         seen: list[str] = []
         for item in candidates:
@@ -51,6 +64,15 @@ class AssistantConfigService:
         return seen
 
     def _raw_config(self) -> dict[str, Any]:
+        """Đọc cấu hình Trợ lý đã lưu và hợp nhất giá trị mặc định.
+
+        Returns:
+            Dict kết quả gồm các khóa `assistant_name`, `assistant_avatar_id`, `launcher_size`,
+            `assistant_system_prompt`, `preferred_ai_model`, `ai_daily_token_limit`, `telegram_ai_enabled`,
+            `telegram_group_require_mention`, `telegram_group_tool_policy`, `telegram_group_hide_amounts`,
+            `telegram_group_reply_in_dm`, `digest_time_slots`, `digest_sections`, `warranty_alert_days`,
+            `subscription_default_alert_days`.
+        """
         stored = self.setting_service.get_setting_value(SettingKey.WORKSPACE_ASSISTANT_CONFIG, default={})
         raw = stored if isinstance(stored, dict) else {}
         prompt_raw = raw.get("assistant_system_prompt", DEFAULT_ASSISTANT_SYSTEM_PROMPT)
@@ -102,7 +124,17 @@ class AssistantConfigService:
         }
 
     def get_config(self) -> dict[str, Any]:
-        """Đọc trọn bộ cấu hình Chatbot AI cho màn Admin."""
+        """Đọc trọn bộ cấu hình Chatbot AI cho màn Admin.
+
+        Returns:
+            Dict kết quả gồm các khóa `assistant_name`, `assistant_avatar`, `launcher_size`,
+            `assistant_system_prompt`, `preferred_ai_model`, `ai_daily_token_limit`, `telegram_ai_enabled`,
+            `telegram_group_require_mention`, `telegram_group_tool_policy`, `telegram_group_hide_amounts`,
+            `telegram_group_reply_in_dm`, `available_ai_models`, `telegram_bot_configured`,
+            `telegram_bot_username`, `telegram_bot_url`, `telegram_commands`, `digest_time_slots`,
+            `digest_sections`, `available_digest_sections`, `warranty_alert_days`,
+            `subscription_default_alert_days`.
+        """
         raw = self._raw_config()
         avatar = None
         if raw["assistant_avatar_id"]:
@@ -135,7 +167,11 @@ class AssistantConfigService:
         }
 
     def get_bot_profile(self) -> dict[str, Any]:
-        """Thông tin tối giản chỉ đọc cho người dùng Portal hiển thị trên nút & popup chat."""
+        """Thông tin tối giản chỉ đọc cho người dùng Portal hiển thị trên nút & popup chat.
+
+        Returns:
+            Dict kết quả gồm các khóa `name`, `avatar`, `launcher_size`, `active_model`, `has_custom_policy`.
+        """
         cfg = self.get_config()
         models = cfg["available_ai_models"]
         active_model = cfg["preferred_ai_model"] or (models[0] if models else "")
@@ -148,7 +184,18 @@ class AssistantConfigService:
         }
 
     def update_config(self, actor: Any, data: dict[str, Any]) -> dict[str, Any]:
-        """Kiểm tra chặt chẽ Avatar công khai, Kích thước nút, Model, Policy và lưu cấu hình Bot AI."""
+        """Kiểm tra chặt chẽ Avatar công khai, Kích thước nút, Model, Policy và lưu cấu hình Bot AI.
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Returns:
+            Cấu hình Trợ lý sau khi dữ liệu hợp lệ được lưu và giá trị mặc định được phân giải.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         current = self._raw_config()
         payload = dict(data)
 
@@ -233,6 +280,17 @@ class AssistantConfigService:
 
     @staticmethod
     def _normalize_slots(raw_slots: Any) -> list[str]:
+        """Kiểm và chuẩn hóa các khung giờ bản tin, loại giá trị trùng.
+
+        Args:
+            raw_slots: Cấu hình thô các khung giờ gửi bản tin.
+
+        Returns:
+            Các khung giờ HH:MM hợp lệ, không trùng và tăng dần; danh sách rỗng bị từ chối.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         if not isinstance(raw_slots, list):
             raise ValidationError(details={"digest_time_slots": ["Định dạng danh sách không hợp lệ."]})
         unique: set[str] = set()
@@ -259,6 +317,17 @@ class AssistantConfigService:
 
     @staticmethod
     def _normalize_sections(raw_sections: Any) -> list[str]:
+        """Kiểm danh sách mục bản tin và giữ thứ tự các mục hợp lệ.
+
+        Args:
+            raw_sections: Danh sách thô các mục nội dung của bản tin.
+
+        Returns:
+            Các mã mục Digest được hỗ trợ, không trùng và giữ thứ tự xuất hiện đầu tiên.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         if not isinstance(raw_sections, list):
             raise ValidationError(details={"digest_sections": ["Danh sách mục Digest không hợp lệ."]})
         result: list[str] = []
@@ -274,6 +343,18 @@ class AssistantConfigService:
 
     @staticmethod
     def _normalize_days(raw_days: Any, field_name: str) -> list[int]:
+        """Kiểm và chuẩn hóa danh sách mốc ngày nhắc trước.
+
+        Args:
+            raw_days: Danh sách thô các mốc ngày nhắc trước.
+            field_name: Tên trường dùng để gắn lỗi hoặc tra metadata.
+
+        Returns:
+            Các số ngày nhắc trước từ 0 đến 365, không trùng và giảm dần.
+
+        Raises:
+            ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+        """
         if not isinstance(raw_days, list):
             raise ValidationError(details={field_name: ["Danh sách số ngày không hợp lệ."]})
         unique: set[int] = set()

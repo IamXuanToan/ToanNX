@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 
 import { isApiError } from "@/shares/lib/api/api-error";
+import type { ShortLinkUnavailableReason } from "../../../constants/short-link-unavailable";
 import { toSafeHttpUrl } from "@/shares/lib/safe-url";
 
 import { usePublicShortLink } from "../../../hooks/use-public-short-link";
@@ -12,6 +13,9 @@ import type { PublicShortLink } from "../../../types/short-link.types";
 
 /**
  * Trích xuất domain từ URL để hiển thị trực quan cho người dùng.
+ *
+ * @param url - URL cần kiểm tra hoặc mở.
+ * @returns Tên miền đọc từ URL để hiển thị, có giá trị dự phòng khi URL không phân tích được.
  */
 function extractDomain(url: string | null): string {
   if (!url) return "";
@@ -71,6 +75,9 @@ export function useShortLinkLanding(
       window.location.assign(destination);
   }, [destination, preview, isPaused, remaining]);
 
+  /**
+   * Gửi mật khẩu để mở khóa tài nguyên công khai được bảo vệ.
+   */
   async function unlock() {
     if (!link) return;
     setIsUnlocking(true);
@@ -88,10 +95,16 @@ export function useShortLinkLanding(
     }
   }
 
+  /**
+   * Mở bước tiếp theo khi các điều kiện truy cập đã đáp ứng.
+   */
   function proceed() {
     if (destination && !preview) window.location.assign(destination);
   }
 
+  /**
+   * Sao chép URL đích đã được phép truy cập.
+   */
   async function copyDestination() {
     if (!destination) return;
     try {
@@ -111,7 +124,7 @@ export function useShortLinkLanding(
         : null;
 
   const queryStatus = isApiError(query.error) ? query.error.status : 0;
-  const queryUnavailable = query.isError
+  const queryUnavailable: ShortLinkUnavailableReason | null = query.isError
     ? queryStatus === 410
       ? "expired"
       : queryStatus === 429
@@ -119,7 +132,7 @@ export function useShortLinkLanding(
         : "not-found"
     : null;
 
-  const unavailable =
+  const unavailable: ShortLinkUnavailableReason | null =
     queryUnavailable ??
     (errorCode === "UTILITIES_SHORT_LINK_EXPIRED"
       ? "expired"
@@ -142,6 +155,9 @@ export function useShortLinkLanding(
     totalSeconds,
     remaining,
     isPaused,
+    /**
+     * Đảo trạng thái tạm dừng của bộ đếm chuyển hướng tự động.
+     */
     togglePause: () => setIsPaused((prev) => !prev),
     isUnlocking,
     errorCode,

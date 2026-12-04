@@ -27,7 +27,19 @@ EXPECTED_2026 = {
 
 
 def build(api: Any, anonymous: Any, owner: Any) -> dict[str, Any]:
-    """Dựng toàn bộ dữ liệu 2026 + S19 (2025); trả id các giao dịch theo bước."""
+    """Dựng toàn bộ dữ liệu 2026 + S19 (2025); trả id các giao dịch theo bước.
+
+    Args:
+        api: APIClient chứa cookie cần đọc.
+        anonymous: APIClient chưa đăng nhập để giả lập request công khai hoặc webhook.
+        owner: Người sở hữu dữ liệu hoặc cấu hình đang được xử lý.
+
+    Returns:
+        Bản đồ khóa các bước kịch bản sang ID và các tài nguyên được tạo cho dữ liệu đối chiếu năm 2026.
+
+    Raises:
+        AssertionError: Kết quả thực tế không khớp điều kiện kỳ vọng của helper test.
+    """
     connection = make_connection(owner)
     facebook = make_platform(
         owner,
@@ -60,11 +72,33 @@ def build(api: Any, anonymous: Any, owner: Any) -> dict[str, Any]:
     }
 
     def hook(key: str, sepay_id: int, when: str, content: str, amount: Any, **extra: Any) -> None:
+        """Gửi webhook SePay đã ký của một bước kịch bản và lưu ID khoản thu được tạo.
+
+        Args:
+            key: Khóa cấu hình hoặc cache cần tra cứu.
+            sepay_id: Mã giao dịch SePay dùng để nhận diện và chống nhập trùng.
+            when: Chuỗi thời gian giao dịch SePay của bước kịch bản.
+            content: Nội dung chuyển khoản hoặc nội dung văn bản cần phân tích.
+            amount: Số tiền giao dịch dùng để phân loại hoặc định dạng.
+            **extra: Các nhãn hoặc dữ liệu bổ sung cho lựa chọn.
+
+        Raises:
+            AssertionError: Kết quả thực tế không khớp điều kiện kỳ vọng của helper test.
+        """
         response = signed_post(anonymous, connection, payload(sepay_id, when, content, amount, **extra))
         assert response.status_code == 200, response.content
         ids[key] = Income.objects.filter(sepay_id=str(sepay_id)).values_list("pk", flat=True).first()
 
     def manual(key: str, data: dict[str, Any]) -> None:
+        """Tạo khoản thu qua API đăng nhập và lưu ID theo khóa của bước kịch bản.
+
+        Args:
+            key: Khóa cấu hình hoặc cache cần tra cứu.
+            data: Dữ liệu nghiệp vụ đã được caller chuẩn bị cho thao tác.
+
+        Raises:
+            AssertionError: Kết quả thực tế không khớp điều kiện kỳ vọng của helper test.
+        """
         response = api.post("/api/v1/finance/incomes", data, format="json")
         assert response.status_code == 201, response.content
         ids[key] = response.json()["data"]["id"]

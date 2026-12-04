@@ -16,6 +16,9 @@ import { formatCompactDisplayNumber, getNumberLocale } from "@/shares/lib/number
 
 import type { MonthPoint } from "../../lib/report-series";
 
+/**
+ * Chỉ số tổng thu, đã khấu trừ hoặc chưa khấu trừ dùng trong chuỗi biểu đồ.
+ */
 type Metric = "total" | "withheld" | "notWithheld";
 const PREVIOUS: Record<Metric, keyof MonthPoint> = {
   total: "previousTotal",
@@ -27,6 +30,10 @@ const PREVIOUS: Record<Metric, keyof MonthPoint> = {
  * Biểu đồ đường theo tháng của một chỉ số (tổng / đã khấu trừ / chưa khấu trừ); nét đứt là năm trước.
  *
  * @param props - Chỉ số, màu, dữ liệu, bấm một tháng.
+ * @param props.metric - Chỉ số được chọn để biểu diễn chuỗi số liệu.
+ * @param props.color - Mã màu cần chuyển đổi hoặc áp dụng.
+ * @param props.points - Các điểm số liệu dùng để dựng biểu đồ.
+ * @param props.onMonthClick - Callback cho tương tác `onMonthClick`, do component cha cung cấp.
  * @returns Thẻ biểu đồ.
  */
 export function FinanceTrendChart({
@@ -48,7 +55,7 @@ export function FinanceTrendChart({
     [PREVIOUS[metric]]: { label: t("previousYear"), color: "var(--muted-foreground)" },
   } satisfies ChartConfig;
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t(`charts.${metric}`)}</CardTitle>
       </CardHeader>

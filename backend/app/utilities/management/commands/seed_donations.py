@@ -25,7 +25,12 @@ class Command(BaseCommand):
     help = "Seed dữ liệu mẫu các giao dịch quyên góp SePay (Donation transactions)."
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Khởi tạo command và inject DonationSeedService."""
+        """Khởi tạo command và inject DonationSeedService.
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(*args, **kwargs)
         self.donation_seed_service = DonationSeedService()
 

@@ -33,6 +33,10 @@ const AI_MODES: readonly TiptapAiMode[] = [
 
 /**
  * Hộp thoại yêu cầu AI viết / biên tập nội dung chuẩn HTML Tiptap (hỗ trợ RAG dữ liệu cá nhân).
+ *
+ * @param props - Dữ liệu và callback của component, gồm `ai`.
+ * @param props.ai - Callback `ai` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
  */
 export function TiptapAiDialog({ ai }: { ai: TiptapAiState }) {
   const t = useTranslations("common.editor.ai");

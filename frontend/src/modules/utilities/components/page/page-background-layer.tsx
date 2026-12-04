@@ -14,6 +14,9 @@ import type { ResolvedAppearance } from "../../lib/page-theme";
  * và chuyển động ambient nhẹ (luôn tôn trọng `prefers-reduced-motion`).
  *
  * @param props - Thông số `appearance`, URL ảnh nền công khai và alt ảnh.
+ * @param props.appearance - Cấu hình giao diện đã hợp nhất token, giá trị mặc định và lựa chọn người dùng.
+ * @param props.backgroundImageUrl - URL ảnh nền đã được phép dùng để hiển thị.
+ * @param props.alt - Văn bản thay thế của ảnh cho trạng thái tải lỗi và trình đọc màn hình.
  * @returns Lớp nền trang `pointer-events-none`.
  */
 export function PageBackgroundLayer({

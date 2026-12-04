@@ -17,6 +17,10 @@ import { useRoleChoiceItems } from "../../../hooks/use-permission-choice-groups"
  * Không đọc được danh mục vai trò thì chỉ hiện vai trò đang gán (chỉ xem).
  *
  * @param params - Id người dùng đang sửa / nguồn sao chép, quyền đọc và gán vai trò.
+ * @param params.userId - Khóa chính người dùng liên quan.
+ * @param params.copyFrom - Khóa chính bản ghi nguồn dùng khi tạo bản sao.
+ * @param params.canRead - Cờ quyền `canRead` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param params.canAssign - Cờ quyền `canAssign` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Mục chọn, giá trị, trạng thái.
  */
 export function useUserRolePicker({
@@ -54,6 +58,9 @@ export function useUserRolePicker({
     items,
     value,
     setValue: setPicked,
+    /**
+     * Chọn toàn bộ lựa chọn cho người dùng.
+     */
     selectAll: () =>
       setPicked([
         ...new Set([
@@ -66,6 +73,9 @@ export function useUserRolePicker({
     isSuperuser: Boolean(target.data?.isSuperuser),
     isLoading: (canRead && roles.isPending) || (Boolean(sourceId) && assigned.isPending),
     isError: (canRead && roles.isError) || assigned.isError,
+    /**
+     * Gửi lại lượt thông báo thất bại qua thao tác API được cho phép.
+     */
     retry: () => {
       void roles.refetch();
       void assigned.refetch();

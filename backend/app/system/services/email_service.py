@@ -228,12 +228,27 @@ class EmailService:
         )
 
     def _user_context(self, user: User) -> dict[str, Any]:
-        """Dữ liệu người nhận dùng chung cho các template."""
+        """Dữ liệu người nhận dùng chung cho các template.
+
+        Args:
+            user: Người dùng cần đọc hoặc cập nhật thông tin.
+
+        Returns:
+            Dict kết quả gồm các khóa `user`, `user_display_name`, `full_name`.
+        """
         display_name = getattr(user, "full_name", None) or user.username or user.email
         return {"user": user, "user_display_name": display_name, "full_name": display_name}
 
     def _deliver(self, message: EmailMultiAlternatives, recipient: str) -> bool:
-        """Gửi thư qua Django mail backend, nuốt lỗi và ghi log."""
+        """Gửi thư qua Django mail backend, nuốt lỗi và ghi log.
+
+        Args:
+            message: Đối tượng email đã dựng nội dung và người nhận, được gửi trong bước này.
+            recipient: Người nhận thông báo được chỉ định rõ.
+
+        Returns:
+            True khi message.send không phát sinh exception; False khi gặp lỗi gửi và đã ghi log.
+        """
         try:
             message.send(fail_silently=False)
         except Exception:

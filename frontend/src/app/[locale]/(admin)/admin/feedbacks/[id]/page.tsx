@@ -3,12 +3,16 @@ import { UTILITIES_API_ENDPOINTS } from "@/modules/utilities/constants/api-endpo
 import { PageFeedbackDetailView } from "@/modules/utilities/views/page-feedback/page-feedback-detail-view";
 import { createPageMetadata } from "@/shares/lib/seo";
 
+/**
+ * Hàm tạo metadata của trang, dùng khóa tiêu đề i18n `utilities.feedbacks.detailTitle`.
+ */
 export const generateMetadata = createPageMetadata({ title: "utilities.feedbacks.detailTitle" });
 
 /**
  * Trang chi tiết góp ý / báo lỗi ẩn danh (Quản trị) kèm tab lịch sử thay đổi.
  *
  * @param props - Tham số route chứa `id`.
+ * @param props.params - Tham số route Next.js, được phân giải trước khi dựng View.
  * @returns PageFeedbackDetailView.
  */
 export default async function AdminFeedbackDetailPage({

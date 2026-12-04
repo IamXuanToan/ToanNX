@@ -1,6 +1,9 @@
 import { createPageMetadata } from "@/shares/lib/seo";
 import { NotionDemoView } from "@/modules/utilities/views/page/notion-demo-view";
 
+/**
+ * Hàm tạo metadata của trang, dùng khóa tiêu đề i18n `utilities.customPages.demo.notionEditor`.
+ */
 export const generateMetadata = createPageMetadata({
   title: "utilities.customPages.demo.notionEditor",
   index: true,

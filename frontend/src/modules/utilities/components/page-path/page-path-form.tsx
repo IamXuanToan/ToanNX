@@ -24,6 +24,11 @@ import { usePagePathForm } from "./hooks/use-page-path-form";
  * Form đường dẫn giữa — **một form** cho trang riêng (`FormPage`) và dialog tạo/sửa nhanh (`FormDialog`).
  *
  * @param props - Đường dẫn (khi sửa), khoá sửa, callback sau lưu và hủy (dialog).
+ * @param props.path - Đường dẫn hoặc khóa truy cập tới dữ liệu cần xử lý.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
+ * @param props.onPendingChange - Callback cho tương tác `onPendingChange`, do component cha cung cấp.
  * @returns Form.
  */
 export function PagePathForm({
@@ -31,16 +36,18 @@ export function PagePathForm({
   disabled = false,
   onSaved,
   onCancel,
+  onPendingChange,
 }: {
   path?: PagePath;
   disabled?: boolean;
   onSaved?: (path: PagePath) => unknown;
   onCancel?: () => void;
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const t = useTranslations("utilities.customPages.paths");
   const tCommon = useTranslations("common.actions");
   const tStatus = useTranslations("common.status");
-  const { form, onSubmit, isSubmitting } = usePagePathForm({ path, onSaved });
+  const { form, onSubmit, isSubmitting } = usePagePathForm({ path, onSaved, onPendingChange });
   const locked = disabled || isSubmitting;
   const rootError = form.formState.errors.root?.message;
 
@@ -103,17 +110,28 @@ export function PagePathForm({
                   {...field}
                   maxLength={32}
                   placeholder="qr"
-                  disabled={locked}
+                  disabled={disabled}
+                  readOnly={isSubmitting}
                   autoFocus={!path}
                 />
               )}
             </FormField>
             <FormField control={form.control} name="name" label={t("fields.name")} required>
-              {(field) => <Input {...field} maxLength={100} disabled={locked} />}
+              {(field) => (
+                <Input {...field} maxLength={100} disabled={disabled} readOnly={isSubmitting} />
+              )}
             </FormField>
           </div>
           <FormField control={form.control} name="description" label={t("fields.description")}>
-            {(field) => <Textarea {...field} rows={2} maxLength={300} disabled={locked} />}
+            {(field) => (
+              <Textarea
+                {...field}
+                rows={2}
+                maxLength={300}
+                disabled={disabled}
+                readOnly={isSubmitting}
+              />
+            )}
           </FormField>
         </FormSection>
       </FormLayout>

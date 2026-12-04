@@ -9,6 +9,8 @@ class SettingResponseSerializer(serializers.ModelSerializer):
     """Thông tin chi tiết một tham số cấu hình hệ thống."""
 
     class Meta:
+        """Khai báo model Setting và các trường biểu diễn dữ liệu."""
+
         model = Setting
         fields = (
             "id",

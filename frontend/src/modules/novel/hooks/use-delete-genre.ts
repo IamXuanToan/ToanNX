@@ -16,6 +16,11 @@ const INVALIDATE = [novelKeys.genre.all, novelKeys.novel.all];
  */
 export function useDeleteGenre() {
   return useResourceMutation({
+    /**
+     * Thực hiện `genreService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => genreService.delete(id),
     invalidate: INVALIDATE,
     success: "deleted",

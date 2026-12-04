@@ -4,6 +4,13 @@ import * as React from "react";
 import { cn } from "cn";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 
+/**
+ * Hiển thị phần giao diện chú giải và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `delayDuration` = 0, `props`.
+ * @param props.delayDuration - Độ trễ mở tooltip tính bằng ms từ khi con trỏ vào trigger. Mặc định 0.
+ * @returns Cây React hiển thị chú giải theo dữ liệu và trạng thái hiện tại.
+ */
 function TooltipProvider({
   delayDuration = 0,
   ...props
@@ -17,14 +24,36 @@ function TooltipProvider({
   );
 }
 
+/**
+ * Hiển thị phần giao diện chú giải và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị chú giải theo dữ liệu và trạng thái hiện tại.
+ */
 function Tooltip({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện chú giải và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị chú giải theo dữ liệu và trạng thái hiện tại.
+ */
 function TooltipTrigger({ ...props }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện chú giải và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `sideOffset` = 4, `children`,
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.sideOffset - Khoảng cách tới phần tử kích hoạt, tính bằng pixel. Mặc định `4`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị chú giải theo dữ liệu và trạng thái hiện tại.
+ */
 function TooltipContent({
   className,
   sideOffset = 4,

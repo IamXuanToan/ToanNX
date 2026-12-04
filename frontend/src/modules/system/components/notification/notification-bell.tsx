@@ -18,6 +18,7 @@ const BADGE_MAX = 99;
  * "Đánh dấu đã đọc tất cả", nút bật thông báo trình duyệt, lối tắt tới cài đặt thông báo trong Hồ sơ.
  *
  * @param props - Mở Hồ sơ → tab Thông báo.
+ * @param props.onOpenSettings - Callback cho tương tác `onOpenSettings`, do component cha cung cấp.
  * @returns Chuông (null khi không có quyền).
  */
 export function NotificationBell({ onOpenSettings }: { onOpenSettings?: () => void }) {

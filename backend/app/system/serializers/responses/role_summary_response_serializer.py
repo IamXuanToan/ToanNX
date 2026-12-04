@@ -9,5 +9,7 @@ class RoleSummaryResponseSerializer(serializers.ModelSerializer[Role]):
     """Id, mã, tên, trạng thái vai trò."""
 
     class Meta:
+        """Khai báo model Role và các trường biểu diễn dữ liệu."""
+
         model = Role
         fields = ("id", "code", "name", "is_system", "is_active")

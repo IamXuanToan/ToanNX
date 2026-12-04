@@ -42,14 +42,34 @@ export function useLanguageTable() {
   const update = useUpdateLanguage();
   const remove = useDeleteLanguage();
   const bulkDelete = useMutation({
+    /**
+     * Thực hiện `languageService.bulkDelete` cho thao tác ghi dữ liệu.
+     *
+     * @param ids - Danh sách khóa chính các bản ghi được chọn.
+     * @returns Dữ liệu phản hồi của `languageService.bulkDelete`; lỗi API được chuyển tới cơ chế xử lý lỗi
+     * của React Query.
+     */
     mutationFn: (ids: string[]) => languageService.bulkDelete(ids),
+    /**
+     * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+     */
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: languageKeys.all });
     },
   });
   const bulkStatus = useMutation({
+    /**
+     * Thực hiện `languageService.bulkSetActive` cho thao tác ghi dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `ids`, `active`.
+     * @param options.ids - Danh sách khóa chính các bản ghi được chọn.
+     * @param options.active - Cờ cho biết phần tử đang hoạt động hoặc được chọn.
+     */
     mutationFn: ({ ids, active }: { ids: string[]; active: boolean }) =>
       languageService.bulkSetActive(ids, active),
+    /**
+     * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+     */
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: languageKeys.all });
     },
@@ -58,23 +78,55 @@ export function useLanguageTable() {
   return {
     table,
     query,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     */
     view: (row: LanguageItem) => router.push(SYSTEM_ROUTES.languageDetail(row.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     */
     edit: (row: LanguageItem) =>
       router.push(
         withEditMode(SYSTEM_ROUTES.languageDetail(row.id)) as Parameters<typeof router.push>[0],
       ),
+    /**
+     * Đổi trạng thái kích hoạt của bản ghi được chọn.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     * @param nextActive - Trạng thái kích hoạt mới cần lưu.
+     */
     toggleActive: async (row: LanguageItem, nextActive: boolean) => {
       await update.mutateAsync({ id: row.id, input: { isActive: nextActive } });
       toast.success(t("updated"));
     },
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param row - Dòng dữ liệu hiện tại của bảng.
+     */
     remove: async (row: LanguageItem) => {
       await remove.mutateAsync(row.id);
       toast.success(t("deleted"));
     },
+    /**
+     * Xóa các bản ghi đang được chọn bằng thao tác hàng loạt.
+     *
+     * @param rows - Các bản ghi được chọn để thao tác hàng loạt.
+     */
     bulkRemove: async (rows: LanguageItem[]) => {
       await bulkDelete.mutateAsync(rows.map((r) => r.id));
       toast.success(t("bulkDeleted", { count: rows.length }));
     },
+    /**
+     * Áp dụng trạng thái mới cho các bản ghi được chọn.
+     *
+     * @param rows - Các bản ghi được chọn để thao tác hàng loạt.
+     * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+     */
     bulkChangeStatus: async (rows: LanguageItem[], value: string) => {
       await bulkStatus.mutateAsync({
         ids: rows.map((r) => r.id),

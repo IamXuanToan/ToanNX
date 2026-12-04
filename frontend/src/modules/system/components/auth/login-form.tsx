@@ -27,6 +27,7 @@ import { useLoginForm } from "./hooks/use-login-form";
  * - Nút Đăng nhập to màu đen tương phản cao (High-contrast primary action).
  *
  * @param props - Đường dẫn điều hướng sau khi đăng nhập thành công.
+ * @param props.redirectTo - Đường dẫn nội bộ cần tới sau khi hoàn tất luồng hiện tại.
  * @returns Form đăng nhập.
  */
 export function LoginForm({ redirectTo }: { redirectTo: AppPathname }) {

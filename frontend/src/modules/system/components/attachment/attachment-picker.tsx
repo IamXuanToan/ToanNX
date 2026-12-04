@@ -55,11 +55,23 @@ import { useAttachmentPicker } from "./hooks/use-attachment-picker";
  * Bộ chọn và tải file dùng chung cho toàn bộ hệ thống. Mặc định giữ hành vi cũ: chọn một ảnh công khai.
  *
  * @param props - Quyền tải lên/thư mục, callback chọn và cấu hình nơi dùng:
- *   - `accept`: loại file nhận (mặc định `["IMAGE"]`);
- *   - `visibility` + `lockVisibility`: chế độ xem của file tải lên mới (màn Chứng từ: `"private"` + khóa);
- *   - `visibilityFilter`: chỉ liệt kê file một chế độ; mặc định chế độ đang khóa, không khóa thì `"public"`
- *     (avatar, ảnh bìa, logo QR không chọn nhầm file riêng tư); `"all"` để liệt kê cả hai;
- *   - `multiple` + `onSelectMany`: chọn nhiều file.
+ * - `accept`: loại file nhận (mặc định `["IMAGE"]`);
+ * - `visibility` + `lockVisibility`: chế độ xem của file tải lên mới (màn Chứng từ: `"private"` + khóa);
+ * - `visibilityFilter`: chỉ liệt kê file một chế độ; mặc định chế độ đang khóa, không khóa thì `"public"`
+ * (avatar, ảnh bìa, logo QR không chọn nhầm file riêng tư); `"all"` để liệt kê cả hai;
+ * - `multiple` + `onSelectMany`: chọn nhiều file.
+ * @param props.canUpload - Cờ quyền `canUpload` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.folders - Quyền và thao tác được phép trên thư mục file.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canMove - Cờ quyền `canMove` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.accept - Các nhóm MIME hoặc loại file mà nơi sử dụng cho phép chọn. Mặc định `["IMAGE"]`.
+ * @param props.visibility - Chế độ file công khai hoặc riêng tư theo contract của nơi sử dụng. Mặc định `"public"`.
+ * @param props.lockVisibility - Cờ khóa thay đổi chế độ công khai/riêng tư. Mặc định `false`.
+ * @param props.visibilityFilter - Bộ lọc tất cả file hoặc chỉ một chế độ công khai/riêng tư.
+ * @param props.multiple - Cờ cho phép chọn nhiều phần tử. Mặc định `false`.
+ * @param props.onSelect - Callback nhận phần tử người dùng chọn.
+ * @param props.onSelectMany - Callback cho tương tác `onSelectMany`, do component cha cung cấp.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
  * @returns Dialog chọn file trực quan, hỗ trợ kéo thả và tải file trực tiếp từ thiết bị.
  */
 export function AttachmentPicker({
@@ -131,6 +143,11 @@ export function AttachmentPicker({
     canDeleteFiles: folders?.canDeleteFiles ?? canDelete,
   };
 
+  /**
+   * Chốt ảnh đã chọn hoặc chỉnh sửa và chuyển kết quả cho component cha.
+   *
+   * @param file - File người dùng chọn hoặc bản ghi file đang được xử lý.
+   */
   const handleConfirmImage = (file: Attachment) => {
     if (state.isAccepted(file)) {
       onSelect(file);

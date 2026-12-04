@@ -37,6 +37,14 @@ describe("quy ước DataTable", () => {
     expect(TABLE_FILES.length).toBeGreaterThan(10);
   });
 
+  it("cài đặt nội bộ chỉ xem/sửa, không xóa hay chọn xóa lô", () => {
+    const setting = TABLE_FILES.find((file) => file.name === "system/setting/setting-table.tsx");
+    expect(setting).toBeDefined();
+    expect(setting!.source).toContain("onView=");
+    expect(setting!.source).toContain("onEdit=");
+    expect(setting!.source).not.toMatch(/on(?:Bulk)?Delete=|bulkStatus=/);
+  });
+
   it.each(TABLE_FILES.map((file) => [file.name, file.source]))(
     "%s: có Xoá từng dòng thì có Xoá hàng loạt",
     (_, source) => {

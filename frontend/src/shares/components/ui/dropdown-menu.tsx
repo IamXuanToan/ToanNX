@@ -5,22 +5,50 @@ import { cn } from "cn";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuPortal({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
   return <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuTrigger({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
   return <DropdownMenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `align` = "start", `sideOffset` = 4,
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.align - Cách căn chỉnh nội dung hoặc cột bảng. Mặc định `"start"`.
+ * @param props.sideOffset - Khoảng cách tới phần tử kích hoạt, tính bằng pixel. Mặc định `4`.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuContent({
   className,
   align = "start",
@@ -43,10 +71,26 @@ function DropdownMenuContent({
   );
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
   return <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `inset`, `variant` = "default",
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.inset - Cờ chừa lề đầu để căn thẳng với các mục có icon.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"default"`.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuItem({
   className,
   inset,
@@ -70,6 +114,17 @@ function DropdownMenuItem({
   );
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `checked`, `inset`,
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.checked - Trạng thái chọn hoặc bật mới của control.
+ * @param props.inset - Cờ chừa lề đầu để căn thẳng với các mục có icon.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuCheckboxItem({
   className,
   children,
@@ -103,12 +158,27 @@ function DropdownMenuCheckboxItem({
   );
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuRadioGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
   return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `inset`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.inset - Cờ chừa lề đầu để căn thẳng với các mục có icon.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuRadioItem({
   className,
   children,
@@ -140,6 +210,14 @@ function DropdownMenuRadioItem({
   );
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `inset`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.inset - Cờ chừa lề đầu để căn thẳng với các mục có icon.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuLabel({
   className,
   inset,
@@ -160,6 +238,13 @@ function DropdownMenuLabel({
   );
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuSeparator({
   className,
   ...props
@@ -173,6 +258,13 @@ function DropdownMenuSeparator({
   );
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -186,10 +278,25 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   );
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuSub({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `inset`, `children`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.inset - Cờ chừa lề đầu để căn thẳng với các mục có icon.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuSubTrigger({
   className,
   inset,
@@ -214,6 +321,13 @@ function DropdownMenuSubTrigger({
   );
 }
 
+/**
+ * Hiển thị phần giao diện menu điều hướng và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị menu điều hướng theo dữ liệu và trạng thái hiện tại.
+ */
 function DropdownMenuSubContent({
   className,
   ...props

@@ -20,6 +20,9 @@ import { useChapterTable } from "./hooks/use-chapter-table";
  * Bảng danh sách chương truyện.
  *
  * @param props - novelId để lọc, quyền sửa, quyền xóa.
+ * @param props.novelId - Khóa chính truyện liên quan tới danh sách chương hoặc lịch sử.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
  * @returns DataTable chương.
  */
 export function ChapterTable({
@@ -42,6 +45,12 @@ export function ChapterTable({
       id: "chapterNumber",
       header: "#",
       sortKey: "chapter_number",
+      /**
+       * Hiển thị ô `chapterNumber` của bảng chương truyện.
+       *
+       * @param chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng chương truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (chapter) => <span className="font-mono font-medium">#{chapter.chapterNumber}</span>,
     },
     {
@@ -50,6 +59,12 @@ export function ChapterTable({
       sortKey: "title",
       mobile: "title",
       className: "md:w-1/2",
+      /**
+       * Hiển thị ô `title` của bảng chương truyện.
+       *
+       * @param chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng chương truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (chapter) => (
         <div>
           {canUpdate ? (
@@ -71,6 +86,12 @@ export function ChapterTable({
     {
       id: "wordCount",
       header: t("fields.wordCount"),
+      /**
+       * Hiển thị ô `wordCount` của bảng chương truyện.
+       *
+       * @param chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng chương truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (chapter) => (
         <span className="text-muted-foreground font-mono text-xs">
           {formatDisplayNumber(chapter.wordCount ?? 0, { locale: numberLocale })}
@@ -80,6 +101,12 @@ export function ChapterTable({
     {
       id: "viewsCount",
       header: t("fields.viewsCount"),
+      /**
+       * Hiển thị ô `viewsCount` của bảng chương truyện.
+       *
+       * @param chapter - Chương truyện được chọn để hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng chương truyện đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (chapter) => (
         <span className="text-muted-foreground font-mono text-xs">
           {formatDisplayNumber(chapter.viewsCount ?? 0, { locale: numberLocale })}
@@ -100,7 +127,18 @@ export function ChapterTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách chương.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("noChapters") }}
       onReload={() => query.refetch()}
       pagination={

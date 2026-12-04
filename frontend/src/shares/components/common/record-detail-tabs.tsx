@@ -22,6 +22,11 @@ export type RecordDetailTabItem = {
  * - Đồng bộ tab đang chọn với URL query `?tab=...` qua `useTabState` (`window.history.replaceState`).
  *
  * @param props - Nội dung tab thông tin chung, tab phụ, slot lịch sử và nhãn tab chung tùy chọn.
+ * @param props.general - Nội dung tab thông tin chung của trang chi tiết.
+ * @param props.extraTabs - Các tab bổ sung được ghép vào trang chi tiết. Mặc định `[]`.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @param props.generalLabel - Nhãn tab thông tin chung.
+ * @param props.defaultTab - Khóa tab được chọn khi URL chưa có lựa chọn. Mặc định `"general"`.
  * @returns Khối Tabs chuẩn hóa của trang chi tiết.
  */
 export function RecordDetailTabs({

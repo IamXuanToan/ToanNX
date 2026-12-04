@@ -1,4 +1,4 @@
-"""API POST /auth/password-reset/confirm."""
+"""Endpoint HTTP POST /auth/password-reset/confirm."""
 
 from typing import Any
 

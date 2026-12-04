@@ -33,7 +33,7 @@ class TestPagePathCreateApi(BaseApiTestCase):
         grant(user, P.PATH_CREATE)
         api = login(user)
 
-        for reserved in ["admin", "s", "api"]:
+        for reserved in ["admin", "s", "api", "novels", "truyen"]:
             res = api.post(URL, {"segment": reserved, "name": "Trùng"}, format="json")
             self.assert_error(res, 400, "VALIDATION_ERROR")
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
@@ -21,7 +21,14 @@ import { PlatformRulesDialog } from "./platform-rules-dialog";
  * Bảng nền tảng: tên, mã, tiền tệ mặc định, khấu trừ hiện tại, phím tắt quy tắc `+`, trạng thái.
  *
  * @param props - Quyền tạo/sửa/xóa nền tảng và quy tắc phân loại.
- * @returns Bảng nền tảng + Dialog quản lý quy tắc.
+ * @param props.canCreate - Cờ quyền `canCreate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canReadRules - Cờ quyền `canReadRules` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canCreateRule - Cờ quyền `canCreateRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canUpdateRule - Cờ quyền `canUpdateRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.canDeleteRule - Cờ quyền `canDeleteRule` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @returns Bảng nền tảng với popup quy tắc gắn đúng nền tảng của từng dòng.
  */
 export function PlatformTable({
   canCreate,
@@ -53,6 +60,12 @@ export function PlatformTable({
       sortKey: "name",
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị tên và dấu màu nhận diện, mở chi tiết nền tảng theo ngữ cảnh hiện tại.
+       *
+       * @param platform - Bản ghi nền tảng của dòng.
+       * @returns Liên kết chi tiết kèm màu nhận diện nếu hợp lệ.
+       */
       cell: (platform) => (
         <Link
           href={routes.platformDetail(platform.id)}
@@ -72,16 +85,34 @@ export function PlatformTable({
     {
       id: "code",
       header: t("fields.code"),
+      /**
+       * Hiển thị mã kỹ thuật để phân biệt các nền tảng cùng tên.
+       *
+       * @param platform - Bản ghi nền tảng của dòng.
+       * @returns Mã nền tảng trong kiểu chữ code.
+       */
       cell: (platform) => <code className="text-xs">{platform.code}</code>,
     },
     {
       id: "currency",
       header: t("fields.defaultCurrency"),
+      /**
+       * Hiển thị mã tiền tệ mặc định của nền tảng.
+       *
+       * @param platform - Bản ghi nền tảng của dòng.
+       * @returns Mã tiền tệ do API trả về.
+       */
       cell: (platform) => platform.defaultCurrencyCode,
     },
     {
       id: "tax",
       header: t("fields.currentTax"),
+      /**
+       * Phân biệt chưa cấu hình, có khấu trừ và không khấu trừ theo mốc thuế hiện tại.
+       *
+       * @param platform - Nền tảng và mốc thuế có hiệu lực nếu đã khai báo.
+       * @returns Nhãn trạng thái khấu trừ đã dịch.
+       */
       cell: (platform) =>
         platform.currentTax ? (
           <StatusBadge tone={platform.currentTax.taxWithheld ? "success" : "neutral"}>
@@ -98,18 +129,23 @@ export function PlatformTable({
           {
             id: "rules",
             header: t("manageRules"),
+            /**
+             * Gắn điểm mở popup vào đúng dòng, tránh trigger rời không có platformId.
+             *
+             * @param platform - Nền tảng đích của popup quản lý quy tắc.
+             * @returns Trigger và popup quy tắc theo quyền, trả focus về dòng này khi đóng.
+             */
             cell: (platform: Platform) => (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-7 gap-1 px-2 text-xs"
-                onClick={() => state.setRulesPlatform(platform)}
-                data-testid={`platform-row-rules-${platform.id}`}
-              >
-                <Plus className="size-3.5" />
-                <span>{t("manageRules")}</span>
-              </Button>
+              <PlatformRulesDialog
+                open={state.rulesPlatform?.id === platform.id}
+                onOpenChange={(next) => state.setRulesPlatform(next ? platform : null)}
+                platformId={platform.id}
+                platformName={platform.name}
+                canCreate={canCreateRule}
+                canUpdate={canUpdateRule}
+                canDelete={canDeleteRule}
+                triggerTestId={`platform-row-rules-${platform.id}`}
+              />
             ),
           },
         ]
@@ -117,6 +153,12 @@ export function PlatformTable({
     {
       id: "status",
       header: t("fields.isActive"),
+      /**
+       * Hiển thị nền tảng đang dùng hoặc đã tắt.
+       *
+       * @param platform - Bản ghi nền tảng của dòng.
+       * @returns Nhãn trạng thái hoạt động đã dịch.
+       */
       cell: (platform) => (
         <StatusBadge tone={platform.isActive ? "success" : "neutral"}>
           {platform.isActive ? tStatus("active") : tStatus("inactive")}
@@ -158,7 +200,18 @@ export function PlatformTable({
         onOrderingChange={table.onOrderingChange}
         isLoading={query.isPending}
         isFetching={query.isFetching && !query.isPending}
-        error={query.isError ? { onRetry: () => query.refetch() } : null}
+        error={
+          query.isError
+            ? {
+                /**
+                 * Tải lại danh sách sau lỗi truy vấn, giữ bộ lọc hiện tại.
+                 *
+                 * @returns Promise kết quả refetch của React Query.
+                 */
+                onRetry: () => query.refetch(),
+              }
+            : null
+        }
         empty={{ title: t("empty") }}
         onReload={() => query.refetch()}
         pagination={
@@ -185,20 +238,6 @@ export function PlatformTable({
         onBulkDelete={canDelete ? state.bulkDelete : undefined}
         aria-label={t("title")}
       />
-
-      {canReadRules ? (
-        <PlatformRulesDialog
-          open={Boolean(state.rulesPlatform)}
-          onOpenChange={(next) => {
-            if (!next) state.setRulesPlatform(null);
-          }}
-          platformId={state.rulesPlatform?.id}
-          platformName={state.rulesPlatform?.name}
-          canCreate={canCreateRule}
-          canUpdate={canUpdateRule}
-          canDelete={canDeleteRule}
-        />
-      ) : null}
     </>
   );
 }

@@ -66,7 +66,15 @@ class PageFeedbackViewSet(CoreModelViewSet[PageFeedback]):
     )
     @action(detail=True, methods=["post"], url_path="thank")
     def thank(self, request: Request, pk: Any = None) -> CoreResponse:
-        """Gửi email cảm ơn tới người đã góp ý theo mẫu hệ thống/cá nhân."""
+        """Gửi email cảm ơn tới người đã góp ý theo mẫu hệ thống/cá nhân.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua PageFeedbackThankResponseSerializer.
+        """
         serializer = PageFeedbackThankValidateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         result = self.service.thank_sender(self.get_actor(request), pk, serializer.validated_data)

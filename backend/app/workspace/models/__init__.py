@@ -12,6 +12,8 @@ from app.workspace.models.subscription_payment import SubscriptionPayment
 from app.workspace.models.vault_item import VaultItem
 
 __all__ = [
+    "SubscriptionProvider",
+    "WorkspaceOption",
     "Asset",
     "AssetWarrantyClaim",
     "AssistantConversation",
@@ -23,3 +25,6 @@ __all__ = [
     "SubscriptionPayment",
     "VaultItem",
 ]
+
+from app.workspace.models.subscription_provider import SubscriptionProvider
+from app.workspace.models.workspace_option import WorkspaceOption

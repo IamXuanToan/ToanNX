@@ -1,4 +1,4 @@
-"""Validate body POST /iam/users/{id}/roles."""
+"""Serializer kiểm dữ liệu body POST /iam/users/{id}/roles."""
 
 from rest_framework import serializers
 

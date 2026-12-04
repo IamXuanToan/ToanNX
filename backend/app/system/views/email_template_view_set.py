@@ -86,10 +86,36 @@ class EmailTemplateViewSet(CoreModelViewSet[EmailTemplate]):
         "preview": permission_rule(P.READ),
     }
 
+    def get_object_for_actor(self, pk: Any) -> EmailTemplate:
+        """Áp phạm vi Portal khi đọc chi tiết hoặc lịch sử qua ID.
+
+        Args:
+            pk: Khóa chính của mẫu email.
+
+        Returns:
+            Mẫu được phép trong ngữ cảnh request.
+
+        Raises:
+            NotFoundError: Mẫu nằm ngoài phạm vi được xem.
+        """
+        return self.service.get_by_id_for(
+            self.get_actor(self.request),
+            pk,
+            portal_only=self.request.query_params.get("portal_only", "").lower() == "true",
+        )
+
     @extend_schema(request=None, responses=EmailTemplateDetailResponseSerializer)
     @action(detail=True, methods=["post"], url_path="duplicate")
     def duplicate(self, request: Request, pk: Any = None) -> CoreResponse:
-        """Nhân bản mẫu hệ thống hoặc cá nhân thành mẫu cá nhân riêng."""
+        """Nhân bản mẫu được đọc thành mẫu cá nhân của người thực hiện.
+
+        Args:
+            request: Request đã xác thực và có quyền tạo mẫu.
+            pk: ID mẫu nguồn.
+
+        Returns:
+            Response 201 chứa chi tiết bản sao.
+        """
         item = self.service.duplicate(self.get_actor(request), pk)
         return CoreResponse(EmailTemplateDetailResponseSerializer(item).data, status=201)
 
@@ -99,7 +125,15 @@ class EmailTemplateViewSet(CoreModelViewSet[EmailTemplate]):
     )
     @action(detail=True, methods=["post"], url_path="preview")
     def preview(self, request: Request, pk: Any = None) -> CoreResponse:
-        """Xem trước nội dung email sau khi trộn biến dữ liệu mẫu."""
+        """Xem trước nội dung email sau khi validate biến trộn.
+
+        Args:
+            request: Request chứa sample_data và locale.
+            pk: ID mẫu cần xem trước.
+
+        Returns:
+            Response chứa subject, html_body và text_body.
+        """
         serializer = EmailTemplatePreviewValidateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = self.service.preview(

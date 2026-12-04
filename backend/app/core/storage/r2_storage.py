@@ -1,12 +1,16 @@
 """Storage backend cho Cloudflare R2 Object Storage (chuẩn S3 API, Zero Egress)."""
 
+from copy import copy
 from typing import Any
 
+from botocore.config import Config  # type: ignore[import-untyped]  # Botocore hiện có sẵn nhưng không kèm stub kiểu.
 from django.conf import settings
 from storages.backends.s3 import S3Storage
 
-PUBLIC_CACHE_CONTROL = "public, max-age=31536000, immutable"
-PRIVATE_CACHE_CONTROL = "private, no-store"
+from app.core.constants.cache_control import PUBLIC_CACHE_CONTROL
+
+_CONNECT_TIMEOUT_SECONDS = 3.0
+_READ_TIMEOUT_SECONDS = 5.0
 
 
 class R2Storage(S3Storage):
@@ -30,9 +34,17 @@ class R2Storage(S3Storage):
     file_overwrite = False
     region_name = "auto"
     addressing_style = "path"
+    # django-storages khai báo Config động; giữ Any tại ranh giới SDK không có stub kiểu.
+    client_config: Any
+    transfer_config: Any
 
     def __init__(self, **settings_dict: Any) -> None:
-        """Khởi tạo cấu hình R2 từ settings của Django."""
+        """Khởi tạo R2 và giới hạn thời gian mỗi bước mạng, không để SDK tự thử lại ngầm.
+
+        Args:
+            **settings_dict: Tùy chọn S3Storage ghi đè settings Django. Giữ cấu hình signer,
+                addressing style và proxy; timeout kết nối/đọc bị giới hạn tối đa 3/5 giây.
+        """
         account_id = getattr(settings, "CLOUDFLARE_R2_ACCOUNT_ID", "")
         endpoint_url = getattr(settings, "CLOUDFLARE_R2_ENDPOINT_URL", "")
         if not endpoint_url and account_id:
@@ -50,3 +62,19 @@ class R2Storage(S3Storage):
 
         settings_dict.setdefault("object_parameters", {"CacheControl": PUBLIC_CACHE_CONTROL})
         super().__init__(**settings_dict)
+        # Merge sau khi S3Storage dựng Config để giữ nguyên signer/path-style/proxy đã cấu hình.
+        # SDK không retry ngầm: caller quản lý lỗi và thử lại trong ngân sách serverless.
+        self.client_config = self.client_config.merge(
+            Config(
+                connect_timeout=min(
+                    self.client_config.connect_timeout or _CONNECT_TIMEOUT_SECONDS, _CONNECT_TIMEOUT_SECONDS
+                ),
+                read_timeout=min(
+                    self.client_config.read_timeout or _READ_TIMEOUT_SECONDS, _READ_TIMEOUT_SECONDS
+                ),
+                retries={"total_max_attempts": 1},
+            )
+        )
+        # Download stream có lớp retry riêng ngoài botocore; sao chép để không sửa Config dùng chung.
+        self.transfer_config = copy(self.transfer_config)
+        self.transfer_config.num_download_attempts = 1

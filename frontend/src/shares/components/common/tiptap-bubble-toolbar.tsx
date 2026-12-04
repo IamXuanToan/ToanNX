@@ -46,6 +46,11 @@ import { TIPTAP_HIGHLIGHT_COLORS, TIPTAP_TEXT_COLORS } from "./tiptap-extensions
 /**
  * Thanh định dạng nổi kiểu Notion (`BubbleMenu`) dùng chung cho `TiptapEditor`: xuất hiện khi bôi
  * đen chữ, tự ẩn khi đang chọn ảnh (ảnh có thanh resize/căn lề riêng).
+ *
+ * @param props - Dữ liệu và callback của component, gồm `editor`, `onOpenAi`.
+ * @param props.editor - Đối tượng editor Tiptap hiện tại.
+ * @param props.onOpenAi - Callback: mở luồng biên tập AI với ngữ cảnh nội dung editor hiện tại.
+ * @returns Cây React hiển thị `tiptap-bubble-toolbar` theo dữ liệu và trạng thái hiện tại.
  */
 export function TiptapBubbleToolbar({
   editor,
@@ -61,6 +66,13 @@ export function TiptapBubbleToolbar({
 
   const active = useEditorState({
     editor,
+    /**
+     * Chọn phần trạng thái editor cần theo dõi để cập nhật toolbar.
+     *
+     * @param options - Các tham số của thao tác, gồm `editor`.
+     * @param options.editor - Đối tượng editor Tiptap hiện tại.
+     * @returns Snapshot các cờ định dạng và loại block đang chọn để hiển thị bubble toolbar.
+     */
     selector: ({ editor: current }) => ({
       bold: current.isActive("bold"),
       italic: current.isActive("italic"),
@@ -101,6 +113,11 @@ export function TiptapBubbleToolbar({
   const currentBlock =
     blockItems.find((item) => item.value === (active?.block ?? "paragraph")) ?? blockItems[0];
 
+  /**
+   * Chuyển block đang chọn sang loại người dùng vừa chọn.
+   *
+   * @param kind - Loại tài nguyên hoặc biến thể hiển thị.
+   */
   const applyTurnInto = (kind: (typeof blockItems)[number]["value"]) => {
     const chain = editor.chain().focus();
     switch (kind) {
@@ -131,6 +148,9 @@ export function TiptapBubbleToolbar({
     }
   };
 
+  /**
+   * Áp dụng liên kết cho `tiptap-bubble-toolbar`.
+   */
   const applyLink = () => {
     const trimmed = linkValue.trim();
     if (!trimmed) {

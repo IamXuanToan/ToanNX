@@ -10,6 +10,11 @@ import { useTimeScrollColumn } from "./hooks/use-time-picker-popover";
  * Một cột cuộn chọn giờ hoặc phút; mở ra thì cuộn mục đang chọn vào giữa.
  *
  * @param props - Nhãn cột, lựa chọn, giá trị, popover đang mở, callback.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.options - Cấu hình tùy chọn cho thao tác hoặc hook.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param props.onSelect - Callback nhận phần tử người dùng chọn.
  * @returns Cột chọn.
  */
 export function TimeScrollColumn({

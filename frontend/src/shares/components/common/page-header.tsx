@@ -19,6 +19,11 @@ export type PageBackHref = ComponentProps<typeof Link>["href"];
  * prop `backHref` giữ lại cho các trường hợp đặc thù cần icon `←` cạnh tiêu đề.
  *
  * @param props - Tiêu đề, đích quay lại, mô tả, hành động.
+ * @param props.title - Tiêu đề cần hiển thị.
+ * @param props.backHref - Đường dẫn nội bộ của thao tác Quay lại.
+ * @param props.description - Giá trị giới thiệu / Tóm tắt của phần giao diện hiện tại.
+ * @param props.actions - Các nút hoặc thao tác được ghép vào khu vực hành động.
+ * @param props.inline - Luôn một hàng (tiêu đề cắt ngắn, nút bên phải) kể cả màn hẹp — đầu trang dính của `FormPage`. Mặc định `false`.
  * @returns Header trang.
  */
 export function PageHeader({

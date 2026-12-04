@@ -1,5 +1,12 @@
 {
   "common": {
+    "accessibility": {
+      "breadcrumb": "Breadcrumb",
+      "more": "More",
+      "sidebar": "Sidebar",
+      "mobileSidebar": "Mobile navigation sidebar.",
+      "toggleSidebar": "Toggle sidebar"
+    },
     "markdownTable": {
       "dimensions": "{rows} rows · {cols} cols",
       "copyTooltip": "Copy table",
@@ -44,7 +51,9 @@
       },
       "locations": {
         "danang": "Da Nang",
-        "quangtri": "Quang Tri"
+        "quangtri": "Quang Tri",
+        "hanoi": "Hanoi",
+        "hochiminh": "Ho Chi Minh"
       },
       "weather": {
         "temp": "Temperature",
@@ -88,6 +97,20 @@
         "windStrength": {
           "breeze": "Breeze",
           "gust": "Gusty"
+        },
+        "attribution": "Source: Open-Meteo (CC-BY 4.0)",
+        "widgetLabel": "Observed weather",
+        "refreshCooldown": "Wait 30 seconds between refreshes",
+        "stormObserved": "Storm reported by weather source",
+        "sceneAuto": "Scene follows observed weather",
+        "simulation": "Simulation: {effect} — observed readings stay unchanged",
+        "simulatedWind": "Simulated wind: ×{multiplier}",
+        "updatedAt": "Data fetched at",
+        "sourceStatus": {
+          "live": "Latest data from source",
+          "stale": "Stale data — update unavailable",
+          "fallback": "Example readings — observed data unavailable",
+          "loading": "Loading observed weather"
         }
       },
       "audio": {
@@ -104,11 +127,125 @@
         "tabOcean": "Waves",
         "trackMute": "Mute",
         "volume": "Volume",
-        "testThunder": "Test thunder"
+        "testThunder": "Test thunder",
+        "playAction": "Play audio",
+        "pauseAction": "Pause audio",
+        "unavailable": "Audio could not start. Press Play to try again."
       },
       "footer": {
         "copyright": "© 2026 Xuan Toan · toannx.com",
         "tech": "Chill Personal Space · Da Nang & Quang Tri"
+      },
+      "utilities": {
+        "refresh": "Refresh",
+        "loading": "Loading data...",
+        "loadError": "Unable to load fresh data. Please try again later.",
+        "weatherTitle": "Weather & Air Quality",
+        "weatherSubtitle": "Fixed locations: Da Nang & Ninh Chau, Quang Tri",
+        "weatherDanangNote": "Da Nang City (16.08°N, 108.22°E)",
+        "weatherQuangtriNote": "Ninh Chau, Quang Tri",
+        "weatherCurrent": "Current",
+        "weatherFeelsLike": "Feels like",
+        "weatherHumidity": "Humidity",
+        "weatherWind": "Wind",
+        "weatherPressure": "Pressure",
+        "weatherAqiTitle": "Air Quality (CAMS)",
+        "weatherEuAqi": "EU AQI",
+        "weatherUsAqi": "US AQI",
+        "weatherUv": "UV Index",
+        "weatherForecast7d": "7-Day Forecast",
+        "weatherRainSum": "Rain",
+        "weatherSource": "Source: Open-Meteo Forecast & Air Quality (CC-BY 4.0)",
+        "goldTitle": "Gold Prices",
+        "goldSubtitle": "Domestic VN gold: standard 1 tael (lượng) = 10 mace (chỉ) · World gold: USD/Ounce (oz)",
+        "goldSectionTitle": "Gold Prices (Vang.today)",
+        "goldType": "Type",
+        "goldBuy": "Buy",
+        "goldSell": "Sell",
+        "goldChange": "Change",
+        "goldSource": "Source: vang.today (base VND/lượng, converted 1 lượng = 10 chỉ) · 15m cache",
+        "cryptoSectionTitle": "Cryptocurrencies (CoinGecko)",
+        "cryptoPriceUsd": "Price (USD)",
+        "cryptoPriceVnd": "Price (VND)",
+        "cryptoChange24h": "24h",
+        "cryptoSource": "Source: CoinGecko Public API · 15m cache",
+        "ratesTitle": "Exchange Rates & Multi-Currency Converter",
+        "ratesSubtitle": "Vietcombank 20-currency board combined with ECB international reference rates",
+        "ratesConverterTitle": "Multi-Currency Converter",
+        "ratesAmount": "Amount",
+        "ratesFrom": "From",
+        "ratesTo": "To",
+        "ratesSwap": "Swap",
+        "ratesTypeLabel": "VCB Rate Type",
+        "ratesTypeSell": "Sell",
+        "ratesTypeTransfer": "Transfer Buy",
+        "ratesTypeCash": "Cash Buy",
+        "ratesTableTitle": "Vietcombank Exchange Rates",
+        "ratesCode": "Code",
+        "ratesName": "Currency",
+        "ratesCash": "Cash Buy",
+        "ratesTransfer": "Transfer Buy",
+        "ratesSell": "Sell",
+        "ratesSource": "Source: Vietcombank (30m cache) & Frankfurter ECB",
+        "ratesStale": "Vietcombank is temporarily unavailable. Please try again later.",
+        "todayLabel": "Today",
+        "tomorrowLabel": "Tomorrow",
+        "aqiGood": "Good",
+        "aqiVeryGood": "Very good",
+        "aqiModerate": "Moderate",
+        "aqiPoor": "Poor",
+        "aqiUnhealthy": "Unhealthy",
+        "aqiSummaryGood": "Clean air, great for outdoor activities",
+        "aqiSummaryModerate": "Acceptable, sensitive groups take care",
+        "aqiSummaryPoor": "High pollution, consider wearing a mask",
+        "uvLow": "Low",
+        "uvModerate": "Moderate",
+        "uvHigh": "High",
+        "uvVeryHigh": "Very high",
+        "pmSafe": "Safe",
+        "pmModerate": "Moderate",
+        "pmHigh": "High",
+        "weatherHanoiNote": "Hanoi Capital (21.03°N, 105.85°E)",
+        "weatherHochiminhNote": "Ho Chi Minh City (10.78°N, 106.70°E)",
+        "rainChance": "Rain chance",
+        "goldUnitChi": "Per Chỉ",
+        "goldUnitLuong": "Per Lượng",
+        "goldUnitChiLabel": "VND / chỉ",
+        "goldUnitLuongLabel": "VND / lượng",
+        "goldUnitOunceLabel": "USD / oz",
+        "ratesSearchPlaceholder": "Search currency code or name...",
+        "ratesOfficialLink": "Vietcombank",
+        "lunarTitle": "Vietnamese Lunar & Solar Calendar",
+        "lunarSubtitle": "Check lunar/solar dates, Full Moon, New Moon, Vietnam holidays, and auspicious hours",
+        "lunarTodayBtn": "Today",
+        "lunarPrevMonth": "Previous month",
+        "lunarNextMonth": "Next month",
+        "lunarMonthPrefix": "Month",
+        "lunarYearPrefix": "Year",
+        "lunarRamBadge": "Full Moon (15th Lunar)",
+        "lunarMung1Badge": "New Moon (1st Lunar)",
+        "lunarOfficialHolidayBadge": "Official Public Holiday",
+        "lunarCanChiDay": "Day",
+        "lunarCanChiMonth": "Month",
+        "lunarCanChiYear": "Year",
+        "lunarGoodHours": "Auspicious Hours",
+        "lunarShouldDo": "Recommended",
+        "lunarShouldAvoid": "Avoid",
+        "lunarDirections": "Directions",
+        "lunarSource": "Source: Local VN Holidays JSON & LIUGEMS Calendar API (liu.com.vn)",
+        "lunarDetailFallback": "Unable to load auspicious details from LIUGEMS; lunar dates and holidays remain accurate.",
+        "lunarLegendHoliday": "Tet / Public Holiday",
+        "lunarLegendRam": "1st / 15th Lunar",
+        "lunarLegendEvent": "VN Event"
+      },
+      "scene": {
+        "controls": "Scene controls",
+        "pause": "Pause scene",
+        "resume": "Resume scene",
+        "auto": "Quality: Auto",
+        "low": "Quality: Saver",
+        "reduced": "Reduced motion is enabled on this device",
+        "choose": "Scene"
       }
     },
     "nav": {
@@ -126,7 +263,11 @@
       "sessions": "Sessions",
       "permissions": "Permissions",
       "attachments": "Media library",
-      "settings": "Settings"
+      "settings": "Settings",
+      "weather": "Weather",
+      "goldPrice": "Gold Price",
+      "exchangeRates": "Exchange Rates",
+      "lunarCalendar": "Lunar Calendar"
     },
     "theme": {
       "toggle": "Change theme",
@@ -282,7 +423,7 @@
     "chipListInput": {
       "placeholder": "Enter a value...",
       "add": "Add",
-      "tooltip": "Type a value and press Enter or click Add.",
+      "tooltip": "Press Enter or comma (,) to add a value. You can also paste a list.",
       "tooltipLabel": "Input instructions",
       "remove": "Remove {item}"
     },
@@ -307,6 +448,13 @@
     "monthSelect": {
       "placeholder": "Pick a month",
       "month": "Month {month}"
+    },
+    "yearSelect": {
+      "currentYear": "Current year",
+      "placeholder": "Select year"
+    },
+    "daySelect": {
+      "placeholder": "Pick a day"
     },
     "loadingState": {
       "label": "Loading"
@@ -499,6 +647,30 @@
     },
     "sortable": {
       "dragAriaLabel": "Drag and drop to reorder"
+    },
+    "inlineLookup": {
+      "create": "Add",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "unavailable": "You do not have permission or this entry is protected.",
+      "name": "Category name",
+      "nameRequired": "Enter a category name.",
+      "semantic": "Underlying category",
+      "semanticHint": "Its meaning is fixed after creation. You can rename or disable it.",
+      "manageUrl": "Service management URL",
+      "active": "Available for new records",
+      "loadError": "Unable to load categories. Please try again.",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteDescription": "Categories in use must be replaced or disabled first.",
+      "openFullPage": "Open full management page",
+      "replacement": "Replace with category",
+      "replaceAndDelete": "Replace and delete",
+      "manage": "Manage",
+      "list": "List",
+      "empty": "No entries yet.",
+      "loading": "Loading…",
+      "inactive": "Inactive"
     }
   },
   "errors": {
@@ -635,7 +807,9 @@
       "WORKSPACE_AI_NOT_CONFIGURED": "AI assistant endpoint is not configured; using Slash commands.",
       "WORKSPACE_AI_UNAVAILABLE": "The AI system is temporarily overloaded or unresponsive. Please try again.",
       "WORKSPACE_AI_DAILY_LIMIT_EXCEEDED": "Daily AI token quota exceeded.",
-      "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "System default topics cannot be modified or deleted."
+      "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "System default topics cannot be modified or deleted.",
+      "DECIMAL_PRECISION_EXCEEDED": "The calculated value exceeds the storage limit. Reduce the amount or exchange rate.",
+      "WORKSPACE_CLAIM_RETURN_BEFORE_SUBMISSION": "The returned date must be on or after the submitted date."
     },
     "generic": {
       "title": "Could not load data",

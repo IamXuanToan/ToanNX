@@ -8,6 +8,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/shares/components/ui/avat
  * Hiển thị trạng thái `{name} đang suy nghĩ` với 3 chấm chuyển động nhẹ nhàng (tôn trọng `motion-reduce`).
  *
  * @param props - Tên hiển thị, ảnh đại diện bot (tuỳ chọn) và câu thông báo đã dịch.
+ * @param props.name - Tên trường hoặc phần tử dữ liệu cần đối chiếu.
+ * @param props.avatarUrl - URL ảnh đại diện được phép hiển thị.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
  * @returns Bong bóng trạng thái đang suy nghĩ của Trợ lý AI.
  */
 export function AssistantThinkingIndicator({

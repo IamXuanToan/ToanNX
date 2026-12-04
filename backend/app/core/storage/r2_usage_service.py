@@ -11,6 +11,28 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 
+def _parse_usage_size(value: Any) -> int:
+    """Đọc số byte nguyên không âm, không chấp nhận boolean hoặc làm tròn số lẻ.
+
+    Args:
+        value: Giá trị số/chuỗi số do API trả về cho payloadSize hoặc metadataSize.
+
+    Returns:
+        Số byte nguyên không âm.
+
+    Raises:
+        ValueError: Boolean, số âm, số lẻ hoặc chuỗi không biểu diễn số nguyên.
+        TypeError: Kiểu không thể đổi sang số nguyên, ví dụ None hoặc dict.
+        OverflowError: Giá trị vô hạn không thể đổi sang số nguyên.
+    """
+    if isinstance(value, bool):
+        raise ValueError("Số byte không được là boolean.")
+    parsed = int(value)
+    if parsed < 0 or (isinstance(value, float) and parsed != value):
+        raise ValueError("Số byte phải là số nguyên không âm.")
+    return parsed
+
+
 class R2UsageService:
     """Truy vấn thông số dung lượng thực tế từ Cloudflare R2 REST API v4.
 
@@ -87,16 +109,19 @@ class R2UsageService:
                     )
                     return None
 
-                data: dict[str, Any] = json.loads(response.read().decode("utf-8"))
-                if not data.get("success"):
-                    logger.warning("Cloudflare R2 usage API báo lỗi: %s", data.get("errors"))
+                data = json.loads(response.read().decode("utf-8"))
+                if not isinstance(data, dict) or data.get("success") is not True:
+                    logger.warning("Cloudflare R2 usage API không trả envelope thành công hợp lệ.")
                     return None
 
-                result: dict[str, Any] = data.get("result", {})
-                payload_size = int(result.get("payloadSize", 0))
-                metadata_size = int(result.get("metadataSize", 0))
+                result = data.get("result")
+                if not isinstance(result, dict):
+                    logger.warning("Cloudflare R2 usage API không có đối tượng result hợp lệ.")
+                    return None
+                payload_size = _parse_usage_size(result.get("payloadSize", 0))
+                metadata_size = _parse_usage_size(result.get("metadataSize", 0))
                 return payload_size + metadata_size
-        except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as exc:
+        except (urllib.error.URLError, TimeoutError, ValueError, TypeError, OverflowError, KeyError) as exc:
             logger.warning(
                 "Không thể lấy dung lượng từ Cloudflare R2 API (%s): %s",
                 type(exc).__name__,

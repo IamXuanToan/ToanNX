@@ -24,7 +24,15 @@ class AssistantResultCardBuilder:
     """Đổi kết quả tool thành `cards` (FE vẽ nút thao tác) và đoạn Markdown (Telegram/Web đều đọc được)."""
 
     def build(self, executed_tools: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
-        """Thẻ cho mọi tool tạo/sửa thành công: tiêu đề, link xem chi tiết; link rút gọn thêm thông tin."""
+        """Thẻ cho mọi tool tạo/sửa thành công: tiêu đề, link xem chi tiết; link rút gọn thêm thông tin.
+
+        Args:
+            executed_tools: Các kết quả công cụ đã được thực thi ở lượt hội thoại hiện tại.
+
+        Returns:
+            Các thẻ bản ghi tạo/sửa thành công có URL xem lại Portal; cùng type và id chỉ giữ kết quả xuất
+                hiện sau cùng.
+        """
         cards: list[dict[str, Any]] = []
         origin = get_frontend_origin(get_current_request(), prefer_configured=True).rstrip("/")
         for name, result in executed_tools:
@@ -72,11 +80,25 @@ class AssistantResultCardBuilder:
         return cards
 
     def has_full_summary(self, cards: list[dict[str, Any]]) -> bool:
-        """Thẻ link rút gọn tự đủ thông tin nên thay hẳn câu chữ của model."""
+        """Thẻ link rút gọn tự đủ thông tin nên thay hẳn câu chữ của model.
+
+        Args:
+            cards: Các thẻ kết quả được dựng từ dữ liệu server.
+
+        Returns:
+            True khi các thẻ kết quả đã chứa đủ thông tin tóm tắt để hiển thị.
+        """
         return any(card.get("type") == CARD_TYPE_SHORT_LINK for card in cards)
 
     def to_markdown(self, cards: list[dict[str, Any]]) -> str:
-        """Câu xác nhận chuẩn khi model không viết lời dẫn; KHÔNG kèm link xem lại (nút thẻ lo việc đó)."""
+        """Câu xác nhận chuẩn khi model không viết lời dẫn; KHÔNG kèm link xem lại (nút thẻ lo việc đó).
+
+        Args:
+            cards: Các thẻ kết quả được dựng từ dữ liệu server.
+
+        Returns:
+            Nội dung Markdown dựng từ thẻ kết quả và số liệu server.
+        """
         blocks: list[str] = []
         for card in cards:
             verb = "Đã tạo" if card.get("action") == "created" else "Đã cập nhật"
@@ -97,7 +119,14 @@ class AssistantResultCardBuilder:
         return "\n\n".join(blocks)
 
     def link_lines(self, cards: list[dict[str, Any]]) -> str:
-        """Dòng link xem lại dạng chữ cho kênh không vẽ được thẻ (Telegram): đúng một dòng mỗi bản ghi."""
+        """Dòng link xem lại dạng chữ cho kênh không vẽ được thẻ (Telegram): đúng một dòng mỗi bản ghi.
+
+        Args:
+            cards: Các thẻ kết quả được dựng từ dữ liệu server.
+
+        Returns:
+            Các dòng liên kết xem lại bản ghi lấy từ thẻ kết quả server.
+        """
         return "\n".join(
             f"🔗 [Xem chi tiết {card['kind_label']}]({card['view_url']})"
             for card in cards
@@ -109,6 +138,13 @@ class AssistantResultCardBuilder:
 
         Chỉ gỡ đúng URL trang Portal của các thẻ; URL khác (trang công khai, link rút gọn) giữ nguyên.
         Dòng chỉ còn nhãn kiểu "Xem chi tiết", "🔗 Link xem lại:" sau khi gỡ thì bỏ cả dòng.
+
+        Args:
+            text: Nội dung văn bản cần xử lý.
+            cards: Các thẻ kết quả được dựng từ dữ liệu server.
+
+        Returns:
+            Nội dung đã bỏ các liên kết xem lại để tránh lặp với thẻ kết quả.
         """
         view_urls = [str(card.get("view_url") or "") for card in cards if card.get("view_url")]
         if not text or not view_urls:
@@ -131,6 +167,13 @@ class AssistantResultCardBuilder:
         return re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).strip()
 
     def _keep_meaningful_label(self, match: re.Match[str]) -> str:
-        """Nhãn link mang nghĩa (tên bản ghi) giữ lại thành chữ; nhãn kiểu "Xem chi tiết", "tại đây" bỏ đi."""
+        """Nhãn link mang nghĩa (tên bản ghi) giữ lại thành chữ; nhãn kiểu "Xem chi tiết", "tại đây" bỏ đi.
+
+        Args:
+            match: Kết quả khớp biểu thức chính quy cần chuyển thành nội dung thay thế.
+
+        Returns:
+            Nhãn liên kết còn ý nghĩa sau khi loại phần nhãn thao tác dư.
+        """
         label = match.group(1)
         return "" if _VIEW_LABEL_HINT.search(to_ascii(label).lower()) else label

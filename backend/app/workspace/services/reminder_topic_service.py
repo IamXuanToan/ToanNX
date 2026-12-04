@@ -1,67 +1,50 @@
-"""Nghiệp vụ Chủ đề nhắc việc (mặc định hệ thống + cá nhân)."""
+"""CRUD và phân giải chủ đề nhắc việc dùng chung; quyền thao tác do API kiểm tra."""
 
 import unicodedata
 from typing import Any
 from uuid import uuid4
 
 from django.db import transaction
-from django.db.models import QuerySet
 from django.utils.text import slugify
 
 from app.core.constants.error_codes import ErrorCode
-from app.core.exceptions.business_rule_error import BusinessRuleError
 from app.core.exceptions.conflict_error import ConflictError
-from app.core.exceptions.not_found_error import NotFoundError
 from app.core.services.core_crud_service import CoreCrudService
-from app.workspace.constants.workspace_error_code import WorkspaceErrorCode
 from app.workspace.models.reminder_topic import ReminderTopic
 from app.workspace.permissions.reminder_topic_permission import ReminderTopicPermission
 from app.workspace.repositories.reminder_topic_repository import ReminderTopicRepository
 
 
 class ReminderTopicService(CoreCrudService[ReminderTopic, ReminderTopicRepository]):
-    """CRUD chủ đề nhắc việc cá nhân, cho phép đọc kèm chủ đề mặc định hệ thống."""
+    """CRUD chủ đề dùng chung, kiểm quyền thao tác tại API."""
 
     repository_class = ReminderTopicRepository
-    owner_field = "owner"
+    # Danh mục dùng chung; owner chỉ là thông tin nguồn tạo cũ.
+    owner_field = None
     manage_all_permission = ReminderTopicPermission.MANAGE_ALL.code
 
     def __init__(self, repository: ReminderTopicRepository | None = None) -> None:
-        """Khởi tạo repository chủ đề nhắc việc."""
+        """Khởi tạo phụ thuộc dữ liệu chủ đề.
+
+        Args:
+            repository: Repository tùy chọn cho kiểm thử hoặc luồng dùng chung.
+        """
         super().__init__(repository or ReminderTopicRepository())
-
-    def get_queryset_for(self, actor: Any) -> QuerySet[ReminderTopic]:
-        """Trả toàn bộ chủ đề nếu có `manage_all`, ngược lại trả mặc định hệ thống + của mình."""
-        if self.can_manage_all(actor):
-            return self.repository.get_queryset()
-        return self.repository.list_for_actor(actor.pk)
-
-    def _get_writable_topic(self, actor: Any, pk: Any) -> ReminderTopic:
-        """Lấy chủ đề để sửa/xóa, chặn user thường đụng vào chủ đề mặc định hệ thống."""
-        topic = self.repository.get_for_update(pk)
-        if topic.is_system:
-            if not self.can_manage_all(actor):
-                raise BusinessRuleError(
-                    "Không thể thay đổi chủ đề mặc định của hệ thống.",
-                    code=WorkspaceErrorCode.REMINDER_TOPIC_SYSTEM_PROTECTED,
-                )
-            return topic
-        if not self.can_access(actor, topic):
-            raise NotFoundError()
-        return topic
-
-    def get_by_id_for(self, actor: Any, pk: Any) -> ReminderTopic:
-        """Cho phép đọc cả chủ đề mặc định hệ thống (`owner=None`) và của mình."""
-        if self.can_manage_all(actor):
-            return super().get_by_id_for(actor, pk)
-        topic = self.repository.find_usable_for_actor(actor.pk, pk)
-        if topic is None:
-            return super().get_by_id_for(actor, pk)
-        return topic
 
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> ReminderTopic:
-        """Tạo chủ đề cá nhân cho `actor`."""
+        """Tạo chủ đề dùng chung, giữ người tạo và sinh code khi chưa được cấp.
+
+        Args:
+            actor: Người tạo, chỉ ghi nguồn tạo/audit.
+            data: Dữ liệu tên/màu/thứ tự đã được serializer kiểm tra.
+
+        Returns:
+            Chủ đề đã lưu trong transaction và ghi lịch sử.
+
+        Raises:
+            ConflictError: Khi vi phạm ràng buộc tên; chi tiết lỗi gắn đúng field name.
+        """
         payload = dict(data)
         payload["name"] = str(payload["name"]).strip()
         if not payload.get("code"):
@@ -71,6 +54,7 @@ class ReminderTopicService(CoreCrudService[ReminderTopic, ReminderTopicRepositor
             base_slug = slugify(ascii_name)[:48] or "topic"
             payload["code"] = f"{base_slug}-{uuid4().hex[:6]}"
         payload["is_system"] = False
+        payload["owner"] = actor
         try:
             return super().create(actor, payload)
         except ConflictError as exc:
@@ -82,8 +66,21 @@ class ReminderTopicService(CoreCrudService[ReminderTopic, ReminderTopicRepositor
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> ReminderTopic:
-        """Chủ đề mặc định hệ thống không cho user thường sửa."""
-        topic = self._get_writable_topic(actor, pk)
+        """Khóa và sửa chủ đề dùng chung sau khi API đã kiểm quyền UPDATE.
+
+        Args:
+            actor: Người sửa, được dùng để ghi audit/lịch sử.
+            pk: UUID chủ đề, không cần trùng người tạo.
+            data: Các trường được serializer cho phép cập nhật.
+
+        Returns:
+            Chủ đề sau cập nhật trong transaction.
+
+        Raises:
+            NotFoundError: Khi không còn chủ đề tương ứng.
+            ConflictError: Khi tên vi phạm ràng buộc hiện có.
+        """
+        topic = self.get_for_write(actor, pk)
         payload = dict(data)
         if "name" in payload:
             payload["name"] = str(payload["name"]).strip()
@@ -98,10 +95,26 @@ class ReminderTopicService(CoreCrudService[ReminderTopic, ReminderTopicRepositor
 
     @transaction.atomic
     def delete(self, actor: Any, pk: Any) -> None:
-        """Chủ đề mặc định hệ thống không cho user thường xóa."""
-        topic = self._get_writable_topic(actor, pk)
+        """Xóa mềm chủ đề sau khi API đã kiểm quyền DELETE.
+
+        Args:
+            actor: Người xóa, được dùng để ghi audit/lịch sử.
+            pk: UUID chủ đề cần xóa, không giới hạn theo nguồn tạo.
+
+        Raises:
+            NotFoundError: Khi chủ đề không còn tồn tại.
+        """
+        topic = self.get_for_write(actor, pk)
         self.repository.delete(topic, actor=actor)
 
     def resolve_for_actor(self, actor: Any, topic_name: str) -> ReminderTopic | None:
-        """Tìm chủ đề theo tên cho AI tool; trả None nếu không khớp."""
+        """Phân giải tên danh mục dùng chung cho tool Trợ lý của người dùng.
+
+        Args:
+            actor: Caller được truyền theo contract; dữ liệu Nhắc việc vẫn lọc owner ở service riêng.
+            topic_name: Tên/cụm từ chủ đề cần tìm.
+
+        Returns:
+            Chủ đề khớp hoặc None khi không có kết quả.
+        """
         return self.repository.find_by_name_for_actor(actor.pk, topic_name)

@@ -10,6 +10,9 @@ import { normalizeSearchText } from "@/shares/lib/search-text";
 import type { TiptapEditorProps, TiptapInsertItem, TiptapSlashEntry } from "../tiptap-editor.types";
 import { TIPTAP_SLASH_COMMANDS } from "../tiptap-extensions";
 
+/**
+ * Dữ liệu gồm `isOpen`, `query`, `selectedIndex`, `coords`, `items`, `selectItem`, `setSelectedIndex`, `close`, dùng trong phần xử lý tương ứng của module.
+ */
 export type TiptapSlashState = {
   isOpen: boolean;
   query: string;
@@ -24,8 +27,19 @@ export type TiptapSlashState = {
 /**
  * Hook quản lý Slash Command (`/`) dùng chung cho mọi `TiptapEditor`:
  * - Tự gộp cả lệnh khối chuẩn (`H1-H3`, danh sách, bảng, ảnh URL, YouTube...) và mục chèn riêng
- *   của module (`insertItems`, `library-image`, `onSelectImage`...).
+ * của module (`insertItems`, `library-image`, `onSelectImage`...).
  * - Lọc không dấu, hỗ trợ chọn bằng phím `↑`/`↓`/`Enter`/`Esc` và chuột.
+ *
+ * @param options - Các tham số của thao tác, gồm `editor`, `enabled`, `insertItems`, `onSelectImage`,
+ * `onRequestUrlModal`, `onOpenAi`.
+ * @param options.editor - Đối tượng editor Tiptap hiện tại.
+ * @param options.enabled - Cờ cho phép kích hoạt truy vấn hoặc thao tác.
+ * @param options.insertItems - Các loại nội dung được phép chèn trong editor.
+ * @param options.onSelectImage - Callback cho tương tác `onSelectImage`, do component cha cung cấp.
+ * @param options.onRequestUrlModal - Callback cho tương tác `onRequestUrlModal`, do component cha cung cấp.
+ * @param options.onOpenAi - Callback: mở luồng biên tập AI với ngữ cảnh nội dung editor hiện tại.
+ * @returns Trạng thái và các thao tác `tiptap-slash-command`, gồm `isOpen`, `query`, `selectedIndex`,
+ * `coords`, `items`, `selectItem`, `setSelectedIndex`, `close`.
  */
 export function useTiptapSlashCommand({
   editor,
@@ -72,6 +86,11 @@ export function useTiptapSlashCommand({
                 key: "select-library-image",
                 label: t("image"),
                 icon: insertItems?.[0]?.icon as never,
+                /**
+                 * Thực hiện tác vụ đã chuẩn bị trong luồng hiện tại.
+                 *
+                 * @param ed - Bản ghi trình soạn thảo đang được xử lý.
+                 */
                 run: async (ed) => {
                   const image = await onSelectImage();
                   if (image) {
@@ -114,6 +133,9 @@ export function useTiptapSlashCommand({
               key: "ai-compose",
               label: t("ai.slashLabel"),
               icon: Sparkles,
+              /**
+               * Thực hiện tác vụ đã chuẩn bị trong luồng hiện tại.
+               */
               run: () => onOpenAi(),
             },
           },
@@ -134,6 +156,10 @@ export function useTiptapSlashCommand({
     );
   }, [allItems, query]);
 
+  /**
+   * Xóa vùng slash đang mở, đóng gợi ý rồi chạy lệnh editor hoặc customItem tương ứng.
+   * @param entry - Mục lệnh slash người dùng chọn; bỏ qua khi chưa có editor hoặc openRange.
+   */
   const executeEntry = useCallback(
     (entry: TiptapSlashEntry) => {
       if (!editor || !openRange) return;
@@ -146,6 +172,11 @@ export function useTiptapSlashCommand({
         return;
       }
 
+      /**
+       * Tạo chuỗi lệnh editor để ghép các thay đổi trong một thao tác.
+       *
+       * @returns Chuỗi lệnh Tiptap đã focus, để caller ghép các lệnh rồi gọi run.
+       */
       const chain = () => editor.chain().focus();
       switch (entry.commandId) {
         case "paragraph":
@@ -211,6 +242,9 @@ export function useTiptapSlashCommand({
   useEffect(() => {
     if (!editor || !enabled) return;
 
+    /**
+     * Nhận diện lệnh slash và phân giải các lựa chọn phù hợp tại con trỏ editor.
+     */
     const evaluateSlash = () => {
       if (!editor.isEditable || !editor.isFocused) {
         setOpenRange(null);
@@ -250,6 +284,11 @@ export function useTiptapSlashCommand({
       setSelectedIndex(0);
     };
 
+    /**
+     * Xử lý phím bấm theo các thao tác bàn phím của control.
+     *
+     * @param event - Sự kiện tương tác cần xử lý.
+     */
     const handleKeyDown = (event: KeyboardEvent) => {
       const current = latestRef.current;
       if (!current.isOpen) return;
@@ -301,6 +340,9 @@ export function useTiptapSlashCommand({
     items,
     selectItem: executeEntry,
     setSelectedIndex,
+    /**
+     * Đóng giao diện hiện tại và cập nhật trạng thái đi kèm.
+     */
     close: () => setOpenRange(null),
   };
 }

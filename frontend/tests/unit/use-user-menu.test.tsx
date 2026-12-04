@@ -38,6 +38,11 @@ describe("useUserMenu", () => {
     window.history.replaceState(null, "", "/vi/ca-nhan/trang/123");
   });
 
+  it("nhãn menu giữ đầy đủ họ tên và username theo chuẩn người dùng", () => {
+    const { result } = renderHook(() => useUserMenu());
+    expect(result.current.displayName).toBe("Demo User (demo)");
+  });
+
   it("không tự mở dialog Hồ sơ cá nhân khi URL chỉ có ?tab=settings của trang chính", () => {
     mockSearchParams = new URLSearchParams("tab=settings");
     window.history.replaceState(null, "", "/vi/ca-nhan/trang/123?tab=settings");

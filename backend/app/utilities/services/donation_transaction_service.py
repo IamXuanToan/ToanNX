@@ -4,7 +4,6 @@ import csv
 import hmac
 import io
 import logging
-import re
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -35,6 +34,7 @@ from app.utilities.repositories.donation_transaction_repository import DonationT
 from app.utilities.repositories.page_repository import PageRepository
 from app.utilities.services.donation_content_filter import DonationContentFilter
 from app.utilities.services.donation_gift_classifier import DonationGiftClassifier
+from app.utilities.utils.donation_memo import strip_donation_prefix
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +55,15 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         content_filter: DonationContentFilter | None = None,
         gift_classifier: DonationGiftClassifier | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc.
+
+        Args:
+            repository: Repository quản lý bản ghi; để trống dùng mặc định.
+            page_repository: Repository đọc trang Donate.
+            income_service: Service đồng bộ thu nhập Finance.
+            content_filter: Bộ kiểm duyệt lời nhắn.
+            gift_classifier: Bộ phân loại quà và bậc vinh danh.
+        """
         super().__init__(repository or DonationTransactionRepository())
         self.page_repository = page_repository or PageRepository()
         self.income_service = income_service or IncomeService()
@@ -63,7 +71,14 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         self.gift_classifier = gift_classifier or DonationGiftClassifier()
 
     def find_page_and_qr_by_token(self, webhook_token: str) -> tuple[Page, dict[str, Any]] | None:
-        """Tìm trang Donate và mã QR có cấu hình khớp với webhook_token."""
+        """Tìm trang Donate và mã QR có cấu hình khớp với webhook_token.
+
+        Args:
+            webhook_token: Token bí mật gắn với một phương thức nhận tiền.
+
+        Returns:
+            Cặp trang và mã QR khớp token, hoặc None.
+        """
         if not webhook_token:
             return None
 
@@ -91,6 +106,13 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         Raises:
             NotFoundError: Không tìm thấy trang hoặc mã QR có token này.
             ValidationError: Payload thiếu thông tin bắt buộc hoặc giao dịch không hợp lệ.
+
+        Args:
+            webhook_token: Token bí mật gắn với một phương thức nhận tiền.
+            payload: Payload giao dịch SePay đầu vào.
+
+        Returns:
+            Cặp giao dịch và cờ tạo mới; giao dịch trùng trả cờ False.
         """
         match = self.find_page_and_qr_by_token(webhook_token)
         if match is None:
@@ -126,12 +148,10 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         # Kiểm duyệt từ ngữ
         is_censored = self.content_filter.is_censored(raw_content)
 
-        # Lọc lời nhắn (bỏ tiền tố donate nếu có)
+        # Bỏ tiền tố theo cấu hình của chủ trang, giữ tương thích với trang cũ.
         message = ""
         if not is_censored and raw_content:
-            clean_msg = re.sub(
-                r"^(?:donate|ủng\s*hộ|ung\s*ho)\s*", "", raw_content, flags=re.IGNORECASE
-            ).strip()
+            clean_msg = strip_donation_prefix(raw_content, page.content_config or {})
             message = clean_msg[:500]
 
         # Phân loại quà tặng & bậc vinh danh
@@ -175,7 +195,12 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
     def _sync_to_finance_income(
         self, donation: DonationTransaction, payload: dict[str, Any] | None = None
     ) -> None:
-        """Đồng bộ giao dịch quyên góp SePay sang bản ghi Thu nhập (Income) của module Finance."""
+        """Đồng bộ giao dịch quyên góp SePay sang bản ghi Thu nhập (Income) của module Finance.
+
+        Args:
+            donation: Giao dịch Donate đã được lưu.
+            payload: Payload giao dịch SePay đầu vào.
+        """
         raw_payload = payload or {}
         try:
             with transaction.atomic():
@@ -197,7 +222,16 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
             logger.warning("Lỗi đồng bộ giao dịch quyên góp sang thu nhập tài chính: %s", exc)
 
     def list_public_feed(self, page_id: Any, limit: int = 20, page: int = 1) -> list[dict[str, Any]]:
-        """Lấy danh sách các lượt ủng hộ công khai cho trang Donate (Redis TTL 600s)."""
+        """Lấy danh sách các lượt ủng hộ công khai cho trang Donate (Redis TTL 600s).
+
+        Args:
+            page_id: ID trang nhận ủng hộ cần lọc.
+            limit: Số bản ghi tối đa trả về.
+            page: Số trang phân trang, bắt đầu từ 1.
+
+        Returns:
+            Các lượt ủng hộ đã kiểm phạm vi công khai và kiểm duyệt.
+        """
         safe_page = max(1, int(page))
         safe_limit = max(1, int(limit))
         version = self.cache_service.namespace_version(PUBLIC_CACHE_NAMESPACE)
@@ -254,7 +288,14 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         return results
 
     def list_public_leaderboard(self, page_id: Any) -> list[dict[str, Any]]:
-        """Lấy danh sách Bảng Vinh danh (Đồng, Bạc, Vàng) còn hiệu lực đếm ngược (Redis TTL 600s)."""
+        """Lấy danh sách Bảng Vinh danh (Đồng, Bạc, Vàng) còn hiệu lực đếm ngược (Redis TTL 600s).
+
+        Args:
+            page_id: ID trang nhận ủng hộ cần lọc.
+
+        Returns:
+            Các lượt vinh danh còn hiệu lực đã giới hạn dữ liệu công khai.
+        """
         version = self.cache_service.namespace_version(PUBLIC_CACHE_NAMESPACE)
         cache_key = (
             None if version is None else f"{PUBLIC_CACHE_NAMESPACE}:{version}:donation_leaderboard:{page_id}"
@@ -312,7 +353,19 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> DonationTransaction:
-        """Chỉ cho phép cập nhật cờ is_hidden/is_censored của giao dịch và xóa cache công khai sau commit."""
+        """Chỉ cho phép cập nhật cờ is_hidden/is_censored của giao dịch và xóa cache công khai sau commit.
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            pk: ID bản ghi cần thao tác.
+            data: Các trường cập nhật đã qua serializer.
+
+        Returns:
+            Bản ghi sau cập nhật và vô hiệu cache công khai.
+
+        Raises:
+            ConflictError: Slug trùng hoặc phiên bản nội dung đã cũ.
+        """
         donation = self.get_for_write(actor, pk)
         update_fields: dict[str, Any] = {}
         if "is_hidden" in data:
@@ -326,7 +379,16 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         return updated
 
     def toggle_hidden(self, actor: Any, pk: Any, is_hidden: bool) -> DonationTransaction:
-        """Chủ trang hoặc Admin có quyền MANAGE_ALL ẩn/hiện bình luận."""
+        """Chủ trang hoặc Admin có quyền MANAGE_ALL ẩn/hiện bình luận.
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            pk: ID bản ghi cần thao tác.
+            is_hidden: Trạng thái ẩn lời nhắn cần áp dụng.
+
+        Returns:
+            Giao dịch sau khi đổi cờ ẩn lời nhắn.
+        """
         return self.update(actor, pk, {"is_hidden": is_hidden})
 
     def summary_stats(
@@ -337,7 +399,18 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         page_id: Any = None,
         owner_id: Any = None,
     ) -> dict[str, Any]:
-        """Thống kê doanh thu, số lượt donate theo phạm vi quyền (1 người vs tất cả)."""
+        """Thống kê doanh thu, số lượt donate theo phạm vi quyền (1 người vs tất cả).
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            date_from: Mốc bắt đầu lọc giao dịch, có thể bỏ trống.
+            date_to: Mốc kết thúc lọc giao dịch, có thể bỏ trống.
+            page_id: ID trang nhận ủng hộ cần lọc.
+            owner_id: ID chủ sở hữu cần lọc trong phạm vi quyền.
+
+        Returns:
+            Tổng hợp số tiền, lượt ủng hộ, quà tặng và xu hướng theo ngày.
+        """
         queryset = self.get_queryset_for(actor)
         if owner_id:
             queryset = queryset.filter(owner_id=self._parse_uuid(owner_id, "owner"))
@@ -394,7 +467,15 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         }
 
     def export_csv(self, actor: Any, queryset: QuerySet[DonationTransaction] | None = None) -> str:
-        """Xuất danh sách giao dịch ra định dạng CSV UTF-8 kèm BOM."""
+        """Xuất danh sách giao dịch ra định dạng CSV UTF-8 kèm BOM.
+
+        Args:
+            actor: Người thực hiện, dùng để kiểm quyền và ghi nhật ký.
+            queryset: Queryset đã giới hạn quyền; None dùng phạm vi của actor.
+
+        Returns:
+            Nội dung CSV đã chống công thức và có BOM cho Excel.
+        """
         scoped = queryset if queryset is not None else self.get_queryset_for(actor)
         scoped = scoped.order_by("-received_at")
 
@@ -448,7 +529,18 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
 
     @staticmethod
     def _parse_uuid(value: Any, field: str) -> UUID:
-        """Kiểm tra tham số UUID hợp lệ trước khi lọc queryset."""
+        """Kiểm tra tham số UUID hợp lệ trước khi lọc queryset.
+
+        Args:
+            value: Giá trị đầu vào cần phân tích.
+            field: Tên trường để gắn chi tiết lỗi.
+
+        Returns:
+            UUID hợp lệ để lọc dữ liệu.
+
+        Raises:
+            ValidationError: Giá trị không phải UUID.
+        """
         try:
             return UUID(str(value).strip())
         except (ValueError, TypeError) as exc:
@@ -456,7 +548,18 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
 
     @staticmethod
     def _parse_datetime_filter(value: Any, field: str) -> datetime | str:
-        """Kiểm tra tham số ngày/giờ ISO trước khi lọc queryset."""
+        """Kiểm tra tham số ngày/giờ ISO trước khi lọc queryset.
+
+        Args:
+            value: Giá trị đầu vào cần phân tích.
+            field: Tên trường để gắn chi tiết lỗi.
+
+        Returns:
+            Datetime đầu vào hoặc chuỗi ISO đã kiểm định.
+
+        Raises:
+            ValidationError: Giá trị không đúng định dạng ISO 8601.
+        """
         if isinstance(value, datetime):
             return value
         raw = str(value).strip()
@@ -467,7 +570,16 @@ class DonationTransactionService(CoreCrudService[DonationTransaction, DonationTr
         return raw
 
     def list_calendar_items(self, owner_id: Any, from_date: Any, to_date: Any) -> list[dict[str, Any]]:
-        """Lấy danh sách giao dịch ủng hộ theo khoảng ngày cho Lịch tổng hợp."""
+        """Lấy danh sách giao dịch ủng hộ theo khoảng ngày cho Lịch tổng hợp.
+
+        Args:
+            owner_id: ID chủ sở hữu cần lọc trong phạm vi quyền.
+            from_date: Ngày đầu khoảng lịch.
+            to_date: Ngày cuối khoảng lịch.
+
+        Returns:
+            Các mục lịch từ giao dịch trong khoảng ngày.
+        """
         rows = self.repository.filter(
             owner_id=owner_id,
             received_at__date__gte=from_date,

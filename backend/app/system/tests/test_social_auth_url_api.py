@@ -77,3 +77,22 @@ class TestSocialAuthUrlApi(BaseApiTestCase):
             {"redirect_uri": "https://evil-attacker.test/callback", "state": "s"},
         )
         self.assert_error(response, 400, "VALIDATION_ERROR")
+
+    @pytest.mark.parametrize(
+        "origin",
+        [
+            "https://toannx-frontend-attacker.vercel.app",
+            "https://toannx-frontend-attacker-nxtoan2k4-1833s-projects.vercel.app",
+        ],
+    )
+    @override_settings(
+        GOOGLE_OAUTH_CLIENT_ID="mock-google-client-id",
+        GOOGLE_OAUTH_CLIENT_SECRET="mock-secret",
+    )
+    def test_preview_name_alone_does_not_authorize_redirect(self, client: APIClient, origin: str) -> None:
+        """Tên giống deployment không chứng minh origin thuộc quyền sở hữu của hệ thống."""
+        response = client.get(
+            "/api/v1/system/auth/social/google/url",
+            {"redirect_uri": f"{origin}/callback", "state": "audit-state"},
+        )
+        self.assert_error(response, 400, "VALIDATION_ERROR")

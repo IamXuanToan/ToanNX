@@ -43,12 +43,22 @@ export function useNotificationBell() {
     open,
     setOpen,
     scope,
+    /**
+     * Cập nhật phạm vi dữ liệu cho thông báo.
+     *
+     * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+     */
     setScope: (value: string) => setScope(value as NotificationScope),
     counts: counts.data ?? { personal: 0, system: 0 },
     total,
     list,
     items,
     push,
+    /**
+     * Mở phần tử được chọn cho thông báo.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     openItem: async (item: AppNotification) => {
       if (!item.readAt) {
         await markRead.mutateAsync(item.id);
@@ -58,10 +68,18 @@ export function useNotificationBell() {
       const target = item.link ? resolveNotificationLink(item.link) : "";
       if (target) router.push(target as never);
     },
+    /**
+     * Đánh dấu các thông báo trong phạm vi hiện tại là đã đọc.
+     */
     markAllRead: async () => {
       await markAll.mutateAsync(scope);
       realtime.broadcast();
     },
+    /**
+     * Ẩn thông báo hoặc phần tử hiện tại theo thao tác người dùng.
+     *
+     * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+     */
     hide: (item: AppNotification) => hide.mutate(item.id),
   };
 }

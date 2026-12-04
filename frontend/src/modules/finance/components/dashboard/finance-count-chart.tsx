@@ -16,7 +16,13 @@ import { formatCompactDisplayNumber, getNumberLocale } from "@/shares/lib/number
 
 import type { MonthPoint } from "../../lib/report-series";
 
-/** @param props - Dữ liệu 12 tháng. @returns Số giao dịch (cột) + trung bình mỗi giao dịch (đường). */
+/**
+ * Hiển thị phần giao diện tổng quan số liệu và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu 12 tháng.
+ * @param props.points - Các điểm số liệu dùng để dựng biểu đồ.
+ * @returns Số giao dịch (cột) + trung bình mỗi giao dịch (đường).
+ */
 export function FinanceCountChart({ points }: { points: MonthPoint[] }) {
   const t = useTranslations("finance.dashboard");
   const locale = useLocale();
@@ -26,7 +32,7 @@ export function FinanceCountChart({ points }: { points: MonthPoint[] }) {
     average: { label: t("average"), color: "var(--chart-1)" },
   } satisfies ChartConfig;
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t("charts.count")}</CardTitle>
       </CardHeader>

@@ -31,6 +31,8 @@ class RateLimitBucket(models.Model):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model RateLimitBucket."""
+
         db_table = "system_rate_limit_bucket"
         verbose_name = "Bộ đếm rate limit"
         verbose_name_plural = "Bộ đếm rate limit"
@@ -39,5 +41,9 @@ class RateLimitBucket(models.Model):
         ]
 
     def __str__(self) -> str:
-        """Biểu diễn ngắn gọn."""
+        """Biểu diễn ngắn gọn.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.key_hash[:8]}={self.count}"

@@ -16,9 +16,21 @@ import type { Attachment, UpdateAttachmentInput } from "../types/attachment.type
 export function useUpdateAttachment() {
   const t = useTranslations("system.attachment");
   return useResourceMutation({
+    /**
+     * Gửi metadata mới.
+     *
+     * @param data - ID tệp và các trường thay đổi.
+     * @param data.id - Khóa chính bản ghi cần thao tác.
+     * @returns Metadata tệp đã lưu.
+     */
     mutationFn: ({ id, ...input }: { id: string } & UpdateAttachmentInput): Promise<Attachment> =>
       attachmentService.update(id, input),
     invalidate: [attachmentKeys.all],
+    /**
+     * Tạo thông báo sau cập nhật.
+     *
+     * @returns Nội dung toast đã dịch.
+     */
     success: () => t("fileUpdated"),
     toastError: false,
   });

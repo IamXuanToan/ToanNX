@@ -16,6 +16,13 @@ const INVALIDATE = [pageKeys.all, pagePathKeys.all];
  */
 export function useUpdatePage(id: string) {
   return useResourceMutation({
+    /**
+     * Thực hiện `pageService.update` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `pageService.update`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (input: Partial<PageInput>) => pageService.update(id, input),
     invalidate: INVALIDATE,
     toastError: false,

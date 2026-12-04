@@ -35,6 +35,18 @@ const TIER_BADGE_CLASSES: Record<DonationTier, string> = {
   DIAMOND: "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40 font-extrabold",
 };
 
+/**
+ * Hiển thị bảng giao dịch quyên góp với các cột và thao tác được cấu hình.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `ownerId`, `pageId`, `canUpdate` = false,
+ * `dateFrom`, `dateTo`.
+ * @param props.ownerId - Khóa chính chủ sở hữu được dùng làm bộ lọc hoặc dữ liệu thao tác.
+ * @param props.pageId - Khóa chính trang tùy chỉnh liên quan.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `false`.
+ * @param props.dateFrom - Ngày bắt đầu khoảng cần lọc hoặc nhập dữ liệu.
+ * @param props.dateTo - Ngày kết thúc khoảng cần lọc hoặc nhập dữ liệu.
+ * @returns Cây React hiển thị giao dịch quyên góp theo dữ liệu và trạng thái hiện tại.
+ */
 export function DonationTable({
   ownerId,
   pageId,
@@ -76,27 +88,63 @@ export function DonationTable({
 
   const { data, isLoading } = useQuery({
     queryKey: donationKeys.list(queryParams),
+    /**
+     * Thực hiện `donationService.list` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `donationService.list`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     queryFn: ({ signal }) => donationService.list(queryParams, signal),
   });
 
   const toggleMutation = useMutation({
+    /**
+     * Thực hiện `donationService.toggleHidden` cho thao tác ghi dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `id`, `isHidden`.
+     * @param options.id - Khóa chính bản ghi cần thao tác.
+     * @param options.isHidden - Cờ nội dung bị ẩn theo trạng thái hiện tại.
+     * @returns Dữ liệu phản hồi của `donationService.toggleHidden`; lỗi API được chuyển tới cơ chế xử lý
+     * lỗi của React Query.
+     */
     mutationFn: ({ id, isHidden }: { id: string; isHidden: boolean }) =>
       donationService.toggleHidden(id, isHidden),
+    /**
+     * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+     *
+     * @param updated - Bản ghi giao dịch quyên góp đang được xử lý.
+     */
     onSuccess: (updated) => {
       toast.success(updated.isHidden ? t("toast.hidden") : t("toast.shown"));
       queryClient.invalidateQueries({ queryKey: donationKeys.all });
     },
+    /**
+     * Chuyển lỗi thao tác thành trạng thái hoặc thông báo giao diện.
+     */
     onError: () => {
       toast.error(t("toast.updateError"));
     },
   });
 
   const deleteMutation = useMutation({
+    /**
+     * Thực hiện `donationService.delete` cho thao tác ghi dữ liệu.
+     *
+     * @param id - Khóa chính bản ghi cần thao tác.
+     */
     mutationFn: (id: string) => donationService.delete(id),
+    /**
+     * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+     */
     onSuccess: () => {
       toast.success(t("toast.deleted"));
       queryClient.invalidateQueries({ queryKey: donationKeys.all });
     },
+    /**
+     * Chuyển lỗi thao tác thành trạng thái hoặc thông báo giao diện.
+     */
     onError: () => {
       toast.error(t("toast.deleteError"));
     },
@@ -107,6 +155,9 @@ export function DonationTable({
     invalidate: [donationKeys.all],
   });
 
+  /**
+   * Xuất dữ liệu đã chọn hoặc đã lọc theo định dạng hỗ trợ.
+   */
   const handleExport = () => {
     const exportUrl = `${env.apiBaseUrl}/utilities/donations/export?${new URLSearchParams(
       Object.entries({
@@ -130,6 +181,12 @@ export function DonationTable({
     {
       id: "time",
       header: t("columns.time"),
+      /**
+       * Hiển thị ô `time` của bảng giao dịch quyên góp.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng giao dịch quyên góp đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <span className="text-muted-foreground font-mono text-xs whitespace-nowrap">
           <TimestampText value={item.receivedAt} />
@@ -139,6 +196,12 @@ export function DonationTable({
     {
       id: "page",
       header: t("columns.page"),
+      /**
+       * Hiển thị ô `page` của bảng giao dịch quyên góp.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng giao dịch quyên góp đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <div className="max-w-[120px] truncate">
           <AppTooltip content={item.pageTitle}>
@@ -150,6 +213,12 @@ export function DonationTable({
     {
       id: "donor",
       header: t("columns.donor"),
+      /**
+       * Hiển thị ô `donor` của bảng giao dịch quyên góp.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng giao dịch quyên góp đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <div className="space-y-0.5 whitespace-nowrap">
           <span className="text-primary text-xs font-semibold">{item.donorTitle}</span>
@@ -160,6 +229,12 @@ export function DonationTable({
     {
       id: "amount",
       header: t("columns.amount"),
+      /**
+       * Hiển thị ô `amount` của bảng giao dịch quyên góp.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng giao dịch quyên góp đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <div className="space-y-0.5 whitespace-nowrap">
           <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
@@ -172,6 +247,12 @@ export function DonationTable({
     {
       id: "tier",
       header: t("columns.tier"),
+      /**
+       * Hiển thị ô `tier` của bảng giao dịch quyên góp.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng giao dịch quyên góp đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => {
         const className = TIER_BADGE_CLASSES[item.tier] ?? TIER_BADGE_CLASSES.NORMAL;
         return (
@@ -184,6 +265,12 @@ export function DonationTable({
     {
       id: "message",
       header: t("columns.message"),
+      /**
+       * Hiển thị ô `message` của bảng giao dịch quyên góp.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng giao dịch quyên góp đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <div className="max-w-xs min-w-[140px] space-y-1">
           {item.isCensored ? (
@@ -212,6 +299,12 @@ export function DonationTable({
     {
       id: "status",
       header: t("columns.status"),
+      /**
+       * Hiển thị ô `status` của bảng giao dịch quyên góp.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng giao dịch quyên góp đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <div className="space-y-1 whitespace-nowrap">
           {item.isCensored && (

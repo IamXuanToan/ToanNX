@@ -1,4 +1,4 @@
-"""Validate body POST /health/client-errors."""
+"""Serializer kiểm dữ liệu body POST /health/client-errors."""
 
 from rest_framework import serializers
 

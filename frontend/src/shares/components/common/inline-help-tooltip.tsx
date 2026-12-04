@@ -17,6 +17,10 @@ import {
  * Tự bọc `TooltipProvider` để hoạt động ổn định kể cả khi nhúng ngoài shell hoặc trong test lẻ.
  *
  * @param props - Nội dung hướng dẫn, nhãn accessibility và vị trí hiển thị.
+ * @param props.content - Nội dung tài liệu hoặc phần tử cần xử lý.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.side - Cạnh hiển thị của popover, tooltip hoặc panel. Mặc định `"top"`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Nút biểu tượng kèm tooltip.
  */
 export function InlineHelpTooltip({

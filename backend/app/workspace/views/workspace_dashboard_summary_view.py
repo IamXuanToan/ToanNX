@@ -19,7 +19,11 @@ class WorkspaceDashboardSummaryView(CoreApiView):
     """Trả 4 KPI tổng hợp theo owner (hoặc theo `?owner=` nếu có `manage_all`)."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service tổng hợp dashboard."""
+        """Khởi tạo service tổng hợp dashboard.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.dashboard_service = WorkspaceDashboardService()
 
@@ -37,7 +41,14 @@ class WorkspaceDashboardSummaryView(CoreApiView):
     )
     @require_permission(WorkspaceDashboardPermission.READ)
     def get(self, request: Request) -> CoreResponse:
-        """Tổng hợp số liệu chi tiêu tháng, nhắc việc hôm nay, bảo hành & monitor."""
+        """Tổng hợp số liệu chi tiêu tháng, nhắc việc hôm nay, bảo hành & monitor.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua WorkspaceDashboardSummaryResponseSerializer.
+        """
         target_owner = request.query_params.get("owner") or None
         data = self.dashboard_service.summary(self.get_actor(request), target_owner_id=target_owner)
         return CoreResponse(WorkspaceDashboardSummaryResponseSerializer(data).data)

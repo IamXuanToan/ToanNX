@@ -22,11 +22,22 @@ export function useClearHistory() {
   const t = useTranslations("novel.toast");
 
   return useMutation({
+    /**
+     * Thực hiện `readingHistoryService.clearAllHistory` cho thao tác ghi dữ liệu.
+     */
     mutationFn: () => readingHistoryService.clearAllHistory(),
+    /**
+     * Đồng bộ trạng thái giao diện sau khi mutation hoàn tất thành công.
+     */
     onSuccess: () => {
       toast.success(t("historyCleared"));
       queryClient.invalidateQueries({ queryKey: novelKeys.readingHistory() });
     },
+    /**
+     * Chuyển lỗi thao tác thành trạng thái hoặc thông báo giao diện.
+     *
+     * @param error - Lỗi nhận được từ request hoặc bước xử lý trước.
+     */
     onError: (error) => {
       toast.error(errorMessage(error));
     },

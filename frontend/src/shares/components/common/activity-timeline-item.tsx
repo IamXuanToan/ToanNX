@@ -44,6 +44,12 @@ const TONE_BADGE_CLASSES: Record<ActivityTone, string> = {
   neutral: "border-border bg-muted/70 text-foreground",
 };
 
+/**
+ * Hiển thị phần giao diện `activity-timeline-item` và kết nối các tương tác của component.
+ *
+ * @param tone - Mức sắc thái hiển thị hoặc giọng văn cần áp dụng.
+ * @returns Cây React hiển thị `activity-timeline-item` theo dữ liệu và trạng thái hiện tại.
+ */
 function renderToneIcon(tone: ActivityTone) {
   switch (tone) {
     case "create":
@@ -68,6 +74,8 @@ function renderToneIcon(tone: ActivityTone) {
  * và khối diff chi tiết từng trường.
  *
  * @param props - Mốc sự kiện và cờ hiển thị đường nối bên dưới.
+ * @param props.item - Bản ghi hoặc lựa chọn đang được xử lý.
+ * @param props.showConnector - Cờ hiển thị đường nối giữa các mục trong timeline.
  * @returns Phần tử `<li>` trên dòng thời gian.
  */
 export function ActivityTimelineItem({

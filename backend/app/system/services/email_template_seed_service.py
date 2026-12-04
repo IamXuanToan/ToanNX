@@ -7,6 +7,14 @@ from app.system.repositories.email_template_repository import EmailTemplateRepos
 
 
 def _tiptap_doc(*paragraphs: str) -> dict[str, Any]:
+    """Tạo tài liệu Tiptap tối thiểu từ các đoạn văn bản mẫu.
+
+    Args:
+        *paragraphs: Các đoạn văn bản thuần, mỗi đoạn thành một node paragraph.
+
+    Returns:
+        JSON node doc với danh sách paragraph chứa text, không chèn HTML.
+    """
     return {
         "type": "doc",
         "content": [{"type": "paragraph", "content": [{"type": "text", "text": p}]} for p in paragraphs],
@@ -240,11 +248,19 @@ class EmailTemplateSeedService:
     """Seed các mẫu email mặc định cho toàn hệ thống (không ghi đè bản đã chỉnh)."""
 
     def __init__(self, repository: EmailTemplateRepository | None = None) -> None:
-        """Khởi tạo repository mẫu email."""
+        """Khởi tạo repository mẫu email.
+
+        Args:
+            repository: Repository được inject, mặc định tạo EmailTemplateRepository.
+        """
         self.repository = repository or EmailTemplateRepository()
 
     def seed_defaults(self) -> int:
-        """Tạo các mẫu mặc định nếu chưa tồn tại hoặc bổ sung `translations` còn thiếu."""
+        """Tạo mẫu hệ thống còn thiếu hoặc bổ sung translations trống, giữ nội dung đã chỉnh.
+
+        Returns:
+            Số mẫu mới tạo, không tính mẫu chỉ được bổ sung bản dịch.
+        """
         created_count = 0
         for item in DEFAULT_EMAIL_TEMPLATES:
             existing = (
@@ -254,8 +270,7 @@ class EmailTemplateSeedService:
             )
             if existing is not None:
                 if not existing.translations:
-                    existing.translations = item["translations"]
-                    existing.save(update_fields=["translations", "updated_at"])
+                    self.repository.update(existing, translations=item["translations"])
                 continue
             self.repository.create(
                 code=item["code"],

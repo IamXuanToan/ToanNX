@@ -1,8 +1,10 @@
 "use client";
 
+import { useSystemNow } from "@/shares/hooks/use-system-now";
+
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Clock, Loader2, Sparkles, Trophy } from "lucide-react";
-import { useFormatter, useNow, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Badge } from "@/shares/components/ui/badge";
@@ -22,6 +24,12 @@ import type {
 /**
  * Component hiển thị Dòng tin Tri ân (Live Ticker) và Bảng Vinh danh (Leaderboard đếm ngược)
  * trên trang Donate công khai. Hỗ trợ Infinite scroll tự động cuộn tải thêm và ẩn số tiền.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `pageId`, `hideAmount` = false, `preview` = false.
+ * @param props.pageId - Khóa chính trang tùy chỉnh liên quan.
+ * @param props.hideAmount - Cờ che số tiền trên phần nội dung hiện tại. Mặc định `false`.
+ * @param props.preview - Dữ liệu xem trước đã được API hoặc caller dựng. Mặc định `false`.
+ * @returns Cây React hiển thị trang tùy chỉnh theo dữ liệu và trạng thái hiện tại.
  */
 export function DonationPublicFeed({
   pageId,
@@ -34,7 +42,7 @@ export function DonationPublicFeed({
 }) {
   const t = useTranslations("utilities.customPages.donation");
   const format = useFormatter();
-  const now = useNow({ updateInterval: 60_000 });
+  const now = useSystemNow(60_000);
   const nowMs = now.getTime();
 
   const demoLeaderboardItems = useMemo<DonationPublicLeaderboardItem[]>(
@@ -118,6 +126,12 @@ export function DonationPublicFeed({
     [nowMs, t],
   );
 
+  /**
+   * Định dạng khoảng thời gian còn lại thành nội dung đếm ngược.
+   *
+   * @param expiresAt - Mốc hết hạn cần tính thời gian còn lại.
+   * @returns Nội dung đếm ngược đã dịch theo ngày/giờ/phút; chuỗi rỗng khi không có hạn, nhãn hết hạn khi thời gian còn lại không dương.
+   */
   const getCountdownText = (expiresAt: string | null): string => {
     if (!expiresAt) return "";
     const diff = new Date(expiresAt).getTime() - nowMs;
@@ -140,6 +154,11 @@ export function DonationPublicFeed({
   const hasPageId = Boolean(pageId && pageId.trim() !== "");
   const isPageVisible = usePageVisibility();
   const [activeTab, setActiveTab] = useState<"leaderboard" | "recent">("leaderboard");
+  /**
+   * Chuyển tab đang chọn và đồng bộ query URL hoặc trạng thái liên quan.
+   *
+   * @param nextTab - Khóa tab mới được người dùng chọn.
+   */
   const handleTabChange = (nextTab: string) => {
     setActiveTab(nextTab === "recent" ? "recent" : "leaderboard");
   };
@@ -149,9 +168,25 @@ export function DonationPublicFeed({
 
   const feedInfiniteQuery = useInfiniteQuery({
     queryKey: donationKeys.feed(pageId),
+    /**
+     * Thực hiện `donationService.getPublicFeed` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `pageParam` = 1, `signal`.
+     * @param options.pageParam - Số trang do truy vấn vô hạn cung cấp cho lần tải hiện tại. Mặc định `1`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `donationService.getPublicFeed`; lỗi API được chuyển tới cơ chế xử lý
+     * lỗi của React Query.
+     */
     queryFn: ({ pageParam = 1, signal }) =>
       donationService.getPublicFeed(pageId, 20, pageParam, signal),
     initialPageParam: 1,
+    /**
+     * Đọc dữ liệu `getNextPageParam` phục vụ hiển thị hoặc thao tác trang tùy chỉnh.
+     *
+     * @param lastPage - Trang dữ liệu cuối cùng đã tải để suy ra trang kế tiếp.
+     * @param allPages - Các trang dữ liệu đã tải trong truy vấn vô hạn.
+     * @returns Số trang tiếp theo khi còn kết quả, hoặc undefined để React Query dừng tải thêm.
+     */
     getNextPageParam: (lastPage, allPages) => {
       return lastPage.length >= 20 ? allPages.length + 1 : undefined;
     },
@@ -190,6 +225,14 @@ export function DonationPublicFeed({
   const leaderboardPollingActive = hasPageId && activeTab === "leaderboard" && isPageVisible;
   const leaderboardQuery = useQuery({
     queryKey: donationKeys.leaderboard(pageId),
+    /**
+     * Thực hiện `donationService.getPublicLeaderboard` cho truy vấn dữ liệu.
+     *
+     * @param options - Các tham số của thao tác, gồm `signal`.
+     * @param options.signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+     * @returns Dữ liệu phản hồi của `donationService.getPublicLeaderboard`; lỗi API được chuyển tới cơ chế
+     * xử lý lỗi của React Query.
+     */
     queryFn: ({ signal }) => donationService.getPublicLeaderboard(pageId, signal),
     enabled: hasPageId,
     staleTime: DONATION_PUBLIC_STALE_MS,
@@ -219,6 +262,12 @@ export function DonationPublicFeed({
   }
 
   // Helper kiểm tra giao dịch có cần ẩn số tiền không
+  /**
+   * Kiểm số tiền của mục hiện tại có bị ẩn theo cấu hình trang.
+   *
+   * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+   * @returns `true` nếu trang hoặc giao dịch yêu cầu ẩn số tiền, hoặc amount là null.
+   */
   const isItemAmountHidden = (item: { hideAmount?: boolean; amount: number | null }) =>
     Boolean(hideAmount || item.hideAmount || item.amount === null);
 

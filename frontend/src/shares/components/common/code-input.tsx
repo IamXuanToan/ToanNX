@@ -13,6 +13,12 @@ import { CODE_INPUT_MAX_LENGTH, sanitizeCodeInput } from "@/shares/lib/code-slug
  * hoặc regex riêng của module.
  *
  * @param props - Giá trị, callback, `uppercase` và prop còn lại của `<input>`.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.uppercase - Cờ chuẩn hóa nội dung nhập thành chữ hoa.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.maxLength - Số ký tự tối đa control cho phép nhập. Mặc định `CODE_INPUT_MAX_LENGTH`.
  * @returns Ô nhập mã.
  */
 export function CodeInput({

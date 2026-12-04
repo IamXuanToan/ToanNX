@@ -20,6 +20,15 @@ Mỗi file trong Thư viện (`Attachment`) có chế độ xem `public` (mặc 
 4. Đổi chế độ → `POST /attachments/{id}/visibility`: chép file sang kho kia, cập nhật bản ghi, xóa bản cũ
    sau khi transaction commit (lỗi giữa chừng không mất file).
 
+Trang chia sẻ `/tep/{id}` kiểm quyền qua `useAttachmentAccess` (React Query) →
+`attachmentService.checkAccess` → `apiClient.getResponse` với `?check_access=true`, `redirect="manual"`, deadline và signal.
+Backend kiểm quyền như khi mở nội dung rồi trả 204, không mở stream, tạo URL ký hoặc gọi storage trong bước này;
+khi được phép mới điều hướng trình duyệt tới URL API để tải tệp một lần.
+Query kiểm quyền không giữ cache sau khi rời trang; 401 sau refresh chuyển tới đăng nhập kèm đường dẫn/query
+hiện tại, 403 và 404 cùng hiển thị màn không được phép. Lỗi mạng, timeout, giới hạn lượt gọi và lỗi máy chủ
+hiển thị trạng thái lỗi có nút thử lại, không bị gộp thành thiếu quyền. Hai cờ `stream`/`check_access` được
+kiểm tra bằng serializer; cờ sai trả 400 thay vì vô tình tải nội dung.
+
 ## Đọc bytes file trong trình duyệt (canvas, `fetch`)
 
 URL của file công khai là URL storage R2 (`media.toannx.com`), khác origin với web: bucket không bật CORS thì
@@ -69,3 +78,5 @@ Test: `backend/app/system/tests/test_attachment_storage_usage.py`.
   `views/file-access-view.tsx` (trang `/tep/{id}`)
 
 Liên quan: [../guides/cloudflare-r2.md](../guides/cloudflare-r2.md), rule common §5.2.
+
+Storage R2 public/private giới hạn connect/read timeout tối đa 3/5 giây và một lần thử SDK; lỗi do caller xử lý. API dung lượng chỉ nhận tổng byte nguyên không âm; JSON sai cấu trúc hoặc số liệu không hợp lệ trả None để dùng nhánh DB dự phòng, không làm hỏng upload/hiển thị quota.

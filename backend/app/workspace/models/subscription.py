@@ -12,6 +12,11 @@ from app.workspace.constants.workspace_defaults import DEFAULT_REMINDER_DAYS_BEF
 
 
 def _default_reminder_days() -> list[int]:
+    """Tạo bản sao danh sách ngày nhắc mặc định cho từng gói định kỳ.
+
+    Returns:
+        Bản sao danh sách số ngày nhắc trước mặc định, tránh dùng chung list giữa các Subscription.
+    """
     return list(DEFAULT_REMINDER_DAYS_BEFORE)
 
 
@@ -48,6 +53,38 @@ class Subscription(JournalTracker, CoreModel):
         SEMI_ANNUAL = "SEMI_ANNUAL", "6 tháng"
         YEARLY = "YEARLY", "Hàng năm"
         CUSTOM_DAYS = "CUSTOM_DAYS", "Tùy chỉnh theo ngày"
+
+    provider_ref = models.ForeignKey(
+        "workspace.SubscriptionProvider",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục nhà cung cấp",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục nhà cung cấp",
+    )
+    category_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục phân loại",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục phân loại",
+    )
+
+    payment_method_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục phương thức thanh toán",
+        help_text="Phương thức thanh toán dùng chung, giữ tên cũ để tương thích.",
+        db_comment="Tham chiếu phương thức thanh toán",
+    )
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -140,8 +177,8 @@ class Subscription(JournalTracker, CoreModel):
     )
     auto_renew = models.BooleanField(
         default=False,
-        verbose_name="Tự động trừ tiền",
-        help_text="Đánh dấu dịch vụ tự động gia hạn qua thẻ/ví.",
+        verbose_name="Nhà cung cấp tự động gia hạn",
+        help_text="Chỉ ghi nhận cài đặt gia hạn tại nhà cung cấp; ứng dụng không tự thanh toán.",
         db_comment="Tự động gia hạn",
     )
     payment_method = models.CharField(
@@ -153,7 +190,7 @@ class Subscription(JournalTracker, CoreModel):
         db_comment="Phương thức thanh toán",
     )
     manage_url = models.URLField(
-        max_length=500,
+        max_length=2048,
         blank=True,
         default="",
         verbose_name="Trang quản trị dịch vụ",
@@ -182,6 +219,8 @@ class Subscription(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Subscription."""
+
         db_table = "workspace_subscription"
         indexes = (
             models.Index(
@@ -199,5 +238,9 @@ class Subscription(JournalTracker, CoreModel):
         verbose_name_plural = "Dịch vụ định kỳ"
 
     def __str__(self) -> str:
-        """Tên dịch vụ."""
+        """Tên dịch vụ.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.name

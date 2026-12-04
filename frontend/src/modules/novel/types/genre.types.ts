@@ -8,6 +8,9 @@ import type { ApiModel } from "@/shares/types/api-schema";
 
 /** Kiểu dữ liệu tóm tắt của thể loại (khớp `GenreSummaryResponse`). */
 export type Genre = ApiModel<"GenreSummaryResponse">;
+/**
+ * Cấu trúc dữ liệu `GenreSummary` dùng cho thể loại truyện theo các trường được khai báo.
+ */
 export type GenreSummary = Genre;
 
 /** Input tạo mới thể loại. */

@@ -16,6 +16,7 @@ from django.utils import timezone
 from app.core.exceptions.business_rule_error import BusinessRuleError
 from app.core.services.core_crud_service import CoreCrudService
 from app.core.utils.csv_safety import sanitize_csv_row
+from app.core.utils.model_decimal_fields import validate_model_decimal_fields
 from app.finance.constants.finance_choices import RateSource
 from app.finance.constants.finance_defaults import NOTIFICATION_CONTENT_MAX
 from app.finance.constants.finance_error_code import FinanceErrorCode
@@ -32,7 +33,7 @@ from app.finance.types.conversion_result import ConversionResult
 from app.finance.types.incoming_sepay_transaction import IncomingSepayTransaction
 from app.finance.types.tax_result import TaxResult
 from app.finance.utils.money_format import format_money
-from app.finance.utils.vn_time import vn_date
+from app.finance.utils.vn_time import VN_TZ, vn_date
 from app.system.constants.currency_error_code import CurrencyErrorCode
 from app.system.constants.notification_level import NotificationLevel
 from app.system.models.currency import Currency
@@ -83,7 +84,17 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
         exchange_rate_service: ExchangeRateService | None = None,
         notification_service: NotificationService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khai phụ thuộc cho quy đổi, nhận diện, khấu trừ và thông báo.
+
+        Args:
+            repository: Repository lưu thu nhập và phạm vi owner.
+            platform_service: Kiểm nền tảng được phép sử dụng.
+            tax_rate_service: Tra mốc thuế theo ngày Việt Nam.
+            engine: Nhận diện nền tảng từ nội dung.
+            currency_service: Tra tiền tệ hoạt động và tiền mặc định.
+            exchange_rate_service: Tra tỷ giá theo ngày nhận.
+            notification_service: Ghi thông báo qua outbox sau giao dịch.
+        """
         super().__init__(repository or IncomeRepository())
         self.platform_service = platform_service or PlatformService()
         self.tax_rate_service = tax_rate_service or PlatformTaxRateService(income_repository=self.repository)
@@ -97,7 +108,19 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
     # ================================================================== nhập tay
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> Income:
-        """Nhập tay: chọn nền tảng thì khóa nền tảng; không chọn thì thử nhận diện theo nội dung."""
+        """Ghi thu nhập nhập tay, quy đổi và chụp khấu trừ trong một giao dịch.
+
+        Args:
+            actor: Người tạo, cũng là owner của khoản thu mới.
+            data: Dữ liệu đã được serializer validate; có received_at/currency_id/original_amount.
+
+        Returns:
+            Thu nhập mới; chọn nền tảng thủ công sẽ khóa nhận diện lại.
+
+        Raises:
+            BusinessRuleError: Tiền tệ, tỷ giá hoặc dữ liệu quy đổi không dùng được.
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         received_at = data["received_at"]
         day = vn_date(received_at)
         currency = self.currency_service.get_active(data["currency_id"])
@@ -133,7 +156,21 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> Income:
-        """Sửa giao dịch theo quy tắc 3.4/4.5 của plan (SePay đã có số tiền thì khóa VNĐ)."""
+        """Sửa thu nhập trong phạm vi quyền, giữ số VNĐ đã được ngân hàng xác nhận.
+
+        Args:
+            actor: Người gọi có quyền cập nhật; manage_all cho phép sửa owner khác.
+            pk: ID thu nhập sống cần sửa.
+            data: Dữ liệu cập nhật đã validate; field không truyền được giữ nguyên.
+
+        Returns:
+            Thu nhập đã lưu cùng snapshot tỷ giá/thuế được tính lại khi đầu vào thay đổi.
+
+        Raises:
+            NotFoundError: Không tìm thấy bản ghi trong phạm vi được phép sửa.
+            BusinessRuleError: Vi phạm khóa tiền ngân hàng hoặc thiếu dữ liệu quy đổi.
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         income = self.get_for_write(actor, pk)
         fields: dict[str, Any] = {key: data[key] for key in ("content", "note") if key in data}
         received_at = data.get("received_at", income.received_at)
@@ -176,7 +213,15 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
     # ================================================================== SePay
     @transaction.atomic
     def find_duplicate(self, owner: Any, incoming: IncomingSepayTransaction) -> Income | None:
-        """Đã có: (a) cùng id SePay; (b) cùng mã ngân hàng khác rỗng + số tiền + ngày VN."""
+        """Tìm giao dịch trùng trong cùng owner trước khi ghi SePay.
+
+        Args:
+            owner: Chủ kết nối đã xác thực ở caller.
+            incoming: Giao dịch tiền vào đã chuẩn hóa.
+
+        Returns:
+            Thu nhập trùng ID SePay, hoặc mã tham chiếu không rỗng + tiền + ngày VN; None nếu chưa có.
+        """
         existing = self.repository.find_by_sepay_id(owner.pk, incoming.sepay_id)
         if existing is None and incoming.reference_code and incoming.amount is not None:
             existing = self.repository.find_by_reference(
@@ -186,10 +231,17 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
 
     @transaction.atomic
     def ingest_sepay(self, owner: Any, incoming: IncomingSepayTransaction) -> tuple[Income, bool]:
-        """Ghi một giao dịch SePay (tiền vào) cho chủ kết nối; trùng thì trả bản cũ.
+        """Ghi giao dịch tiền vào đã chuẩn hóa và phát thông báo qua outbox.
+
+        Args:
+            owner: Chủ kết nối được caller xác thực.
+            incoming: Giao dịch SePay, có thể chưa đọc được số tiền.
 
         Returns:
-            (giao dịch, có tạo mới không).
+            Thu nhập và cờ tạo mới; giao dịch trùng được trả lại, không phát thông báo mới.
+
+        Raises:
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
         """
         existing = self.find_duplicate(owner, incoming)
         if existing is not None:
@@ -197,6 +249,7 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
         day = vn_date(incoming.received_at)
         currency = self.currency_service.base()
         platform, rule, _locked = self._platform_for(owner, owner.pk, None, incoming.content)
+        self._validate_decimal_fields({"original_amount": incoming.amount, "amount": incoming.amount})
         tax = self._tax(incoming.amount, platform, day, {})
         known = incoming.amount is not None
         income = self.repository.create(
@@ -227,8 +280,21 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
 
     @transaction.atomic
     def apply_sepay_change(self, owner: Any, income: Income, incoming: IncomingSepayTransaction) -> Income:
-        """Lấy thủ công dòng CHANGED đã tích: chỉ ghi trường từ SePay, giữ nền tảng khóa/thuế tay/ghi chú."""
+        """Áp bản thay đổi từ SePay, giữ nền tảng khóa, thuế nhập tay và ghi chú.
+
+        Args:
+            owner: Chủ kết nối, dùng làm actor ghi lịch sử.
+            income: Thu nhập được caller kiểm thuộc chủ kết nối.
+            incoming: Phiên bản giao dịch đã chuẩn hóa cần áp dụng.
+
+        Returns:
+            Thu nhập đã cập nhật số liệu ngân hàng và snapshot thuế liên quan.
+
+        Raises:
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         day = vn_date(incoming.received_at)
+        self._validate_decimal_fields({"amount": incoming.amount})
         fields: dict[str, Any] = {
             "received_at": incoming.received_at,
             "received_date": day,
@@ -252,19 +318,40 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
             fields.update(platform=platform, matched_rule=rule)
         tax_input = {**self._stored_tax_input(income), "is_tax_manual": income.is_tax_manual}
         fields.update(self._tax_fields(self._tax(incoming.amount, platform, day, tax_input)))
-        return self.repository.update(income, actor=owner, **fields)
+        return self.repository.update(income, actor=owner, **self._validate_decimal_fields(fields))
 
     def preview_tax(
         self, owner: Any, content: str, amount: Decimal | None, day: Any
     ) -> tuple[Any, TaxResult]:
-        """Nền tảng + khấu trừ dự kiến (màn xem trước lấy thủ công)."""
+        """Dự kiến nền tảng và khấu trừ cho màn xem trước giao dịch ngân hàng.
+
+        Args:
+            owner: Người sở hữu giao dịch dự kiến.
+            content: Nội dung dùng nhận diện nền tảng.
+            amount: VNĐ thực nhận, hoặc None khi chưa rõ.
+            day: Ngày nhận theo giờ Việt Nam để chọn mốc thuế.
+
+        Returns:
+            Nền tảng tìm được và snapshot khấu trừ dự kiến, không ghi thu nhập.
+        """
         platform, _rule, _locked = self._platform_for(owner, owner.pk, None, content)
         return platform, self._tax(amount, platform, day, {})
 
     # ================================================================== thao tác hàng loạt
     @transaction.atomic
     def reclassify(self, actor: Any, ids: list[Any] | None) -> int:
-        """Chạy lại quy tắc (bỏ qua nền tảng đã khóa), rồi tính lại thuế không manual."""
+        """Nhận diện lại nền tảng chưa khóa, chỉ tính lại khi nền tảng thay đổi.
+
+        Args:
+            actor: Người gọi, giới hạn queryset theo owner/manage_all.
+            ids: ID được chọn; rỗng hoặc None chỉ lấy giao dịch chưa có nền tảng.
+
+        Returns:
+            Số giao dịch đã đổi nền tảng; thuế nhập tay được giữ theo dữ liệu đã chụp.
+
+        Raises:
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         queryset = self.get_queryset_for(actor).filter(is_platform_locked=False)
         queryset = queryset.filter(pk__in=ids) if ids else queryset.filter(platform__isnull=True)
         changed = 0
@@ -287,7 +374,19 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
 
     @transaction.atomic
     def recalculate_tax(self, actor: Any, ids: list[Any], reset_manual: bool) -> int:
-        """Tính lại khấu trừ theo lịch sử hiện tại (sau khi sửa mốc, hoặc nút "Tính lại theo nền tảng")."""
+        """Tính lại khấu trừ từ lịch sử mốc thuế cho nhóm được chọn.
+
+        Args:
+            actor: Người gọi, giới hạn dữ liệu theo owner/manage_all.
+            ids: ID thu nhập cần tính lại trong phạm vi quyền.
+            reset_manual: True cho phép bỏ chế độ thuế nhập tay; False bỏ qua các dòng đó.
+
+        Returns:
+            Số dòng được tính và lưu lại; toàn nhóm nằm trong một giao dịch.
+
+        Raises:
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         changed = 0
         for income in self.get_queryset_for(actor).filter(pk__in=ids):
             if income.is_tax_manual and not reset_manual:
@@ -299,7 +398,20 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
 
     @transaction.atomic
     def refresh_rate(self, actor: Any, pk: Any) -> Income:
-        """Lấy lại tỷ giá API theo ngày nhận rồi tính lại VNĐ và thuế."""
+        """Lấy lại tỷ giá ngày nhận của giao dịch đang dùng nguồn API.
+
+        Args:
+            actor: Người gọi được phép sửa thu nhập.
+            pk: ID thu nhập trong phạm vi được phép sửa.
+
+        Returns:
+            Bản ghi đã tính lại tỷ giá/thuế; nguồn khác API hoặc thiếu tiền gốc được giữ nguyên.
+
+        Raises:
+            NotFoundError: Không tìm thấy thu nhập được phép sửa.
+            BusinessRuleError: Không tìm được tỷ giá áp dụng.
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         income = self.get_for_write(actor, pk)
         if income.rate_source != RateSource.API or income.original_amount is None:
             return income
@@ -308,7 +420,14 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
         )
 
     def export_csv(self, queryset: QuerySet[Income]) -> str:
-        """CSV đúng bộ lọc (dấu chấm thập phân, có dòng tổng)."""
+        """Tạo CSV đúng queryset caller đã kiểm quyền và lọc, kèm dòng tổng VNĐ.
+
+        Args:
+            queryset: Thu nhập đã giới hạn owner, lọc và sắp xếp tại điểm vào.
+
+        Returns:
+            Chuỗi CSV có tiêu đề, từng giao dịch và dòng tổng; ô nguy hiểm được chống công thức.
+        """
         buffer = io.StringIO()
         writer = csv.writer(buffer)
         writer.writerow(sanitize_csv_row(CSV_HEADER))
@@ -350,7 +469,17 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
     def _platform_for(
         self, actor: Any, owner_id: Any, platform_id: Any, content: str
     ) -> tuple[Any, Any, bool]:
-        """(nền tảng, quy tắc khớp, đã khóa?)."""
+        """Ưu tiên nền tảng được chọn, nếu không thì chạy nhận diện nội dung.
+
+        Args:
+            actor: Người được kiểm quyền sử dụng nền tảng chọn tay.
+            owner_id: ID chủ giao dịch truyền cho engine nhận diện.
+            platform_id: Nền tảng chọn tay, hoặc None để nhận diện tự động.
+            content: Nội dung dùng so khớp quy tắc.
+
+        Returns:
+            Nền tảng, quy tắc khớp và cờ khóa nền tảng khi chọn tay.
+        """
         if platform_id:
             return self.platform_service.get_usable(actor, platform_id), None, True
         match = self.engine.match(owner_id, content)
@@ -359,8 +488,26 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
     def _convert(
         self, currency: Currency, original: Decimal, rate_source: str | None, manual_rate: Any, day: Any
     ) -> ConversionResult:
-        """Quy đổi số gốc nhập tay (BASE / API / MANUAL)."""
+        """Quy đổi tiền gốc theo nguồn BASE, MANUAL hoặc API.
+
+        Args:
+            currency: Tiền tệ đã kiểm hoạt động.
+            original: Tiền gốc trước làm tròn theo số lẻ tiền tệ.
+            rate_source: Nguồn mong muốn; tiền cơ sở luôn dùng BASE.
+            manual_rate: Tỷ giá nhập tay khi nguồn MANUAL.
+            day: Ngày Việt Nam dùng tra hoặc chụp tỷ giá.
+
+        Returns:
+            Snapshot tiền gốc, tỷ giá, nguồn/ngày tỷ giá và VNĐ đã quy đổi.
+
+        Raises:
+            BusinessRuleError: Thiếu tỷ giá nhập tay hoặc không tra được tỷ giá.
+        """
         original = self.converter.round_original(original, currency.decimal_places)
+        if not original:
+            raise BusinessRuleError(
+                "Số tiền gốc sau làm tròn phải lớn hơn 0.", code=FinanceErrorCode.AMOUNT_REQUIRED
+            )
         if currency.is_base:
             return ConversionResult(
                 original, Decimal(1), RateSource.BASE, None, original.quantize(Decimal(1))
@@ -391,7 +538,20 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
     def _update_conversion(
         self, income: Income, data: dict[str, Any], day: Any
     ) -> tuple[dict[str, Any], Decimal | None]:
-        """Trả (field cần ghi, VNĐ mới)."""
+        """Chuẩn bị field quy đổi cần cập nhật, giữ tiền ngân hàng đã xác nhận.
+
+        Args:
+            income: Thu nhập hiện tại đã được kiểm quyền sửa.
+            data: Đầu vào cập nhật đã validate.
+            day: Ngày Việt Nam của thời điểm nhận sau sửa.
+
+        Returns:
+            Field cần lưu và VNĐ thực nhận mới.
+
+        Raises:
+            BusinessRuleError: Thiếu tiền gốc, thiếu tỷ giá hoặc vi phạm khóa tiền ngân hàng.
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         currency = (
             self.currency_service.get_active(data["currency_id"])
             if data.get("currency_id")
@@ -421,22 +581,38 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
     def _bank_actual(
         self, income: Income, currency: Currency, original: Decimal | None
     ) -> tuple[dict[str, Any], Decimal | None]:
-        """Tiền SePay đã về VNĐ: chỉ ghi thêm số ngoại tệ gốc, VNĐ giữ nguyên."""
+        """Bổ sung tiền ngoại tệ gốc cho khoản ngân hàng đã báo VNĐ.
+
+        Args:
+            income: Thu nhập SePay đã có số tiền thực nhận.
+            currency: Tiền tệ gốc được chọn.
+            original: Tiền gốc theo tiền tệ, hoặc None nếu chưa nhập.
+
+        Returns:
+            Field tiền gốc/tỷ giá suy ra và VNĐ thực nhận được giữ nguyên.
+
+        Raises:
+            BusinessRuleError: Sửa số VNĐ đã khóa hoặc thiếu số tiền cần để suy ra tỷ giá.
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         if currency.is_base:
             if original is not None and original != income.amount:
                 raise BusinessRuleError(
                     "Không sửa số tiền ngân hàng đã báo.", code=FinanceErrorCode.AMOUNT_LOCKED
                 )
-            return {
-                "currency": currency,
-                "original_amount": income.amount,
-                "exchange_rate": Decimal(1),
-                "rate_source": RateSource.BASE,
-                "rate_date": None,
-            }, income.amount
+            return self._validate_decimal_fields(
+                {
+                    "currency": currency,
+                    "original_amount": income.amount,
+                    "exchange_rate": Decimal(1),
+                    "rate_source": RateSource.BASE,
+                    "rate_date": None,
+                }
+            ), income.amount
+        if original is not None:
+            original = self.converter.round_original(original, currency.decimal_places)
         if not original:
             raise BusinessRuleError("Nhập số tiền ngoại tệ gốc.", code=FinanceErrorCode.AMOUNT_REQUIRED)
-        original = self.converter.round_original(original, currency.decimal_places)
         if income.amount is None:
             raise BusinessRuleError("Giao dịch chưa có số tiền.", code=FinanceErrorCode.AMOUNT_REQUIRED)
         rate = self.converter.implied_rate(income.amount, original)
@@ -447,9 +623,20 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
             "rate_source": RateSource.BANK_ACTUAL,
             "rate_date": income.received_date,
         }
-        return fields, income.amount
+        return self._validate_decimal_fields(fields), income.amount
 
     def _tax(self, amount: Decimal | None, platform: Any, day: Any, data: dict[str, Any]) -> TaxResult:
+        """Chọn khấu trừ nhập tay hoặc tra mốc thuế theo nền tảng/ngày.
+
+        Args:
+            amount: VNĐ thực nhận, None khi chưa rõ.
+            platform: Nền tảng đã xác định, hoặc None khi chưa nhận diện.
+            day: Ngày Việt Nam của giao dịch.
+            data: Tùy chọn thuế đã validate, gồm cờ is_tax_manual và các số liệu thuế.
+
+        Returns:
+            Snapshot khấu trừ do calculator tính, không ghi DB.
+        """
         if data.get("is_tax_manual"):
             tax_amount = data.get("tax_amount")
             return self.calculator.manual(
@@ -463,35 +650,85 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
 
     @staticmethod
     def _stored_tax_input(income: Income) -> dict[str, Any]:
+        """Lấy đầu vào thuế đã chụp để giữ khi cập nhật dữ liệu khác.
+
+        Args:
+            income: Thu nhập hiện tại.
+
+        Returns:
+            Cờ khấu trừ, phần trăm và tiền thuế; caller tự thêm chế độ nhập tay.
+        """
         return {
             "tax_withheld": income.tax_withheld,
             "tax_rate": income.tax_rate,
             "tax_amount": income.tax_amount,
         }
 
-    @staticmethod
-    def _conversion_fields(conversion: ConversionResult) -> dict[str, Any]:
-        return {
-            "original_amount": conversion.original_amount,
-            "exchange_rate": conversion.exchange_rate,
-            "rate_source": conversion.rate_source,
-            "rate_date": conversion.rate_date,
-            "amount": conversion.amount,
-        }
+    def _conversion_fields(self, conversion: ConversionResult) -> dict[str, Any]:
+        """Chuyển kết quả quy đổi thành field lưu thu nhập.
 
-    @staticmethod
-    def _tax_fields(tax: TaxResult) -> dict[str, Any]:
-        return {
-            "tax_status": tax.tax_status,
-            "tax_withheld": tax.tax_withheld,
-            "tax_rate": tax.tax_rate,
-            "tax_amount": tax.tax_amount,
-            "gross_amount": tax.gross_amount,
-            "tax_rate_entry": tax.tax_rate_entry,
-        }
+        Args:
+            conversion: Snapshot đã tính bằng CurrencyConverter.
+
+        Returns:
+            Tiền gốc, tỷ giá, nguồn/ngày tỷ giá và VNĐ thực nhận.
+
+        Raises:
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
+        return self._validate_decimal_fields(
+            {
+                "original_amount": conversion.original_amount,
+                "exchange_rate": conversion.exchange_rate,
+                "rate_source": conversion.rate_source,
+                "rate_date": conversion.rate_date,
+                "amount": conversion.amount,
+            }
+        )
+
+    def _tax_fields(self, tax: TaxResult) -> dict[str, Any]:
+        """Chuyển kết quả khấu trừ thành field lưu thu nhập.
+
+        Args:
+            tax: Snapshot trạng thái và tiền thuế.
+
+        Returns:
+            Field trạng thái, cờ khấu trừ, phần trăm, tiền thuế, gross và mốc thuế.
+
+        Raises:
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
+        return self._validate_decimal_fields(
+            {
+                "tax_status": tax.tax_status,
+                "tax_withheld": tax.tax_withheld,
+                "tax_rate": tax.tax_rate,
+                "tax_amount": tax.tax_amount,
+                "gross_amount": tax.gross_amount,
+                "tax_rate_entry": tax.tax_rate_entry,
+            }
+        )
+
+    def _validate_decimal_fields(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Kiểm số liệu đã tính theo precision của model trước khi ghi PostgreSQL.
+
+        Args:
+            fields: Snapshot quy đổi hoặc khấu trừ cần ghi vào Income.
+
+        Returns:
+            Chính dict đầu vào khi mọi DecimalField hợp lệ.
+
+        Raises:
+            ValidationError: Số tiền/tỷ giá suy ra vượt precision của field tương ứng.
+        """
+        return validate_model_decimal_fields(Income, fields)
 
     def _notify_new(self, income: Income) -> None:
-        """Báo tiền vào (INCOME_RECEIVED) hoặc cần xử lý (NEEDS_REVIEW: không rõ tiền, chưa nhận diện...)."""
+        """Ghi thông báo tiền vào hoặc cần xử lý qua NotificationService.
+
+        Args:
+            income: Thu nhập vừa tạo, có owner làm người nhận.
+        """
         needs_review = income.amount_status == AmountStatus.UNKNOWN or income.tax_status in (
             Status.UNCLASSIFIED,
             Status.NO_RATE,
@@ -521,7 +758,17 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
     def _notification_details(
         income: Income, amount: str, platform: str, needs_review: bool
     ) -> tuple[tuple[str, str], ...]:
-        """Các dòng chi tiết cho tin Telegram/email (dòng trống tự bị bỏ khi hiển thị)."""
+        """Dựng chi tiết thông báo ngân hàng, không chứa số tài khoản đầy đủ.
+
+        Args:
+            income: Thu nhập vừa tạo.
+            amount: Số tiền đã định dạng cho hiển thị.
+            platform: Tên nền tảng hoặc nhãn chưa nhận diện.
+            needs_review: Có thêm dòng giải thích trạng thái cần xử lý hay không.
+
+        Returns:
+            Các cặp nhãn/giá trị; giá trị trống do tầng renderer xử lý.
+        """
         received = (
             timezone.localtime(income.received_at).strftime("%H:%M · %d/%m/%Y") if income.received_at else ""
         )
@@ -555,9 +802,28 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
         reference_code: str = "",
         sepay_payload: dict[str, Any] | None = None,
     ) -> Income:
-        """Đồng bộ giao dịch quyên góp sang bảng Thu nhập của chủ trang và phát thông báo tiền vào."""
+        """Đồng bộ tiền ủng hộ thành thu nhập, giữ lựa chọn nền tảng và thuế nhập tay.
+
+        Args:
+            owner: Chủ trang đã được caller xác định từ giao dịch ủng hộ.
+            sepay_id: ID ngân hàng dùng tìm thu nhập đã đồng bộ trong cùng owner.
+            received_at: Thời điểm nhận có múi giờ.
+            content: Nội dung giao dịch.
+            amount: VNĐ thực nhận đã chuẩn hóa.
+            bank_name: Tên ngân hàng; rỗng giữ giá trị cũ khi cập nhật.
+            account_number: Số tài khoản nguồn; chỉ lưu bốn ký tự cuối.
+            reference_code: Mã tham chiếu; rỗng giữ mã cũ khi cập nhật.
+            sepay_payload: Payload đã được caller chuẩn hóa; None giữ payload cũ khi có.
+
+        Returns:
+            Thu nhập đã tạo hoặc cập nhật trong một giao dịch; chỉ bản mới phát thông báo.
+
+        Raises:
+            ValidationError: Số liệu tính ra vượt precision của field Income; không ghi thay đổi.
+        """
         currency = self.currency_service.base()
         day = vn_date(received_at)
+        self._validate_decimal_fields({"original_amount": amount, "amount": amount})
         existing = self.repository.find_by_sepay_id(owner.pk, sepay_id)
         if existing is not None:
             platform = existing.platform
@@ -579,7 +845,11 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
                 "reference_code": reference_code or existing.reference_code,
                 "sepay_payload": sepay_payload if sepay_payload is not None else existing.sepay_payload,
             }
-            if not existing.is_tax_manual:
+            if existing.is_tax_manual:
+                # Giữ lựa chọn thuế tay nhưng gross vẫn phụ thuộc số thực nhận mới từ ngân hàng.
+                tax_input = {**self._stored_tax_input(existing), "is_tax_manual": True}
+                fields.update(self._tax_fields(self._tax(amount, platform, day, tax_input)))
+            else:
                 tax = self._tax(amount, platform, day, {})
                 if tax.tax_status == Status.NO_RATE:
                     fields.update(
@@ -633,7 +903,16 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
         return income
 
     def list_calendar_items(self, owner_id: Any, from_date: Any, to_date: Any) -> list[dict[str, Any]]:
-        """Lấy danh sách khoản tiền vào theo khoảng ngày để hiển thị trên Lịch tổng hợp."""
+        """Lấy tối đa 200 khoản tiền vào theo ngày Việt Nam cho Lịch tổng hợp.
+
+        Args:
+            owner_id: Chủ sở hữu đã được caller kiểm phạm vi quyền.
+            from_date: Ngày Việt Nam đầu khoảng, bao gồm ngày này.
+            to_date: Ngày Việt Nam cuối khoảng, bao gồm ngày này.
+
+        Returns:
+            Mục lịch có giờ VN, tiền VNĐ và link xem Portal; thứ tự ngày rồi thời điểm nhận.
+        """
         rows = self.repository.filter(
             owner_id=owner_id,
             received_date__gte=from_date,
@@ -653,7 +932,7 @@ class IncomeService(CoreCrudService[Income, IncomeRepository]):
                     "source_id": str(row.pk),
                     "type": "income",
                     "date": row.received_date,
-                    "time": row.received_at.strftime("%H:%M") if row.received_at else "",
+                    "time": row.received_at.astimezone(VN_TZ).strftime("%H:%M") if row.received_at else "",
                     "title": title[:120],
                     "subtitle": row.bank_name or row.get_source_display(),
                     "status": row.tax_status,

@@ -25,7 +25,7 @@ from app.system.types.push_send_result import PushSendResult
 
 logger = logging.getLogger(__name__)
 # Mã lỗi FCM nghĩa là token không còn dùng được → tắt thiết bị, không thử lại.
-PERMANENT_ERRORS = frozenset({"UNREGISTERED", "INVALID_ARGUMENT", "SENDER_ID_MISMATCH"})
+INVALID_TOKEN_ERRORS = frozenset({"UNREGISTERED", "SENDER_ID_MISMATCH"})
 HTTP_TOO_MANY = 429
 HTTP_SERVER_ERROR = 500
 
@@ -37,11 +37,19 @@ class FcmClient:
     """Thiếu `FIREBASE_PROJECT_ID` hoặc service account thì coi như chưa cấu hình (kênh PUSH bị ẩn)."""
 
     def __init__(self, session: requests.Session | None = None) -> None:
-        """Khởi tạo client."""
+        """Khởi tạo transport dùng lại giữa các lần gửi.
+
+        Args:
+            session: Session tùy chọn để kiểm thử hoặc quản lý connection pool.
+        """
         self.session = session or requests.Session()
 
     def is_configured(self) -> bool:
-        """Đã đặt đủ biến Firebase."""
+        """Kiểm biến công khai và service account, không kết nối ra ngoài.
+
+        Returns:
+            True khi đã đặt đủ hai biến cấu hình bắt buộc.
+        """
         return bool(settings.FIREBASE_PROJECT_ID and settings.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64)
 
     def send(self, token: str, data: dict[str, str]) -> PushSendResult:
@@ -69,22 +77,53 @@ class FcmClient:
         except (requests.RequestException, GoogleAuthError, ValueError) as exc:
             logger.warning("FCM lỗi kết nối: %s", type(exc).__name__)
             return PushSendResult(ok=False, error_code=NotificationErrorCode.PUSH_UNAVAILABLE)
-        if response.ok:
-            return PushSendResult(ok=True, message_id=str(response.json().get("name", "")))
-        return self._error(response)
+        try:
+            if response.ok:
+                name = self._response_data(response).get("name")
+                if isinstance(name, str) and name.strip():
+                    return PushSendResult(ok=True, message_id=name)
+                return PushSendResult(ok=False, error_code=NotificationErrorCode.PUSH_UNAVAILABLE)
+            return self._error(response)
+        finally:
+            response.close()
+
+    def _response_data(self, response: requests.Response) -> dict[str, Any]:
+        """Đọc object JSON an toàn, không để phản hồi ngoài contract làm vỡ dispatch.
+
+        Args:
+            response: Response đã tải từ nhà cung cấp.
+
+        Returns:
+            Object JSON hoặc dict rỗng khi body không phải JSON/object hợp lệ.
+        """
+        try:
+            data = response.json()
+        except ValueError:
+            return {}
+        return data if isinstance(data, dict) else {}
 
     def _error(self, response: requests.Response) -> PushSendResult:
-        try:
-            error = response.json().get("error", {})
-        except ValueError:
-            error = {}
+        """Phân loại lỗi của lần gửi, chỉ mã token rõ ràng mới vô hiệu hóa thiết bị.
+
+        Args:
+            response: HTTP lỗi; body có thể không đúng cấu trúc Google.
+
+        Returns:
+            Lỗi tạm cho 429/5xx, lỗi lần gửi cho 4xx hoặc mã token không hợp lệ.
+        """
+        raw_error = self._response_data(response).get("error")
+        error = raw_error if isinstance(raw_error, dict) else {}
+        raw_details = error.get("details")
+        details = raw_details if isinstance(raw_details, list) else []
         codes = {
             str(detail.get("errorCode", ""))
-            for detail in error.get("details", [])
+            for detail in details
             if isinstance(detail, dict)
+            and detail.get("@type") == "type.googleapis.com/google.firebase.fcm.v1.FcmError"
         }
         codes.add(str(error.get("status", "")))
-        if codes & PERMANENT_ERRORS:
+        # INVALID_ARGUMENT cũng có thể là payload quá lớn/sai field, không chứng minh token hỏng.
+        if codes & INVALID_TOKEN_ERRORS:
             return PushSendResult(
                 ok=False, error_code=NotificationErrorCode.PUSH_TOKEN_INVALID, permanent=True
             )
@@ -96,11 +135,20 @@ class FcmClient:
         """Access token OAuth2 dùng lại tới gần hết hạn (google-auth tự biết khi nào cần làm mới).
 
         Làm mới có timeout như lần gửi (mặc định của google-auth là 120 giây, đủ làm treo một lượt gửi).
+
+        Returns:
+            Access token của service account được cache trong tiến trình.
+
+        Raises:
+            GoogleAuthError: Khi lấy/làm mới credential thất bại.
+            ValueError: Khi JSON/cấu hình service account không hợp lệ.
         """
         with _lock:
             credentials = _credentials.get("value")
             if credentials is None:
                 info = json.loads(base64.b64decode(settings.FIREBASE_SERVICE_ACCOUNT_JSON_BASE64))
+                if not isinstance(info, dict):
+                    raise ValueError("Service account phải là một object JSON.")
                 credentials = service_account.Credentials.from_service_account_info(info, scopes=[FCM_SCOPE])
                 _credentials["value"] = credentials
             if not credentials.valid:

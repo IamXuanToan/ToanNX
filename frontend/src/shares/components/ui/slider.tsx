@@ -4,6 +4,18 @@ import * as React from "react";
 import { cn } from "cn";
 import { Slider as SliderPrimitive } from "radix-ui";
 
+/**
+ * Hiển thị phần giao diện `slider` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `defaultValue`, `value`, `min` = 0,
+ * `max` = 100, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.defaultValue - Giá trị dự phòng khi chưa có dữ liệu hiện tại.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.min - Giới hạn nhỏ nhất được chấp nhận. Mặc định `0`.
+ * @param props.max - Giới hạn lớn nhất được chấp nhận. Mặc định `100`.
+ * @returns Cây React hiển thị `slider` theo dữ liệu và trạng thái hiện tại.
+ */
 function Slider({
   className,
   defaultValue,

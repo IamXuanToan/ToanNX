@@ -10,11 +10,11 @@ import {
   Home,
   KeyRound,
   Loader2,
+  Link2Off,
   LockKeyhole,
   Pause,
   Play,
   RefreshCw,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -28,12 +28,19 @@ import { Button } from "@/shares/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/shares/components/ui/field";
 
 import type { PublicShortLink } from "../../types/short-link.types";
+import { PublicPageFooter } from "../page/public-page-footer";
 import { PublicFeedbackWidget } from "../feedback/public-feedback-widget";
 import { DestinationFavicon } from "./destination-favicon";
 import { useShortLinkLanding } from "./hooks/use-short-link-landing";
 
 /**
  * Thẻ chuyển hướng liên kết cao cấp chuẩn shadcn UI và semantic tokens của Tailwind CSS (primary, canvas, card, warning, success).
+ *
+ * @param props - Slug, dữ liệu đã có và cờ xem trước không gọi API công khai.
+ * @param props.slug - Slug công khai dùng để tra cứu tài nguyên.
+ * @param props.link - Link rút gọn hoặc liên kết đang được hiển thị.
+ * @param props.preview - Dữ liệu xem trước đã được API hoặc caller dựng. Mặc định `false`.
+ * @returns Thẻ chuyển hướng hoặc trạng thái tải/không khả dụng tương ứng.
  */
 export function ShortLinkLandingCard({
   slug,
@@ -97,16 +104,18 @@ export function ShortLinkLandingCard({
           >
             {isExpired ? (
               <Clock aria-hidden="true" className="size-7" />
+            ) : state.unavailable === "not-found" ? (
+              <Link2Off aria-hidden="true" className="size-7" />
             ) : (
               <RefreshCw aria-hidden="true" className="size-7" />
             )}
           </div>
 
           <h1 className="text-foreground text-xl font-extrabold tracking-tight text-balance break-words sm:text-2xl">
-            {isExpired ? tUnavailable("expired.title") : tUnavailable("busy.title")}
+            {tUnavailable(`${state.unavailable}.title`)}
           </h1>
           <p className="text-muted-foreground mt-2 text-xs leading-relaxed break-words sm:text-sm">
-            {isExpired ? tUnavailable("expired.description") : tUnavailable("busy.description")}
+            {tUnavailable(`${state.unavailable}.description`)}
           </p>
 
           <div className="border-border/60 mt-6 flex justify-center border-t pt-4">
@@ -146,19 +155,9 @@ export function ShortLinkLandingCard({
         />
 
         {/* ============================================================ */}
-        {/* HEADER: Huy hiệu an toàn + Lộ trình kết nối trực quan */}
+        {/* HEADER: Lộ trình đến trang đích */}
         {/* ============================================================ */}
         <div className="flex flex-col items-center text-center">
-          {/* Huy hiệu Cổng an toàn */}
-          <span className="border-primary/20 bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide shadow-xs">
-            <span className="relative flex size-2">
-              <span className="bg-success absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" />
-              <span className="bg-success relative inline-flex size-2 rounded-full" />
-            </span>
-            <ShieldCheck aria-hidden="true" className="size-3.5" />
-            <span>{t("eyebrow")}</span>
-          </span>
-
           {/* Sơ đồ kết nối đa chiều trực quan (Visual Routing Flow) */}
           <div className="border-border/60 bg-muted/40 dark:bg-muted/20 my-4 flex w-full items-center justify-between gap-2 rounded-2xl border p-2.5 sm:gap-3 sm:p-3">
             {/* Box Bên trái: ToanNX Gateway */}
@@ -407,27 +406,8 @@ export function ShortLinkLandingCard({
             <span>{t("previewNotice")}</span>
           </div>
         ) : null}
-
-        {/* Chân card: Nút về trang chủ & Huy hiệu tin cậy */}
-        <div className="border-border/60 mt-5 border-t pt-4">
-          <div className="flex flex-col items-center gap-2">
-            <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground hover:text-primary gap-1.5 rounded-xl text-xs font-medium transition-colors"
-            >
-              <Link href="/">
-                <Home aria-hidden="true" className="size-3.5" />
-                <span>{t("home")}</span>
-              </Link>
-            </Button>
-            <p className="text-muted-foreground/75 text-[11px] font-normal tracking-tight">
-              {t("safeShield")}
-            </p>
-          </div>
-        </div>
       </section>
+      <PublicPageFooter />
       {!preview ? (
         <PublicFeedbackWidget targetType="SHORT_LINK" slug={slug} targetTitle={linkTitle} />
       ) : null}

@@ -19,9 +19,18 @@ import { TimePickerPopover } from "./time-picker-popover";
  * phút chia hết (5, 15…) và nút xoá nằm gọn trong cùng đường viền. Giá trị `HH:mm`. Điều khiển (controlled).
  *
  * @param props - Giá trị `HH:mm`, callback, bước phút và trạng thái.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.clearable - Cờ cho phép xóa lựa chọn hiện tại. Mặc định `true`.
+ * @param props.minuteStep - Bước phút dùng tạo các lựa chọn thời gian. Mặc định `1`.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Ô chọn giờ gọn.
  */
 export function TimePicker({
+  id,
   value,
   onChange,
   disabled,
@@ -30,6 +39,7 @@ export function TimePicker({
   placeholder,
   className,
 }: {
+  id?: string;
   value?: string | null;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -52,6 +62,7 @@ export function TimePicker({
       )}
     >
       <TimePickerPopover
+        id={id}
         inline
         hour={hour}
         minute={minute}

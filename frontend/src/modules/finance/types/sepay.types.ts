@@ -13,6 +13,9 @@ export type SepayStatus = {
   lastError: string;
 };
 
+/**
+ * Cấu trúc dữ liệu `SepayPreviewStatus` dùng cho `sepay.types` theo các trường được khai báo.
+ */
 export type SepayPreviewStatus = (typeof PREVIEW_STATUSES)[number];
 
 /** Một dòng xem trước lấy thủ công. */
@@ -33,4 +36,7 @@ export type SepayPreviewRow = {
   existingContent: string;
 };
 
+/**
+ * Dữ liệu kết quả `sepay.types` mà caller nhận sau khi xử lý.
+ */
 export type SepayImportResult = { created: number; updated: number; skipped: number };

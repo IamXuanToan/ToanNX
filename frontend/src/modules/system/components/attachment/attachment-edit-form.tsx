@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
+import { Form } from "@/shares/components/common/form";
 import { Button } from "@/shares/components/ui/button";
 import {
   DialogDescription,
@@ -17,10 +18,19 @@ import { Textarea } from "@/shares/components/ui/textarea";
 
 import { formatAttachmentSize } from "../../services/attachment.service";
 import type { Attachment } from "../../types/attachment.types";
+import { ATTACHMENT_METADATA_MAX_LENGTH } from "../../constants/attachment-fields";
 import { AttachmentPreview } from "./attachment-preview";
 import { useAttachmentEditDialog } from "./hooks/use-attachment-edit-dialog";
 
-/** Form nội dung bên trong dialog, sử dụng key theo id để khởi tạo state sạch sẽ. */
+/**
+ * Sửa tên và alt text của một tệp trong dialog.
+ *
+ * @param props - Metadata tệp và callback đóng/hoàn tất; caller đặt key theo ID để reset khi đổi tệp.
+ * @param props.file - File người dùng chọn hoặc bản ghi file đang được xử lý.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
+ * @param props.onSuccess - Callback sau khi thao tác hoàn tất thành công.
+ * @returns Form có trạng thái busy để dialog giữ nguyên khi đang gửi.
+ */
 export function AttachmentEditForm({
   file,
   onClose,
@@ -34,7 +44,7 @@ export function AttachmentEditForm({
   const state = useAttachmentEditDialog(file, onClose, onSuccess);
 
   return (
-    <form onSubmit={state.handleSubmit} className="space-y-4">
+    <Form onSubmit={state.handleSubmit} aria-busy={state.busy} className="space-y-4">
       <DialogHeader>
         <DialogTitle>{t("editFileTitle")}</DialogTitle>
         <DialogDescription>{t("editFileDescription")}</DialogDescription>
@@ -66,7 +76,7 @@ export function AttachmentEditForm({
           value={state.originalName}
           onChange={(event) => state.setOriginalName(event.target.value)}
           disabled={state.busy}
-          maxLength={255}
+          maxLength={ATTACHMENT_METADATA_MAX_LENGTH}
           placeholder={t("fileName")}
           className="h-10 rounded-xl text-sm"
           aria-invalid={Boolean(state.nameError)}
@@ -81,7 +91,7 @@ export function AttachmentEditForm({
             {t("altText")}
           </Label>
           <span className="text-muted-foreground text-[11px] tabular-nums">
-            {state.altText.length}/255
+            {state.altText.length}/{ATTACHMENT_METADATA_MAX_LENGTH}
           </span>
         </div>
         <Textarea
@@ -89,7 +99,7 @@ export function AttachmentEditForm({
           value={state.altText}
           onChange={(event) => state.setAltText(event.target.value)}
           disabled={state.busy}
-          maxLength={255}
+          maxLength={ATTACHMENT_METADATA_MAX_LENGTH}
           rows={3}
           placeholder={t("altTextPlaceholder")}
           className="resize-none rounded-xl text-xs leading-relaxed"
@@ -112,6 +122,6 @@ export function AttachmentEditForm({
           {state.busy ? t("saving") : t("saveChanges")}
         </Button>
       </DialogFooter>
-    </form>
+    </Form>
   );
 }

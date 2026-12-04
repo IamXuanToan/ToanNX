@@ -14,6 +14,7 @@ import { useAssistantResultCard } from "./hooks/use-assistant-result-card";
  * Nút thao tác cho thẻ kết quả (link rút gọn): sao chép và mở đúng URL thật server đã dựng.
  *
  * @param props - Dữ liệu thẻ.
+ * @param props.card - Thẻ kết quả lấy từ dữ liệu server của thao tác Trợ lý.
  * @returns Hàng nút thao tác.
  */
 export function AssistantResultCard({ card }: { card: AssistantResultCardData }) {

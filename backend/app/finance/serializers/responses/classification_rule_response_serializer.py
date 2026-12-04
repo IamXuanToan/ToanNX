@@ -11,6 +11,8 @@ class ClassificationRuleResponseSerializer(serializers.ModelSerializer[Classific
     platform_name = serializers.CharField(source="platform.name", read_only=True, help_text="Nền tảng.")
 
     class Meta:
+        """Các field quy tắc được phép trả ra, toàn bộ chỉ đọc."""
+
         model = ClassificationRule
         fields = (
             "id",

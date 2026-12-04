@@ -40,6 +40,17 @@ const buttonVariants = cva(
   },
 );
 
+/**
+ * Hiển thị phần giao diện nút thao tác và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `variant` = "default", `size` =
+ * "default", `asChild` = false, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"default"`.
+ * @param props.size - Kích thước hiển thị hoặc giới hạn dữ liệu. Mặc định `"default"`.
+ * @param props.asChild - Cờ chuyển props tới phần tử con qua Slot thay vì tạo phần tử bọc của primitive. Mặc định `false`.
+ * @returns Cây React hiển thị nút thao tác theo dữ liệu và trạng thái hiện tại.
+ */
 function Button({
   className,
   variant = "default",

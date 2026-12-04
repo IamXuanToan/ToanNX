@@ -26,6 +26,15 @@ ROLES = "/api/v1/system/roles"
 
 
 def _entries(resource: str, object_id: Any) -> list[JournalEntry]:
+    """Đọc sự kiện của bản ghi theo thứ tự phát sinh để kiểm lịch sử trước/sau.
+
+    Args:
+        resource: Mã module.model dùng trong JournalEntry.
+        object_id: Khóa chính bản ghi, được chuyển thành chuỗi khi lọc.
+
+    Returns:
+        Danh sách sự kiện cũ nhất trước, không phụ thuộc thứ tự mặc định của model.
+    """
     return list(
         JournalEntry.objects.filter(resource=resource, object_id=str(object_id)).order_by("created_at")
     )
@@ -33,6 +42,32 @@ def _entries(resource: str, object_id: Any) -> list[JournalEntry]:
 
 class TestJournalTracker(BaseApiTestCase):
     """Model kế thừa JournalTracker: tạo/sửa/xóa qua API đều có lịch sử."""
+
+    def test_empty_update_fields_preserves_snapshot_without_false_history(self) -> None:
+        """Save bị Django bỏ qua không được ghi lịch sử giả hoặc mất ảnh chụp cho lần lưu thật."""
+        role = RoleFactory(name="Trước")
+        count = len(_entries("system.role", role.pk))
+        role.name = "Sau"
+        role.save(update_fields=[])
+        assert len(_entries("system.role", role.pk)) == count
+        assert Role.objects.get(pk=role.pk).name == "Trước"
+        role.save(update_fields=["name"])
+        assert _entries("system.role", role.pk)[-1].changes == {"name": ["Trước", "Sau"]}
+
+    def test_save_deferred_model_does_not_load_untracked_fields(self) -> None:
+        """Lưu field đã nạp không được phát thêm một SELECT cho mỗi field đang defer."""
+        role = RoleFactory(name="Trước")
+        partial = Role.objects.only("id", "code", "name", "updated_by", "deleted_at").get(pk=role.pk)
+        partial.name = "Sau"
+        with CaptureQueriesContext(connection) as queries:
+            partial.save()
+        unexpected = [
+            item["sql"]
+            for item in queries.captured_queries
+            if item["sql"].startswith("SELECT") and 'FROM "system_role"' in item["sql"]
+        ]
+        assert unexpected == []
+        assert _entries("system.role", role.pk)[-1].changes == {"name": ["Trước", "Sau"]}
 
     def test_crud_records_create_update_delete(self, superuser: User, login: Any) -> None:
         api = login(superuser)

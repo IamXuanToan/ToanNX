@@ -36,3 +36,15 @@ def test_seed_test_accounts_refuses_when_debug_disabled() -> None:
     """Không cho phép seed tài khoản mẫu ở môi trường không bật DEBUG."""
     with pytest.raises(CommandError, match="DEBUG"):
         call_command("seed_test_accounts", stdout=StringIO())
+
+
+@override_settings(DEBUG=True)
+def test_seed_test_accounts_never_prints_password() -> None:
+    """Mật khẩu tùy chỉnh không được xuất ra stdout/stderr hoặc log của CLI."""
+    output = StringIO()
+    error_output = StringIO()
+    password = "Audit-Local-Only-Password!"
+    call_command("seed_test_accounts", password=password, stdout=output, stderr=error_output)
+    assert password not in output.getvalue()
+    assert password not in error_output.getvalue()
+    assert User.objects.alive().get(email="admin@toannx.local").check_password(password)

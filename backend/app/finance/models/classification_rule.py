@@ -8,14 +8,14 @@ from app.core.tracking.journal_tracker import JournalTracker
 
 
 class ClassificationRule(JournalTracker, CoreModel):
-    """Ưu tiên lớn thắng; bằng nhau thì quy tắc tạo trước thắng."""
+    """Danh mục quy tắc dùng chung: ưu tiên lớn thắng, bằng nhau thì mục tạo trước thắng."""
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="finance_rules",
         verbose_name="Chủ",
-        help_text="Người dùng sở hữu.",
+        help_text="Người tạo ban đầu; quyền thao tác theo danh mục dùng chung.",
         db_comment="Chủ",
     )
     name = models.CharField(max_length=150, verbose_name="Tên", help_text="Tên quy tắc.", db_comment="Tên")
@@ -41,11 +41,17 @@ class ClassificationRule(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Bảng và thứ tự ưu tiên mặc định của danh mục nhận diện."""
+
         db_table = "finance_classification_rule"
         verbose_name = "Quy tắc nhận diện"
         verbose_name_plural = "Quy tắc nhận diện"
         ordering = ("-priority", "created_at")
 
     def __str__(self) -> str:
-        """Tên quy tắc."""
+        """Trả tên quy tắc cho nhật ký và lựa chọn quản trị.
+
+        Returns:
+            Tên hiển thị không chứa nội dung giao dịch.
+        """
         return self.name

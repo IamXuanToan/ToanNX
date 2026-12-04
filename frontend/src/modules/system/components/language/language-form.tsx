@@ -14,6 +14,9 @@ import { useLanguageForm } from "./hooks/use-language-form";
  * Form tạo mới / chi tiết / chỉnh sửa một ngôn ngữ hệ thống.
  *
  * @param props - Ngôn ngữ hiện có, cờ cho phép sửa và callback sau khi lưu.
+ * @param props.initial - Dữ liệu khởi tạo của bản ghi hoặc biểu mẫu.
+ * @param props.canEdit - Cờ quyền `canEdit` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `true`.
+ * @param props.onSuccess - Callback sau khi thao tác hoàn tất thành công.
  * @returns Biểu mẫu ngôn ngữ.
  */
 export function LanguageForm({

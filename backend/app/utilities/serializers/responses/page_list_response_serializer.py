@@ -21,6 +21,8 @@ class PageListResponseSerializer(serializers.ModelSerializer[Page]):
     owner = PageOwnerResponseSerializer(help_text="Chủ sở hữu.")
 
     class Meta:
+        """Contract danh sách gồm URL, đường dẫn giữa và chủ sở hữu."""
+
         model = Page
         fields: tuple[str, ...] = (
             "id",
@@ -39,6 +41,13 @@ class PageListResponseSerializer(serializers.ModelSerializer[Page]):
         read_only_fields: tuple[str, ...] = fields
 
     def get_public_url(self, obj: Page) -> str:
-        """URL công khai trên frontend."""
+        """Ghép URL từ origin frontend và path/slug đã được tải cùng Page.
+
+        Args:
+            obj: Page có quan hệ path được service/repository nạp sẵn.
+
+        Returns:
+            URL tuyệt đối trên frontend theo request hiện tại.
+        """
         request = get_current_request()
         return f"{get_frontend_origin(request)}/{obj.path.segment}/{obj.slug}"

@@ -13,6 +13,7 @@ import { AdminAttachmentPickerSlot } from "./admin-attachment-picker-slot";
  * Nhóm nút bên phải header: ngôn ngữ, giao diện; tài khoản chỉ có ở đây khi không có sidebar.
  *
  * @param props - Có hiện menu tài khoản không.
+ * @param props.withAccount - Cờ kèm phần tài khoản trong cấu trúc menu. Mặc định `false`.
  * @returns Nhóm nút.
  */
 export function HeaderActions({ withAccount = false }: { withAccount?: boolean }) {

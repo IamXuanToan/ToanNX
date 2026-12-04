@@ -1,10 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Globe, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 
 import { ICON_PATHS } from "@/shares/lib/asset-paths";
 import { Badge } from "@/shares/components/ui/badge";
@@ -17,9 +15,11 @@ import {
 } from "@/shares/components/ui/card";
 import { Switch } from "@/shares/components/ui/switch";
 
-import { useSettings } from "../../hooks/use-settings";
-import { useUpdateSetting } from "../../hooks/use-update-setting";
+import { useSettingSocialAuthCard } from "./hooks/use-setting-social-auth-card";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho cấu hình hệ thống.
+ */
 interface SettingSocialAuthCardProps {
   canUpdate: boolean;
 }
@@ -29,39 +29,13 @@ interface SettingSocialAuthCardProps {
  * Cho phép quản trị viên gạt công tắc bật/tắt nhanh các provider OAuth.
  *
  * @param props - Quyền cập nhật cài đặt.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Thẻ quản lý OAuth settings.
  */
 export function SettingSocialAuthCard({ canUpdate }: SettingSocialAuthCardProps) {
   const t = useTranslations("system.settings.socialAuth");
-  const { data: settingsData, isPending } = useSettings({ category: "auth", page_size: 20 });
-
-  const googleSetting = settingsData?.items.find((s) => s.key === "auth_google_enabled");
-  const githubSetting = settingsData?.items.find((s) => s.key === "auth_github_enabled");
-
-  const updateGoogle = useUpdateSetting(googleSetting?.id ?? "");
-  const updateGithub = useUpdateSetting(githubSetting?.id ?? "");
-
-  const [toggling, setToggling] = useState<string | null>(null);
-
-  const handleToggle = async (
-    settingKey: "auth_google_enabled" | "auth_github_enabled",
-    checked: boolean,
-  ) => {
-    const setting = settingKey === "auth_google_enabled" ? googleSetting : githubSetting;
-    const updater = settingKey === "auth_google_enabled" ? updateGoogle : updateGithub;
-    if (!setting) return;
-
-    setToggling(settingKey);
-    try {
-      await updater.mutateAsync({ value: checked });
-      toast.success(t("updatedSuccess"));
-    } finally {
-      setToggling(null);
-    }
-  };
-
-  const isGoogleChecked = Boolean(googleSetting?.value ?? true);
-  const isGithubChecked = Boolean(githubSetting?.value ?? true);
+  const { isPending, toggling, handleToggle, isGoogleChecked, isGithubChecked } =
+    useSettingSocialAuthCard();
 
   return (
     <Card className="border-border/60 shadow-xs">
@@ -105,6 +79,7 @@ export function SettingSocialAuthCard({ canUpdate }: SettingSocialAuthCardProps)
               onCheckedChange={(checked) => void handleToggle("auth_google_enabled", checked)}
               disabled={!canUpdate || isPending || Boolean(toggling)}
               data-testid="toggle-google-auth-switch"
+              aria-label={t("googleTitle")}
             />
           </div>
         </div>
@@ -147,6 +122,7 @@ export function SettingSocialAuthCard({ canUpdate }: SettingSocialAuthCardProps)
               onCheckedChange={(checked) => void handleToggle("auth_github_enabled", checked)}
               disabled={!canUpdate || isPending || Boolean(toggling)}
               data-testid="toggle-github-auth-switch"
+              aria-label={t("githubTitle")}
             />
           </div>
         </div>

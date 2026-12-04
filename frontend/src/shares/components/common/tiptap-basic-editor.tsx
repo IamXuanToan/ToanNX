@@ -16,7 +16,21 @@ import { TiptapToggle } from "./tiptap-toggle";
  * tối giản chỉ gồm In đậm, In nghiêng (kèm Hoàn tác/Làm lại và Gạch chân nếu bật `allowUnderline`).
  * Xuất JSON Tiptap chuẩn, hiển thị lại trực tiếp bằng `TiptapContent`.
  *
+ * Thuộc tính `props["aria-invalid"]`: Trạng thái giá trị không hợp lệ để công cụ hỗ trợ nhận diện lỗi.
+ *
+ * Thuộc tính `props["aria-describedby"]`: ID các phần tử mô tả hoặc lỗi liên quan tới control.
+ *
  * @param props - Giá trị, callback, giới hạn ký tự và trạng thái khóa.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.onBlur - Callback: chuyển tiếp trạng thái mất focus của editor cho biểu mẫu.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.maxLength - Số ký tự tối đa control cho phép nhập.
+ * @param props.allowUnderline - Tùy chọn mở rộng thêm gạch chân nếu thực sự cần (mặc định false: chỉ đậm/nghiêng).
+ * @param props.contentClassName - Các class bổ sung cho phần `content` của giao diện.
  * @returns Trình soạn thảo mô tả gọn nhẹ.
  */
 export function TiptapBasicEditor(props: TiptapBasicEditorProps) {
@@ -25,6 +39,11 @@ export function TiptapBasicEditor(props: TiptapBasicEditorProps) {
   const off = !editor || props.disabled;
   const overLimit = Boolean(props.maxLength && charCount > props.maxLength);
   const invalid = Boolean(props["aria-invalid"]) || overLimit;
+  /**
+   * Tạo chuỗi lệnh editor để ghép các thay đổi trong một thao tác.
+   *
+   * @returns Chuỗi lệnh Tiptap đã focus để caller ghép thao tác và gọi run.
+   */
   const chain = () => editor?.chain().focus();
 
   return (

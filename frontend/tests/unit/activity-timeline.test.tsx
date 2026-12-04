@@ -10,6 +10,7 @@ import systemVi from "@/modules/system/messages/vi.json";
 import { journalEntryService } from "@/modules/system/services/journal-entry.service";
 import workspaceVi from "@/modules/workspace/messages/vi.json";
 import { ActivityTimeline } from "@/shares/components/common/activity-timeline";
+import { initializeServerTime } from "@/shares/lib/server-time";
 import type {
   ActivityItem,
   ActivityTimelineFilterOption,
@@ -32,7 +33,13 @@ const TEST_MESSAGES = {
   workspace: workspaceVi,
 };
 
+/**
+ * Dựng timeline với giờ server và bản dịch cố định.
+ * @param ui - Nội dung timeline cần render.
+ * @returns Kết quả render của Testing Library trong provider query/i18n.
+ */
 function renderWithIntl(ui: React.ReactElement) {
+  initializeServerTime(FIXED_NOW.getTime());
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });

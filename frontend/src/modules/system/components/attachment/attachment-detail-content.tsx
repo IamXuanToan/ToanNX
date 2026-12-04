@@ -22,6 +22,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { ConfirmDialog } from "@/shares/components/common/confirm-dialog";
+import { Form } from "@/shares/components/common/form";
 import { TimestampText } from "@/shares/components/common/timestamp-text";
 import { toSafeHttpUrl } from "@/shares/lib/safe-url";
 import { Button } from "@/shares/components/ui/button";
@@ -37,6 +38,7 @@ import { Textarea } from "@/shares/components/ui/textarea";
 
 import { formatAttachmentSize } from "../../services/attachment.service";
 import type { Attachment } from "../../types/attachment.types";
+import { ATTACHMENT_METADATA_MAX_LENGTH } from "../../constants/attachment-fields";
 import { AttachmentImageEditorLazy } from "./attachment-image-editor-lazy";
 import { AttachmentPreview } from "./attachment-preview";
 import { useAttachmentDetailDialog } from "./hooks/use-attachment-detail-dialog";
@@ -45,6 +47,17 @@ import { useAttachmentDetailDialog } from "./hooks/use-attachment-detail-dialog"
  * Nội dung chi tiết tệp, được khởi tạo lại mỗi khi tệp thay đổi qua `key={file.id}`.
  *
  * @param props - Tệp, callback chọn/xóa/chuyển thư mục/cập nhật, quyền sửa/xóa và điều kiện chọn được tệp.
+ * @param props.file - File người dùng chọn hoặc bản ghi file đang được xử lý.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
+ * @param props.onSelect - Callback nhận phần tử người dùng chọn.
+ * @param props.onDelete - Callback yêu cầu xóa bản ghi đã chọn.
+ * @param props.onMove - Callback cho tương tác `onMove`, do component cha cung cấp.
+ * @param props.onUpdated - Callback cho tương tác `onUpdated`, do component cha cung cấp.
+ * @param props.canEdit - Cờ quyền `canEdit` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.isSelectable - Callback `isSelectable` của caller; tham số và kiểu kết quả theo hợp đồng đã khai báo.
+ * @param props.selectLabel - Nhãn cho thao tác lựa chọn phần tử.
  * @returns Xem trước, thông tin, sửa inline, chỉnh sửa ảnh crop/watermark và các nút thao tác.
  */
 export function AttachmentDetailContent({
@@ -100,6 +113,7 @@ export function AttachmentDetailContent({
 
   const isPrivate = currentFile.visibility === "private";
   const isImage = currentFile.contentType.startsWith("image/");
+  const busy = disabled || isSaving || isChangingVisibility;
 
   // Nếu đang mở công cụ chỉnh sửa hình ảnh (Crop / Watermark)
   if (isImageEditing) {
@@ -152,7 +166,8 @@ export function AttachmentDetailContent({
                   variant="secondary"
                   size="sm"
                   onClick={() => setIsImageEditing(true)}
-                  className="bg-background/90 hover:bg-background border-border/80 absolute top-3 right-3 z-20 h-8 gap-1.5 rounded-lg border px-2.5 text-xs font-medium shadow-md backdrop-blur-sm"
+                  disabled={busy}
+                  className="bg-background/90 hover:bg-background border-border/80 absolute top-3 right-3 z-20 h-10 gap-1.5 rounded-lg border px-2.5 text-xs font-medium shadow-md backdrop-blur-sm"
                 >
                   <Crop className="text-primary size-3.5" />
                   <span>{t("editImage")}</span>
@@ -166,8 +181,9 @@ export function AttachmentDetailContent({
         <div className="border-border/60 bg-card flex size-full min-h-0 flex-col justify-between overflow-hidden border-t p-4 sm:p-5 md:col-span-5 md:border-t-0 md:border-l">
           {isEditing ? (
             /* CHẾ ĐỘ SỬA INLINE TÊN TỆP & ALT TEXT */
-            <form
+            <Form
               onSubmit={handleSaveEdit}
+              aria-busy={isSaving}
               className="animate-in fade-in-50 flex h-full flex-col justify-between duration-150"
             >
               <div className="space-y-3.5">
@@ -181,7 +197,7 @@ export function AttachmentDetailContent({
                     size="sm"
                     onClick={handleCancelEdit}
                     disabled={isSaving}
-                    className="text-muted-foreground hover:text-foreground h-7 px-2 text-xs"
+                    className="text-muted-foreground hover:text-foreground h-10 px-2 text-xs"
                   >
                     <X className="mr-1 size-3" />
                     {t("cancel")}
@@ -200,9 +216,9 @@ export function AttachmentDetailContent({
                       if (nameError) setNameError("");
                     }}
                     disabled={isSaving}
-                    maxLength={255}
+                    maxLength={ATTACHMENT_METADATA_MAX_LENGTH}
                     placeholder={t("fileName")}
-                    className="h-9 rounded-xl text-xs"
+                    className="h-10 rounded-xl text-xs"
                     aria-invalid={Boolean(nameError)}
                   />
                   {nameError ? <p className="text-destructive text-xs">{nameError}</p> : null}
@@ -214,7 +230,7 @@ export function AttachmentDetailContent({
                       {t("altText")}
                     </Label>
                     <span className="text-muted-foreground text-[10px] tabular-nums">
-                      {editAlt.length}/255
+                      {editAlt.length}/{ATTACHMENT_METADATA_MAX_LENGTH}
                     </span>
                   </div>
                   <Textarea
@@ -222,7 +238,7 @@ export function AttachmentDetailContent({
                     value={editAlt}
                     onChange={(event) => setEditAlt(event.target.value)}
                     disabled={isSaving}
-                    maxLength={255}
+                    maxLength={ATTACHMENT_METADATA_MAX_LENGTH}
                     rows={3}
                     placeholder={t("altTextPlaceholder")}
                     className="resize-none rounded-xl text-xs leading-relaxed"
@@ -240,7 +256,7 @@ export function AttachmentDetailContent({
                   size="sm"
                   disabled={isSaving}
                   onClick={handleCancelEdit}
-                  className="h-8 rounded-xl px-3 text-xs font-medium"
+                  className="h-10 rounded-xl px-3 text-xs font-medium"
                 >
                   {t("cancel")}
                 </Button>
@@ -248,13 +264,13 @@ export function AttachmentDetailContent({
                   type="submit"
                   size="sm"
                   disabled={isSaving}
-                  className="h-8 rounded-xl px-3.5 text-xs font-medium shadow-xs"
+                  className="h-10 rounded-xl px-3.5 text-xs font-medium shadow-xs"
                 >
                   {isSaving ? <Loader2 className="mr-1.5 size-3.5 animate-spin" /> : null}
                   {isSaving ? t("saving") : t("saveChanges")}
                 </Button>
               </div>
-            </form>
+            </Form>
           ) : (
             /* CHẾ ĐỘ XEM THÔNG TIN TIÊU CHUẨN */
             <div className="animate-in fade-in-50 flex h-full flex-col justify-between duration-150">
@@ -279,7 +295,7 @@ export function AttachmentDetailContent({
                           variant="ghost"
                           size="icon"
                           onClick={handleStartEdit}
-                          className="text-muted-foreground hover:text-foreground size-8 shrink-0 rounded-lg"
+                          className="text-muted-foreground hover:text-foreground size-10 shrink-0 rounded-lg"
                         >
                           <Pencil className="size-3.5" />
                         </Button>
@@ -315,7 +331,7 @@ export function AttachmentDetailContent({
                         variant="outline"
                         size="sm"
                         onClick={handleStartEdit}
-                        className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
+                        className="h-10 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
                       >
                         <Pencil className="size-3.5" />
                         <span>{t("edit")}</span>
@@ -330,7 +346,7 @@ export function AttachmentDetailContent({
                         variant="outline"
                         size="sm"
                         onClick={() => setIsImageEditing(true)}
-                        className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
+                        className="h-10 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
                       >
                         <Crop className="text-primary size-3.5" />
                         <span>{t("crop")}</span>
@@ -344,7 +360,7 @@ export function AttachmentDetailContent({
                       variant="outline"
                       size="sm"
                       onClick={handleCopyUrl}
-                      className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
+                      className="h-10 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
                     >
                       {copiedUrl ? (
                         <Check className="size-3.5 text-emerald-500" />
@@ -360,7 +376,7 @@ export function AttachmentDetailContent({
                       asChild
                       variant="outline"
                       size="sm"
-                      className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
+                      className="h-10 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
                     >
                       <Link
                         href={(toSafeHttpUrl(shareUrl) ?? "#") as never}
@@ -380,7 +396,7 @@ export function AttachmentDetailContent({
                       size="sm"
                       disabled={disabled || isChangingVisibility}
                       onClick={() => setPendingVisibility(isPrivate ? "public" : "private")}
-                      className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
+                      className="h-10 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
                     >
                       {isPrivate ? <Globe className="size-3.5" /> : <Lock className="size-3.5" />}
                       <span>{isPrivate ? t("makePublic") : t("makePrivate")}</span>
@@ -397,7 +413,7 @@ export function AttachmentDetailContent({
                           onClose();
                           onMove(currentFile);
                         }}
-                        className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
+                        className="h-10 gap-1.5 rounded-lg px-2.5 text-xs font-medium"
                       >
                         <FolderInput className="size-3.5" />
                         <span>{t("moveFiles")}</span>
@@ -463,19 +479,19 @@ export function AttachmentDetailContent({
       </div>
 
       {/* Footer cố định ở đáy modal */}
-      <DialogFooter className="border-border/60 bg-muted/20 m-0 flex h-14 shrink-0 flex-row items-center justify-between gap-2.5 rounded-b-2xl border-t px-5 py-2.5 sm:px-6">
+      <DialogFooter className="border-border/60 bg-muted/20 mx-0 mb-0 flex min-h-16 shrink-0 flex-row flex-wrap items-center justify-between gap-2.5 rounded-b-2xl border-t px-5 py-2.5 sm:px-6">
         <div>
           {canDelete && onDelete ? (
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              disabled={disabled}
+              disabled={busy}
               onClick={() => {
                 onClose();
                 onDelete(currentFile);
               }}
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8.5 gap-1.5 rounded-xl px-3 text-xs font-medium"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive h-10 gap-1.5 rounded-xl px-3 text-xs font-medium"
             >
               <Trash2 className="size-3.5 shrink-0" />
               <span className="whitespace-nowrap">{t("deleteFile")}</span>
@@ -483,13 +499,14 @@ export function AttachmentDetailContent({
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="h-8.5 rounded-xl px-4 text-xs font-medium"
+            disabled={busy}
+            className="h-10 rounded-xl px-4 text-xs font-medium"
           >
             <span className="whitespace-nowrap">{t("close")}</span>
           </Button>
@@ -499,11 +516,12 @@ export function AttachmentDetailContent({
               type="button"
               variant="default"
               size="sm"
+              disabled={busy}
               onClick={() => {
                 onSelect(currentFile);
                 onClose();
               }}
-              className="h-8.5 gap-1.5 rounded-xl px-4 text-xs font-medium shadow-xs"
+              className="h-10 gap-1.5 rounded-xl px-4 text-xs font-medium shadow-xs"
             >
               <Check className="size-3.5" />
               <span className="whitespace-nowrap">{selectLabel}</span>

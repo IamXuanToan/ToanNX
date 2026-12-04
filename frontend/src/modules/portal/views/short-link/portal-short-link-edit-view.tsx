@@ -14,6 +14,8 @@ import { PortalShortLinkEdit } from "../../components/short-link/portal-short-li
  * View chi tiết và sửa link rút gọn trong Client Portal.
  *
  * @param props - Id liên kết và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện view.
  */
 export function PortalShortLinkEditView({ id, history }: { id: string; history?: ReactNode }) {

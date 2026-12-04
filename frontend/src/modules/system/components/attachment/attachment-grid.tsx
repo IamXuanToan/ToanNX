@@ -99,11 +99,14 @@ export function AttachmentGrid({
                 aria-pressed={isActive}
                 aria-disabled={disabled}
                 onClick={() => !disabled && onInspect(file)}
-                onDoubleClick={() =>
-                  !disabled && (onConfirm ? onConfirm(file) : onEdit ? onEdit(file) : undefined)
-                }
+                onDoubleClick={(event) => {
+                  // Nhấp đúp control con không được gọi thêm hành động của dòng.
+                  if (event.target instanceof Element && event.target.closest("button, input"))
+                    return;
+                  if (!disabled) (onConfirm ?? onEdit)?.(file);
+                }}
                 onKeyDown={(event) => {
-                  if (disabled) return;
+                  if (disabled || event.target !== event.currentTarget) return;
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
                     onInspect(file);
@@ -190,8 +193,9 @@ export function AttachmentGrid({
                         type="button"
                         variant="ghost"
                         size="icon"
+                        disabled={disabled}
                         onClick={() => onViewDetails(file)}
-                        className="text-muted-foreground hover:text-foreground size-7 rounded-lg"
+                        className="text-muted-foreground hover:text-foreground size-10 rounded-lg"
                         aria-label={t("viewDetails")}
                       >
                         <Eye className="size-3.5" />
@@ -203,8 +207,9 @@ export function AttachmentGrid({
                         type="button"
                         variant="ghost"
                         size="icon"
+                        disabled={disabled}
                         onClick={() => onEdit(file)}
-                        className="text-muted-foreground hover:text-foreground size-7 rounded-lg"
+                        className="text-muted-foreground hover:text-foreground size-10 rounded-lg"
                         aria-label={t("editFile")}
                       >
                         <Pencil className="size-3.5" />
@@ -248,11 +253,13 @@ export function AttachmentGrid({
             aria-pressed={isActive}
             aria-disabled={disabled}
             onClick={() => !disabled && onInspect(file)}
-            onDoubleClick={() =>
-              !disabled && (onConfirm ? onConfirm(file) : onEdit ? onEdit(file) : undefined)
-            }
+            onDoubleClick={(event) => {
+              // Giữ hành động control con độc lập với nhấp đúp chọn/sửa của thẻ.
+              if (event.target instanceof Element && event.target.closest("button, input")) return;
+              if (!disabled) (onConfirm ?? onEdit)?.(file);
+            }}
             onKeyDown={(event) => {
-              if (disabled) return;
+              if (disabled || event.target !== event.currentTarget) return;
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 onInspect(file);
@@ -334,16 +341,16 @@ export function AttachmentGrid({
                   type="button"
                   variant="secondary"
                   size="icon"
+                  disabled={disabled}
                   onClick={(event) => {
                     event.stopPropagation();
                     onViewDetails(file);
                   }}
                   className={cn(
                     "bg-background/90 text-muted-foreground hover:text-foreground absolute top-2 right-2 z-10 rounded-lg shadow-xs backdrop-blur-xs transition-opacity duration-150",
-                    isCompact ? "size-6" : "size-7",
-                    isActive
-                      ? "right-8 opacity-0 group-hover:opacity-100"
-                      : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+                    "size-10",
+                    "opacity-100 group-hover:opacity-100 focus-visible:opacity-100 sm:opacity-0",
+                    isActive && "right-8",
                   )}
                   aria-label={t("viewDetails")}
                 >
@@ -356,16 +363,16 @@ export function AttachmentGrid({
                   type="button"
                   variant="secondary"
                   size="icon"
+                  disabled={disabled}
                   onClick={(event) => {
                     event.stopPropagation();
                     onEdit(file);
                   }}
                   className={cn(
                     "bg-background/90 text-muted-foreground hover:text-foreground absolute top-2 right-2 z-10 rounded-lg shadow-xs backdrop-blur-xs transition-opacity duration-150",
-                    isCompact ? "size-6" : "size-7",
-                    isActive
-                      ? "right-8 opacity-0 group-hover:opacity-100"
-                      : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+                    "size-10",
+                    "opacity-100 group-hover:opacity-100 focus-visible:opacity-100 sm:opacity-0",
+                    isActive && "right-8",
                   )}
                   aria-label={t("editFile")}
                 >

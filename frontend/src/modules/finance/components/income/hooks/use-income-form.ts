@@ -1,16 +1,18 @@
 "use client";
 
+import { getSystemCalendarDate, parseSystemDateTime } from "@/shares/lib/system-date";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { useRouter } from "@/i18n/navigation";
 import { useCurrencyOptions } from "@/modules/system/hooks/use-currency-options";
 import { useExchangeRateResolve } from "@/modules/system/hooks/use-exchange-rate-resolve";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
-import { isApiError } from "@/shares/lib/api/api-error";
-import { formatDateTimeLocal, parseDateTimeLocal } from "@/shares/lib/date-time-input";
+import { useApiFieldErrors } from "@/shares/hooks/use-api-field-errors";
+import { formatDateTimeLocal } from "@/shares/lib/date-time-input";
 
 import { useFinanceRoutes } from "../../../hooks/use-finance-routes";
 import { usePlatformOptions } from "../../../hooks/use-platform-options";
@@ -25,19 +27,25 @@ import {
 } from "../../../schemas/income.schema";
 import type { Income, IncomeInput } from "../../../types/income.types";
 
+/**
+ * Ánh xạ thu nhập sang form, giữ chuỗi Decimal và đổi thời điểm sang ô giờ địa phương.
+ *
+ * @param income - Giao dịch đã tải từ API.
+ * @returns Giá trị form theo lựa chọn tiền tệ, tỷ giá và thuế hiện có.
+ */
 function fromIncome(income: Income): IncomeFormValues {
   return {
-    receivedAt: formatDateTimeLocal(new Date(income.receivedAt)),
+    receivedAt: formatDateTimeLocal(getSystemCalendarDate(new Date(income.receivedAt))),
     platformId: income.platformId ?? "",
     currencyId: income.currencyId,
-    originalAmount: income.originalAmount ? String(Number(income.originalAmount)) : "",
+    originalAmount: income.originalAmount ?? "",
     rateSource: income.rateSource === "MANUAL" ? "MANUAL" : "API",
-    exchangeRate: String(Number(income.exchangeRate)),
+    exchangeRate: income.exchangeRate ?? "",
     content: income.content,
     note: income.note,
     isTaxManual: income.isTaxManual,
     taxWithheld: income.taxWithheld,
-    taxRate: String(Number(income.taxRate)),
+    taxRate: income.taxRate ?? "0",
     taxAmount: income.taxAmount ?? "",
   };
 }
@@ -56,12 +64,17 @@ export function useIncomeForm(income?: Income) {
   const routes = useFinanceRoutes();
   const save = useSaveIncome(income?.id);
   const errorMessage = useApiErrorMessage();
+  const fieldErrors = useApiFieldErrors();
   const currencies = useCurrencyOptions();
   const platforms = usePlatformOptions();
-  const schema = useMemo(() => incomeSchema(t), [t]);
   const base = currencies.data?.find((currency) => currency.isBase);
+  const sepayLocked = income?.source === "SEPAY" && income.amountStatus === "OK";
+  const schema = useMemo(
+    () => incomeSchema(t, { baseCurrencyId: base?.id, amountOptional: sepayLocked }),
+    [t, base?.id, sepayLocked],
+  );
   const empty: IncomeFormValues = {
-    receivedAt: formatDateTimeLocal(new Date()),
+    receivedAt: formatDateTimeLocal(getSystemCalendarDate()),
     platformId: "",
     currencyId: base?.id ?? "",
     originalAmount: "",
@@ -77,14 +90,18 @@ export function useIncomeForm(income?: Income) {
   const form = useForm<IncomeFormValues>({
     resolver: zodResolver(schema),
     defaultValues: empty,
-    values: income ? fromIncome(income) : base ? empty : undefined,
+    values: income ? fromIncome(income) : undefined,
   });
+  useEffect(() => {
+    if (!income && base?.id && !form.getValues("currencyId")) {
+      form.setValue("currencyId", base.id);
+    }
+  }, [income, base?.id, form]);
   const values = useWatch({ control: form.control });
   const currency = currencies.data?.find((item) => item.id === values.currencyId);
-  const receivedAt = parseDateTimeLocal(values.receivedAt ?? "");
-  const day = receivedAt ? receivedAt.toISOString().slice(0, 10) : "";
+  const receivedAt = parseSystemDateTime(values.receivedAt ?? "");
+  const day = receivedAt ? (values.receivedAt ?? "").slice(0, 10) : "";
   const isForeign = Boolean(currency && !currency.isBase);
-  const sepayLocked = income?.source === "SEPAY" && income.amountStatus === "OK";
   const apiRate = useExchangeRateResolve(
     isForeign && values.rateSource === "API" && !sepayLocked ? currency?.id : undefined,
     day,
@@ -113,18 +130,26 @@ export function useIncomeForm(income?: Income) {
   const preview = {
     rate,
     rateDate: apiRate.data?.rateDate ?? null,
-    rateError: apiRate.isError,
+    rateError:
+      isForeign &&
+      values.rateSource === "API" &&
+      !sepayLocked &&
+      !apiRate.isFetching &&
+      !apiRate.data,
+    rateLoading: isForeign && values.rateSource === "API" && !sepayLocked && apiRate.isFetching,
     amount,
     taxRate,
     tax,
     gross: manualTax && values.taxAmount ? amount + tax : grossAmount(amount, taxRate),
     hasTaxEntry: Boolean(taxEntry.data),
+    taxLoading: Boolean(values.platformId) && taxEntry.isFetching,
+    taxError: Boolean(values.platformId) && taxEntry.isError,
     isForeign,
     sepayLocked,
   };
 
   const onSubmit = form.handleSubmit(async (formValues) => {
-    const when = parseDateTimeLocal(formValues.receivedAt);
+    const when = parseSystemDateTime(formValues.receivedAt);
     const input: IncomeInput = {
       receivedAt: when ? when.toISOString() : formValues.receivedAt,
       platformId: formValues.platformId || null,
@@ -146,13 +171,13 @@ export function useIncomeForm(income?: Income) {
       delete input.receivedAt;
       delete input.rateSource;
       delete input.exchangeRate;
-      if (currency?.isBase) delete input.originalAmount;
+      if (currency?.isBase || !formValues.originalAmount) delete input.originalAmount;
     }
     try {
       const saved = await save.mutateAsync(input);
       if (!income) router.push(routes.incomeDetail(saved.id));
     } catch (error) {
-      const fields = isApiError(error) ? error.fieldErrors() : {};
+      const fields = fieldErrors(error);
       const matched = INCOME_FORM_FIELDS.filter((name) => fields[name]);
       for (const name of matched) form.setError(name, { message: fields[name] });
       if (!matched.length) form.setError("root", { message: errorMessage(error) });
@@ -170,12 +195,33 @@ export function useIncomeForm(income?: Income) {
     platformOptions: (platforms.data ?? []).map((platform) => ({
       value: platform.id,
       label: platform.name,
+      disabled: !platform.isActive && platform.id !== income?.platformId,
     })),
+    /**
+     * Chọn tiền tệ; về tiền gốc thì chuyển nguồn tỷ giá sang tự động.
+     *
+     * @param currencyId - UUID tiền tệ người dùng vừa chọn.
+     */
+    onCurrencyChange: (currencyId: string) => {
+      form.setValue("currencyId", currencyId, { shouldDirty: true, shouldValidate: true });
+      if (currencyId === base?.id) form.setValue("rateSource", "API");
+    },
+    /**
+     * Chọn nền tảng, chỉ gợi ý tiền tệ khi tạo và thực sự đổi lựa chọn.
+     *
+     * @param platformId - UUID nền tảng người dùng vừa chọn.
+     */
     onPlatformChange: (platformId: string) => {
-      form.setValue("platformId", platformId, { shouldDirty: true });
+      const changed = platformId !== form.getValues("platformId");
+      form.setValue("platformId", platformId, { shouldDirty: true, shouldValidate: true });
       const platform = platforms.data?.find((item) => item.id === platformId);
-      if (platform && !income)
-        form.setValue("currencyId", platform.defaultCurrencyId, { shouldDirty: true });
+      if (platform && !income && changed) {
+        form.setValue("currencyId", platform.defaultCurrencyId, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
+        if (platform.defaultCurrencyId === base?.id) form.setValue("rateSource", "API");
+      }
     },
   };
 }

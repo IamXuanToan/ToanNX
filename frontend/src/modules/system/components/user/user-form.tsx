@@ -40,6 +40,11 @@ const FLAGS = ["isActive", "isStaff", "isSuperuser", "isNovel"] as const;
  * - Thanh nút dính đáy: Hủy + Tạo/Lưu.
  *
  * @param props - Người dùng (khi sửa), id nguồn khi sao chép, quyền sửa và slot mở rộng.
+ * @param props.user - Thông tin người dùng cần hiển thị hoặc thao tác.
+ * @param props.copyFrom - Khóa chính bản ghi nguồn dùng khi tạo bản sao.
+ * @param props.canEdit - Cờ quyền `canEdit` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `true`.
+ * @param props.canUpdateInfo - Cờ quyền `canUpdateInfo` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `canEdit`.
+ * @param props.extensions - Nội dung mở rộng do nơi sử dụng cung cấp cho form hoặc khung giao diện.
  * @returns Form người dùng.
  */
 export function UserForm({

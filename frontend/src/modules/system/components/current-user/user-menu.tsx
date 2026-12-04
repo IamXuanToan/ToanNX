@@ -38,14 +38,18 @@ const ITEM_CLASS =
  * `sidebar`: hàng avatar + tên ghim chân sidebar, menu mở lên trên, rộng bằng hàng.
  * `header`: nút avatar tròn trên thanh header (màn không có sidebar).
  *
- * @param props - Kiểu hiển thị.
+ * @param props - Kiểu hiển thị và bộ chọn ảnh tùy chọn; mặc định dùng thư viện theo quyền tài khoản.
+ * @param props.variant - Header dùng avatar tròn; sidebar dùng hàng định danh có tên. Mặc định `"header"`.
+ * @param props.renderAttachmentPicker - Bộ chọn ảnh do caller cung cấp; callback nhận ID tệp và thao tác đóng bộ chọn.
  * @returns Menu người dùng.
  */
 export function UserMenu({
   variant = "header",
   renderAttachmentPicker,
 }: {
+  /** Header dùng avatar tròn; sidebar dùng hàng định danh có tên. */
   variant?: "header" | "sidebar";
+  /** Bộ chọn ảnh do caller cung cấp; callback nhận ID tệp và thao tác đóng bộ chọn. */
   renderAttachmentPicker?: (props: {
     onSelect: (file: { id: string; url: string }) => void;
     onClose: () => void;
@@ -65,6 +69,12 @@ export function UserMenu({
   const canReadAttachments = usePermission(ATTACHMENT_PERMISSIONS.read);
   const canUploadAttachments = usePermission(ATTACHMENT_PERMISSIONS.create);
 
+  /**
+   * Dựng bộ chọn ảnh mặc định khi tài khoản có quyền đọc thư viện.
+   *
+   * @param pickerProps - Callback chọn tệp và đóng bộ chọn do dialog hồ sơ truyền vào.
+   * @returns Bộ chọn theo quyền tải lên; undefined nếu không được đọc thư viện.
+   */
   const defaultRenderPicker = canReadAttachments
     ? (pickerProps: {
         onSelect: (file: { id: string; url: string }) => void;

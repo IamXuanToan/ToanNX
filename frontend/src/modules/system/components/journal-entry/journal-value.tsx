@@ -14,6 +14,10 @@ import {
  * Giá trị đầy đủ của một field ở trang chi tiết: danh sách thành chip, JSON dàn trang, văn bản dài xuống dòng.
  *
  * @param props - Giá trị thô; với danh sách, các phần tử trong `marked` được tô theo `tone` (thêm/bỏ).
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.marked - Các phần tử cần đánh dấu khác biệt khi hiển thị lịch sử. Mặc định `[]`.
+ * @param props.tone - Mức sắc thái hiển thị hoặc giọng văn cần áp dụng.
+ * @param props.fieldContext - Ngữ cảnh field dùng để dịch hoặc biểu diễn giá trị lịch sử.
  * @returns Nội dung hiển thị.
  */
 export function JournalValue({

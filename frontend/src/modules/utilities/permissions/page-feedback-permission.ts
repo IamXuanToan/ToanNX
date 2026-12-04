@@ -15,7 +15,7 @@ export const PAGE_FEEDBACK_PERMISSIONS = createResourcePermissions(
     read: PERMISSION_ACTION.read,
     update: PERMISSION_ACTION.update,
     delete: PERMISSION_ACTION.delete,
-    thank: "thank",
+    thank: PERMISSION_ACTION.thank,
     manageAll: PERMISSION_ACTION.manageAll,
   },
 );

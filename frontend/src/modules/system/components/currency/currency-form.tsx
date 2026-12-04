@@ -18,7 +18,14 @@ import { SYSTEM_ROUTES } from "../../constants/routes";
 import type { Currency } from "../../types/currency.types";
 import { useCurrencyForm } from "./hooks/use-currency-form";
 
-/** @param props - Tiền tệ (khi sửa), khóa sửa. @returns Form tiền tệ (tiền tệ gốc khóa mã/trạng thái). */
+/**
+ * Hiển thị biểu mẫu tiền tệ cùng trạng thái kiểm tra và thao tác lưu.
+ *
+ * @param props - Tiền tệ (khi sửa), khóa sửa.
+ * @param props.currency - Tiền tệ dùng khi kiểm tra hoặc định dạng số tiền.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @returns Form tiền tệ (tiền tệ gốc khóa mã/trạng thái).
+ */
 export function CurrencyForm({
   currency,
   disabled = false,

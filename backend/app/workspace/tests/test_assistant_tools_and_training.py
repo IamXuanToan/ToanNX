@@ -14,6 +14,7 @@ from app.finance.permissions.income_permission import IncomePermission
 from app.system.models.currency import Currency
 from app.system.models.telegram_chat import TelegramChat
 from app.system.tests.helpers.permission_helper import grant
+from app.system.types.telegram_send_result import TelegramSendResult
 from app.workspace.models.assistant_conversation import AssistantConversation
 from app.workspace.models.reminder import Reminder
 from app.workspace.permissions.assistant_permission import AssistantPermission
@@ -269,12 +270,19 @@ class TestAssistantToolsAndTraining:
                         "contains_private_data": True,
                     },
                 ) as mock_chat,
-                patch.object(router.reply_service, "send_reply") as mock_send,
+                patch.object(
+                    router.reply_service,
+                    "send_reply",
+                    return_value=TelegramSendResult(ok=True, message_id="99"),
+                ) as mock_send,
             ):
                 r2 = router.handle_webhook_update(update_plain)
                 assert r2["handled"] is True
                 mock_chat.assert_called_once()
-                mock_send.assert_called_once()
+                assert mock_send.call_count == 2
+                assert mock_send.call_args_list[0].args[1] == "⏳ Đang xử lý yêu cầu của bạn…"
+                assert mock_send.call_args.args[1] == "Đã ghi nhận 30.000đ"
+                assert mock_send.call_args.kwargs["processing_message_id"] == 99
 
             # Tin nhắn từ bot khác luôn bị bỏ qua dù ở chế độ all_messages
             bot_update = {

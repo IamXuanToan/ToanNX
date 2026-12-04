@@ -17,6 +17,13 @@ const INVALIDATE = [novelKeys.author.all, novelKeys.novel.all];
  */
 export function useCreateAuthor() {
   return useResourceMutation({
+    /**
+     * Thực hiện `authorService.create` cho thao tác ghi dữ liệu.
+     *
+     * @param input - Dữ liệu đầu vào của thao tác.
+     * @returns Dữ liệu phản hồi của `authorService.create`; lỗi API được chuyển tới cơ chế xử lý lỗi của
+     * React Query.
+     */
     mutationFn: (input: AuthorCreateInput) => authorService.create(input),
     invalidate: INVALIDATE,
     toastError: false,

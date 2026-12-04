@@ -1,6 +1,7 @@
 """Kiểm thử cập nhật chế độ phản hồi nhóm Telegram (`PATCH /api/v1/system/telegram-chats/{id}`)."""
 
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 
@@ -26,11 +27,17 @@ class TestTelegramChatGroupModeApi(BaseApiTestCase):
             status=TelegramChat.Status.ACTIVE,
             is_active=True,
         )
-        res = api.patch(
-            f"/api/v1/system/telegram-chats/{chat.pk}",
-            {"group_reply_mode": TelegramChat.GroupReplyMode.ALL_MESSAGES},
-            format="json",
-        )
+        chat.bot_can_send_messages = True
+        chat.bot_can_read_all_messages = True
+        with patch(
+            "app.system.services.telegram_chat_service.TelegramChatService.check_group_permissions",
+            return_value=chat,
+        ):
+            res = api.patch(
+                f"/api/v1/system/telegram-chats/{chat.pk}",
+                {"group_reply_mode": TelegramChat.GroupReplyMode.ALL_MESSAGES},
+                format="json",
+            )
         data = self.assert_success(res)
         assert data["group_reply_mode"] == TelegramChat.GroupReplyMode.ALL_MESSAGES
         chat.refresh_from_db()

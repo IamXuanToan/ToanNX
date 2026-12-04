@@ -11,7 +11,14 @@ import { useEditMode } from "@/shares/hooks/use-edit-mode";
 import { IncomeProfile } from "../../components/income/income-profile";
 import { INCOME_PERMISSIONS } from "../../permissions/income-permission";
 
-/** @param props - Id, slot lịch sử. @returns Trang chi tiết. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang khoản thu.
+ *
+ * @param props - Id, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @returns Trang chi tiết.
+ */
 export function IncomeDetailView({ id, history }: { id: string; history?: ReactNode }) {
   const canRead = usePermission(INCOME_PERMISSIONS.read);
   const canUpdate = usePermission(INCOME_PERMISSIONS.update);

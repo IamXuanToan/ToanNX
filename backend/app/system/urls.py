@@ -44,6 +44,7 @@ from app.system.views.password_reset_confirm_view import PasswordResetConfirmVie
 from app.system.views.password_reset_request_view import PasswordResetRequestView
 from app.system.views.password_reset_validate_token_view import PasswordResetValidateTokenView
 from app.system.views.permission_view_set import PermissionViewSet
+from app.system.views.public_exchange_rate_view import PublicExchangeRateView
 from app.system.views.public_setting_view import PublicSettingView
 from app.system.views.push_device_view import PushDeviceObjectView, PushDeviceView
 from app.system.views.readiness_view import ReadinessView
@@ -63,6 +64,7 @@ from app.system.views.telegram_bot_check_view import TelegramBotCheckView
 from app.system.views.telegram_bot_view import TelegramBotView
 from app.system.views.telegram_chat_action_view import TelegramChatActionObjectView, TelegramChatActionView
 from app.system.views.telegram_chat_view_set import TelegramChatViewSet
+from app.system.views.telegram_test_status_view import TelegramTestStatusView
 from app.system.views.user_role_view import UserRoleObjectView, UserRoleView
 from app.system.views.user_social_account_view import UserSocialAccountView
 from app.system.views.user_view_set import UserViewSet
@@ -160,6 +162,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("notifications/dispatch", NotificationDispatchView.as_view(), name="notification-dispatch"),
     path("notifications/<uuid:pk>", NotificationObjectView.as_view(), name="notification"),
     path("notifications/<uuid:pk>/read", NotificationReadObjectView.as_view(), name="notification-read"),
+    path("exchange-rates/public", PublicExchangeRateView.as_view(), name="public-exchange-rates"),
     path("exchange-rates/resolve", ExchangeRateResolveView.as_view(), name="exchange-rate-resolve"),
     path("exchange-rates/fetch", ExchangeRateFetchView.as_view(), name="exchange-rate-fetch"),
     path("telegram/bot", TelegramBotView.as_view(), name="telegram-bot"),
@@ -167,6 +170,9 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("telegram/webhook", SystemTelegramWebhookView.as_view(), name="telegram-webhook"),
     path("webhooks", WebhookView.as_view(), name="webhooks"),
     path("callbacks", CallbackView.as_view(), name="callbacks"),
+    path(
+        "telegram-chats/<uuid:pk>/test-status", TelegramTestStatusView.as_view(), name="telegram-test-status"
+    ),
     path("telegram-chats/register", TelegramChatActionView.as_view(), name="telegram-register"),
     path(
         "telegram-chats/<uuid:pk>/<str:action>",

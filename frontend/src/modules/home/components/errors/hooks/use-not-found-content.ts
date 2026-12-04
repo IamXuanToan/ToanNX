@@ -11,6 +11,9 @@ import { HOME_ROUTES } from "../../../constants/routes";
  */
 export function useNotFoundContent() {
   const router = useRouter();
+  /**
+   * Điều hướng về trang trước hoặc đường dẫn dự phòng của giao diện.
+   */
   const handleBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();

@@ -9,7 +9,13 @@ import type {
 
 /** Service lịch sử khấu trừ của nền tảng (BE `finance/services/platform_tax_rate_service.py`). */
 export const platformTaxRateService = {
-  /** @param platformId - Nền tảng. @param signal - Hủy. @returns Lịch sử mới nhất trước. */
+  /**
+   * Lấy danh sách bản ghi theo bộ lọc hiện tại.
+   *
+   * @param platformId - Nền tảng.
+   * @param signal - Hủy.
+   * @returns Lịch sử mới nhất trước.
+   */
   async list(platformId: string, signal?: AbortSignal): Promise<PlatformTaxRate[]> {
     return (
       await apiClient.get<PlatformTaxRate[]>(FINANCE_API_ENDPOINTS.platformTaxRates(platformId), {
@@ -18,7 +24,14 @@ export const platformTaxRateService = {
     ).data;
   },
 
-  /** @param platformId - Nền tảng. @param date - Ngày (YYYY-MM-DD). @returns Mốc áp dụng hoặc null. */
+  /**
+   * Thực hiện thao tác `resolve` trên API mốc khấu trừ của nền tảng, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param platformId - Nền tảng.
+   * @param date - Ngày (YYYY-MM-DD).
+   * @param signal - AbortSignal do React Query hoặc caller cung cấp để hủy request.
+   * @returns Mốc áp dụng hoặc null.
+   */
   async resolve(
     platformId: string,
     date: string,
@@ -35,7 +48,13 @@ export const platformTaxRateService = {
     ).data;
   },
 
-  /** @returns Mốc mới + giao dịch bị ảnh hưởng. */
+  /**
+   * Tạo bản ghi mới qua API nghiệp vụ.
+   *
+   * @param platformId - Khóa chính nền tảng thu nhập liên quan.
+   * @param input - Dữ liệu đầu vào của thao tác.
+   * @returns Mốc mới + giao dịch bị ảnh hưởng.
+   */
   async create(platformId: string, input: PlatformTaxRateInput): Promise<PlatformTaxRateMutation> {
     return (
       await apiClient.post<PlatformTaxRateMutation>(
@@ -45,7 +64,14 @@ export const platformTaxRateService = {
     ).data;
   },
 
-  /** @returns Mốc sau khi sửa + giao dịch bị ảnh hưởng. */
+  /**
+   * Cập nhật dữ liệu bản ghi theo định danh.
+   *
+   * @param platformId - Khóa chính nền tảng thu nhập liên quan.
+   * @param rateId - Khóa chính `rateId` dùng để định vị bản ghi liên quan.
+   * @param input - Dữ liệu đầu vào của thao tác.
+   * @returns Mốc sau khi sửa + giao dịch bị ảnh hưởng.
+   */
   async update(
     platformId: string,
     rateId: string,
@@ -59,7 +85,13 @@ export const platformTaxRateService = {
     ).data;
   },
 
-  /** @returns Giao dịch bị ảnh hưởng sau khi xóa mốc. */
+  /**
+   * Xóa mốc khấu trừ của nền tảng qua API và nhận danh sách thu nhập bị ảnh hưởng.
+   *
+   * @param platformId - Khóa chính nền tảng thu nhập liên quan.
+   * @param rateId - Khóa chính `rateId` dùng để định vị bản ghi liên quan.
+   * @returns Giao dịch bị ảnh hưởng sau khi xóa mốc.
+   */
   async remove(platformId: string, rateId: string): Promise<PlatformTaxRateMutation> {
     return (
       await apiClient.delete<PlatformTaxRateMutation>(

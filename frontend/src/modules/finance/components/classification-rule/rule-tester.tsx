@@ -9,9 +9,10 @@ import { Input } from "@/shares/components/ui/input";
 import { useRuleTester } from "./hooks/use-rule-tester";
 
 /**
- * Ô "Thử nội dung": chạy regex đang soạn (hoặc mọi quy tắc của mình) trên nội dung chuyển khoản mẫu.
+ * Ô "Thử nội dung": chạy regex đang soạn hoặc mọi quy tắc dùng chung trên nội dung chuyển khoản mẫu.
  *
  * @param props - Regex đang soạn.
+ * @param props.pattern - Mẫu biểu thức chính quy cần kiểm hoặc thử khớp.
  * @returns Ô thử.
  */
 export function RuleTester({ pattern }: { pattern?: string }) {

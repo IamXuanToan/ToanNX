@@ -13,6 +13,11 @@ import { AssistantQuickInput } from "./assistant-quick-input";
  * phép gõ giá trị khác (số kèm đơn vị, chữ, mật khẩu).
  *
  * @param props - Lựa chọn, mô tả ô nhập, trạng thái khóa và hàm gửi.
+ * @param props.replies - Các lựa chọn trả lời nhanh của tin nhắn.
+ * @param props.input - Dữ liệu đầu vào của thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.onSelect - Callback nhận phần tử người dùng chọn.
  * @returns Khối trả lời nhanh hoặc `null` khi không có gì để chọn/nhập.
  */
 export function AssistantQuickReplies({

@@ -1,17 +1,19 @@
-"""Query dashboard."""
+"""Serializer kiểm tham số truy vấn dashboard thu nhập."""
 
 from uuid import UUID
 
 from rest_framework import serializers
 
-from app.core.serializers.core_validate_serializer import CoreValidateSerializer
+from app.finance.serializers.validates.report_filters_validate_serializer import (
+    ReportFiltersValidateSerializer,
+)
 from app.finance.utils.parse_uuid_list import parse_uuid_list
 
 MIN_YEAR = 2000
 MAX_YEAR = 2100
 
 
-class ReportMonthlyValidateSerializer(CoreValidateSerializer):
+class ReportMonthlyValidateSerializer(ReportFiltersValidateSerializer):
     """Năm (+ người dùng)."""
 
     year = serializers.IntegerField(min_value=MIN_YEAR, max_value=MAX_YEAR, help_text="Năm.")
@@ -23,5 +25,12 @@ class ReportMonthlyValidateSerializer(CoreValidateSerializer):
     )
 
     def validate_owner(self, value: str) -> list[UUID]:
-        """Parse danh sách UUID người dùng."""
+        """Parse danh sách UUID người dùng.
+
+        Args:
+            value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+        Returns:
+            Danh sách UUID chủ sở hữu được tách và kiểm tra từ chuỗi đầu vào.
+        """
         return parse_uuid_list(value)

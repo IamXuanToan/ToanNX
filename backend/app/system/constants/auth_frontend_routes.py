@@ -30,5 +30,12 @@ EMAIL_SUBJECTS = {
 
 
 def resolve_auth_locale(locale: str | None) -> str:
-    """Chuẩn hóa mã ngôn ngữ email/URL về `vi` hoặc `en`."""
+    """Chuẩn hóa mã ngôn ngữ email/URL về `vi` hoặc `en`.
+
+    Args:
+        locale: Mã ngôn ngữ cần dùng cho nội dung hiển thị.
+
+    Returns:
+        Mã vi hoặc en hợp lệ để dựng email và URL xác thực.
+    """
     return ENGLISH_LOCALE if locale == ENGLISH_LOCALE else DEFAULT_LOCALE

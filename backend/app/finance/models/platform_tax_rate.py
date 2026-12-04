@@ -39,6 +39,8 @@ class PlatformTaxRate(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model PlatformTaxRate."""
+
         db_table = "finance_platform_tax_rate"
         verbose_name = "Mốc khấu trừ thuế"
         verbose_name_plural = "Lịch sử khấu trừ thuế"
@@ -52,5 +54,9 @@ class PlatformTaxRate(JournalTracker, CoreModel):
         )
 
     def __str__(self) -> str:
-        """Ngày + %."""
+        """Ngày + %.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.effective_from}: {self.rate}%"

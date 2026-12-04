@@ -18,6 +18,8 @@ class ShortLinkDetailResponseSerializer(serializers.ModelSerializer[ShortLink]):
     has_password = serializers.SerializerMethodField(help_text="Link có mật khẩu không.")
 
     class Meta:
+        """Khai báo model ShortLink và các trường biểu diễn dữ liệu."""
+
         model = ShortLink
         fields = (
             "id",
@@ -41,14 +43,35 @@ class ShortLinkDetailResponseSerializer(serializers.ModelSerializer[ShortLink]):
         read_only_fields = fields
 
     def get_short_url(self, obj: ShortLink) -> str:
-        """Dựng URL công khai trên frontend."""
+        """Dựng URL công khai trên frontend.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            URL rút gọn tuyệt đối dựng theo origin frontend và slug của link.
+        """
         request = get_current_request()
         return f"{get_frontend_origin(request)}/s/{obj.slug}"
 
     def get_effective_status(self, obj: ShortLink) -> str:
-        """Tính hết hạn mà không ghi vào DB."""
+        """Tính hết hạn mà không ghi vào DB.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Trạng thái hiển thị của link sau khi tính cả điều kiện hết hạn.
+        """
         return "EXPIRED" if obj.expires_at is not None and obj.expires_at <= timezone.now() else obj.status
 
     def get_has_password(self, obj: ShortLink) -> bool:
-        """Không bao giờ trả mã băm mật khẩu."""
+        """Không bao giờ trả mã băm mật khẩu.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            True khi link có password_hash, không đưa giá trị hash ra phản hồi.
+        """
         return bool(obj.password_hash)

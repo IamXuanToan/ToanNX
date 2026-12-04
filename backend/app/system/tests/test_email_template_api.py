@@ -8,10 +8,57 @@ from app.core.tests.base.base_api_test_case import BaseApiTestCase
 from app.system.models.email_template import EmailTemplate
 from app.system.permissions.email_template_permission import EmailTemplatePermission as P
 from app.system.services.email_template_seed_service import EmailTemplateSeedService
+from app.system.services.email_template_service import EmailTemplateService
 from app.system.tests.helpers.permission_helper import grant
 
 pytestmark = pytest.mark.django_db
 URL = "/api/v1/system/email-templates"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        '<img src="https://example.test/a.png" onerror=alert(1)>',
+        '<a href="jav&#x61;script:alert(1)">Mở</a>',
+        '<svg><a xlink:href="javascript:alert(1)">Mở</a></svg>',
+        '<iframe srcdoc="&lt;script&gt;alert(1)&lt;/script&gt;">',
+    ],
+)
+def test_email_html_sanitizer_removes_active_markup(payload: str) -> None:
+    """HTML email không giữ handler, scheme đã mã hóa entity hoặc phần tử nhúng."""
+    cleaned = EmailTemplateService().sanitize_html(payload).lower()
+    assert "onerror" not in cleaned
+    assert "javascript" not in cleaned
+    assert "jav&#" not in cleaned
+    assert "<svg" not in cleaned
+    assert "<iframe" not in cleaned
+
+
+def test_email_html_sanitizer_preserves_safe_layout_and_is_idempotent() -> None:
+    """Bản vá vẫn giữ định dạng email cơ bản, link an toàn và nội dung đã escape."""
+    service = EmailTemplateService()
+    raw = (
+        '<table><tr><td style="color:#123456;padding:12px"><b>A &amp; B</b>'
+        '<a href="https://example.test/path?a=1&amp;b=2" target="_blank">Mở</a></td></tr></table>'
+    )
+    cleaned = service.sanitize_html(raw)
+    assert '<table><tr><td style="color:#123456;padding:12px">' in cleaned
+    assert "<b>A &amp; B</b>" in cleaned
+    assert 'href="https://example.test/path?a=1&amp;b=2"' in cleaned
+    assert 'rel="noopener noreferrer"' in cleaned
+    assert service.sanitize_html(cleaned) == cleaned
+
+
+def test_email_url_placeholder_survives_storage_and_is_rechecked_after_render() -> None:
+    """Lưu mẫu giữ biến URL; sau trộn biến chỉ URL an toàn mới còn trong email."""
+    service = EmailTemplateService()
+    stored = service.sanitize_html('<p><a href="{{target_url}}">Xem</a></p>')
+    assert 'href="{{target_url}}"' in stored
+    template = EmailTemplate(code="audit_link", name="Link", subject="Xem", html_body=stored)
+    safe = service.render_template(template, {"target_url": "https://example.test/view"})
+    assert 'href="https://example.test/view"' in safe["html_body"]
+    unsafe = service.render_template(template, {"target_url": "javascript:alert(1)"})
+    assert "javascript:" not in unsafe["html_body"]
 
 
 class TestEmailTemplateApi(BaseApiTestCase):

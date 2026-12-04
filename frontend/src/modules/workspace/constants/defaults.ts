@@ -1,6 +1,9 @@
 /** Giá trị mặc định và tập lựa chọn cố định của module Workspace. */
 export const DEFAULT_WORKSPACE_TIMEZONE = "Asia/Ho_Chi_Minh";
 
+/**
+ * Các lựa chọn `defaults` và giá trị tương ứng để dựng control.
+ */
 export const WORKSPACE_TIMEZONE_OPTIONS = [
   "Asia/Ho_Chi_Minh",
   "Asia/Bangkok",
@@ -13,6 +16,9 @@ export const WORKSPACE_TIMEZONE_OPTIONS = [
   "UTC",
 ] as const;
 
+/**
+ * Các lựa chọn `defaults` và giá trị tương ứng để dựng control.
+ */
 export const WORKSPACE_TIMEZONE_SELECT_OPTIONS: readonly { value: string; label: string }[] = [
   { value: "Asia/Ho_Chi_Minh", label: "(UTC+07:00) Hà Nội / TP.HCM" },
   { value: "Asia/Bangkok", label: "(UTC+07:00) Bangkok" },
@@ -25,6 +31,9 @@ export const WORKSPACE_TIMEZONE_SELECT_OPTIONS: readonly { value: string; label:
   { value: "UTC", label: "(UTC+00:00) UTC" },
 ];
 
+/**
+ * Các mã `defaults` được phép sử dụng: `LAPTOP`, `PHONE`, `TABLET`, `MONITOR`, `PERIPHERAL`, `AUDIO`, `NETWORK`, `CAMERA`, `OTHER`.
+ */
 export const ASSET_CATEGORIES = [
   "LAPTOP",
   "PHONE",
@@ -37,6 +46,9 @@ export const ASSET_CATEGORIES = [
   "OTHER",
 ] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `IN_USE`, `BACKUP`, `IN_WARRANTY`, `IN_REPAIR`, `SOLD`, `BROKEN`.
+ */
 export const ASSET_STATUSES = [
   "IN_USE",
   "BACKUP",
@@ -46,6 +58,9 @@ export const ASSET_STATUSES = [
   "BROKEN",
 ] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `OFFICIAL_STORE`, `RETAILER`, `ECOMMERCE`, `SECOND_HAND`, `COMPANY`, `GIFT`.
+ */
 export const ASSET_PURCHASE_CHANNELS = [
   "OFFICIAL_STORE",
   "RETAILER",
@@ -55,10 +70,19 @@ export const ASSET_PURCHASE_CHANNELS = [
   "GIFT",
 ] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `MANUFACTURER`, `STORE`, `EXTENDED`, `NONE`.
+ */
 export const ASSET_WARRANTY_TYPES = ["MANUFACTURER", "STORE", "EXTENDED", "NONE"] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `WARRANTY`, `PAID_REPAIR`, `MAINTENANCE`.
+ */
 export const CLAIM_TYPES = ["WARRANTY", "PAID_REPAIR", "MAINTENANCE"] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `SUBMITTED`, `INSPECTING`, `WAITING_PARTS`, `COMPLETED`, `REJECTED`, `CANCELLED`.
+ */
 export const CLAIM_STATUSES = [
   "SUBMITTED",
   "INSPECTING",
@@ -68,6 +92,9 @@ export const CLAIM_STATUSES = [
   "CANCELLED",
 ] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `DOMAIN`, `HOSTING_VPS`, `SAAS_TOOL`, `ENTERTAINMENT`, `TELECOM`, `OTHER`.
+ */
 export const SUBSCRIPTION_CATEGORIES = [
   "DOMAIN",
   "HOSTING_VPS",
@@ -77,6 +104,9 @@ export const SUBSCRIPTION_CATEGORIES = [
   "OTHER",
 ] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `WEEKLY`, `MONTHLY`, `QUARTERLY`, `SEMI_ANNUAL`, `YEARLY`, `CUSTOM_DAYS`.
+ */
 export const BILLING_CYCLES = [
   "WEEKLY",
   "MONTHLY",
@@ -86,6 +116,9 @@ export const BILLING_CYCLES = [
   "CUSTOM_DAYS",
 ] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `SERVER`, `API_KEY`, `ACCOUNT`, `SNIPPET`, `ENV_CONFIG`, `OTHER`.
+ */
 export const VAULT_CATEGORIES = [
   "SERVER",
   "API_KEY",
@@ -95,12 +128,24 @@ export const VAULT_CATEGORIES = [
   "OTHER",
 ] as const;
 
+/**
+ * Giới hạn của `defaults` dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const REMINDER_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const;
 
+/**
+ * Giới hạn của `defaults` dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const REMINDER_RECURRENCES = ["NONE", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"] as const;
 
+/**
+ * Các mã `defaults` được phép sử dụng: `DISABLED`, `OWNER_ONLY`, `ALL_MEMBERS`.
+ */
 export const TELEGRAM_GROUP_TOOL_POLICIES = ["DISABLED", "OWNER_ONLY", "ALL_MEMBERS"] as const;
 
+/**
+ * Các loại sự kiện được hiển thị và lọc trên lịch cá nhân.
+ */
 export const CALENDAR_EVENT_TYPES = [
   "subscription",
   "reminder",
@@ -112,6 +157,9 @@ export const CALENDAR_EVENT_TYPES = [
 
 import type { AssistantCommand } from "../types/assistant.types";
 
+/**
+ * Dữ liệu gồm `key`, `commandVi`, `commandEn`, `syntaxVi`, `syntaxEn`, `insertOnly`, dùng trong phần xử lý tương ứng của module.
+ */
 export type AssistantSlashCommandSpec = {
   key: "today" | "upcoming" | "spending" | "assets" | "remind" | "clear" | "help";
   commandVi: string;
@@ -121,6 +169,9 @@ export type AssistantSlashCommandSpec = {
   insertOnly?: boolean;
 };
 
+/**
+ * Danh mục lệnh slash Trợ lý, dùng để gợi ý và chọn tác vụ trong ô chat.
+ */
 export const ASSISTANT_SLASH_COMMANDS: readonly AssistantSlashCommandSpec[] = [
   {
     key: "today",
@@ -174,6 +225,9 @@ export const ASSISTANT_SLASH_COMMANDS: readonly AssistantSlashCommandSpec[] = [
   },
 ];
 
+/**
+ * Dữ liệu gồm `key`, `command`, `alias`, `syntax`, `insertOnly`, dùng trong phần xử lý tương ứng của module.
+ */
 export type ResolvedAssistantSlashCommand = {
   key: AssistantSlashCommandSpec["key"];
   command: string;
@@ -248,10 +302,19 @@ export const ASSISTANT_POLICY_PRESETS = [
 
 /** Khóa `localStorage` ghi nhớ tọa độ nút tròn Chatbot AI nổi trên màn hình. */
 export const ASSISTANT_WIDGET_POSITION_KEY = "assistant_launcher_position";
+/**
+ * Định danh dùng chung `ASSISTANT_POPUP_SIZE_KEY` để tránh lệch giữa nơi tạo và nơi tra cứu.
+ */
 export const ASSISTANT_POPUP_SIZE_KEY = "assistant_popup_size";
 
+/**
+ * Các lựa chọn `defaults` và giá trị tương ứng để dựng control.
+ */
 export const ASSISTANT_LAUNCHER_SIZE_OPTIONS = ["sm", "md", "lg"] as const;
 
+/**
+ * Cấu trúc dữ liệu `AssistantLauncherSize` dùng cho `defaults` theo các trường được khai báo.
+ */
 export type AssistantLauncherSize = (typeof ASSISTANT_LAUNCHER_SIZE_OPTIONS)[number];
 
 /** Kích thước (px) nút tròn Chatbot AI nổi do Admin cấu hình. */
@@ -267,6 +330,9 @@ export const ASSISTANT_POPUP_DIMENSIONS = {
   height: 560,
 } as const;
 
+/**
+ * Giới hạn của `defaults` dùng khi kiểm dữ liệu hoặc điều khiển giao diện.
+ */
 export const ASSISTANT_POPUP_MIN_DIMENSIONS = {
   width: 340,
   height: 380,
@@ -283,7 +349,12 @@ export const ASSISTANT_SLASH_BADGE_STYLES: Record<AssistantSlashCommandSpec["key
   help: "border-border bg-secondary text-secondary-foreground",
 };
 
-/** Kiểm tra xem nội dung nhập vào có phải câu lệnh xóa lịch sử (`/xoa_lich_su`, `/clear`) hay không. */
+/**
+ * Kiểm tra xem nội dung nhập vào có phải câu lệnh xóa lịch sử (`/xoa_lich_su`, `/clear`) hay không.
+ *
+ * @param content - Nội dung tài liệu hoặc phần tử cần xử lý.
+ * @returns `true` nếu nội dung sau trim và chuyển chữ thường là `/xoa_lich_su`, `/xoalichsu` hoặc `/clear`.
+ */
 export function isClearSlashCommand(content: string): boolean {
   const token = content.trim().toLowerCase();
   return token === "/xoa_lich_su" || token === "/xoalichsu" || token === "/clear";
@@ -315,3 +386,7 @@ export const MASKED_SECRET_TEXT = "••••••";
 
 /** Loại thẻ kết quả link rút gọn (có thêm nút sao chép/mở link ngắn) — khớp `CARD_TYPE_SHORT_LINK` BE. */
 export const SHORT_LINK_CARD_TYPE = "short_link";
+/** Các mốc ngày nhắc trước để chọn nhanh trên form Nhắc việc. */
+export const REMINDER_DAY_PRESETS = ["1", "3", "7", "14", "30"] as const;
+/** Chờ đủ ngân sách backend và phần truyền mạng cho model AI miễn phí. */
+export const ASSISTANT_REQUEST_TIMEOUT_MS = 185_000;

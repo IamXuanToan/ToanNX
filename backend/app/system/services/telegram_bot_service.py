@@ -29,16 +29,36 @@ class TelegramBotService:
         client: TelegramClient | None = None,
         cache_service: CacheService | None = None,
     ) -> None:
-        """Khởi tạo client Telegram và CacheService."""
+        """Khởi tạo client Telegram và CacheService.
+
+        Args:
+            client: Client dịch vụ ngoài được truyền vào để gửi request hoặc thay thế khi kiểm thử. None để
+                khởi
+                tạo `TelegramClient` mặc định.
+            cache_service: Service `CacheService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `CacheService`
+                mặc định.
+        """
         self.client = client or TelegramClient()
         self.cache_service = cache_service or CacheService()
 
     def is_configured(self) -> bool:
-        """Đã cấu hình `TELEGRAM_BOT_TOKEN` trong biến môi trường hay chưa."""
+        """Đã cấu hình `TELEGRAM_BOT_TOKEN` trong biến môi trường hay chưa.
+
+        Returns:
+            True khi các biến cấu hình bắt buộc cho dịch vụ hiện tại có đủ giá trị.
+        """
         return bool(str(getattr(settings, "TELEGRAM_BOT_TOKEN", "") or "").strip())
 
     def token(self) -> str:
-        """Trả token Bot chung; thiếu thì báo `TELEGRAM_BOT_MISSING`."""
+        """Trả token Bot chung; thiếu thì báo `TELEGRAM_BOT_MISSING`.
+
+        Returns:
+            Token Bot Telegram dùng chung từ cấu hình môi trường, không lưu token riêng của người dùng.
+
+        Raises:
+            BusinessRuleError: Chưa cấu hình bot Telegram hệ thống.
+        """
         value = str(getattr(settings, "TELEGRAM_BOT_TOKEN", "") or "").strip()
         if not value:
             raise BusinessRuleError(
@@ -47,7 +67,11 @@ class TelegramBotService:
         return value
 
     def webhook_secret(self) -> str:
-        """Dẫn xuất secret kiểm header `X-Telegram-Bot-Api-Secret-Token` từ `DJANGO_SECRET_KEY`."""
+        """Dẫn xuất secret kiểm header `X-Telegram-Bot-Api-Secret-Token` từ `DJANGO_SECRET_KEY`.
+
+        Returns:
+            Bí mật xác minh webhook dẫn xuất theo cấu hình hệ thống.
+        """
         if not self.is_configured():
             return ""
         token_digest = hashlib.sha256(self.token().encode("utf-8")).hexdigest()
@@ -59,13 +83,24 @@ class TelegramBotService:
         ).hexdigest()
 
     def verify_webhook_secret(self, header_secret: str) -> bool:
-        """So sánh hằng thời gian header `X-Telegram-Bot-Api-Secret-Token`."""
+        """So sánh hằng thời gian header `X-Telegram-Bot-Api-Secret-Token`.
+
+        Args:
+            header_secret: Bí mật xác thực đọc từ header của webhook.
+
+        Returns:
+            True khi bí mật header khớp bí mật webhook dẫn xuất, ngược lại False.
+        """
         expected = self.webhook_secret()
         provided = (header_secret or "").strip()
         return bool(expected and provided and hmac.compare_digest(provided, expected))
 
     def bot_info(self) -> dict[str, Any]:
-        """Metadata bot (`configured`, `username`, `display_name`, `bot_url`), ưu tiên ENV + Redis."""
+        """Metadata bot (`configured`, `username`, `display_name`, `bot_url`), ưu tiên ENV + Redis.
+
+        Returns:
+            Dict kết quả gồm các khóa `configured`, `username`, `display_name`, `bot_url`, `bot_id`.
+        """
         if not self.is_configured():
             return {
                 "configured": False,
@@ -104,7 +139,14 @@ class TelegramBotService:
         return self._store_bot_info(me)
 
     def check(self, webhook_url: str = "") -> dict[str, Any]:
-        """Kiểm tra `getMe`, đồng bộ `setWebhook` (nếu có URL tuyệt đối) và đọc `getWebhookInfo`."""
+        """Kiểm tra `getMe`, đồng bộ `setWebhook` (nếu có URL tuyệt đối) và đọc `getWebhookInfo`.
+
+        Args:
+            webhook_url: URL webhook công khai cần đăng ký với dịch vụ ngoài. Mặc định ''.
+
+        Returns:
+            Dict kết quả gồm các khóa `bot`, `webhook_active`, `webhook_url`, `last_error_code`.
+        """
         token = self.token()
         me = self.client.get_me(token)
         bot = self._store_bot_info(me)
@@ -133,6 +175,14 @@ class TelegramBotService:
         }
 
     def _store_bot_info(self, me: dict[str, Any]) -> dict[str, Any]:
+        """Chuẩn hóa và lưu thông tin Bot Telegram dùng chung vào cấu hình.
+
+        Args:
+            me: Thông tin Bot Telegram lấy từ getMe.
+
+        Returns:
+            Thông tin Bot đã chuẩn hóa, gồm định danh và username dùng chung của hệ thống.
+        """
         env_username = str(getattr(settings, "TELEGRAM_BOT_USERNAME", "") or "").lstrip("@").strip()
         username = str(me.get("username") or env_username or "").lstrip("@").strip()
         display_name = str(me.get("first_name") or username or "").strip()

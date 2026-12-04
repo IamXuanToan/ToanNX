@@ -17,7 +17,8 @@
     "slug": "Chỉ chữ thường, số và dấu gạch ngang.",
     "colorHex": "Mã màu HEX phải có dạng #RRGGBB.",
     "positive": "Nhập số hợp lệ.",
-    "attachments": "Cần ít nhất một file."
+    "attachments": "Cần ít nhất một file.",
+    "priorityRange": "Ưu tiên phải là số nguyên từ -2.147.483.648 đến 2.147.483.647."
   },
   "taxStatus": {
     "WITHHELD": "Đã khấu trừ",
@@ -50,7 +51,8 @@
       "pattern": "Regex",
       "priority": "Ưu tiên",
       "color": "Màu biểu đồ",
-      "owner": "Chủ sở hữu"
+      "owner": "Chủ sở hữu",
+      "docTypeRef": "Loại"
     }
   },
   "platforms": {
@@ -82,7 +84,8 @@
       "note": "Ghi chú",
       "isActive": "Đang dùng",
       "currentTax": "Khấu trừ hiện tại"
-    }
+    },
+    "draftRulesRetry": "Nền tảng đã lưu; còn quy tắc chưa lưu. Bấm Lưu để thử lại phần còn thiếu."
   },
   "taxRates": {
     "title": "Lịch sử khấu trừ thuế",
@@ -146,14 +149,14 @@
   },
   "incomes": {
     "title": "Thu nhập",
-    "create": "Nhập tay thu nhập",
+    "create": "Thêm thu nhập",
     "detailTitle": "Thu nhập ngày {date}",
     "searchPlaceholder": "Tìm theo nội dung, mã giao dịch...",
     "empty": "Chưa có giao dịch nào.",
     "sections": {
       "preview": "Quy đổi và khấu trừ",
       "tax": "Khấu trừ thuế",
-      "info": "Thông tin"
+      "info": "Thông tin thu nhập"
     },
     "fields": {
       "exchangeRate": "Tỷ giá",
@@ -180,6 +183,10 @@
       "source": "Nguồn"
     },
     "rateUnavailable": "Không lấy được tỷ giá ngày này, hãy nhập tay.",
+    "rateLoading": "Đang lấy tỷ giá…",
+    "taxLoading": "Đang tra mốc khấu trừ…",
+    "taxUnavailable": "Chưa tra được mốc khấu trừ. Hãy thử lại hoặc nhập theo chứng từ.",
+    "previewHint": "Số tiền xem trước; hệ thống tính và lưu kết quả chính thức khi bạn xác nhận.",
     "rateDate": "ngày {date}",
     "notWithheld": "Không khấu trừ",
     "noTaxEntry": "Nền tảng chưa có mốc thuế cho ngày này.",
@@ -321,7 +328,10 @@
     "byMonth": "Theo tháng",
     "byCurrency": "Theo tiền tệ",
     "currency": "Tiền tệ",
-    "original": "Tổng số gốc"
+    "original": "Tổng số gốc",
+    "exportExcel": "Xuất Excel",
+    "exportWord": "Xuất Word",
+    "exportFailed": "Không xuất được báo cáo. Hãy thử lại hoặc thu hẹp bộ lọc."
   },
   "sepay": {
     "title": "Kết nối SePay",
@@ -392,5 +402,30 @@
     "overview": "Tổng quan",
     "transactions": "Giao dịch",
     "configuration": "Cấu hình"
+  },
+  "lookupFields": {
+    "name": "Tên loại hóa đơn",
+    "semanticCode": "Loại nghiệp vụ",
+    "isActive": "Đang sử dụng",
+    "sortOrder": "Thứ tự",
+    "owner": "Chủ sở hữu"
+  },
+  "notificationEvents": {
+    "income": {
+      "received": {
+        "name": "Có tiền vào",
+        "description": "Webhook SePay hoặc lấy thủ công ghi nhận một khoản thu nhập."
+      },
+      "needs_review": {
+        "name": "Thu nhập cần xử lý",
+        "description": "Không rõ số tiền, chưa nhận diện nền tảng hoặc nền tảng chưa có mốc thuế."
+      }
+    },
+    "sepay": {
+      "webhook_auth_failed": {
+        "name": "Webhook SePay sai chữ ký",
+        "description": "Request tới webhook SePay của bạn bị từ chối vì sai/thiếu chữ ký (gom theo giờ)."
+      }
+    }
   }
 }

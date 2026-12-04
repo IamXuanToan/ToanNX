@@ -20,6 +20,11 @@ export function useNovelFavoritesComponent() {
     favoriteList: query.data || [],
     isLoading: query.isLoading,
     isError: query.isError,
+    /**
+     * Đảo trạng thái trạng thái yêu thích cho truyện yêu thích.
+     *
+     * @param novelId - Khóa chính `novelId` dùng để định vị bản ghi liên quan.
+     */
     toggleFavorite: (novelId: string) => toggleFavorite.mutate(novelId),
     isToggling: toggleFavorite.isPending,
   };

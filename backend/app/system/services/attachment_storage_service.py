@@ -13,6 +13,7 @@ from django.conf import settings
 from django.core.files.base import File
 from django.core.files.storage import Storage, storages
 
+from app.core.constants.cache_control import PRIVATE_CACHE_CONTROL
 from app.core.exceptions.validation_error import ValidationError
 from app.system.constants.attachment_error_code import AttachmentErrorCode
 from app.system.models.attachment import Attachment, attachment_upload_path
@@ -47,6 +48,9 @@ class AttachmentStorageService:
     def ensure_ready(self, visibility: str) -> None:
         """Từ chối lưu file riêng tư khi chưa cấu hình kho riêng tư (dùng R2 mà thiếu bucket riêng tư).
 
+        Args:
+            visibility: Chế độ xem cần ghi tệp.
+
         Raises:
             ValidationError: Kho riêng tư chưa cấu hình.
         """
@@ -71,11 +75,28 @@ class AttachmentStorageService:
         return self.storage_for(visibility).save(name, upload)
 
     def open(self, attachment: Attachment) -> IO[bytes]:
-        """Mở file để đọc nhị phân (nơi gọi tự đóng)."""
+        """Mở file để đọc nhị phân; caller chịu trách nhiệm đóng stream.
+
+        Args:
+            attachment: Bản ghi xác định kho và đường dẫn tệp.
+
+        Returns:
+            Stream nhị phân của storage tương ứng.
+
+        Raises:
+            OSError: Không mở được tệp trên filesystem hoặc driver storage.
+        """
         return self.storage_for(attachment.visibility).open(str(attachment.file.name), "rb")
 
     def public_url(self, attachment: Attachment) -> str:
-        """URL trực tiếp của file công khai (tương đối khi dev)."""
+        """Lấy URL trực tiếp của tệp đã xác định là công khai.
+
+        Args:
+            attachment: Bản ghi công khai được caller kiểm tra trước.
+
+        Returns:
+            URL công khai, có thể tương đối trên filesystem local.
+        """
         return str(self.storage_for(Attachment.Visibility.PUBLIC).url(attachment.file.name))
 
     def signed_url(self, attachment: Attachment) -> str | None:
@@ -95,13 +116,20 @@ class AttachmentStorageService:
         parameters = {
             "ResponseContentType": attachment.content_type,
             "ResponseContentDisposition": f"{disposition}; filename*=UTF-8''{filename}",
-            "ResponseCacheControl": "private, no-store",
+            "ResponseCacheControl": PRIVATE_CACHE_CONTROL,
         }
         # S3Storage.url nhận `parameters` (chuyển vào presigned URL); Storage gốc của Django thì không.
         return str(storage.url(attachment.file.name, parameters=parameters))  # type: ignore[call-arg]
 
     def is_download_only(self, attachment: Attachment) -> bool:
-        """Loại file chỉ cho tải về (CSV/XLSX/XML) để trình duyệt không hiển thị trực tiếp."""
+        """Nhận diện loại file phải tải về để chặn thực thi nội dung trong trình duyệt.
+
+        Args:
+            attachment: Tệp có content_type đã kiểm khi upload.
+
+        Returns:
+            True với CSV/XLSX/XML/SVG; False với các kiểu khác.
+        """
         return attachment.content_type in DOWNLOAD_ONLY_CONTENT_TYPES
 
     def copy_to(self, attachment: Attachment, target_visibility: str) -> str:
@@ -120,7 +148,15 @@ class AttachmentStorageService:
             return target.save(attachment.file.name, File(source, name=attachment.file.name))
 
     def delete(self, visibility: str, name: str | None) -> None:
-        """Xóa file vật lý; lỗi kho chỉ ghi log để không làm hỏng luồng chính (file mồ côi được dọn sau)."""
+        """Xóa file vật lý, giữ luồng chính khi storage lỗi và để lại tệp cho tác vụ dọn sau.
+
+        Args:
+            visibility: Kho công khai hoặc riêng tư chứa tệp.
+            name: Khóa tệp trong storage; bỏ qua khi không có khóa.
+
+        Side Effects:
+            Xóa bytes khỏi storage; ghi cảnh báo cho lỗi driver ngoài OSError.
+        """
         if not name:
             return
         try:

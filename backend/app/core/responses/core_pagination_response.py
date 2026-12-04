@@ -8,7 +8,7 @@ from app.core.responses.response_body import build_meta
 
 
 class CorePaginationResponse(Response):
-    """`{"success": true, "data": [...], "meta": {..., "pagination": {...}}}`."""
+    """Phản hồi API thành công có phân trang, gồm data và metadata pagination."""
 
     def __init__(self, items: Any, pagination: dict[str, int]) -> None:
         """Khởi tạo response phân trang.

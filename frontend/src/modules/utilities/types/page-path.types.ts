@@ -13,6 +13,9 @@ export type PagePath = {
   updatedAt: string;
 };
 
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác đường dẫn trang tới API.
+ */
 export type PagePathInput = {
   segment: string;
   name: string;
@@ -21,4 +24,7 @@ export type PagePathInput = {
   position: number;
 };
 
+/**
+ * Tham số lọc, tìm kiếm hoặc phân trang của đường dẫn trang.
+ */
 export type PagePathFilters = ListParams & { isActive?: ("true" | "false")[] };

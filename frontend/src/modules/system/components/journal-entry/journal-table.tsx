@@ -18,6 +18,8 @@ import { useJournalTable } from "./hooks/use-journal-table";
  * Bảng nhật ký toàn hệ thống: thời điểm, người làm, tài nguyên (module.model), bản ghi, hành động, field đổi.
  * Chỉ đọc (không chọn dòng, không thao tác).
  *
+ * @param props - Dữ liệu và callback của component, gồm `canDelete`.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Bảng nhật ký.
  */
 export function JournalTable({ canDelete }: { canDelete: boolean }) {
@@ -31,6 +33,12 @@ export function JournalTable({ canDelete }: { canDelete: boolean }) {
       header: t("columns.object"),
       mobile: "title",
       className: "md:w-full",
+      /**
+       * Hiển thị ô `object` của bảng lịch sử thay đổi.
+       *
+       * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+       * @returns Nội dung ô bảng lịch sử thay đổi đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (entry) => (
         <div className="min-w-0">
           <Link
@@ -48,6 +56,12 @@ export function JournalTable({ canDelete }: { canDelete: boolean }) {
     {
       id: "action",
       header: t("columns.action"),
+      /**
+       * Hiển thị ô `action` của bảng lịch sử thay đổi.
+       *
+       * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+       * @returns Nội dung ô bảng lịch sử thay đổi đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (entry) => (
         <Badge variant={entry.action === "DELETE" ? "destructive" : "secondary"}>
           {entry.action === "EVENT" ? entry.event : t(`actions.${entry.action}`)}
@@ -58,6 +72,12 @@ export function JournalTable({ canDelete }: { canDelete: boolean }) {
       id: "changes",
       header: t("columns.changes"),
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `changes` của bảng lịch sử thay đổi.
+       *
+       * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+       * @returns Nội dung ô bảng lịch sử thay đổi đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (entry) => {
         const { lines, more } = summarize(entry);
         if (!lines.length) return <span className="text-muted-foreground">—</span>;
@@ -81,6 +101,12 @@ export function JournalTable({ canDelete }: { canDelete: boolean }) {
     {
       id: "actor",
       header: t("columns.actor"),
+      /**
+       * Hiển thị ô `actor` của bảng lịch sử thay đổi.
+       *
+       * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+       * @returns Nội dung ô bảng lịch sử thay đổi đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (entry) =>
         entry.actorDisplayName ||
         entry.actorLabel || <span className="text-muted-foreground">{t("system")}</span>,
@@ -89,6 +115,12 @@ export function JournalTable({ canDelete }: { canDelete: boolean }) {
       id: "createdAt",
       header: t("columns.createdAt"),
       sortKey: "created_at",
+      /**
+       * Hiển thị ô `createdAt` của bảng lịch sử thay đổi.
+       *
+       * @param entry - Bản ghi lịch sử hoặc phần tử dữ liệu đang xét.
+       * @returns Nội dung ô bảng lịch sử thay đổi đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (entry) => (
         <span className="text-muted-foreground">
           <TimestampText value={entry.createdAt} />
@@ -133,7 +165,18 @@ export function JournalTable({ canDelete }: { canDelete: boolean }) {
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: t("empty") }}
       onReload={() => query.refetch()}
       pagination={

@@ -11,6 +11,10 @@ import type { AttachmentVisibility } from "../../types/attachment.types";
  * Công tắc chế độ xem cho tệp sắp tải lên.
  *
  * @param props - Giá trị hiện tại, callback, khóa lựa chọn (nơi dùng bắt buộc một chế độ) và trạng thái bận.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.locked - Cờ khóa thay đổi của control hiện tại. Mặc định `false`.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Công tắc "Riêng tư" hoặc dòng thông báo khi nơi dùng khóa chế độ riêng tư.
  */
 export function AttachmentVisibilityToggle({

@@ -11,6 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from app.core.constants.error_codes import ErrorCode
+from app.core.constants.module_code import ModuleCode
 from app.core.exceptions.conflict_error import ConflictError
 from app.core.exceptions.not_found_error import NotFoundError
 from app.core.exceptions.validation_error import ValidationError
@@ -30,6 +31,9 @@ from app.utilities.repositories.short_link_repository import ShortLinkRepository
 
 # Giá trị giữ chỗ cho `password_hash` của link dựng từ cache (không phải mã băm, không dùng để kiểm mật khẩu).
 LOCKED_MARKER = "!cached-locked"
+_ACCESS_PREFIX = f"{ModuleCode.UTILITIES}:short_link"
+_CLICK_DEBOUNCE_SECONDS = 3
+_VISITOR_WINDOW_SECONDS = 24 * 3600
 
 
 class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
@@ -41,9 +45,32 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
     manage_all_permission = ShortLinkPermission.MANAGE_ALL.code
     public_cache_namespace = PUBLIC_CACHE_NAMESPACE
 
+    def personal_stats(self, actor: Any) -> dict[str, Any]:
+        """Đọc thống kê Portal trong phạm vi cá nhân, kể cả actor có manage_all.
+
+        Args:
+            actor: Người đã được điểm vào kiểm quyền đọc link.
+
+        Returns:
+            Tổng link/click và nhóm link nhiều lượt truy cập của chính actor.
+        """
+        return self.repository.owner_statistics(actor.pk)
+
     @transaction.atomic
     def create(self, actor: Any, data: dict[str, Any]) -> ShortLink:
-        """Chuẩn hóa slug và URL, chặn liên kết nội bộ có thể tạo vòng lặp."""
+        """Chuẩn hóa slug/URL và ghi link trong transaction.
+
+        Args:
+            actor: Người tạo; base service cố định owner và kiểm quota.
+            data: Đầu vào đã validate, có URL đích và tùy chọn slug/mật khẩu/hết hạn.
+
+        Returns:
+            Link mới, mật khẩu chỉ được lưu dạng băm.
+
+        Raises:
+            ValidationError: URL hoặc thời điểm hết hạn không hợp lệ.
+            ConflictError: Slug đã được dùng hoặc quota không cho phép tạo thêm.
+        """
         fields = dict(data)
         fields["slug"] = (
             normalize_slug(fields["slug"], preserve_case=True) if fields.get("slug") else str(uuid4())
@@ -60,7 +87,15 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
             raise ConflictError("Slug đã được sử dụng.", details={"slug": ["Slug đã tồn tại."]}) from exc
 
     def suggest_available_slugs(self, candidates: list[str], *, limit: int = 3) -> list[str]:
-        """Chuẩn hóa slug ứng viên, trả tối đa `limit` slug còn trống (1 query, bỏ qua hoa/thường)."""
+        """Đề xuất slug còn trống, giữ hoa/thường và loại trùng không phân biệt hoa/thường.
+
+        Args:
+            candidates: Các chuỗi ứng viên chưa tin cậy, chuỗi không hợp lệ được bỏ qua.
+            limit: Số kết quả tối đa; số âm được coi là 0.
+
+        Returns:
+            Slug hợp lệ chưa xuất hiện trong DB, tối đa một truy vấn kiểm tồn tại.
+        """
         normalized: list[str] = []
         for raw in candidates:
             try:
@@ -74,7 +109,21 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
 
     @transaction.atomic
     def update(self, actor: Any, pk: Any, data: dict[str, Any]) -> ShortLink:
-        """Kiểm tra URL/slug/expiration trước khi sửa trong transaction."""
+        """Chuẩn hóa dữ liệu rồi sửa link trong phạm vi quyền của actor.
+
+        Args:
+            actor: Người được phép sửa theo owner/manage_all.
+            pk: ID link sống cần cập nhật.
+            data: Dữ liệu sửa đã validate; mật khẩu rỗng bỏ bảo vệ, không truyền giữ nguyên.
+
+        Returns:
+            Link sau cập nhật; base service đồng bộ version cache công khai.
+
+        Raises:
+            ValidationError: URL hoặc thời điểm hết hạn không hợp lệ.
+            NotFoundError: Không thấy link trong phạm vi được phép sửa.
+            ConflictError: Slug mới đã tồn tại.
+        """
         fields = dict(data)
         if "slug" in fields:
             fields["slug"] = normalize_slug(fields["slug"], preserve_case=True)
@@ -104,6 +153,11 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
 
         Returns:
             Link còn hiệu lực.
+
+        Raises:
+            NotFoundError: Slug sai, link không tồn tại, đã xóa hoặc tắt.
+            ShortLinkExpiredError: Link đã hết hạn khi đọc cache hoặc DB.
+            ValidationError: URL đích lưu trong DB không còn hợp lệ.
         """
         try:
             normalized = normalize_slug(slug, preserve_case=True)
@@ -124,7 +178,19 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
         return link
 
     def _load_public_link(self, normalized: str) -> ShortLink:
-        """Đọc link công khai từ DB (slug không phân biệt hoa thường)."""
+        """Đọc và kiểm link công khai từ DB khi cache không có dữ liệu dùng được.
+
+        Args:
+            normalized: Slug đã chuẩn hóa, đối chiếu DB không phân biệt hoa/thường.
+
+        Returns:
+            Link hoạt động và chưa hết hạn, có URL đích hợp lệ.
+
+        Raises:
+            NotFoundError: Link không tồn tại, đã xóa hoặc tắt.
+            ShortLinkExpiredError: Link đã hết hạn.
+            ValidationError: URL đích không còn hợp lệ theo cấu hình hệ thống.
+        """
         link = self.repository.find_by_slug(normalized)
         if link is None or link.status != ShortLink.Status.ACTIVE:
             raise NotFoundError()
@@ -142,6 +208,12 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
 
         Returns:
             URL đích hợp lệ.
+
+        Raises:
+            NotFoundError: Slug sai hoặc link không thể truy cập công khai.
+            ShortLinkExpiredError: Link đã hết hạn.
+            ShortLinkPasswordError: Mật khẩu nhập không khớp.
+            ValidationError: URL đích không hợp lệ.
         """
         try:
             normalized = normalize_slug(slug, preserve_case=True)
@@ -177,12 +249,26 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
         )
 
     def _public_cache_key(self, normalized: str) -> str | None:
-        """Khóa cache theo version namespace; None khi không có Redis."""
+        """Tạo khóa công khai theo version namespace để đồng bộ vô hiệu hóa cache.
+
+        Args:
+            normalized: Slug đã chuẩn hóa về chữ thường để dùng chung cache cho biến thể hoa/thường.
+
+        Returns:
+            Khóa có version, hoặc None khi Redis không có version khả dụng.
+        """
         version = self.cache_service.namespace_version(PUBLIC_CACHE_NAMESPACE)
         return None if version is None else f"{PUBLIC_CACHE_NAMESPACE}:{version}:short_link:{normalized}"
 
     def _store_public_cache(self, key: str, link: ShortLink) -> None:
-        """Lưu các trường công khai; TTL không vượt quá lúc link hết hạn."""
+        """Lưu dữ liệu công khai của link, không chứa mã băm hoặc đích của link có mật khẩu.
+
+        Args:
+            key: Khóa namespace/version của link đã được xác định.
+            link: Link sống đã kiểm trạng thái, hạn và URL đích.
+
+        TTL được kẹp theo thời điểm hết hạn; nhánh đọc vẫn kiểm timestamp chính xác.
+        """
         ttl = PUBLIC_CACHE_TTL_SECONDS
         if link.expires_at is not None:
             ttl = min(ttl, max(1, int((link.expires_at - timezone.now()).total_seconds())))
@@ -203,7 +289,18 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
 
     @staticmethod
     def _from_public_cache(data: dict[str, Any]) -> ShortLink:
-        """Dựng link tạm (không lưu) từ cache; slug không có hoặc đã hết hạn thì báo lỗi như đọc DB."""
+        """Dựng model tạm chỉ để đọc/serialize dữ liệu công khai từ cache do hệ thống ghi.
+
+        Args:
+            data: Object cache theo cấu trúc _store_public_cache hoặc marker missing.
+
+        Returns:
+            Link chưa lưu, mật khẩu chỉ có marker; không dùng để ghi hoặc xác thực mật khẩu.
+
+        Raises:
+            NotFoundError: Cache đánh dấu không có link.
+            ShortLinkExpiredError: Timestamp đã hết hạn.
+        """
         if data.get("missing"):
             raise NotFoundError()
         expires_at = data.get("expires_at")
@@ -251,28 +348,42 @@ class ShortLinkService(CoreCrudService[ShortLink, ShortLinkRepository]):
 
         is_new_visitor = True
         if self.cache_service.enabled:
-            debounce_key = f"utilities:short_link:{link.pk}:debounce:{fingerprint}"
-            if self.cache_service.get_json(debounce_key):
+            access_key = f"{_ACCESS_PREFIX}:{link.pk}"
+            debounce_key = f"{access_key}:debounce:{fingerprint}"
+            # SET NX gộp kiểm tra và ghi: hai request cùng dấu vết chỉ có một lượt được cộng.
+            if not self.cache_service.set_if_absent(debounce_key, 1, _CLICK_DEBOUNCE_SECONDS):
                 return
-            self.cache_service.set_json(debounce_key, 1, 3)
-
-            visitor_key = f"utilities:short_link:{link.pk}:visitor:{fingerprint}"
-            if self.cache_service.get_json(visitor_key):
-                is_new_visitor = False
-            else:
-                self.cache_service.set_json(visitor_key, 1, 86400)
+            visitor_key = f"{access_key}:visitor:{fingerprint}"
+            is_new_visitor = self.cache_service.set_if_absent(visitor_key, 1, _VISITOR_WINDOW_SECONDS)
 
         self.repository.record_access(link.pk, is_new_visitor=is_new_visitor)
 
     @staticmethod
     def _validate_expiration(value: Any) -> None:
-        """Ngày hết hạn phải ở tương lai khi được nhập."""
+        """Kiểm thời điểm hết hạn mới do người dùng nhập.
+
+        Args:
+            value: Datetime có múi giờ, hoặc None để không giới hạn.
+
+        Raises:
+            ValidationError: Thời điểm không nằm trong tương lai.
+        """
         if value is not None and value <= timezone.now():
             raise ValidationError(details={"expires_at": ["Thời điểm hết hạn phải ở tương lai."]})
 
     @staticmethod
     def _validate_destination(value: str) -> str:
-        """Chỉ HTTP/HTTPS; cấm trỏ vào `/s/` nội bộ để tránh chuỗi/vòng mở link."""
+        """Kiểm URL đích HTTP(S), chặn trang trung gian nội bộ để tránh chuỗi/vòng lặp.
+
+        Args:
+            value: URL đích chưa tin cậy, tối đa 2048 ký tự.
+
+        Returns:
+            URL gốc đã qua validator cú pháp, credential/control character và host/path nội bộ.
+
+        Raises:
+            ValidationError: URL không hợp lệ hoặc trỏ vào /s/ của host nội bộ đã cấu hình.
+        """
         url = validate_public_url(value)
         parts = urlsplit(url)
         if (

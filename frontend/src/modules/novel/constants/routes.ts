@@ -12,14 +12,20 @@ export const NOVEL_ROUTES = {
   favorites: "/novels/favorites",
   /**
    * Đường dẫn chi tiết tiểu thuyết
+   *
    * @param slug - Slug của tiểu thuyết
+   * @returns Object điều hướng có pathname `/novels/[slug]` và params chứa định danh được truyền vào.
    */
+
   detail: (slug: string) => ({ pathname: "/novels/[slug]" as const, params: { slug } }),
   /**
    * Đường dẫn đọc nội dung một chương
+   *
    * @param slug - Slug của tiểu thuyết
    * @param chapterNumber - Số thứ tự chương
+   * @returns Object điều hướng có pathname `/novels/[slug]/[chapterNumber]` và params chứa định danh được truyền vào.
    */
+
   chapter: (slug: string, chapterNumber: number | string) => ({
     pathname: "/novels/[slug]/[chapterNumber]" as const,
     params: { slug, chapterNumber: String(chapterNumber) },
@@ -32,8 +38,11 @@ export const NOVEL_ROUTES = {
   adminNovelCreate: "/admin/novels/new",
   /**
    * Trang chỉnh sửa tiểu thuyết
+   *
    * @param id - UUID tiểu thuyết
+   * @returns Object điều hướng có pathname `/admin/novels/[id]` và params chứa định danh được truyền vào.
    */
+
   adminNovelDetail: (id: string) => ({ pathname: "/admin/novels/[id]" as const, params: { id } }),
 
   // ================= Quản trị Tác giả =================
@@ -43,8 +52,11 @@ export const NOVEL_ROUTES = {
   adminAuthorCreate: "/admin/authors/new",
   /**
    * Trang chi tiết/chỉnh sửa tác giả
+   *
    * @param id - UUID tác giả
+   * @returns Object điều hướng có pathname `/admin/authors/[id]` và params chứa định danh được truyền vào.
    */
+
   adminAuthorDetail: (id: string) => ({ pathname: "/admin/authors/[id]" as const, params: { id } }),
 
   // ================= Quản trị Thể loại =================
@@ -54,8 +66,11 @@ export const NOVEL_ROUTES = {
   adminGenreCreate: "/admin/genres/new",
   /**
    * Trang chi tiết/chỉnh sửa thể loại
+   *
    * @param id - UUID thể loại
+   * @returns Object điều hướng có pathname `/admin/genres/[id]` và params chứa định danh được truyền vào.
    */
+
   adminGenreDetail: (id: string) => ({ pathname: "/admin/genres/[id]" as const, params: { id } }),
 
   // ================= Quản trị Thẻ =================
@@ -65,8 +80,11 @@ export const NOVEL_ROUTES = {
   adminTagCreate: "/admin/tags/new",
   /**
    * Trang chi tiết/chỉnh sửa thẻ
+   *
    * @param id - UUID thẻ
+   * @returns Object điều hướng có pathname `/admin/tags/[id]` và params chứa định danh được truyền vào.
    */
+
   adminTagDetail: (id: string) => ({ pathname: "/admin/tags/[id]" as const, params: { id } }),
 
   // ================= Quản trị Chương truyện =================
@@ -76,8 +94,11 @@ export const NOVEL_ROUTES = {
   adminChapterCreate: "/admin/chapters/new",
   /**
    * Trang chi tiết/chỉnh sửa chương truyện
+   *
    * @param id - UUID chương
+   * @returns Object điều hướng có pathname `/admin/chapters/[id]` và params chứa định danh được truyền vào.
    */
+
   adminChapterDetail: (id: string) => ({
     pathname: "/admin/chapters/[id]" as const,
     params: { id },

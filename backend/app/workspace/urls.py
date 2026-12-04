@@ -10,9 +10,11 @@ from app.workspace.views.assistant_chat_view import AssistantChatView
 from app.workspace.views.assistant_compose_view import AssistantComposeView
 from app.workspace.views.assistant_config_view import AssistantConfigView
 from app.workspace.views.assistant_thread_view import AssistantThreadView
+from app.workspace.views.calendar_convert_date_view import CalendarConvertDateView
 from app.workspace.views.reminder_topic_view_set import ReminderTopicViewSet
 from app.workspace.views.reminder_view_set import ReminderViewSet
 from app.workspace.views.subscription_payment_view_set import SubscriptionPaymentViewSet
+from app.workspace.views.subscription_provider_view_set import SubscriptionProviderViewSet
 from app.workspace.views.subscription_view_set import SubscriptionViewSet
 from app.workspace.views.telegram_assistant_process_view import TelegramAssistantProcessView
 from app.workspace.views.vault_item_view_set import VaultItemViewSet
@@ -20,6 +22,7 @@ from app.workspace.views.workspace_calendar_view import WorkspaceCalendarView
 from app.workspace.views.workspace_cron_dispatch_due_view import WorkspaceCronDispatchDueView
 from app.workspace.views.workspace_cron_tick_view import WorkspaceCronTickView
 from app.workspace.views.workspace_dashboard_summary_view import WorkspaceDashboardSummaryView
+from app.workspace.views.workspace_option_view_set import WorkspaceOptionViewSet
 
 app_name = "workspace"
 
@@ -32,7 +35,12 @@ router.register("vault-items", VaultItemViewSet, basename="vault-items")
 router.register("reminders", ReminderViewSet, basename="reminders")
 router.register("reminder-topics", ReminderTopicViewSet, basename="reminder-topics")
 
+router.register("workspace-options", WorkspaceOptionViewSet, basename="workspace-options")
+
+router.register("subscription-providers", SubscriptionProviderViewSet, basename="subscription-providers")
+
 urlpatterns: list[URLPattern | URLResolver] = [
+    path("calendar/convert-date", CalendarConvertDateView.as_view(), name="calendar-convert-date"),
     path(
         "dashboard/summary",
         WorkspaceDashboardSummaryView.as_view(),

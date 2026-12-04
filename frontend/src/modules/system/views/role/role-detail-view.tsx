@@ -15,6 +15,8 @@ import { IAM_PERMISSIONS } from "../../permissions/iam-permission";
  * Trang chi tiết vai trò: thông tin và quyền.
  *
  * @param props - Id vai trò và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện chi tiết vai trò.
  */
 export function RoleDetailView({ id, history }: { id: string; history?: ReactNode }) {

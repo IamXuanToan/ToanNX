@@ -9,7 +9,11 @@ import { ForbiddenView } from "@/shares/components/errors/forbidden-view";
 import { SubscriptionForm } from "../../components/subscription/subscription-form";
 import { SUBSCRIPTION_PERMISSIONS } from "../../permissions/subscription-permission";
 
-/** @returns Trang tạo Dịch vụ định kỳ mới. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang gói định kỳ.
+ *
+ * @returns Trang tạo Dịch vụ định kỳ mới.
+ */
 export function SubscriptionCreateView() {
   const t = useTranslations("workspace.subscriptions");
   const canCreate = usePermission(SUBSCRIPTION_PERMISSIONS.create);

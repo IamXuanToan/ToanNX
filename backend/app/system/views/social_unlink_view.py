@@ -1,4 +1,4 @@
-"""API DELETE /auth/social/<provider>/unlink."""
+"""Endpoint HTTP DELETE /auth/social/<provider>/unlink."""
 
 from typing import Any
 

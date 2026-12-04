@@ -1,4 +1,4 @@
-"""Validate body POST /novel/novels/bulk-update."""
+"""Serializer kiểm dữ liệu body POST /novel/novels/bulk-update."""
 
 from rest_framework import serializers
 

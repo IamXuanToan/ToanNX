@@ -12,5 +12,9 @@ class QrCodeRepository(CoreRepository[QrCode]):
     model = QrCode
 
     def get_queryset(self) -> QuerySet[QrCode]:
-        """Chỉ mã QR còn tồn tại."""
+        """Chỉ mã QR còn tồn tại.
+
+        Returns:
+            QuerySet QrCode theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         return super().get_queryset().select_related("image", "logo", "owner")

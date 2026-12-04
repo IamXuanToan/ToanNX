@@ -37,6 +37,8 @@ class SubscriptionPaymentResponseSerializer(serializers.ModelSerializer[Subscrip
     )
 
     class Meta:
+        """Khai báo model SubscriptionPayment và các trường biểu diễn dữ liệu."""
+
         model = SubscriptionPayment
         fields = (
             "id",

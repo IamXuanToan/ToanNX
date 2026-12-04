@@ -17,6 +17,7 @@ from app.system.constants.notification_defaults import (
     NOTIFICATION_RETRY_BACKOFF_MINUTES,
 )
 from app.system.constants.notification_error_code import NotificationErrorCode
+from app.system.constants.system_notification_event import SystemNotificationEvent
 from app.system.models.notification import Notification
 from app.system.models.notification_delivery import NotificationDelivery
 from app.system.models.telegram_chat import TelegramChat
@@ -28,7 +29,7 @@ from app.system.services.fcm_client import FcmClient
 from app.system.services.notification_message_formatter import NotificationMessageFormatter
 from app.system.services.push_device_service import PushDeviceService
 from app.system.services.telegram_bot_service import TelegramBotService
-from app.system.services.telegram_chat_service import TelegramChatService
+from app.system.services.telegram_chat_delivery_service import TelegramChatDeliveryService
 from app.system.services.telegram_client import TelegramClient
 from app.system.utils.frontend_url import get_frontend_origin
 
@@ -41,7 +42,10 @@ TEMPORARY_TELEGRAM_ERRORS = ("TELEGRAM_429", NotificationErrorCode.TELEGRAM_UNAV
 
 
 class NotificationDispatcher:
-    """Một bản = một lần gọi dịch vụ ngoài (timeout 3 giây); lỗi tạm thì lùi dần 1/5/15/60/240 phút."""
+    """Gửi từng outbox qua client có timeout provider; lỗi tạm lùi dần 1/5/15/60/240 phút.
+
+    Timeout thuộc request provider, không cam kết tổng thời gian gồm OAuth/retry của SDK.
+    """
 
     def __init__(
         self,
@@ -53,7 +57,17 @@ class NotificationDispatcher:
         email_service: EmailService | None = None,
         registry: ModuleRegistry | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc."""
+        """Khởi tạo phụ thuộc của dispatcher, không thực hiện gửi khi dựng instance.
+
+        Args:
+            repository: Repository outbox và khóa bản gửi.
+            push_device_repository: Repository thiết bị nhận push.
+            telegram_chat_repository: Repository nơi nhận Telegram.
+            fcm_client: Client FCM có timeout và kết quả phân loại lỗi.
+            telegram_client: Client Bot Telegram chung.
+            email_service: Service gửi email trong lượt dispatch riêng.
+            registry: Danh mục sự kiện để kiểm lại quyền và định dạng nội dung.
+        """
         self.repository = repository or NotificationDeliveryRepository()
         self.push_device_repository = push_device_repository or PushDeviceRepository()
         self.telegram_chat_repository = telegram_chat_repository or TelegramChatRepository()
@@ -64,12 +78,13 @@ class NotificationDispatcher:
         self.push_device_service = PushDeviceService(self.push_device_repository, self.fcm_client)
         self.telegram_bot_service = TelegramBotService(client=self.telegram_client)
         self.message_formatter = NotificationMessageFormatter(self.registry)
-        self.telegram_chat_service = TelegramChatService(
-            self.telegram_chat_repository, self.telegram_client, self.telegram_bot_service
-        )
+        self.telegram_chat_service = TelegramChatDeliveryService(self.telegram_chat_repository)
 
     def send(self, pk: Any) -> NotificationDelivery | None:
         """Gửi một bản còn PENDING (đang bị tiến trình khác giữ thì bỏ qua).
+
+        Args:
+            pk: ID bản outbox cần khóa; không phải ID thông báo trong chuông.
 
         Returns:
             Bản sau khi cập nhật; None nếu không còn gì để gửi.
@@ -92,15 +107,34 @@ class NotificationDispatcher:
             return self._record(delivery, status, error_code, message_id, permanent)
 
     def due_ids(self, limit: int) -> list[Any]:
-        """Id bản đến hạn gửi."""
+        """Lấy một lô ID đến hạn và chưa hết lượt thử.
+
+        Args:
+            limit: Số bản tối đa cho lô dispatch.
+
+        Returns:
+            ID theo thứ tự tạo, không tải nội dung thông báo.
+        """
         return self.repository.due_ids(timezone.now(), NOTIFICATION_MAX_ATTEMPTS, limit)
 
     def next_due_at(self) -> datetime | None:
-        """Mốc sớm nhất còn bản cần gửi (None = hết việc)."""
+        """Tìm mốc sớm nhất còn bản cần gửi để cập nhật lịch đánh thức.
+
+        Returns:
+            Thời điểm sớm nhất, hoặc None khi không còn bản pending được thử.
+        """
         value: datetime | None = self.repository.next_due_at(timezone.now(), NOTIFICATION_MAX_ATTEMPTS)
         return value
 
     def _attempt(self, delivery: NotificationDelivery) -> Outcome:
+        """Kiểm lại người nhận/quyền rồi gửi đúng kênh; nhận lỗi ngoài thành kết quả retry.
+
+        Args:
+            delivery: Bản outbox đang được khóa trong transaction.
+
+        Returns:
+            Trạng thái, mã lỗi, message ID và cờ lỗi vĩnh viễn của lần gửi.
+        """
         notification = delivery.notification
         skip = self._skip_reason(notification)
         if skip:
@@ -116,7 +150,14 @@ class NotificationDispatcher:
             return Status.PENDING, NotificationErrorCode.SEND_FAILED, "", False
 
     def _skip_reason(self, notification: Notification) -> str:
-        """Người nhận bị khóa hoặc đã mất quyền của sự kiện → bỏ qua."""
+        """Kiểm người nhận bị khóa hoặc đã mất quyền kể từ khi tạo thông báo.
+
+        Args:
+            notification: Thông báo đã nạp quan hệ người nhận.
+
+        Returns:
+            Mã lý do bỏ qua, hoặc chuỗi rỗng khi còn được gửi.
+        """
         user = notification.recipient
         if not user.is_active:
             return NotificationErrorCode.RECIPIENT_INACTIVE
@@ -126,6 +167,15 @@ class NotificationDispatcher:
         return ""
 
     def _push(self, delivery: NotificationDelivery, notification: Notification) -> Outcome:
+        """Gửi push nếu thiết bị hiện vẫn thuộc người nhận; chỉ tắt token xác nhận hỏng.
+
+        Args:
+            delivery: Outbox có target là ID thiết bị được chốt lúc tạo.
+            notification: Nội dung và chủ thông báo.
+
+        Returns:
+            Kết quả gửi/bỏ qua; lỗi payload/cấu hình không làm tắt thiết bị.
+        """
         device = self.push_device_repository.find_by_id(delivery.target)
         if device is None or not device.is_active or device.user_id != notification.recipient_id:
             return Status.SKIPPED, NotificationErrorCode.PUSH_TOKEN_INVALID, "", True
@@ -142,7 +192,7 @@ class NotificationDispatcher:
         )
         if result.ok:
             return Status.SENT, "", result.message_id, False
-        if result.permanent:
+        if result.permanent and result.error_code == NotificationErrorCode.PUSH_TOKEN_INVALID:
             self.push_device_service.deactivate(device.pk)
         return (
             (Status.FAILED if result.permanent else Status.PENDING),
@@ -152,6 +202,15 @@ class NotificationDispatcher:
         )
 
     def _email(self, delivery: NotificationDelivery, notification: Notification) -> Outcome:
+        """Định dạng và gửi email trong worker, không ở request phát sự kiện.
+
+        Args:
+            delivery: Outbox chứa địa chỉ email đích.
+            notification: Nội dung và link nội bộ cần chuyển sang link tuyệt đối.
+
+        Returns:
+            SENT khi service gửi thành công, PENDING với mã lỗi khi chưa gửi được.
+        """
         text = self.message_formatter.plain_text(notification, self._absolute(notification.link))
         ok = self.email_service.send_now(
             subject=notification.title, recipient=delivery.target, text_body=text
@@ -161,12 +220,30 @@ class NotificationDispatcher:
         return Status.PENDING, NotificationErrorCode.EMAIL_FAILED, "", False
 
     def _telegram(self, delivery: NotificationDelivery, notification: Notification) -> Outcome:
+        """Kiểm chủ/trạng thái chat và gửi bằng bot ENV chung.
+
+        Args:
+            delivery: Outbox có target là ID nơi nhận Telegram.
+            notification: Nội dung, người nhận và mã sự kiện để xét nhánh kiểm tra chat.
+
+        Returns:
+            Kết quả gửi hoặc lý do bỏ qua; cập nhật trạng thái chat từ phản hồi provider.
+        """
         chat = self.telegram_chat_repository.find_by_id(delivery.target)
         if chat is None or chat.owner_id != notification.recipient_id:
             return Status.SKIPPED, NotificationErrorCode.TELEGRAM_BOT_MISSING, "", True
         if not self.telegram_bot_service.is_configured():
             return Status.SKIPPED, NotificationErrorCode.TELEGRAM_BOT_MISSING, "", True
-        if not chat.chat_id or not chat.is_active or chat.status != TelegramChat.Status.ACTIVE:
+        special = notification.event_code in (
+            SystemNotificationEvent.TELEGRAM_LINKED,
+            SystemNotificationEvent.TELEGRAM_TEST_REQUESTED,
+        )
+        allowed_statuses = (
+            (TelegramChat.Status.ACTIVE, TelegramChat.Status.UNREACHABLE)
+            if special
+            else (TelegramChat.Status.ACTIVE,)
+        )
+        if not chat.chat_id or not chat.is_active or chat.status not in allowed_statuses:
             return Status.SKIPPED, NotificationErrorCode.TELEGRAM_CHAT_INACTIVE, "", True
         try:
             token = self.telegram_bot_service.token()
@@ -184,10 +261,25 @@ class NotificationDispatcher:
         return (Status.PENDING if temporary else Status.FAILED), result.error_code, "", not temporary
 
     def _telegram_html(self, notification: Notification) -> str:
+        """Dựng HTML Telegram qua formatter dùng chung.
+
+        Args:
+            notification: Thông báo cần định dạng, gồm details và link nội bộ.
+
+        Returns:
+            Nội dung HTML đã escape bởi formatter và có link tuyệt đối.
+        """
         return self.message_formatter.telegram_html(notification, self._absolute(notification.link))
 
     def _absolute(self, path: str) -> str:
-        """Link tuyệt đối cho email/Telegram (chạy ngoài request nên lấy origin FE từ cấu hình)."""
+        """Ghép link nội bộ với origin FE từ cấu hình vì worker không có request.
+
+        Args:
+            path: Đường dẫn frontend nội bộ hoặc chuỗi rỗng khi không có link.
+
+        Returns:
+            URL tuyệt đối hoặc chuỗi rỗng nếu thông báo không khai link.
+        """
         if not path:
             return ""
         return f"{get_frontend_origin(None)}{path}"
@@ -195,6 +287,18 @@ class NotificationDispatcher:
     def _record(
         self, delivery: NotificationDelivery, status: str, error_code: str, message_id: str, permanent: bool
     ) -> NotificationDelivery:
+        """Ghi kết quả và lịch retry theo số lượt, giữ đúng mã lỗi cuối.
+
+        Args:
+            delivery: Bản outbox đang khóa với số lần thử cũ.
+            status: Trạng thái thu được từ lần gửi.
+            error_code: Mã lỗi đã chuẩn hóa, không chứa nội dung bí mật provider.
+            message_id: ID tin nhắn provider trả về khi thành công.
+            permanent: Lỗi không nên thử lại cho bản gửi này.
+
+        Returns:
+            Outbox đã cập nhật trạng thái, số lần thử và mốc gửi/thử lại tương ứng.
+        """
         attempts = delivery.attempts + 1
         if status == Status.SENT:
             return self.repository.update(

@@ -1,348 +1,201 @@
 "use client";
-
-import { Droplets, Gauge, RotateCw, Sunrise, Sunset, Wind, Zap } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-
+import { RotateCw, Wind } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { TimestampText } from "@/shares/components/common/timestamp-text";
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { Badge } from "@/shares/components/ui/badge";
 import { Button } from "@/shares/components/ui/button";
-
-import {
-  calculateAstronomicalMoonPhase,
-  getMoonPhaseDetails,
-  type LocationKey,
-  type WeatherData,
-} from "../../store/weather-store";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shares/components/ui/popover";
 import { useWeatherWidget, type WeatherInfo } from "./hooks/use-weather-widget";
 import { WeatherIcon } from "./weather-icon";
-
-export type { LocationKey, WeatherData, WeatherInfo };
-
+export type { LocationKey, WeatherData } from "../../store/weather-store";
+export type { WeatherInfo } from "./hooks/use-weather-widget";
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho `weather-widget`.
+ */
 interface WeatherWidgetProps {
   onWeatherChange: (info: WeatherInfo) => void;
   isDay?: boolean;
 }
 
 /**
- * Widget thời tiết khí tượng trực tiếp (Live Weather & Meteorology):
- * - Hỗ trợ chọn Đà Nẵng (mặc định) và Quảng Trị, lưu cấu hình vào localStorage.
- * - Khai thác toàn diện dữ liệu Open-Meteo: Nhiệt độ, Độ ẩm, Sức gió, Gió giật, Áp suất khí quyển, Mây, Lượng mưa.
- * - Phát hiện tự động dông bão (Storm), sương mù (Fog), đêm trăng sao (Night).
- * - Khi chọn Đêm sao, lập tức chuyển toàn bộ giao diện và badge sang Ban đêm.
- * - Thẻ kính mờ trong suốt (translucent frosted glass) nhìn rõ cảnh vật thiên nhiên phía sau.
+ * Hiển thị số đo thật và trạng thái nguồn, điều khiển mô phỏng ở vùng riêng.
+ *
+ * @param props - Callback cảnh và palette do Home quản lý.
+ * @param props.onWeatherChange - Callback cho tương tác `onWeatherChange`, do component cha cung cấp.
+ * @param props.isDay - Cờ điều kiện ban ngày của hiệu ứng thời tiết. Mặc định `true`.
+ * @returns Widget thời tiết có nhãn stale/fallback và điều khiển dùng được trên mobile.
  */
-export function WeatherWidget({ onWeatherChange, isDay: parentIsDay = true }: WeatherWidgetProps) {
+export function WeatherWidget({ onWeatherChange, isDay = true }: WeatherWidgetProps) {
   const t = useTranslations("common.home");
-  const locale = useLocale();
-  const {
-    selectedLocation,
-    weatherData,
-    selectedEffect,
-    rainIntensity,
-    windMultiplier,
-    isUpdating,
-    isDay,
-    effectiveIsDay,
-    isRainActive,
-    isStormActive,
-    handleLocationChange,
-    handleReload,
-    setSelectedEffect,
-    setRainIntensity,
-    toggleWind,
-  } = useWeatherWidget({ onWeatherChange, isDay: parentIsDay });
-
+  const state = useWeatherWidget({ onWeatherChange, isDay });
+  const { weatherData, selectedEffect, sourceStatus } = state;
   return (
-    <div
-      className={`flex w-full flex-col justify-between rounded-2xl border p-4 shadow-lg backdrop-blur-xl transition-all duration-700 sm:p-5 ${
-        isDay
-          ? "border-white/50 bg-white/40 text-slate-800 shadow-black/5"
-          : "border-white/10 bg-black/40 text-slate-100 shadow-black/20"
-      }`}
+    <section
+      aria-label={t("weather.widgetLabel")}
+      className="border-border/60 bg-card/75 text-card-foreground flex min-w-0 flex-col gap-2 rounded-2xl border p-4 shadow-sm backdrop-blur-md sm:p-5"
     >
-      {/* 1. Bộ chọn địa điểm: Đà Nẵng | Quảng Trị */}
-      <div className="flex items-center justify-between">
-        <div
-          className={`flex items-center gap-1.5 rounded-full border p-1 ${
-            isDay ? "border-white/50 bg-white/40" : "border-white/10 bg-white/[0.06]"
-          }`}
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => handleLocationChange("danang")}
-            className={`h-auto rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
-              selectedLocation === "danang"
-                ? isDay
-                  ? "bg-slate-900/90 text-white shadow-sm hover:bg-slate-900/90 hover:text-white"
-                  : "bg-white text-slate-950 shadow-md hover:bg-white hover:text-slate-950"
-                : isDay
-                  ? "text-slate-700 hover:text-slate-950"
-                  : "text-slate-400 hover:text-white"
-            }`}
-          >
-            {t("locations.danang")}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => handleLocationChange("quangtri")}
-            className={`h-auto rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
-              selectedLocation === "quangtri"
-                ? isDay
-                  ? "bg-slate-900/90 text-white shadow-sm hover:bg-slate-900/90 hover:text-white"
-                  : "bg-white text-slate-950 shadow-md hover:bg-white hover:text-slate-950"
-                : isDay
-                  ? "text-slate-700 hover:text-slate-950"
-                  : "text-slate-400 hover:text-white"
-            }`}
-          >
-            {t("locations.quangtri")}
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {isStormActive ? (
-            <Badge
-              variant="outline"
-              className="animate-pulse border-amber-500/40 bg-amber-500/10 text-[11px] font-semibold text-amber-500"
-            >
-              <Zap className="mr-1 size-3" />
-              {t("weather.stormAlert")}
-            </Badge>
-          ) : null}
-          <Badge
-            variant="outline"
-            className={`text-[11px] font-medium ${
-              isDay
-                ? "border-white/50 bg-white/40 text-slate-700"
-                : "border-white/10 bg-white/[0.05] text-slate-300"
-            }`}
-          >
-            {isUpdating
-              ? t("weather.updating")
-              : effectiveIsDay
-                ? t("weather.daytime")
-                : t("weather.nighttime")}
-          </Badge>
-          <AppTooltip content={t("weather.reload")}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-muted/70 flex rounded-xl p-1">
+          {(["danang", "quangtri"] as const).map((location) => (
             <Button
-              type="button"
+              key={location}
+              size="sm"
+              variant={state.selectedLocation === location ? "default" : "ghost"}
+              className="h-10 rounded-xl px-3"
+              aria-pressed={state.selectedLocation === location}
+              onClick={() => state.handleLocationChange(location)}
+            >
+              {t(`locations.${location}`)}
+            </Button>
+          ))}
+        </div>
+        <AppTooltip
+          content={t(
+            state.refreshDisabled && !state.isUpdating
+              ? "weather.refreshCooldown"
+              : "weather.reload",
+          )}
+        >
+          <span className="inline-flex">
+            <Button
               variant="ghost"
               size="icon"
-              onClick={handleReload}
-              disabled={isUpdating}
+              className="size-10 rounded-xl"
+              onClick={state.handleReload}
+              disabled={state.refreshDisabled}
               aria-label={t("weather.reload")}
-              className={`flex size-6 items-center justify-center rounded-full border p-0 transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
-                isDay
-                  ? "border-white/50 bg-white/40 text-slate-700 hover:bg-white/70 hover:text-slate-950"
-                  : "border-white/10 bg-white/[0.05] text-slate-300 hover:bg-white/[0.12] hover:text-white"
-              }`}
             >
-              <RotateCw className={`size-3 ${isUpdating ? "animate-spin" : ""}`} />
-            </Button>
-          </AppTooltip>
-        </div>
-      </div>
-
-      {/* 2. Nhiệt độ và biểu tượng */}
-      <div className="my-auto flex items-center justify-between gap-3 py-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <WeatherIcon conditionKey={weatherData.conditionKey} isDay={effectiveIsDay} />
-          <div className="min-w-0">
-            <div className="flex items-start">
-              <span
-                className={`font-mono text-5xl font-black drop-shadow-sm sm:text-6xl ${
-                  isDay ? "text-slate-900" : "text-white"
-                }`}
-              >
-                {weatherData.temperature}
-              </span>
-              <span
-                className={`text-2xl font-light ${isDay ? "text-slate-500" : "text-slate-300"}`}
-              >
-                °C
-              </span>
-            </div>
-            <div
-              className={`text-xs font-semibold sm:text-sm ${isDay ? "text-slate-800" : "text-slate-200"}`}
-            >
-              {!effectiveIsDay
-                ? `${weatherData.conditionKey === "clear" ? t("weather.starryNight") : t(`weather.condition.${weatherData.conditionKey}` as Parameters<typeof t>[0])} · ${locale === "vi" ? getMoonPhaseDetails(weatherData.moonPhase ?? calculateAstronomicalMoonPhase()).nameVi : getMoonPhaseDetails(weatherData.moonPhase ?? calculateAstronomicalMoonPhase()).nameEn}`
-                : t(`weather.condition.${weatherData.conditionKey}` as Parameters<typeof t>[0])}
-            </div>
-          </div>
-        </div>
-
-        {/* Cảm giác như */}
-        <div className="shrink-0 text-right">
-          <div
-            className={`text-xs whitespace-nowrap ${isDay ? "text-slate-500" : "text-slate-400"}`}
-          >
-            {t("weather.feelsLike")}
-          </div>
-          <div
-            className={`font-mono text-xl font-bold whitespace-nowrap ${isDay ? "text-slate-800" : "text-slate-200"}`}
-          >
-            {weatherData.feelsLike}°C
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Dải thông số khí tượng tinh giản (Độ ẩm, Gió, Áp suất + Bình minh / Hoàng hôn) */}
-      <div
-        className={`space-y-2 border-t pt-3 text-[11px] sm:text-xs ${
-          isDay ? "border-slate-900/10 text-slate-600" : "border-white/10 text-slate-300"
-        }`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <AppTooltip content={t("weather.humidity")}>
-            <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
-              <Droplets className="size-3 text-sky-500 sm:size-3.5" />
-              <span>
-                {t("weather.humidity")}:{" "}
-                <strong className={isDay ? "text-slate-900" : "text-white"}>
-                  {weatherData.humidity}%
-                </strong>
-              </span>
-            </div>
-          </AppTooltip>
-
-          <AppTooltip content={t("weather.windBoostTooltip")}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={toggleWind}
-              className="flex h-auto shrink-0 items-center gap-1 p-0 text-[11px] font-normal whitespace-nowrap transition-colors hover:bg-transparent hover:opacity-80 sm:gap-1.5 sm:text-xs"
-            >
-              <Wind
-                className={`size-3 sm:size-3.5 ${
-                  windMultiplier > 1 ? "animate-pulse text-amber-500" : "text-teal-500"
-                }`}
+              <RotateCw
+                aria-hidden="true"
+                className={`size-4 ${state.isUpdating ? "animate-spin motion-reduce:animate-none" : ""}`}
               />
-              <span>
-                {t("weather.wind")}:{" "}
-                <strong className={isDay ? "text-slate-900" : "text-white"}>
-                  {Math.round(weatherData.windSpeed * windMultiplier)} km/h
-                </strong>
-              </span>
             </Button>
-          </AppTooltip>
-
-          <AppTooltip content={t("weather.pressure")}>
-            <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
-              <Gauge className="size-3 text-indigo-400 sm:size-3.5" />
-              <span>
-                {t("weather.pressure")}:{" "}
-                <strong className={isDay ? "text-slate-900" : "text-white"}>
-                  {weatherData.surfacePressure} hPa
-                </strong>
-              </span>
-            </div>
-          </AppTooltip>
-        </div>
-
-        <div
-          className={`flex items-center justify-between gap-3 border-t pt-2 ${
-            isDay ? "border-slate-900/10" : "border-white/10"
-          }`}
-        >
-          <AppTooltip content={t("weather.sunrise")}>
-            <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-              <Sunrise className="size-3.5 text-amber-400" />
-              <span>
-                {t("weather.sunrise")}:{" "}
-                <strong className={`font-mono ${isDay ? "text-slate-900" : "text-white"}`}>
-                  {weatherData.sunrise}
-                </strong>
-              </span>
-            </div>
-          </AppTooltip>
-
-          <AppTooltip content={t("weather.sunset")}>
-            <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-              <Sunset className="size-3.5 text-orange-400" />
-              <span>
-                {t("weather.sunset")}:{" "}
-                <strong className={`font-mono ${isDay ? "text-slate-900" : "text-white"}`}>
-                  {weatherData.sunset}
-                </strong>
-              </span>
-            </div>
-          </AppTooltip>
-        </div>
+          </span>
+        </AppTooltip>
       </div>
-
-      {/* 4. Điều chỉnh độ mưa khi có mưa rơi (chỉ hiển thị trên desktop/tablet md trở lên khi có canvas hiệu ứng) */}
-      {isRainActive ? (
-        <div
-          className={`mt-2.5 hidden w-full items-center justify-between gap-2 rounded-xl border p-1.5 text-xs md:flex ${
-            isDay
-              ? "border-sky-500/30 bg-sky-50/70 text-sky-950"
-              : "border-sky-500/20 bg-sky-950/30 text-sky-200"
-          }`}
-        >
-          <div className="flex shrink-0 items-center gap-1 text-[11px] font-medium">
-            <Zap className="size-3 text-sky-500" />
-            <span>{t("weather.rainLabel")}:</span>
+      <div className="flex flex-wrap items-center gap-2 text-xs" role="status">
+        <Badge variant="outline">{t(`weather.sourceStatus.${sourceStatus}`)}</Badge>
+        {state.isUpdating && sourceStatus !== "loading" ? (
+          <span>{t("weather.updating")}</span>
+        ) : null}
+        {state.isStormActive ? (
+          <Badge variant="outline" className="text-warning">
+            {t("weather.stormObserved")}
+          </Badge>
+        ) : null}
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <WeatherIcon conditionKey={weatherData.conditionKey} isDay={state.effectiveIsDay} />
+          <div className="min-w-0">
+            <p className="font-mono text-5xl font-bold tabular-nums">
+              {sourceStatus === "loading" ? "—" : weatherData.temperature}
+              <span className="text-muted-foreground text-2xl">°C</span>
+            </p>
+            <p className="mt-1 text-sm">
+              {sourceStatus === "loading"
+                ? t("weather.updating")
+                : t(`weather.condition.${weatherData.conditionKey}`)}
+            </p>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
-            {(["light", "medium", "heavy"] as const).map((lvl) => (
+        </div>
+        <p className="text-muted-foreground text-right text-xs">
+          {t("weather.feelsLike")}
+          <strong className="text-foreground mt-1 block text-xl">
+            {sourceStatus === "loading" ? "—" : weatherData.feelsLike}°C
+          </strong>
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-y py-3 text-xs sm:grid-cols-3">
+        <span>
+          {t("weather.humidity")}: <strong>{weatherData.humidity}%</strong>
+        </span>
+        <span>
+          {t("weather.wind")}: <strong>{weatherData.windSpeed} km/h</strong>
+        </span>
+        <span>
+          {t("weather.pressure")}: <strong>{weatherData.surfacePressure} hPa</strong>
+        </span>
+        <span>
+          {t("weather.sunrise")}: <strong>{weatherData.sunrise}</strong>
+        </span>
+        <span>
+          {t("weather.sunset")}: <strong>{weatherData.sunset}</strong>
+        </span>
+        <span>{t(state.effectiveIsDay ? "weather.daytime" : "weather.nighttime")}</span>
+      </div>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="outline" className="h-10 rounded-xl">
+            {t("scene.choose")}: {t(`weather.effects.${selectedEffect}`)}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          data-page-theme={isDay ? "light" : "dark"}
+          className="w-80 max-w-[calc(100vw-2rem)] space-y-2"
+          align="end"
+        >
+          <p className="text-muted-foreground text-xs">
+            {t(selectedEffect === "auto" ? "weather.sceneAuto" : "weather.simulation", {
+              effect: t(`weather.effects.${selectedEffect}`),
+            })}
+          </p>
+          <div className="grid grid-cols-3 gap-1">
+            {(["auto", "rain", "storm", "sunny", "fog", "night"] as const).map((effect) => (
               <Button
-                key={lvl}
-                type="button"
-                variant="ghost"
+                key={effect}
                 size="sm"
-                onClick={() => setRainIntensity(lvl)}
-                className={`h-auto shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold transition-all ${
-                  rainIntensity === lvl
-                    ? "bg-sky-500 text-white shadow-sm hover:bg-sky-500 hover:text-white"
-                    : isDay
-                      ? "text-sky-800 hover:bg-sky-100"
-                      : "text-sky-300 hover:bg-sky-500/20 hover:text-white"
-                }`}
+                variant={selectedEffect === effect ? "secondary" : "ghost"}
+                className="h-10 min-w-0 rounded-xl px-2 text-xs"
+                aria-pressed={selectedEffect === effect}
+                onClick={() => state.setSelectedEffect(effect)}
               >
-                {t(`weather.rainIntensity.${lvl}` as Parameters<typeof t>[0])}
+                {t(`weather.effects.${effect}`)}
               </Button>
             ))}
           </div>
-        </div>
+          {state.isRainActive ? (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-xs">{t("weather.rainLabel")}:</span>
+              {(["light", "medium", "heavy"] as const).map((level) => (
+                <Button
+                  key={level}
+                  size="sm"
+                  className="h-10 rounded-xl text-xs"
+                  variant={state.rainIntensity === level ? "secondary" : "ghost"}
+                  aria-pressed={state.rainIntensity === level}
+                  onClick={() => state.setRainIntensity(level)}
+                >
+                  {t(`weather.rainIntensity.${level}`)}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-10 rounded-xl text-xs"
+            onClick={state.toggleWind}
+          >
+            <Wind aria-hidden="true" className="size-4" />
+            {t("weather.simulatedWind", { multiplier: state.windMultiplier.toFixed(1) })}
+          </Button>
+        </PopoverContent>
+      </Popover>
+      {selectedEffect !== "auto" ? (
+        <p className="text-muted-foreground text-xs" role="status">
+          {t("weather.simulation", { effect: t(`weather.effects.${selectedEffect}`) })}
+        </p>
       ) : null}
-
-      {/* 5. Tùy chọn hiệu ứng thời tiết gọn gàng trên 1 dòng (chỉ hiển thị trên desktop/tablet md trở lên khi có canvas hiệu ứng) */}
-      <div
-        className={`mt-2.5 hidden w-full grid-cols-6 items-center gap-1 border-t pt-2.5 md:grid ${
-          isDay ? "border-slate-900/10" : "border-white/10"
-        }`}
-      >
-        {(["auto", "rain", "storm", "sunny", "fog", "night"] as const).map((effectKey) => {
-          const label = t(`weather.effects.${effectKey}` as Parameters<typeof t>[0]);
-          return (
-            <AppTooltip key={effectKey} content={label}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedEffect(effectKey)}
-                className={`flex h-auto w-full min-w-0 items-center justify-center rounded-lg px-1 py-1 text-[11px] font-medium transition-all sm:text-xs ${
-                  selectedEffect === effectKey
-                    ? isDay
-                      ? "bg-slate-900 text-white shadow-sm hover:bg-slate-900 hover:text-white"
-                      : "bg-white/20 text-white shadow-sm hover:bg-white/20 hover:text-white"
-                    : isDay
-                      ? "text-slate-600 hover:bg-slate-900/5 hover:text-slate-900"
-                      : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                <span className="truncate">{label}</span>
-              </Button>
-            </AppTooltip>
-          );
-        })}
+      <div className="text-muted-foreground space-y-1 text-xs">
+        {state.fetchedAt ? (
+          <p>
+            {t("weather.updatedAt")}: <TimestampText value={state.fetchedAt} />
+          </p>
+        ) : null}
+        <p>{t("weather.attribution")}</p>
       </div>
-    </div>
+    </section>
   );
 }

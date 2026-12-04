@@ -14,6 +14,11 @@ import { PageForm } from "./page-form";
  * Trang soạn: đúng `PageForm` của trang tạo (thêm tab Nội dung/Giao diện/SEO), cộng lịch sử thay đổi.
  *
  * @param props - Id, quyền và lịch sử thay đổi (page ghép qua slot).
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canCreatePath - Cờ quyền `canCreatePath` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canUpdatePath - Cờ quyền `canUpdatePath` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Trang soạn.
  */
 export function PageProfile({

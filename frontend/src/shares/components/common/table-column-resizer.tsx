@@ -6,6 +6,9 @@ import type { ComponentProps } from "react";
 
 import { AppTooltip } from "./app-tooltip";
 
+/**
+ * Cấu trúc dữ liệu `ResizeControl` dùng cho bảng dữ liệu theo các trường được khai báo.
+ */
 type ResizeControl = Pick<
   ComponentProps<"div">,
   | "onPointerDown"
@@ -17,7 +20,15 @@ type ResizeControl = Pick<
   | "onKeyDown"
 > & { min: number; max: number; value: number; active: boolean; edge: "left" | "right" };
 
-/** @param props - Tên cột và handler resize do hook bảng cung cấp. @returns Tay nắm tách biệt thao tác sort/ghim, dùng được bằng bàn phím. */
+/**
+ * Hiển thị phần giao diện bảng dữ liệu và kết nối các tương tác của component.
+ *
+ * @param props - Tên cột và handler resize do hook bảng cung cấp.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.control - Đối tượng React Hook Form dùng kết nối giá trị và lỗi trường.
+ * @returns Tay nắm tách biệt thao tác
+ * sort/ghim, dùng được bằng bàn phím.
+ */
 export function TableColumnResizer({ label, control }: { label: string; control: ResizeControl }) {
   const t = useTranslations("common.table");
   const { min, max, value, active, edge, ...events } = control;

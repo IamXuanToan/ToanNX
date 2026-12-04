@@ -57,7 +57,36 @@ class WorkspaceCronService:
         spending_service: WorkspaceSpendingService | None = None,
         tz_service: WorkspaceTimezoneService | None = None,
     ) -> None:
-        """Khởi tạo phụ thuộc cache Redis, QStash, outbox notification và repository."""
+        """Khởi tạo phụ thuộc cache Redis, QStash, outbox notification và repository.
+
+        Args:
+            cache_service: Service `CacheService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `CacheService`
+                mặc định.
+            qstash_client: Client `QstashClient` dùng để gọi dịch vụ ngoài. None để khởi tạo `QstashClient`
+                mặc
+                định.
+            notification_service: Service `NotificationService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `NotificationService` mặc định.
+            alerts_cache_service: Service `WorkspaceAlertsCacheService` cung cấp nghiệp vụ phụ thuộc. None để
+                khởi tạo `WorkspaceAlertsCacheService` mặc định.
+            reminder_repository: Repository `ReminderRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `ReminderRepository` mặc định.
+            asset_repository: Repository `AssetRepository` truy cập dữ liệu phụ thuộc. None để khởi tạo
+                `AssetRepository` mặc định.
+            subscription_repository: Repository `SubscriptionRepository` truy cập dữ liệu phụ thuộc. None để
+                khởi tạo `SubscriptionRepository` mặc định.
+            config_service: Service `AssistantConfigService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `AssistantConfigService` mặc định.
+            user_service: Service `UserService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo `UserService`
+                mặc
+                định.
+            spending_service: Service `WorkspaceSpendingService` cung cấp nghiệp vụ phụ thuộc. None để khởi
+                tạo
+                `WorkspaceSpendingService` mặc định.
+            tz_service: Service `WorkspaceTimezoneService` cung cấp nghiệp vụ phụ thuộc. None để khởi tạo
+                `WorkspaceTimezoneService` mặc định.
+        """
         self.cache_service = cache_service or CacheService()
         self.qstash_client = qstash_client or QstashClient()
         self.notification_service = notification_service or NotificationService()
@@ -73,7 +102,19 @@ class WorkspaceCronService:
         self.tz_service = tz_service or WorkspaceTimezoneService()
 
     def authorize_request(self, headers: Any, body: bytes, path: str) -> str:
-        """Kiểm tra `Upstash-Signature` hoặc `Authorization: Bearer <CRON_SECRET>`, sai → `NotFoundError`."""
+        """Kiểm tra `Upstash-Signature` hoặc `Authorization: Bearer <CRON_SECRET>`, sai → `NotFoundError`.
+
+        Args:
+            headers: Các tiêu đề cột hoặc header request theo thứ tự caller cung cấp.
+            body: Nội dung thông điệp hoặc phản hồi được xử lý.
+            path: Đường dẫn endpoint, tài liệu hoặc vị trí dữ liệu đang được xử lý.
+
+        Returns:
+            Loại xác thực cron đã chấp nhận từ chữ ký QStash hoặc Bearer secret của hệ thống.
+
+        Raises:
+            NotFoundError: Không tìm thấy bản ghi trong phạm vi dữ liệu được phép.
+        """
         signature = str(headers.get(SIGNATURE_HEADER, "") or "").strip()
         if signature:
             if not self.qstash_client.verify(signature, body, path):
@@ -87,7 +128,15 @@ class WorkspaceCronService:
         return "cron"
 
     def run_tick(self, *, run_w4: bool = True, force_w4: bool = False) -> dict[str, Any]:
-        """Thực thi W4 (Nhắc việc/Bảo hành/Gia hạn/Digest) và gọi `flush_kick()` đúng 1 lần."""
+        """Thực thi W4 (Nhắc việc/Bảo hành/Gia hạn/Digest) và gọi `flush_kick()` đúng 1 lần.
+
+        Args:
+            run_w4: Cờ cho phép chạy nhóm cảnh báo W4 trong vòng này. Mặc định True.
+            force_w4: Cờ bỏ qua mốc chờ của nhóm cảnh báo W4. Mặc định False.
+
+        Returns:
+            Dict kết quả gồm các khóa `w4_ran`, `w4_db_touched`, `notifications_queued`, `kicked`.
+        """
         now = dj_timezone.now()
         w4_stats = (
             self._run_w4_alerts(now, force=force_w4)
@@ -105,7 +154,11 @@ class WorkspaceCronService:
         }
 
     def refresh_cron_schedules(self) -> int:
-        """Đồng bộ lại lịch W4/QStash mỗi ngày khi chạy cleanup 03:00 UTC."""
+        """Đồng bộ lại lịch W4/QStash mỗi ngày khi chạy cleanup 03:00 UTC.
+
+        Returns:
+            Epoch đến hạn tiếp theo do alerts_cache_service tính; 0 khi cả cache và QStash đều chưa bật.
+        """
         if self.cache_service.enabled or self.qstash_client.is_configured():
             return self.alerts_cache_service.refresh_alerts_next_due()
         return 0
@@ -114,6 +167,15 @@ class WorkspaceCronService:
     # W4: Reminders, Warranties, Subscriptions, Daily Digest
     # ==================================================================
     def _run_w4_alerts(self, now: datetime, *, force: bool = False) -> dict[str, Any]:
+        """Chạy nhóm cảnh báo W4 khi đến hạn, có mốc cache để tránh query thừa.
+
+        Args:
+            now: Mốc thời gian hiện tại dùng để tính hạn và các cửa sổ xử lý.
+            force: Cờ yêu cầu thực hiện lại dù mốc cache còn hiệu lực. Mặc định False.
+
+        Returns:
+            Số liệu lượt cảnh báo W4, gồm ran, db_touched và notifications.
+        """
         stats: dict[str, Any] = {"ran": False, "db_touched": False, "notifications": 0}
         now_ts = int(now.timestamp())
 
@@ -152,6 +214,14 @@ class WorkspaceCronService:
             self.alerts_cache_service.release_w4_lock()
 
     def _process_due_reminders(self, now: datetime) -> int:
+        """Tìm và phát cảnh báo nhắc việc đến hạn trong cửa sổ cron.
+
+        Args:
+            now: Mốc thời gian hiện tại dùng để tính hạn và các cửa sổ xử lý.
+
+        Returns:
+            Số thông báo nhắc việc được tạo trong lượt xử lý.
+        """
         sent = 0
         start_date = (now - timedelta(seconds=REMINDER_BACKSTOP_WINDOW_SECONDS) - timedelta(days=1)).date()
         end_date = now.date() + timedelta(days=ALERT_LOOKAHEAD_WINDOW_DAYS + 1)
@@ -214,6 +284,15 @@ class WorkspaceCronService:
         return sent
 
     def _process_expiring_warranties(self, now: datetime, admin_cfg: dict[str, Any]) -> int:
+        """Phát cảnh báo bảo hành sắp hết hạn theo các mốc ngày cấu hình.
+
+        Args:
+            now: Mốc thời gian hiện tại dùng để tính hạn và các cửa sổ xử lý.
+            admin_cfg: Cấu hình hệ thống đã phân giải cho Trợ lý và cảnh báo.
+
+        Returns:
+            Số thông báo bảo hành sắp hết hạn được tạo trong lượt xử lý.
+        """
         sent = 0
         thresholds = admin_cfg.get("warranty_alert_days") or list(DEFAULT_WARRANTY_ALERT_DAYS)
         local_today = self.tz_service.local_today(DEFAULT_TIMEZONE, now=now)
@@ -253,6 +332,15 @@ class WorkspaceCronService:
         return sent
 
     def _process_renewing_subscriptions(self, now: datetime, admin_cfg: dict[str, Any]) -> int:
+        """Phát cảnh báo gói định kỳ sắp gia hạn theo mốc ngày đã phân giải.
+
+        Args:
+            now: Mốc thời gian hiện tại dùng để tính hạn và các cửa sổ xử lý.
+            admin_cfg: Cấu hình hệ thống đã phân giải cho Trợ lý và cảnh báo.
+
+        Returns:
+            Số thông báo gói định kỳ sắp gia hạn được tạo trong lượt xử lý.
+        """
         sent = 0
         default_thresholds = admin_cfg.get("subscription_default_alert_days") or list(
             DEFAULT_REMINDER_DAYS_BEFORE
@@ -292,6 +380,15 @@ class WorkspaceCronService:
         return sent
 
     def _process_daily_digests(self, now: datetime, admin_cfg: dict[str, Any]) -> int:
+        """Dựng và phát bản tin cá nhân tại các khung giờ được cấu hình.
+
+        Args:
+            now: Mốc thời gian hiện tại dùng để tính hạn và các cửa sổ xử lý.
+            admin_cfg: Cấu hình hệ thống đã phân giải cho Trợ lý và cảnh báo.
+
+        Returns:
+            Số bản tin cá nhân được tạo trong lượt xử lý các khung giờ.
+        """
         sent = 0
         slots = admin_cfg.get("digest_time_slots") or list(DEFAULT_DIGEST_TIME_SLOTS)
         sections = admin_cfg.get("digest_sections") or list(DEFAULT_DIGEST_SECTIONS)
@@ -334,6 +431,17 @@ class WorkspaceCronService:
     def _build_digest_payload(
         self, owner: Any, sections: list[str], local_today: Any, slot: str
     ) -> NotificationPayload:
+        """Ghép số liệu các mục đã chọn vào nội dung bản tin cá nhân.
+
+        Args:
+            owner: Người sở hữu dữ liệu hoặc cấu hình đang được xử lý.
+            sections: Các nhóm nội dung cần đưa vào bản tin.
+            local_today: Ngày hiện tại trong múi giờ của người dùng.
+            slot: Trường câu hỏi cần khớp giá trị từ câu trả lời của người dùng.
+
+        Returns:
+            NotificationPayload chứa tiêu đề, nội dung và các chi tiết thống kê của bản tin cá nhân.
+        """
         details: list[tuple[str, str]] = []
         summary_parts: list[str] = []
 

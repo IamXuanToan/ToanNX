@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import type { Genre, GenreCreateInput } from "../types/genre.types";
 
-type Translate = (key: string) => string;
+import type { NovelFormTranslate } from "../types/novel-form.types";
 
 /**
  * Tạo schema xác thực form thể loại truyện.
@@ -14,16 +14,33 @@ type Translate = (key: string) => string;
  * @param t - Hàm dịch i18n thông báo lỗi.
  * @returns Zod schema.
  */
-export function genreSchema(t: Translate) {
+export function genreSchema(t: NovelFormTranslate) {
   return z.object({
-    name: z.string().trim().min(1, t("required")).max(100),
-    slug: z.string().trim().max(100).optional(),
-    description: z.string().max(1000).optional(),
+    name: z
+      .string()
+      .trim()
+      .min(1, t("required"))
+      .max(100, t("maxLength", { count: 100 })),
+    slug: z
+      .string()
+      .trim()
+      .max(100, t("maxLength", { count: 100 }))
+      .optional(),
+    description: z
+      .string()
+      .max(1000, t("maxLength", { count: 1000 }))
+      .optional(),
   });
 }
 
+/**
+ * Cấu trúc dữ liệu `GenreFormValues` dùng cho thể loại truyện theo các trường được khai báo.
+ */
 export type GenreFormValues = z.infer<ReturnType<typeof genreSchema>>;
 
+/**
+ * Giá trị mặc định của thể loại truyện khi người dùng chưa cấu hình riêng.
+ */
 export const GENRE_DEFAULTS: GenreFormValues = {
   name: "",
   slug: "",

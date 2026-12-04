@@ -54,6 +54,8 @@ const URL_PRESETS = [
  * Cột phụ cố định (sticky): Xem trước trực tiếp và nút tải PNG/SVG.
  *
  * @param props - Mã QR (khi sửa) và khoá sửa.
+ * @param props.code - Mã định danh cần tra cứu hoặc đối chiếu.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form.
  */
 export function QrCodeForm({

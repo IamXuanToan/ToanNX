@@ -49,7 +49,12 @@ const AUTH_FIELDS: readonly EmailMergeFieldOption[] = [
   },
 ];
 
-/** Danh sách biến trộn gợi ý theo từng nhóm mẫu email. */
+/**
+ * Danh sách biến trộn gợi ý theo từng nhóm mẫu email.
+ *
+ * @param category - Mã nhóm danh mục cần lọc hoặc xử lý.
+ * @returns Các trường AUTH cho nhóm AUTH, AUTH kèm FEEDBACK cho NOTIFICATION, FEEDBACK cho các nhóm còn lại.
+ */
 export function getMergeFieldsForCategory(
   category: EmailTemplateCategory,
 ): readonly EmailMergeFieldOption[] {
@@ -72,6 +77,12 @@ export function hydrateMergeFieldsInDoc(
   doc: TiptapDocument,
   labelByKey: ReadonlyMap<string, string>,
 ): TiptapDocument {
+  /**
+   * Chuyển cấu trúc node nội dung sang biểu diễn mà nơi hiển thị yêu cầu.
+   *
+   * @param node - Node nội dung hiện tại cần đọc hoặc chuyển đổi.
+   * @returns Các node thay thế placeholder văn bản bằng mergeField, xử lý đệ quy content và giữ node không cần đổi.
+   */
   const transformNode = (node: Record<string, unknown>): Record<string, unknown>[] => {
     if (node.type === "text" && typeof node.text === "string") {
       const text = node.text;

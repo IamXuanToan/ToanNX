@@ -13,7 +13,7 @@ class AssetCreateValidateSerializer(CoreValidateSerializer):
 
     name = serializers.CharField(max_length=200, help_text="Tên nhận diện thiết bị.")
     brand = serializers.CharField(
-        max_length=100, required=False, allow_blank=True, default="", help_text="Hãng sản xuất."
+        max_length=100, required=False, allow_blank=True, help_text="Hãng sản xuất."
     )
     model_code = serializers.CharField(
         max_length=100, required=False, allow_blank=True, default="", help_text="Mã model."
@@ -21,7 +21,6 @@ class AssetCreateValidateSerializer(CoreValidateSerializer):
     category = serializers.ChoiceField(
         choices=Asset.Category.choices,
         required=False,
-        default=Asset.Category.OTHER,
         help_text="Nhóm thiết bị.",
     )
     serial_number = serializers.CharField(
@@ -36,7 +35,6 @@ class AssetCreateValidateSerializer(CoreValidateSerializer):
     status = serializers.ChoiceField(
         choices=Asset.Status.choices,
         required=False,
-        default=Asset.Status.IN_USE,
         help_text="Trạng thái sử dụng hiện tại.",
     )
     purchase_date = serializers.DateField(help_text="Ngày mua thiết bị (YYYY-MM-DD).")
@@ -63,7 +61,6 @@ class AssetCreateValidateSerializer(CoreValidateSerializer):
     purchase_channel = serializers.ChoiceField(
         choices=Asset.PurchaseChannel.choices,
         required=False,
-        default=Asset.PurchaseChannel.RETAILER,
         help_text="Kênh mua hàng.",
     )
     purchase_branch_address = serializers.CharField(
@@ -81,7 +78,6 @@ class AssetCreateValidateSerializer(CoreValidateSerializer):
     warranty_type = serializers.ChoiceField(
         choices=Asset.WarrantyType.choices,
         required=False,
-        default=Asset.WarrantyType.MANUFACTURER,
         help_text="Loại hình bảo hành.",
     )
     warranty_months = serializers.IntegerField(
@@ -107,4 +103,20 @@ class AssetCreateValidateSerializer(CoreValidateSerializer):
     )
     notes = serializers.CharField(
         required=False, allow_blank=True, default="", help_text="Ghi chú chung về thiết bị."
+    )
+
+    brand_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục brand của chủ sở hữu."
+    )
+    category_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục category của chủ sở hữu."
+    )
+    status_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục status của chủ sở hữu."
+    )
+    purchase_channel_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục purchase_channel của chủ sở hữu."
+    )
+    warranty_type_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID danh mục warranty_type của chủ sở hữu."
     )

@@ -18,7 +18,15 @@ import { WORKSPACE_ROUTES } from "../../constants/routes";
 import type { SubscriptionPayment } from "../../types/subscription-payment.types";
 import { useSubscriptionPaymentTable } from "./hooks/use-subscription-payment-table";
 
-/** @param props - Quyền xóa và `subscriptionId` tùy chọn khi nhúng trong chi tiết dịch vụ. @returns Bảng lịch sử thanh toán gia hạn dịch vụ. */
+/**
+ * Hiển thị bảng thanh toán gói định kỳ với các cột và thao tác được cấu hình.
+ *
+ * @param props - Quyền xóa và `subscriptionId` tùy chọn khi nhúng trong chi tiết dịch vụ.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.subscriptionId - Khóa chính gói định kỳ liên quan.
+ * @returns Bảng
+ * lịch sử thanh toán gia hạn dịch vụ.
+ */
 export function SubscriptionPaymentTable({
   canDelete,
   subscriptionId,
@@ -40,6 +48,13 @@ export function SubscriptionPaymentTable({
             header: t("fields.subscriptionName"),
             mobile: "title" as const,
             className: "md:w-full",
+            /**
+             * Hiển thị ô `subscriptionName` của bảng thanh toán gói định kỳ.
+             *
+             * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+             * @returns Nội dung ô bảng thanh toán gói định kỳ đã áp dụng định dạng và quyền thao tác khi
+             * có.
+             */
             cell: (item: SubscriptionPayment) => (
               <Link
                 href={WORKSPACE_ROUTES.subscriptionDetail(item.subscriptionId)}
@@ -56,6 +71,12 @@ export function SubscriptionPaymentTable({
       ...(subscriptionId
         ? { mobile: "title" as const, className: "md:w-full" }
         : { hideBelow: "lg" as const }),
+      /**
+       * Hiển thị ô `period` của bảng thanh toán gói định kỳ.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thanh toán gói định kỳ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <span className="whitespace-nowrap tabular-nums">
           {`${formatExplicitDate(item.periodFrom)} → ${formatExplicitDate(item.periodTo)}`}
@@ -66,6 +87,12 @@ export function SubscriptionPaymentTable({
       id: "paidOn",
       header: t("fields.paidOn"),
       sortKey: "paid_on",
+      /**
+       * Hiển thị ô `paidOn` của bảng thanh toán gói định kỳ.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thanh toán gói định kỳ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <span className="whitespace-nowrap tabular-nums">{formatExplicitDate(item.paidOn)}</span>
       ),
@@ -75,6 +102,12 @@ export function SubscriptionPaymentTable({
       header: t("fields.amountVnd"),
       sortKey: "amount_vnd",
       align: "end",
+      /**
+       * Hiển thị ô `amountVnd` của bảng thanh toán gói định kỳ.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thanh toán gói định kỳ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => (
         <span className="tabular-nums">
           {formatDisplayMoney(item.amountVnd, { currency: DEFAULT_CURRENCY })}
@@ -85,6 +118,12 @@ export function SubscriptionPaymentTable({
       id: "receipt",
       header: t("fields.receipt"),
       hideBelow: "lg",
+      /**
+       * Hiển thị ô `receipt` của bảng thanh toán gói định kỳ.
+       *
+       * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+       * @returns Nội dung ô bảng thanh toán gói định kỳ đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (item) => {
         const url = toSafeHttpUrl(item.receiptAttachment?.url);
         return url ? (
@@ -108,6 +147,13 @@ export function SubscriptionPaymentTable({
             id: "owner",
             header: tCommon("owner"),
             hideBelow: "xl" as const,
+            /**
+             * Hiển thị ô `owner` của bảng thanh toán gói định kỳ.
+             *
+             * @param item - Bản ghi hoặc lựa chọn đang được xử lý.
+             * @returns Nội dung ô bảng thanh toán gói định kỳ đã áp dụng định dạng và quyền thao tác khi
+             * có.
+             */
             cell: (item: SubscriptionPayment) => {
               const ownerLabel = formatOwnerDisplayName(item);
               return (
@@ -160,7 +206,18 @@ export function SubscriptionPaymentTable({
       onOrderingChange={table.onOrderingChange}
       isLoading={query.isPending}
       isFetching={query.isFetching && !query.isPending}
-      error={query.isError ? { onRetry: () => query.refetch() } : null}
+      error={
+        query.isError
+          ? {
+              /**
+               * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+               *
+               * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+               */
+              onRetry: () => query.refetch(),
+            }
+          : null
+      }
       empty={{ title: tCommon("noData") }}
       onReload={() => query.refetch()}
       pagination={

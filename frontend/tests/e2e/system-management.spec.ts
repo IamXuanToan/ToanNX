@@ -39,6 +39,7 @@ test.describe("Quản trị Hệ thống", () => {
       "/api/v1/system/users",
       {
         email: `e2e-session-reader-${suffix}@toannx.local`,
+        full_name: `Session reader ${suffix}`,
         username: `e2e-session-reader-${suffix}@toannx.local`.split("@")[0],
         password: "E2e-Temp-Passw0rd!",
         is_active: true,
@@ -64,10 +65,12 @@ test.describe("Quản trị Hệ thống", () => {
         .click();
       await expect(staffPage).toHaveURL(/\/quan-tri\/he-thong\/phien$/);
       await expect(staffPage.getByText("Phiên hiện tại", { exact: true })).toBeVisible();
-      await expect(staffPage.getByTestId("sidebar-module-account").getByRole("link")).toHaveCount(
-        1,
-      );
-      await expect(staffPage.getByTestId("sidebar-module-iam")).toHaveCount(0);
+      await expect(staffPage.locator('[data-slot="sidebar"]').getByRole("link")).toHaveCount(1);
+      await expect(
+        staffPage
+          .locator('[data-slot="sidebar"]')
+          .getByRole("link", { name: "Quyền", exact: true }),
+      ).toHaveCount(0);
       await expect(
         staffPage.getByRole("table").getByRole("button", { name: "Thu hồi", exact: true }),
       ).toHaveCount(0);
@@ -158,6 +161,7 @@ test.describe("Quản trị Hệ thống", () => {
       "/api/v1/system/users",
       {
         email: `e2e-filter-${suffix}@toannx.local`,
+        full_name: `Filter user ${suffix}`,
         username: `e2e-filter-${suffix}@toannx.local`.split("@")[0],
         password: "E2e-Temp-Passw0rd!",
         is_active: true,
@@ -243,7 +247,8 @@ test.describe("Quản trị Hệ thống", () => {
     await search.fill("system.session.read");
     await expect(page.getByText("system.user.read", { exact: true })).toBeVisible();
     await search.press("Enter");
-    await expect(page.getByTestId("admin-content").locator("li")).toHaveCount(1);
+    await expect(page.getByText("system.session.read", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("admin-content").getByRole("listitem")).toHaveCount(1);
     await expect(page.getByText("system.user.read", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Module", exact: true }).click();
     await page.getByRole("option", { name: "Tiện ích", exact: true }).click();
@@ -260,6 +265,7 @@ test.describe("Quản trị Hệ thống", () => {
       "/api/v1/system/users",
       {
         email: `e2e-session-${Date.now()}@toannx.local`,
+        full_name: "E2E Session user",
         username: `e2e-session-${Date.now()}@toannx.local`.split("@")[0],
         password: "E2e-Temp-Passw0rd!",
         is_active: true,
@@ -307,6 +313,7 @@ test.describe("Quản trị Hệ thống", () => {
       "/api/v1/system/users",
       {
         email: `e2e-bulk-session-${Date.now()}@toannx.local`,
+        full_name: "E2E Bulk session user",
         username: `e2e-bulk-session-${Date.now()}@toannx.local`.split("@")[0],
         password: "E2e-Temp-Passw0rd!",
         is_active: true,

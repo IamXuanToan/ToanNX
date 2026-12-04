@@ -8,6 +8,8 @@
 
 import type { MetadataRoute } from "next";
 
+import { LOCALES } from "@/i18n/routing";
+import { HOME_NOINDEX_DISALLOW_PATHS } from "@/modules/home/constants/routes";
 import { env } from "@/shares/config/env";
 
 /** Danh sách các crawler / bot thu thập dữ liệu trí tuệ nhân tạo (AI/LLM). */
@@ -52,6 +54,9 @@ export default function robots(): MetadataRoute.Robots {
           "/en/forgot-password",
           "/vi/dat-lai-mat-khau",
           "/en/reset-password",
+          ...LOCALES.flatMap((locale) =>
+            HOME_NOINDEX_DISALLOW_PATHS.map((segment) => `/${locale}${segment}`),
+          ),
         ],
       },
       {

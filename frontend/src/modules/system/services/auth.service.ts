@@ -1,4 +1,5 @@
 import { apiClient } from "@/shares/lib/api/api-client";
+import { DEFAULT_LOCALE_CODE, ENGLISH_LOCALE_CODE } from "@/shares/constants/locale";
 
 import { SYSTEM_API_ENDPOINTS } from "../constants/api-endpoints";
 import type {
@@ -16,6 +17,12 @@ import type {
   VerifyEmailPayload,
 } from "../types/auth.types";
 
+const _INTERNAL_REDIRECT_ORIGIN = "https://app.invalid";
+const _LOCALE_PREFIX_PATTERN = `${DEFAULT_LOCALE_CODE}|${ENGLISH_LOCALE_CODE}`;
+const _DUPLICATE_LOCALE_PREFIX = new RegExp(
+  `^/(${_LOCALE_PREFIX_PATTERN})/(?:${_LOCALE_PREFIX_PATTERN})(/.*|$)`,
+);
+
 /**
  * Kiểm tra `next` an toàn để chuyển hướng sau đăng nhập (chống open redirect).
  * Tự động loại bỏ các đoạn locale bị lặp ở đầu đường dẫn (ví dụ: `/vi/vi/quan-tri` -> `/vi/quan-tri`).
@@ -28,24 +35,24 @@ export function sanitizeNextPath(next: string | null | undefined): string | null
   if (next !== next.trim() || /[\u0000-\u001f\u007f\\]/.test(next)) return null;
   if (!next.startsWith("/") || next.startsWith("//")) return null;
   try {
-    const parsed = new URL(next, "https://app.invalid");
-    if (parsed.origin !== "https://app.invalid") return null;
+    const parsed = new URL(next, _INTERNAL_REDIRECT_ORIGIN);
+    if (parsed.origin !== _INTERNAL_REDIRECT_ORIGIN) return null;
   } catch {
     return null;
   }
   let cleaned = next;
-  while (/^\/(vi|en)\/(?:vi|en)(\/.*|$)/.test(cleaned)) {
-    cleaned = cleaned.replace(/^\/(vi|en)\/(?:vi|en)(\/.*|$)/, "/$1$2");
+  while (_DUPLICATE_LOCALE_PREFIX.test(cleaned)) {
+    cleaned = cleaned.replace(_DUPLICATE_LOCALE_PREFIX, "/$1$2");
   }
   return cleaned;
 }
 
-/** Service xác thực (BE `authentication/services/auth_service.py`): đăng nhập, đăng xuất. */
+/** Service xác thực (BE `app/system/services/auth_service.py`): đăng nhập, phiên và tài khoản xã hội. */
 export const authService = {
   /**
-   * Đăng nhập với email đã chuẩn hóa; backend đặt cookie phiên.
+   * Đăng nhập bằng email hoặc tên người dùng; backend đặt cookie phiên.
    *
-   * @param credentials - Email và mật khẩu.
+   * @param credentials - Identifier và mật khẩu; chỉ trim identifier, giữ nguyên mật khẩu.
    * @returns Người dùng hiện tại.
    */
   async login(credentials: LoginCredentials): Promise<CurrentUser> {
@@ -110,19 +117,34 @@ export const authService = {
     ).data;
   },
 
-  /** Gửi email xác minh tài khoản cho người dùng đang đăng nhập. */
+  /**
+   * Gửi email xác minh cho người dùng hiện tại.
+   *
+   * @returns Thông báo hướng dẫn sau khi API gửi thư thành công.
+   */
   async sendVerificationEmail(): Promise<PasswordResetResponse> {
     return (await apiClient.post<PasswordResetResponse>(SYSTEM_API_ENDPOINTS.sendVerificationEmail))
       .data;
   },
 
-  /** Xác minh địa chỉ email qua token. */
+  /**
+   * Xác minh địa chỉ email qua token từ URL đã được trình duyệt giải mã.
+   *
+   * @param payload - Token xác minh được gửi nguyên trạng trong JSON.
+   * @returns Thông báo kết quả xác minh của backend.
+   */
   async verifyEmail(payload: VerifyEmailPayload): Promise<PasswordResetResponse> {
     return (await apiClient.post<PasswordResetResponse>(SYSTEM_API_ENDPOINTS.verifyEmail, payload))
       .data;
   },
 
-  /** Kiểm tra token lời mời tham gia hệ thống. */
+  /**
+   * Kiểm token lời mời trước khi cho nhập thông tin kích hoạt.
+   *
+   * @param token - Token lấy từ query URL, không tự giải mã thêm.
+   * @param signal - Tín hiệu hủy chờ kết quả của React Query.
+   * @returns Thông tin lời mời còn hợp lệ do backend trả về.
+   */
   async validateInvitationToken(
     token: string,
     signal?: AbortSignal,
@@ -135,12 +157,24 @@ export const authService = {
     ).data;
   },
 
-  /** Chấp nhận lời mời, hoàn tất thông tin và đăng nhập luôn vào hệ thống. */
+  /**
+   * Hoàn tất lời mời và nhận phiên đăng nhập mới.
+   *
+   * @param payload - Token, tên, username và mật khẩu theo contract kích hoạt.
+   * @returns Người dùng vừa kích hoạt; backend đặt cookie của phiên.
+   */
   async acceptInvitation(payload: AcceptInvitationPayload): Promise<CurrentUser> {
     return (await apiClient.post<CurrentUser>(SYSTEM_API_ENDPOINTS.acceptInvitation, payload)).data;
   },
 
-  /** Lấy URL xác thực OAuth từ backend để chuyển hướng người dùng. */
+  /**
+   * Lấy URL OAuth đã được backend dựng theo cấu hình provider.
+   *
+   * @param provider - Mã provider được hệ thống hỗ trợ.
+   * @param state - Nonce do client tạo và giữ để đối chiếu callback.
+   * @param redirectUri - Callback của frontend; backend kiểm origin trước khi dùng.
+   * @returns URL xác thực để caller kiểm tra rồi điều hướng trình duyệt.
+   */
   async getSocialAuthUrl(
     provider: string,
     state: string,
@@ -153,7 +187,14 @@ export const authService = {
     ).data;
   },
 
-  /** Đăng nhập bằng mã code OAuth nhận từ nhà cung cấp. */
+  /**
+   * Đổi code OAuth qua backend để đăng nhập.
+   *
+   * @param provider - Mã provider đã hoàn tất callback.
+   * @param code - Mã dùng một lần nhận từ provider.
+   * @param redirectUri - Callback giống lúc bắt đầu OAuth.
+   * @returns Người dùng hiện tại sau khi backend đặt cookie phiên.
+   */
   async socialLogin(provider: string, code: string, redirectUri: string): Promise<CurrentUser> {
     return (
       await apiClient.post<CurrentUser>(SYSTEM_API_ENDPOINTS.socialLogin(provider), {
@@ -163,7 +204,12 @@ export const authService = {
     ).data;
   },
 
-  /** Danh sách trạng thái liên kết tài khoản mạng xã hội của người dùng hiện tại. */
+  /**
+   * Đọc trạng thái liên kết tài khoản xã hội của người dùng hiện tại.
+   *
+   * @param signal - Tín hiệu hủy chờ kết quả của React Query.
+   * @returns Danh sách tài khoản/provider đã liên kết.
+   */
   async listSocialAccounts(signal?: AbortSignal): Promise<UserSocialAccountSummary[]> {
     return (
       await apiClient.get<UserSocialAccountSummary[]>(SYSTEM_API_ENDPOINTS.socialAccounts, {
@@ -172,7 +218,14 @@ export const authService = {
     ).data;
   },
 
-  /** Liên kết tài khoản mạng xã hội vào người dùng hiện tại bằng mã code OAuth. */
+  /**
+   * Liên kết danh tính OAuth vào tài khoản đang đăng nhập.
+   *
+   * @param provider - Provider của danh tính cần liên kết.
+   * @param code - Code dùng một lần đã đối chiếu state ở callback.
+   * @param redirectUri - Callback giống lúc bắt đầu OAuth.
+   * @returns Thông tin liên kết vừa được backend lưu.
+   */
   async linkSocialAccount(
     provider: string,
     code: string,
@@ -186,7 +239,11 @@ export const authService = {
     ).data;
   },
 
-  /** Hủy liên kết một nền tảng mạng xã hội. */
+  /**
+   * Hủy liên kết một provider của người dùng hiện tại.
+   *
+   * @param provider - Provider cần hủy; backend giữ các chốt bảo vệ cách đăng nhập cuối cùng.
+   */
   async unlinkSocialAccount(provider: string): Promise<void> {
     await apiClient.delete(SYSTEM_API_ENDPOINTS.socialUnlink(provider));
   },

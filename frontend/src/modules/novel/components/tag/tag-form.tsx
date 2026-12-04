@@ -25,6 +25,10 @@ import { useTagForm } from "./hooks/use-tag-form";
  * Form thẻ phân loại truyện.
  *
  * @param props - Thẻ hiện tại, trạng thái disabled, callback lưu thành công và hủy.
+ * @param props.tag - Thẻ truyện được chọn để hiển thị hoặc thao tác.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
+ * @param props.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
  * @returns Khối form hoàn chỉnh.
  */
 export function TagForm({

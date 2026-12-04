@@ -1,28 +1,60 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "cn";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { Button } from "@/shares/components/ui/button";
 import { XIcon } from "lucide-react";
 
+/**
+ * Hiển thị hộp thoại hộp thoại và chuyển tiếp tương tác tới luồng xử lý tương ứng.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogPortal({ ...props }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `props`.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogOverlay({
   className,
   ...props
@@ -39,6 +71,16 @@ function DialogOverlay({
   );
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `children`, `showCloseButton` = true,
+ * `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.showCloseButton - Cờ hiển thị nút đóng của dialog hoặc panel. Mặc định `true`.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogContent({
   className,
   children,
@@ -47,6 +89,7 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const t = useTranslations("common.actions");
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -63,7 +106,7 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button variant="ghost" className="absolute top-2 right-2" size="icon-sm">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("close")}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -72,12 +115,29 @@ function DialogContent({
   );
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div data-slot="dialog-header" className={cn("flex flex-col gap-2", className)} {...props} />
   );
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `showCloseButton` = false,
+ * `children`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.showCloseButton - Cờ hiển thị nút đóng của dialog hoặc panel. Mặc định `false`.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -86,6 +146,7 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
 }) {
+  const t = useTranslations("common.actions");
   return (
     <div
       data-slot="dialog-footer"
@@ -98,13 +159,20 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">{t("close")}</Button>
         </DialogPrimitive.Close>
       )}
     </div>
   );
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
@@ -115,6 +183,13 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   );
 }
 
+/**
+ * Hiển thị phần giao diện hộp thoại và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @returns Cây React hiển thị hộp thoại theo dữ liệu và trạng thái hiện tại.
+ */
 function DialogDescription({
   className,
   ...props

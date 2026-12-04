@@ -31,7 +31,11 @@ export function useUserMenu() {
     setProfileOpenState(isProfileInUrl);
   }
 
-  // Đồng bộ đóng/mở với URL query string mà không đụng tới `?tab=` của trang nền
+  /**
+   * Đồng bộ trạng thái dialog với URL, giữ tab và bộ lọc của trang nền.
+   *
+   * @param open - Có mở dialog hồ sơ hay không.
+   */
   const setProfileOpen = useCallback((open: boolean) => {
     setProfileOpenState(open);
     if (typeof window === "undefined") return;
@@ -48,7 +52,7 @@ export function useUserMenu() {
 
   const user = data?.user;
   const roles = data?.roles ?? [];
-  const displayName = formatUserDisplayName(user, { includeUsername: false });
+  const displayName = formatUserDisplayName(user);
   const initials = getUserInitials(user);
 
   return {
@@ -59,7 +63,9 @@ export function useUserMenu() {
     profileOpen,
     setProfileOpen,
     isLoggingOut: logout.isPending,
+    /** Thu hồi phiên hiện tại; mutation chịu trách nhiệm xóa cache và điều hướng. */
     logout: () => logout.mutate(false),
+    /** Thu hồi mọi phiên của tài khoản hiện tại qua cùng mutation đăng xuất. */
     logoutAll: () => logout.mutate(true),
   };
 }

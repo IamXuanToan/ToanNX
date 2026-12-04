@@ -27,6 +27,8 @@ import { useWarrantyClaimForm } from "./hooks/use-warranty-claim-form";
  * Form Tạo / Sửa Phiếu bảo hành / sửa chữa thiết bị kèm chứng từ riêng tư và chi phí.
  *
  * @param props - Bản ghi phiếu bảo hành (khi sửa) và trạng thái chỉ xem/khóa.
+ * @param props.claim - Yêu cầu bảo hành hiện tại để xem hoặc chỉnh sửa.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Form hoàn chỉnh gắn `FormActions`.
  */
 export function WarrantyClaimForm({
@@ -144,6 +146,7 @@ export function WarrantyClaimForm({
                   onChange={field.onChange}
                   disabled={locked}
                   clearable
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>
@@ -155,6 +158,7 @@ export function WarrantyClaimForm({
                   onChange={field.onChange}
                   disabled={locked}
                   clearable
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>
@@ -213,7 +217,8 @@ export function WarrantyClaimForm({
               {(field) => (
                 <NumberInput
                   {...field}
-                  onChange={(val) => field.onChange(val === "" ? "" : String(val))}
+                  onChange={undefined}
+                  onStringChange={field.onChange}
                   disabled={locked}
                   className="h-10"
                 />
@@ -247,7 +252,8 @@ export function WarrantyClaimForm({
                   {(field) => (
                     <NumberInput
                       {...field}
-                      onChange={(val) => field.onChange(val === "" ? "" : String(val))}
+                      onChange={undefined}
+                      onStringChange={field.onChange}
                       disabled={locked}
                       className="h-10"
                     />
@@ -282,6 +288,7 @@ export function WarrantyClaimForm({
                   onChange={field.onChange}
                   disabled={locked}
                   clearable
+                  invalid={field["aria-invalid"]}
                 />
               )}
             </FormField>

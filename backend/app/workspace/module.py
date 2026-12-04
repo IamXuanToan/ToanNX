@@ -21,9 +21,11 @@ from app.workspace.permissions.reminder_permission import ReminderPermission
 from app.workspace.permissions.reminder_topic_permission import ReminderTopicPermission
 from app.workspace.permissions.subscription_payment_permission import SubscriptionPaymentPermission
 from app.workspace.permissions.subscription_permission import SubscriptionPermission
+from app.workspace.permissions.subscription_provider_permission import SubscriptionProviderPermission
 from app.workspace.permissions.vault_item_permission import VaultItemPermission
 from app.workspace.permissions.workspace_calendar_permission import WorkspaceCalendarPermission
 from app.workspace.permissions.workspace_dashboard_permission import WorkspaceDashboardPermission
+from app.workspace.permissions.workspace_option_permission import WorkspaceOptionPermission
 
 MODULE = ModuleDescriptor(
     code="workspace",
@@ -35,6 +37,8 @@ MODULE = ModuleDescriptor(
     version="1.0.0",
     dependencies=("system", "finance", "utilities", "novel"),
     permissions=(
+        *SubscriptionProviderPermission.all(),
+        *WorkspaceOptionPermission.all(),
         *AssetPermission.all(),
         *AssetWarrantyClaimPermission.all(),
         *SubscriptionPermission.all(),
@@ -48,6 +52,8 @@ MODULE = ModuleDescriptor(
         *WorkspaceCalendarPermission.all(),
     ),
     member_permissions=(
+        *SubscriptionProviderPermission.member(),
+        *WorkspaceOptionPermission.member(),
         *AssetPermission.member(),
         *AssetWarrantyClaimPermission.member(),
         *SubscriptionPermission.member(),

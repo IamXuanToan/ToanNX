@@ -62,6 +62,9 @@ class FavoriteService:
 
         Returns:
             tuple[bool, int]: Cặp (trạng thái sau khi toggle, tổng số lượt thích mới).
+
+        Raises:
+            NotFoundError: Không tìm thấy truyện.
         """
         novel = self.novel_repository.find_by_id(novel_id)
         can_access_draft = (

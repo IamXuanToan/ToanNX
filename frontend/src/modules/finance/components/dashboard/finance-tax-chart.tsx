@@ -14,14 +14,20 @@ import { formatCompactDisplayNumber, getNumberLocale } from "@/shares/lib/number
 
 import type { MonthPoint } from "../../lib/report-series";
 
-/** @param props - Dữ liệu 12 tháng. @returns Tiền thuế bị khấu trừ theo tháng. */
+/**
+ * Hiển thị phần giao diện tổng quan số liệu và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu 12 tháng.
+ * @param props.points - Các điểm số liệu dùng để dựng biểu đồ.
+ * @returns Tiền thuế bị khấu trừ theo tháng.
+ */
 export function FinanceTaxChart({ points }: { points: MonthPoint[] }) {
   const t = useTranslations("finance.dashboard");
   const locale = useLocale();
   const numberLocale = getNumberLocale(locale);
   const config = { tax: { label: t("kpi.tax"), color: "var(--chart-5)" } } satisfies ChartConfig;
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader>
         <CardTitle className="text-base">{t("charts.tax")}</CardTitle>
       </CardHeader>

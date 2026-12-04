@@ -1,5 +1,7 @@
 "use client";
 
+import { parseSystemDateTime, getSystemCalendarDate } from "@/shares/lib/system-date";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -8,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { useRouter } from "@/i18n/navigation";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
 import { isApiError } from "@/shares/lib/api/api-error";
-import { formatDateTimeLocal, parseDateTimeLocal } from "@/shares/lib/date-time-input";
+import { formatDateTimeLocal } from "@/shares/lib/date-time-input";
 
 import { UTILITIES_ROUTES } from "../../../constants/routes";
 import { useCreateShortLink } from "../../../hooks/use-create-short-link";
@@ -34,6 +36,12 @@ const EMPTY: ShortLinkFormValues = {
   expiresAt: "",
 };
 
+/**
+ * Chuyển link rút gọn hiện có thành dữ liệu khởi tạo form.
+ *
+ * @param link - Link rút gọn hoặc liên kết đang được hiển thị.
+ * @returns Giá trị form từ link, chuẩn hóa chế độ chuyển hướng và hạn dùng; mật khẩu luôn để trống, removePassword=false.
+ */
 function fromLink(link: ShortLinkDetail): ShortLinkFormValues {
   return {
     name: link.name,
@@ -46,12 +54,21 @@ function fromLink(link: ShortLinkDetail): ShortLinkFormValues {
     removePassword: false,
     isActive: link.status === "ACTIVE",
     hasExpiry: Boolean(link.expiresAt),
-    expiresAt: link.expiresAt ? formatDateTimeLocal(new Date(link.expiresAt)) : "",
+    expiresAt: link.expiresAt
+      ? formatDateTimeLocal(getSystemCalendarDate(new Date(link.expiresAt)))
+      : "",
   };
 }
 
+/**
+ * Chuyển giá trị form thành payload tạo/sửa link, xử lý mật khẩu, chế độ chuyển hướng và hạn dùng.
+ *
+ * @param values - Các giá trị trường hiện tại của biểu mẫu hoặc phần tử dữ liệu.
+ * @param editing - Bản ghi hoặc trạng thái đang được chỉnh sửa.
+ * @returns Payload tạo/sửa link từ form, chuyển chế độ hẹn giờ, hạn dùng và trạng thái, xử lý mật khẩu theo editing.
+ */
 function toInput(values: ShortLinkFormValues, editing: boolean): ShortLinkInput {
-  const expires = parseDateTimeLocal(values.expiresAt);
+  const expires = parseSystemDateTime(values.expiresAt);
   const input: ShortLinkInput = {
     name: values.name,
     slug: values.slug || undefined,
@@ -72,6 +89,8 @@ function toInput(values: ShortLinkFormValues, editing: boolean): ShortLinkInput 
  * gọi (dialog), không thì tạo → sang trang chi tiết.
  *
  * @param params - Link đang sửa, callback sau khi lưu.
+ * @param params.link - Link rút gọn hoặc liên kết đang được hiển thị.
+ * @param params.onSaved - Callback: đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
  * @returns Form, submit, trạng thái.
  */
 export function useShortLinkForm({
@@ -87,7 +106,7 @@ export function useShortLinkForm({
   const update = useUpdateShortLink(link?.id ?? "");
   const errorMessage = useApiErrorMessage();
   const existingExpiry = link?.expiresAt
-    ? formatDateTimeLocal(new Date(link.expiresAt))
+    ? formatDateTimeLocal(getSystemCalendarDate(new Date(link.expiresAt)))
     : undefined;
   const schema = useMemo(() => shortLinkSchema(t, existingExpiry), [t, existingExpiry]);
   const form = useForm<ShortLinkFormValues>({

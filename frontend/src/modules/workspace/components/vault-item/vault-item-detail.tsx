@@ -20,6 +20,10 @@ import { VaultRevealDialog } from "./vault-reveal-dialog";
  * có kiểm quyền `workspace.vault_item.reveal` trên header.
  *
  * @param props - ID mục két sắt, quyền sửa/giải mã, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canReveal - Cờ quyền `canReveal` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Chi tiết mục Két sắt.
  */
 export function VaultItemDetail({

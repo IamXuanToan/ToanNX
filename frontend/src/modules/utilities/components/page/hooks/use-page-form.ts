@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Editor } from "@tiptap/react";
 import { MousePointerClick, MoveVertical, StickyNote } from "lucide-react";
@@ -24,6 +26,7 @@ import type {
   AffiliateContentConfig,
   AffiliateItem,
   AffiliatePlatformConfig,
+  AffiliatePlatformDraft,
   BioContentConfig,
   DonationContentConfig,
   DonationQrItem,
@@ -45,7 +48,12 @@ import {
 const VERSION_CONFLICT = PAGE_VERSION_CONFLICT_CODE;
 const DRAFT_PREFIX = CUSTOM_PAGE_DRAFT_STORAGE_PREFIX;
 
-/** Bản nội dung chưa lưu giữ tạm trong trình duyệt (mất mạng, đóng tab nhầm). Storage bị chặn thì bỏ qua. */
+/**
+ * Đọc bản nháp Tiptap từ storage; lỗi storage hoặc JSON trả null.
+ *
+ * @param id - ID trang cần đọc.
+ * @returns Tài liệu nháp hoặc null khi chưa có hay không đọc được.
+ */
 function readDraft(id: string): PageFormValues["content"] | null {
   try {
     const raw = localStorage.getItem(DRAFT_PREFIX + id);
@@ -55,6 +63,12 @@ function readDraft(id: string): PageFormValues["content"] | null {
   }
 }
 
+/**
+ * Lưu hoặc xóa bản nháp; bỏ qua khi storage bị chặn.
+ *
+ * @param id - ID trang.
+ * @param content - Tài liệu cần lưu; null để xóa.
+ */
 function writeDraft(id: string, content: PageFormValues["content"] | null): void {
   try {
     if (content) localStorage.setItem(DRAFT_PREFIX + id, JSON.stringify(content));
@@ -69,6 +83,9 @@ function writeDraft(id: string, content: PageFormValues["content"] | null): void
  * tích hợp live preview tức thì và modal thêm nhanh sản phẩm bằng URL.
  *
  * @param params - Trang đang sửa và hàm tải lại khi lệch phiên bản.
+ * @param params.page - Số trang hoặc bản ghi trang tùy chỉnh đang được xử lý.
+ * @param params.onReload - Callback cho tương tác `onReload`, do component cha cung cấp.
+ * @param params.onCreated - Callback cho tương tác `onCreated`, do component cha cung cấp.
  * @returns Form, danh mục đường dẫn, trạng thái, live preview data và các handler.
  */
 export function usePageForm({
@@ -147,6 +164,12 @@ export function usePageForm({
         key: "page-callout",
         label: tEditor("callout"),
         icon: StickyNote,
+        /**
+         * Chèn khối chú thích vào vị trí con trỏ.
+         *
+         * @param editor - Editor Tiptap nhận node mới.
+         * @returns Kết quả thực thi chuỗi lệnh Tiptap.
+         */
         run: (editor) =>
           editor
             .chain()
@@ -162,6 +185,12 @@ export function usePageForm({
         key: "page-spacer",
         label: tEditor("spacer"),
         icon: MoveVertical,
+        /**
+         * Chèn khoảng trống tại vị trí con trỏ.
+         *
+         * @param editor - Editor Tiptap nhận node mới.
+         * @returns Kết quả thực thi chuỗi lệnh Tiptap.
+         */
         run: (editor) =>
           editor
             .chain()
@@ -179,6 +208,11 @@ export function usePageForm({
   const affiliateCategories = affiliateConfig?.categories ?? [];
   const affiliatePlatforms = resolvePageAffiliatePlatforms(affiliateConfig);
 
+  /**
+   * Thêm sản phẩm vào cấu hình nháp.
+   *
+   * @param newItem - Sản phẩm mới.
+   */
   const addAffiliateProduct = (newItem: AffiliateItem) => {
     const updated = {
       ...(contentConfig ?? {}),
@@ -187,6 +221,11 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Xóa sản phẩm khỏi cấu hình nháp.
+   *
+   * @param itemId - ID sản phẩm.
+   */
   const removeAffiliateProduct = (itemId: string) => {
     const updated = {
       ...(contentConfig ?? {}),
@@ -195,6 +234,11 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Lưu thứ tự sản phẩm sau kéo thả.
+   *
+   * @param newItems - Danh sách theo thứ tự mới.
+   */
   const reorderAffiliateProducts = (newItems: AffiliateItem[]) => {
     const updated = {
       ...(contentConfig ?? {}),
@@ -203,6 +247,11 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Thay dữ liệu sản phẩm theo ID trong nháp.
+   *
+   * @param updatedItem - Sản phẩm sau chỉnh sửa.
+   */
   const updateAffiliateProduct = (updatedItem: AffiliateItem) => {
     const updated = {
       ...(contentConfig ?? {}),
@@ -211,6 +260,13 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Nhập sản phẩm, gộp danh mục theo ID.
+   *
+   * @param newItems - Sản phẩm nhập vào.
+   * @param newCategories - Danh mục từ dữ liệu nhập.
+   * @param mode - Nối thêm hoặc thay thế danh sách sản phẩm.
+   */
   const importAffiliateProducts = (
     newItems: AffiliateItem[],
     newCategories: AffiliateCategory[],
@@ -227,12 +283,17 @@ export function usePageForm({
     );
   };
 
+  /**
+   * Thêm danh mục nháp khi tên không rỗng.
+   *
+   * @param name - Tên danh mục.
+   */
   const addCategory = (name: string) => {
     if (!name.trim()) return;
     const newCat: AffiliateCategory = {
-      id: "cat-" + Date.now(),
+      id: "cat-" + getSyncedNow().getTime(),
       name: name.trim(),
-      slug: "cat-" + Date.now(),
+      slug: "cat-" + getSyncedNow().getTime(),
       sortOrder: affiliateCategories.length + 1,
       isVisible: true,
     };
@@ -243,14 +304,27 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Xóa danh mục và gỡ liên kết danh mục khỏi sản phẩm.
+   *
+   * @param catId - ID danh mục.
+   */
   const removeCategory = (catId: string) => {
     const updated = {
       ...(contentConfig ?? {}),
       categories: affiliateCategories.filter((c) => c.id !== catId),
+      items: affiliateItems.map((item) =>
+        item.categoryId === catId ? { ...item, categoryId: "" } : item,
+      ),
     };
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Lưu thứ tự danh mục sau kéo thả.
+   *
+   * @param newCategories - Danh sách theo thứ tự mới.
+   */
   const reorderCategories = (newCategories: AffiliateCategory[]) => {
     const updated = {
       ...(contentConfig ?? {}),
@@ -259,6 +333,12 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Đổi tên danh mục khi tên không rỗng.
+   *
+   * @param catId - ID danh mục.
+   * @param newName - Tên mới.
+   */
   const updateCategory = (catId: string, newName: string) => {
     if (!newName.trim()) return;
     const updated = {
@@ -270,9 +350,15 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
-  const addPlatform = (input: { name: string; code: string; urlPattern: string }) => {
+  /**
+   * Thêm nơi bán vào cấu hình nháp.
+   *
+   * @param input - Thông tin nơi bán đã kiểm tra.
+   */
+  const addPlatform = (input: AffiliatePlatformDraft) => {
     const newPlat: AffiliatePlatformConfig = {
-      id: "plat-" + Date.now(),
+      ...input,
+      id: "plat-" + crypto.randomUUID(),
       code: input.code.trim(),
       name: input.name.trim(),
       urlPattern: input.urlPattern.trim(),
@@ -286,25 +372,56 @@ export function usePageForm({
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Cập nhật nơi bán và đồng bộ mã liên kết trong sản phẩm.
+   *
+   * @param platId - ID nơi bán.
+   * @param patch - Các trường cần đổi.
+   */
   const updatePlatform = (
     platId: string,
-    patch: Partial<Pick<AffiliatePlatformConfig, "name" | "code" | "urlPattern" | "isVisible">>,
+    patch: Partial<
+      Pick<
+        AffiliatePlatformConfig,
+        "name" | "code" | "urlPattern" | "isVisible" | "color" | "websiteUrl" | "iconUrl"
+      >
+    >,
   ) => {
     const updated = {
       ...(contentConfig ?? {}),
       platforms: affiliatePlatforms.map((p) => (p.id === platId ? { ...p, ...patch } : p)),
+      items: affiliateItems.map((item) =>
+        patch.code && item.platform === affiliatePlatforms.find((p) => p.id === platId)?.code
+          ? { ...item, platform: patch.code }
+          : item,
+      ),
     };
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Xóa nơi bán và chuyển sản phẩm liên quan về loại tùy chỉnh.
+   *
+   * @param platId - ID nơi bán.
+   */
   const removePlatform = (platId: string) => {
     const updated = {
       ...(contentConfig ?? {}),
       platforms: affiliatePlatforms.filter((p) => p.id !== platId),
+      items: affiliateItems.map((item) =>
+        item.platform === affiliatePlatforms.find((p) => p.id === platId)?.code
+          ? { ...item, platform: "custom" }
+          : item,
+      ),
     };
     form.setValue("contentConfig", updated, { shouldDirty: true });
   };
 
+  /**
+   * Lưu thứ tự nơi bán sau kéo thả.
+   *
+   * @param newPlatforms - Danh sách theo thứ tự mới.
+   */
   const reorderPlatforms = (newPlatforms: AffiliatePlatformConfig[]) => {
     const updated = {
       ...(contentConfig ?? {}),
@@ -319,6 +436,11 @@ export function usePageForm({
   >;
   const showPrice = rawStyle.showPrice !== false && rawStyle.show_price !== false;
 
+  /**
+   * Đổi cờ hiển thị giá và đánh dấu form đã sửa.
+   *
+   * @param show - Có hiển thị giá hay không.
+   */
   const toggleShowPrice = (show: boolean) => {
     const currentStyle = (form.getValues("styleConfig") ?? {}) as Record<string, unknown>;
     form.setValue(
@@ -354,6 +476,11 @@ export function usePageForm({
     };
   }, [contentConfig]);
 
+  /**
+   * Thay cấu hình Bio trong nháp và đánh dấu đã sửa.
+   *
+   * @param next - Cấu hình Bio mới.
+   */
   const updateBioConfig = (next: BioContentConfig) => {
     form.setValue("contentConfig", next as unknown as Record<string, unknown>, {
       shouldDirty: true,
@@ -366,6 +493,8 @@ export function usePageForm({
     const rawCreator = (raw.creator as Record<string, unknown>) ?? {};
     const rawBank = (raw.bankAccount ?? raw.bank_account ?? {}) as Record<string, unknown>;
     return {
+      // Giữ cấu hình Donate mở rộng khi sửa một trường khác (tiền tố rỗng cũng có ý nghĩa).
+      ...(raw as Partial<DonationContentConfig>),
       creator: {
         name: (rawCreator.name as string) ?? "",
         message: (rawCreator.message as string) ?? "",
@@ -406,6 +535,11 @@ export function usePageForm({
     };
   }, [contentConfig, tPages]);
 
+  /**
+   * Thay cấu hình Donate trong nháp và đánh dấu đã sửa.
+   *
+   * @param next - Cấu hình Donate mới, giữ cả các trường mở rộng.
+   */
   const updateDonationConfig = (next: DonationContentConfig) => {
     form.setValue("contentConfig", next as unknown as Record<string, unknown>, {
       shouldDirty: true,
@@ -529,22 +663,34 @@ export function usePageForm({
     onSubmit,
     isSubmitting: form.formState.isSubmitting,
     conflict,
+    /**
+     * Xóa nháp khi lệch phiên bản rồi tải lại bản server.
+     */
     reload: async () => {
       setConflict(false);
       if (page) writeDraft(page.id, null);
       await onReload?.();
     },
     draft,
+    /**
+     * Khôi phục tài liệu nháp vào form rồi đóng gợi ý khôi phục.
+     */
     restoreDraft: () => {
       if (draft) form.setValue("content", draft, { shouldDirty: true });
       setDraft(null);
     },
+    /**
+     * Xóa bản nháp trong bộ nhớ và storage.
+     */
     discardDraft: () => {
       if (page) writeDraft(page.id, null);
       setDraft(null);
     },
     buttonEditor,
     openButtonDialog: setButtonEditor,
+    /**
+     * Đóng hộp thoại chèn nút trong trình soạn thảo.
+     */
     closeButtonDialog: () => setButtonEditor(null),
 
     // Template state & handlers
@@ -554,16 +700,27 @@ export function usePageForm({
     setQuickAddOpen,
     productModalMode,
     setProductModalMode,
+    /**
+     * Mở form sản phẩm trống ở chế độ nhập tay.
+     */
     openAddProduct: () => {
       setEditingProduct(null);
       setProductModalMode("manual");
       setQuickAddOpen(true);
     },
+    /**
+     * Mở form thêm sản phẩm từ URL.
+     */
     openQuickAdd: () => {
       setEditingProduct(null);
       setProductModalMode("quick");
       setQuickAddOpen(true);
     },
+    /**
+     * Mở sản phẩm có sẵn ở chế độ chỉnh sửa.
+     *
+     * @param item - Sản phẩm cần sửa.
+     */
     openEditProduct: (item: AffiliateItem) => {
       setEditingProduct(item);
       setProductModalMode("manual");

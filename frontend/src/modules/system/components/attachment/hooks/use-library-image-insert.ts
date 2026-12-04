@@ -24,6 +24,11 @@ export function useLibraryImageInsert() {
     run: setEditor,
   });
 
+  /**
+   * Áp dụng phần tử được chọn và chuyển kết quả cho luồng hiện tại.
+   *
+   * @param file - File người dùng chọn hoặc bản ghi file đang được xử lý.
+   */
   const handleSelect = (file: Attachment) => {
     editor
       ?.chain()
@@ -42,6 +47,9 @@ export function useLibraryImageInsert() {
 
   return {
     isOpen: editor !== null,
+    /**
+     * Đóng giao diện hiện tại và cập nhật trạng thái đi kèm.
+     */
     close: () => setEditor(null),
     handleSelect,
   };

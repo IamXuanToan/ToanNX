@@ -28,6 +28,8 @@ class ReminderResponseSerializer(serializers.ModelSerializer[Reminder]):
     )
 
     class Meta:
+        """Khai báo model Reminder và các trường biểu diễn dữ liệu."""
+
         model = Reminder
         fields = (
             "id",
@@ -38,6 +40,13 @@ class ReminderResponseSerializer(serializers.ModelSerializer[Reminder]):
             "title",
             "description",
             "due_date",
+            "calendar_type",
+            "lunar_day",
+            "lunar_month",
+            "lunar_year",
+            "lunar_is_leap_month",
+            "lunar_missing_day_policy",
+            "lunar_leap_policy",
             "due_time",
             "notify_minutes_before",
             "reminder_days_before",

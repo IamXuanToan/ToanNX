@@ -14,7 +14,11 @@ class PagePathRepository(CoreRepository[PagePath]):
     model = PagePath
 
     def get_queryset(self) -> QuerySet[PagePath]:
-        """Chưa xóa mềm, annotate `page_count`."""
+        """Chọn đường dẫn chưa xóa mềm kèm số trang còn tồn tại.
+
+        Returns:
+            QuerySet đường dẫn có page_count, chỉ đếm các trang chưa xóa mềm.
+        """
         return (
             super()
             .get_queryset()
@@ -22,7 +26,14 @@ class PagePathRepository(CoreRepository[PagePath]):
         )
 
     def find_by_segment(self, segment: str) -> PagePath | None:
-        """Đường dẫn giữa chưa xóa theo segment (không phân biệt hoa thường)."""
+        """Tìm đường dẫn giữa theo segment, không phân biệt chữ hoa thường.
+
+        Args:
+            segment: Đoạn đường dẫn giữa cần tìm, không bao gồm dấu gạch chéo.
+
+        Returns:
+            Đường dẫn chưa xóa mềm kèm page_count, hoặc None nếu không tồn tại.
+        """
         return self.get_queryset().filter(segment__iexact=segment).first()
 
     def has_pages(self, path_id: Any) -> bool:

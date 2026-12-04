@@ -36,6 +36,24 @@ import type { TiptapDragBlockState, TiptapHoveredBlockInfo } from "./hooks/use-t
 /**
  * Thanh điều khiển lề trái từng khối (`+` chèn khối và `⠿` kéo thả sắp xếp dòng hoặc bấm mở menu)
  * dùng chung cho mọi editor bật chế độ Notion-like.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `hoveredBlock`, `dragState`, `menuOpen`,
+ * `onMenuOpenChange`, `onGripPointerDown`, `onGripPointerMove`, `onGripPointerUp`, `onGripPointerCancel`,
+ * `onAddBelow`, `onMove`, `onDuplicate`, `onDelete`, `onTurnInto`.
+ * @param props.hoveredBlock - Thông tin block editor đang nằm dưới con trỏ.
+ * @param props.dragState - Trạng thái thao tác kéo block editor hiện tại.
+ * @param props.menuOpen - Trạng thái mở menu thao tác block.
+ * @param props.onMenuOpenChange - Callback cho tương tác `onMenuOpenChange`, do component cha cung cấp.
+ * @param props.onGripPointerDown - Callback cho tương tác `onGripPointerDown`, do component cha cung cấp.
+ * @param props.onGripPointerMove - Callback cho tương tác `onGripPointerMove`, do component cha cung cấp.
+ * @param props.onGripPointerUp - Callback cho tương tác `onGripPointerUp`, do component cha cung cấp.
+ * @param props.onGripPointerCancel - Callback cho tương tác `onGripPointerCancel`, do component cha cung cấp.
+ * @param props.onAddBelow - Callback cho tương tác `onAddBelow`, do component cha cung cấp.
+ * @param props.onMove - Callback cho tương tác `onMove`, do component cha cung cấp.
+ * @param props.onDuplicate - Callback cho tương tác `onDuplicate`, do component cha cung cấp.
+ * @param props.onDelete - Callback yêu cầu xóa bản ghi đã chọn.
+ * @param props.onTurnInto - Callback cho tương tác `onTurnInto`, do component cha cung cấp.
+ * @returns Cây React hiển thị `tiptap-block-handle` theo dữ liệu và trạng thái hiện tại.
  */
 export function TiptapBlockHandle({
   hoveredBlock,

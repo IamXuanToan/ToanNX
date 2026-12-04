@@ -1,4 +1,4 @@
-"""API GET /auth/social/<provider>/url."""
+"""Endpoint HTTP GET /auth/social/<provider>/url."""
 
 from typing import Any
 

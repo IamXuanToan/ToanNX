@@ -1,5 +1,7 @@
 "use client";
 
+import { getSyncedNow } from "@/shares/lib/server-time";
+
 import { Download, PackagePlus, Plus, Sparkles, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -11,7 +13,11 @@ import { Button } from "@/shares/components/ui/button";
 import { Checkbox } from "@/shares/components/ui/checkbox";
 import { Label } from "@/shares/components/ui/label";
 
-import type { AffiliateCategory, AffiliateItem } from "../../types/page.types";
+import type {
+  AffiliateCategory,
+  AffiliateItem,
+  AffiliatePlatformConfig,
+} from "../../types/page.types";
 import { PageAffiliateImportDialog } from "./page-affiliate-import-dialog";
 import { PageAffiliateItemRow } from "./page-affiliate-item-row";
 
@@ -19,11 +25,24 @@ import { PageAffiliateItemRow } from "./page-affiliate-item-row";
  * Trình biên tập danh sách sản phẩm và liên kết affiliate hỗ trợ kéo thả sắp xếp thứ tự.
  *
  * @param props - Danh sách sản phẩm, hàm xóa sản phẩm, hàm sắp xếp lại, hàm mở modal thêm nhanh và trạng thái vô hiệu hóa.
+ * @param props.items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
+ * @param props.categories - Các danh mục dùng để nhóm hoặc chọn phần tử. Mặc định `[]`.
+ * @param props.platforms - Các nền tảng cần biểu diễn hoặc dùng làm lựa chọn. Mặc định `[]`.
+ * @param props.onRemoveItem - Callback cho tương tác `onRemoveItem`, do component cha cung cấp.
+ * @param props.onEditItem - Callback cho tương tác `onEditItem`, do component cha cung cấp.
+ * @param props.onReorderItems - Callback cho tương tác `onReorderItems`, do component cha cung cấp.
+ * @param props.onOpenAddManual - Callback cho tương tác `onOpenAddManual`, do component cha cung cấp.
+ * @param props.onOpenQuickAdd - Callback cho tương tác `onOpenQuickAdd`, do component cha cung cấp.
+ * @param props.onImportItems - Callback cho tương tác `onImportItems`, do component cha cung cấp.
+ * @param props.showPrice - Cờ hiển thị giá sản phẩm. Mặc định `true`.
+ * @param props.onToggleShowPrice - Callback cho tương tác `onToggleShowPrice`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns Trình quản lý sản phẩm affiliate.
  */
 export function PageAffiliateItemsEditor({
   items,
   categories = [],
+  platforms = [],
   onRemoveItem,
   onEditItem,
   onReorderItems,
@@ -36,6 +55,7 @@ export function PageAffiliateItemsEditor({
 }: {
   items: AffiliateItem[];
   categories?: AffiliateCategory[];
+  platforms?: AffiliatePlatformConfig[];
   onRemoveItem: (id: string) => void;
   onEditItem?: (item: AffiliateItem) => void;
   onReorderItems?: (items: AffiliateItem[]) => void;
@@ -54,6 +74,9 @@ export function PageAffiliateItemsEditor({
   const tPages = useTranslations("utilities.customPages.pages");
   const [importDialogOpen, setImportDialogOpen] = useState(false);
 
+  /**
+   * Xuất cấu hình hiện tại thành file JSON.
+   */
   const handleExportJson = () => {
     if (items.length === 0) {
       toast.error(t("exportEmpty"));
@@ -61,7 +84,7 @@ export function PageAffiliateItemsEditor({
     }
     const exportData = {
       version: 1,
-      exportedAt: new Date().toISOString(),
+      exportedAt: getSyncedNow().toISOString(),
       categories: categories,
       items: items,
     };
@@ -71,7 +94,7 @@ export function PageAffiliateItemsEditor({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `affiliate-products-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `affiliate-products-${getSyncedNow().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -113,7 +136,7 @@ export function PageAffiliateItemsEditor({
                 variant="default"
                 onClick={onOpenAddManual}
                 disabled={disabled}
-                className="h-8 gap-1.5 text-xs font-semibold shadow-2xs"
+                className="h-10 gap-1.5 text-xs font-semibold shadow-2xs"
               >
                 <Plus className="size-3.5" />
                 <span>{t("addProduct")}</span>
@@ -130,7 +153,7 @@ export function PageAffiliateItemsEditor({
                 variant="outline"
                 onClick={onOpenQuickAdd}
                 disabled={disabled}
-                className="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+                className="h-10 gap-1.5 text-xs font-medium shadow-2xs"
               >
                 <Sparkles className="text-primary size-3.5" />
                 <span>{tPages("quickAdd")}</span>
@@ -147,7 +170,7 @@ export function PageAffiliateItemsEditor({
                 variant="outline"
                 onClick={handleExportJson}
                 disabled={disabled || items.length === 0}
-                className="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+                className="h-10 gap-1.5 text-xs font-medium shadow-2xs"
               >
                 <Download className="size-3.5" />
                 <span>{t("export")}</span>
@@ -165,7 +188,7 @@ export function PageAffiliateItemsEditor({
                   variant="outline"
                   onClick={() => setImportDialogOpen(true)}
                   disabled={disabled}
-                  className="h-8 gap-1.5 text-xs font-medium shadow-2xs"
+                  className="h-10 gap-1.5 text-xs font-medium shadow-2xs"
                 >
                   <Upload className="size-3.5" />
                   <span>{t("import")}</span>
@@ -233,6 +256,9 @@ export function PageAffiliateItemsEditor({
           renderItem={(item) => (
             <PageAffiliateItemRow
               item={item}
+              categoryName={categories.find((category) => category.id === item.categoryId)?.name}
+              platforms={platforms}
+              showPrice={showPrice}
               onRemove={onRemoveItem}
               onEdit={onEditItem}
               disabled={disabled}

@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ToanNX — Wireframe Trang Home & Tiện ích (3 Phương án)</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style type="text/tailwindcss">
+      :root {
+        --primary: #3d812e;
+        --primary-hover: #206a2d;
+        --primary-light: #f2f8ef;
+        --canvas: #f5f7f5;
+        --card: #ffffff;
+        --border: #e5e7eb;
+        --foreground: #0f172a;
+        --muted: #64748b;
+      }
+      :root[data-mau="xam"] {
+        --primary: #334155;
+        --primary-hover: #1e293b;
+        --primary-light: #f1f5f9;
+      }
+      .wf-block {
+        position: relative;
+      }
+      .wf-num {
+        position: absolute;
+        top: -9px;
+        left: 10px;
+        z-index: 20;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+        padding: 3px 6px;
+        border-radius: 9999px;
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    <!-- Thanh công cụ xem Wireframe -->
+    <div class="sticky top-0 z-50 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 font-bold text-slate-700">Phương án:</span>
+          <button data-opt="v" data-val="a" class="tb-btn rounded-lg border px-2.5 py-1.5 font-semibold">
+            A · Bento 2×2 (Khuyên dùng)
+          </button>
+          <button data-opt="v" data-val="b" class="tb-btn rounded-lg border px-2.5 py-1.5 font-semibold">
+            B · 2 Card + Tab
+          </button>
+          <button data-opt="v" data-val="c" class="tb-btn rounded-lg border px-2.5 py-1.5 font-semibold">
+            C · Ticker + 2 Card
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 font-bold text-slate-700">Màn:</span>
+          <button data-opt="screen" data-val="home" class="tb-btn rounded-lg border px-2.5 py-1.5 font-medium">
+            Trang chủ
+          </button>
+          <button data-opt="screen" data-val="weather" class="tb-btn rounded-lg border px-2.5 py-1.5 font-medium">
+            Thời tiết & AQI
+          </button>
+          <button data-opt="screen" data-val="gold" class="tb-btn rounded-lg border px-2.5 py-1.5 font-medium">
+            Giá vàng & Crypto
+          </button>
+          <button data-opt="screen" data-val="rates" class="tb-btn rounded-lg border px-2.5 py-1.5 font-medium">
+            Tỷ giá ngoại tệ
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-opt="kho" data-val="desktop" class="tb-btn rounded-lg border px-2 py-1.5">Desktop</button>
+          <button data-opt="kho" data-val="mobile" class="tb-btn rounded-lg border px-2 py-1.5">Mobile 375px</button>
+          <span class="mx-0.5 text-slate-300">|</span>
+          <button data-opt="theme" data-val="day" class="tb-btn rounded-lg border px-2 py-1.5">Ngày</button>
+          <button data-opt="theme" data-val="night" class="tb-btn rounded-lg border px-2 py-1.5">Đêm</button>
+          <span class="mx-0.5 text-slate-300">|</span>
+          <button data-opt="mau" data-val="mau" class="tb-btn rounded-lg border px-2 py-1.5">Màu</button>
+          <button data-opt="mau" data-val="xam" class="tb-btn rounded-lg border px-2 py-1.5">Xám</button>
+          <span class="mx-0.5 text-slate-300">|</span>
+          <button data-opt="tt" data-val="data" class="tb-btn rounded-lg border px-2 py-1.5">Có dữ liệu</button>
+          <button data-opt="tt" data-val="error" class="tb-btn rounded-lg border px-2 py-1.5">Lỗi/Fallback</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Khung lý do -->
+    <div class="mx-auto mt-3 max-w-7xl px-4">
+      <div id="rationale" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700 shadow-xs"></div>
+    </div>
+
+    <!-- Vùng dựng khung -->
+    <div class="mx-auto my-4 flex justify-center px-4 pb-10">
+      <div
+        id="viewport"
+        class="w-full max-w-6xl overflow-hidden rounded-2xl border border-slate-300 shadow-xl transition-all duration-300"
+      ></div>
+    </div>
+
+    <script>
+      const state = {
+        v: "a",
+        screen: "home",
+        kho: "desktop",
+        theme: "day",
+        mau: "mau",
+        tt: "data",
+        tabB: "weather",
+      };
+
+      const params = new URLSearchParams(location.search);
+      for (const k of ["v", "screen", "kho", "theme", "mau", "tt"]) {
+        if (params.get(k)) state[k] = params.get(k);
+      }
+
+      const RATIONALE = {
+        a: "<strong>Phương án A — Header Menu + Bento Hub 2×2 (Khuyên dùng):</strong> Mở trang thấy ngay cả 4 thông tin chính (Đồng hồ/Âm lịch, Thời tiết/AQI, Giá vàng/Crypto, Tỷ giá VCB). Đổi từ 2 card sang lưới 2×2: rõ ràng cho nhu cầu tra cứu nhanh; đánh đổi: chiếm thêm chiều cao nên thu gọn nhẹ khoảng trống phía trên chân trang.",
+        b: "<strong>Phương án B — Header Menu + Giữ nguyên 2 Card (Tab chuyển nhanh):</strong> Giữ đúng 2 card như trang gốc để bảo toàn tối đa khoảng trống cho hoạt cảnh chân trang; thêm thanh tab [Thời tiết | Vàng & Crypto | Tỷ giá] trên card phải. Đánh đổi: muốn xem vàng hoặc tỷ giá cần bấm 1 lần.",
+        c: "<strong>Phương án C — Header Menu + Dải Ticker mỏng + 2 Card chính:</strong> Thêm 1 dải ticker kính mờ phía trên 2 card để lướt nhanh SJC 130.0–134.5tr · XAU $3,582 · BTC $59,700 · USD 26,240 (bấm để mở trang con). Đánh đổi: thanh ticker có nhiều số nhỏ trên mobile 375px.",
+      };
+
+      function syncUrl() {
+        const u = new URLSearchParams({
+          v: state.v,
+          screen: state.screen,
+          kho: state.kho,
+          theme: state.theme,
+          mau: state.mau,
+          tt: state.tt,
+        });
+        history.replaceState(null, "", "?" + u.toString());
+        document.documentElement.setAttribute("data-mau", state.mau);
+      }
+
+      function cardCls() {
+        const isNight = state.theme === "night";
+        return isNight
+          ? "rounded-2xl border border-white/15 bg-black/45 text-slate-100 backdrop-blur-xl shadow-lg"
+          : "rounded-2xl border border-white/70 bg-white/65 text-slate-800 backdrop-blur-xl shadow-sm";
+      }
+
+      function subBoxCls() {
+        return state.theme === "night"
+          ? "rounded-xl border border-white/10 bg-white/[0.05] p-3"
+          : "rounded-xl border border-slate-200/80 bg-white/70 p-3";
+      }
+
+      function pillActive() {
+        if (state.mau === "xam") return "bg-slate-800 text-white";
+        return "bg-[var(--primary)] text-white";
+      }
+
+      function renderHeader() {
+        const isMobile = state.kho === "mobile";
+        const isNight = state.theme === "night";
+        const navItems = [
+          { id: "home", label: "Trang chủ", icon: "home" },
+          { id: "weather", label: "Thời tiết", icon: "cloud-sun" },
+          { id: "gold", label: "Giá vàng & Crypto", icon: "coins" },
+          { id: "rates", label: "Tỷ giá", icon: "banknote" },
+        ];
+        return `
+          <header class="wf-block flex h-16 items-center justify-between px-4 sm:px-6 ${isNight ? "border-b border-white/10 bg-black/30" : "border-b border-white/50 bg-white/40"} backdrop-blur-md">
+            <span class="wf-num">1 · Header</span>
+            <div class="flex items-center gap-2 rounded-full border ${isNight ? "border-white/15 bg-white/10" : "border-white/70 bg-white/80"} px-3 py-1.5">
+              <span class="flex size-5 items-center justify-center rounded-full ${pillActive()} text-[10px] font-bold">☘</span>
+              <span class="text-sm font-bold tracking-tight">ToanNX</span>
+            </div>
+            ${
+              isMobile
+                ? `<div class="flex items-center gap-1.5">
+                    <span class="rounded-full border px-2.5 py-1 text-xs font-medium ${isNight ? "border-white/15 bg-white/10" : "border-white/70 bg-white/80"}">VI</span>
+                    <button class="flex size-9 items-center justify-center rounded-full border ${isNight ? "border-white/15 bg-white/10" : "border-white/70 bg-white/80"}"><i data-lucide="menu" class="size-4"></i></button>
+                   </div>`
+                : `<nav class="flex items-center gap-1 rounded-full border ${isNight ? "border-white/15 bg-white/10" : "border-white/70 bg-white/75"} p-1 text-xs">
+                    ${navItems
+                      .map(
+                        (it) =>
+                          `<button onclick="setScreen('${it.id}')" class="flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium transition ${
+                            state.screen === it.id
+                              ? pillActive()
+                              : isNight
+                                ? "text-slate-300 hover:bg-white/10"
+                                : "text-slate-700 hover:bg-slate-900/5"
+                          }"><i data-lucide="${it.icon}" class="size-3.5"></i><span>${it.label}</span></button>`,
+                      )
+                      .join("")}
+                    <a class="flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium ${isNight ? "text-slate-300" : "text-slate-700"}"><i data-lucide="book-open" class="size-3.5"></i>Truyện</a>
+                  </nav>
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="rounded-full border px-2.5 py-1.5 font-medium ${isNight ? "border-white/15 bg-white/10" : "border-white/70 bg-white/80"}">VI</span>
+                    <button class="rounded-full px-3.5 py-1.5 font-semibold ${pillActive()}">Đăng nhập</button>
+                  </div>`
+            }
+          </header>
+        `;
+      }
+
+      function clockCard(num) {
+        return `
+          <div class="wf-block ${cardCls()} p-4 sm:p-5 flex flex-col justify-between">
+            <span class="wf-num">${num} · Đồng hồ & Âm lịch</span>
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-1.5 font-medium"><i data-lucide="clock" class="size-3.5"></i>GMT+7 · Hồ Chí Minh</span>
+              <span class="rounded-full border border-current/20 px-2 py-0.5 text-[11px]">24H · Live</span>
+            </div>
+            <div class="my-4">
+              <div class="font-mono text-4xl font-black tracking-tight">09:18<span class="text-xl opacity-60">:42</span></div>
+              <div class="mt-1 text-sm font-medium">Thứ Tư, 02/12/2026</div>
+              <div class="text-xs opacity-75">Âm lịch: 24/10 · Năm Bính Ngọ</div>
+            </div>
+            <div class="flex justify-between border-t border-current/10 pt-2.5 text-[11px] opacity-80">
+              <span>Ngày: 336/365</span><span>Tuần: 49/52</span><span>Năm nay: 92%</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function weatherCard(num) {
+        if (state.tt === "error") {
+          return `
+            <div class="wf-block ${cardCls()} p-4 sm:p-5 flex flex-col justify-between">
+              <span class="wf-num">${num} · Thời tiết (Fallback)</span>
+              <div class="text-xs font-semibold text-amber-600 flex items-center gap-1.5"><i data-lucide="wifi-off" class="size-4"></i>Không kết nối được Open-Meteo · Đang dùng dữ liệu đệm</div>
+              <div class="my-3 text-3xl font-black">28°C · Đà Nẵng</div>
+              <div class="text-[11px] opacity-75">Nguồn: Open-Meteo (CC-BY 4.0) · Thử lại sau 5s</div>
+            </div>`;
+        }
+        return `
+          <div class="wf-block ${cardCls()} p-4 sm:p-5 flex flex-col justify-between">
+            <span class="wf-num">${num} · Thời tiết & AQI</span>
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex gap-1 rounded-full border border-current/15 p-0.5">
+                <span class="rounded-full px-3 py-1 font-semibold ${pillActive()}">Đà Nẵng</span>
+                <span class="px-3 py-1 opacity-70">Quảng Trị</span>
+              </div>
+              <span class="text-[11px] opacity-75">AQI 35 · Tốt</span>
+            </div>
+            <div class="my-3 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <i data-lucide="cloud-rain" class="size-10 text-sky-500"></i>
+                <div>
+                  <div class="font-mono text-4xl font-black">26°C</div>
+                  <div class="text-xs font-medium">Mưa nhẹ · Cảm giác 31°C</div>
+                </div>
+              </div>
+              <div class="text-right text-xs opacity-80">
+                <div>Độ ẩm: <strong>85%</strong></div>
+                <div>Gió: <strong>2 km/h</strong></div>
+                <div>UV: <strong>3.6</strong></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between border-t border-current/10 pt-2.5 text-[11px] opacity-75">
+              <span>Nguồn: Open-Meteo (CC-BY 4.0)</span>
+              <button onclick="setScreen('weather')" class="font-semibold underline">Chi tiết →</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function goldCryptoCard(num) {
+        if (state.tt === "error") {
+          return `<div class="wf-block ${cardCls()} p-4 sm:p-5"><span class="wf-num">${num} · Giá vàng & Crypto</span><div class="text-xs text-amber-600">Tạm thời không tải được bảng giá vàng/crypto · Cache cục bộ trống.</div></div>`;
+        }
+        return `
+          <div class="wf-block ${cardCls()} p-4 sm:p-5 flex flex-col justify-between">
+            <span class="wf-num">${num} · Giá vàng & Crypto</span>
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="flex items-center gap-1.5"><i data-lucide="coins" class="size-4 text-amber-500"></i>Giá vàng & Tài sản số</span>
+              <button onclick="setScreen('gold')" class="text-[11px] font-semibold underline opacity-80">Bảng đầy đủ →</button>
+            </div>
+            <div class="my-3 grid grid-cols-2 gap-2 text-xs">
+              <div class="${subBoxCls()}">
+                <div class="opacity-70">Vàng SJC 9999</div>
+                <div class="mt-0.5 font-mono text-sm font-bold">130.0 – 134.5 tr</div>
+                <div class="text-[11px] text-rose-500">-800k hôm nay</div>
+              </div>
+              <div class="${subBoxCls()}">
+                <div class="opacity-70">Thế giới (XAU/USD)</div>
+                <div class="mt-0.5 font-mono text-sm font-bold">$3,582.93</div>
+                <div class="text-[11px] text-rose-500">-5.90 USD</div>
+              </div>
+              <div class="${subBoxCls()} col-span-2 flex items-center justify-between">
+                <span><strong>BTC:</strong> $59,700 <span class="text-rose-500">(-0.4%)</span></span>
+                <span><strong>ETH:</strong> $1,659 <span class="text-rose-500">(-1.0%)</span></span>
+              </div>
+            </div>
+            <div class="flex justify-between border-t border-current/10 pt-2 text-[11px] opacity-75">
+              <span>Nguồn: vang.today · CoinGecko</span>
+              <span>Cache 15p</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function ratesCard(num) {
+        if (state.tt === "error") {
+          return `<div class="wf-block ${cardCls()} p-4 sm:p-5"><span class="wf-num">${num} · Tỷ giá</span><div class="text-xs text-amber-600">Vietcombank đang bận · Vui lòng thử lại sau.</div></div>`;
+        }
+        return `
+          <div class="wf-block ${cardCls()} p-4 sm:p-5 flex flex-col justify-between">
+            <span class="wf-num">${num} · Tỷ giá ngoại tệ</span>
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="flex items-center gap-1.5"><i data-lucide="banknote" class="size-4 text-emerald-600"></i>Tỷ giá Vietcombank</span>
+              <button onclick="setScreen('rates')" class="text-[11px] font-semibold underline opacity-80">Quy đổi & 20 ngoại tệ →</button>
+            </div>
+            <div class="my-3 space-y-1.5 text-xs">
+              <div class="${subBoxCls()} flex items-center justify-between">
+                <span class="font-semibold">USD · Đô la Mỹ</span>
+                <span class="font-mono">CK: <strong>25,860</strong> · Bán: <strong>26,240</strong></span>
+              </div>
+              <div class="${subBoxCls()} flex items-center justify-between">
+                <span class="font-semibold">EUR · Euro</span>
+                <span class="font-mono">CK: <strong>27,824</strong> · Bán: <strong>28,998</strong></span>
+              </div>
+              <div class="${subBoxCls()} flex items-center justify-between">
+                <span class="font-semibold">JPY · Yên Nhật</span>
+                <span class="font-mono">CK: <strong>157.54</strong> · Bán: <strong>166.70</strong></span>
+              </div>
+            </div>
+            <div class="flex justify-between border-t border-current/10 pt-2 text-[11px] opacity-75">
+              <span>Nguồn: Vietcombank · Redis 30p (0 DB)</span>
+              <span>Cập nhật 09:01</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHome() {
+        const isMobile = state.kho === "mobile";
+        const cols = isMobile ? "grid-cols-1" : "grid-cols-2";
+        let body = "";
+
+        if (state.v === "a") {
+          body = `
+            <div class="grid ${cols} gap-4">
+              ${clockCard(3)}
+              ${weatherCard(4)}
+              ${goldCryptoCard(5)}
+              ${ratesCard(6)}
+            </div>
+          `;
+        } else if (state.v === "b") {
+          const rightCard =
+            state.tabB === "weather"
+              ? weatherCard(4)
+              : state.tabB === "gold"
+                ? goldCryptoCard(4)
+                : ratesCard(4);
+          body = `
+            <div class="mb-3 flex justify-center">
+              <div class="wf-block inline-flex gap-1 rounded-full border border-current/15 bg-white/50 p-1 text-xs backdrop-blur">
+                <span class="wf-num">4a · Tab</span>
+                <button onclick="setTabB('weather')" class="rounded-full px-3 py-1 font-medium ${state.tabB === "weather" ? pillActive() : ""}">Thời tiết</button>
+                <button onclick="setTabB('gold')" class="rounded-full px-3 py-1 font-medium ${state.tabB === "gold" ? pillActive() : ""}">Vàng & Crypto</button>
+                <button onclick="setTabB('rates')" class="rounded-full px-3 py-1 font-medium ${state.tabB === "rates" ? pillActive() : ""}">Tỷ giá</button>
+              </div>
+            </div>
+            <div class="grid ${cols} gap-4">
+              ${clockCard(3)}
+              ${rightCard}
+            </div>
+          `;
+        } else {
+          body = `
+            <div class="wf-block mb-4 flex flex-wrap items-center justify-between gap-2 rounded-full border border-current/15 bg-white/55 px-4 py-2 text-xs backdrop-blur">
+              <span class="wf-num">3a · Ticker</span>
+              <span><strong>SJC:</strong> 130.0–134.5tr <span class="text-rose-500">(-800k)</span></span>
+              <span><strong>XAU:</strong> $3,582.93</span>
+              <span><strong>BTC:</strong> $59,700</span>
+              <span><strong>USD (VCB):</strong> 25,860 / 26,240</span>
+              <button onclick="setScreen('gold')" class="font-semibold underline">Xem tất cả →</button>
+            </div>
+            <div class="grid ${cols} gap-4">
+              ${clockCard(3)}
+              ${weatherCard(4)}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+            <div class="wf-block mb-6 text-center">
+              <span class="wf-num">2 · Hero</span>
+              <p class="text-xs font-bold tracking-[0.22em] uppercase opacity-60">XIN CHÀO, TÔI LÀ</p>
+              <h1 class="mt-1 text-4xl font-black tracking-tight sm:text-5xl">Xuân Toàn</h1>
+            </div>
+            ${body}
+            <div class="wf-block mx-auto mt-5 flex max-w-xl items-center justify-between rounded-2xl border border-current/15 bg-white/60 px-4 py-3 text-xs backdrop-blur">
+              <span class="wf-num">7 · ChillAudio</span>
+              <div class="flex items-center gap-2"><span class="flex size-7 items-center justify-center rounded-full ${pillActive()}">▶</span><strong>Mưa êm dịu</strong></div>
+              <div class="hidden sm:flex gap-2 opacity-75"><span>Lofi</span><span>Mưa</span><span>Bão</span><span>Biển</span></div>
+              <span>🔊 70%</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSubScreen() {
+        const badge = `<span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">noindex, nofollow · Không nằm trong sitemap</span>`;
+        if (state.screen === "weather") {
+          return `
+            <div class="mx-auto max-w-4xl px-4 py-8 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><h1 class="text-2xl font-bold">Thời tiết & Chất lượng không khí</h1><p class="text-xs opacity-75">Nguồn: Open-Meteo Forecast & Open-Meteo Air Quality (CAMS · CC-BY 4.0)</p></div>
+                ${badge}
+              </div>
+              <div class="grid ${state.kho === "mobile" ? "grid-cols-1" : "grid-cols-3"} gap-3">
+                <div class="${cardCls()} p-4"><div class="text-xs opacity-70">Đà Nẵng hiện tại</div><div class="mt-1 text-3xl font-black">26°C</div><div class="text-xs">Mưa nhẹ · Độ ẩm 85%</div></div>
+                <div class="${cardCls()} p-4"><div class="text-xs opacity-70">Chỉ số AQI (Châu Âu / Mỹ)</div><div class="mt-1 text-3xl font-black text-emerald-600">35 / 57</div><div class="text-xs">PM2.5: 12.3 μg/m³ · PM10: 18.7</div></div>
+                <div class="${cardCls()} p-4"><div class="text-xs opacity-70">Chỉ số UV</div><div class="mt-1 text-3xl font-black text-amber-500">3.6</div><div class="text-xs">Mức trung bình · Bình minh 05:59</div></div>
+              </div>
+              <div class="${cardCls()} p-4 text-xs">
+                <div class="mb-2 font-semibold">Dự báo 7 ngày tới (Đà Nẵng)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div class="${subBoxCls()}">Hôm nay: 23°–27°C · Mưa</div>
+                  <div class="${subBoxCls()}">Thứ 5: 22°–28°C · Nhiều mây</div>
+                  <div class="${subBoxCls()}">Thứ 6: 23°–29°C · Nắng nhẹ</div>
+                  <div class="${subBoxCls()}">Thứ 7: 24°–30°C · Nắng</div>
+                </div>
+              </div>
+            </div>`;
+        }
+        if (state.screen === "gold") {
+          return `
+            <div class="mx-auto max-w-4xl px-4 py-8 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><h1 class="text-2xl font-bold">Bảng giá Vàng & Crypto</h1><p class="text-xs opacity-75">Nguồn: vang.today (12 mã vàng VN + XAU/USD) · CoinGecko (BTC/ETH/SOL) · Cache 15p</p></div>
+                ${badge}
+              </div>
+              <div class="${cardCls()} overflow-hidden p-4 text-xs">
+                <div class="mb-2 font-semibold">Giá vàng trong nước & Thế giới</div>
+                <table class="w-full text-left">
+                  <thead class="border-b border-current/10 opacity-70"><tr><th class="py-2">Loại</th><th>Mua vào</th><th>Bán ra</th><th>Thay đổi</th></tr></thead>
+                  <tbody class="divide-y divide-current/10 font-mono">
+                    <tr><td class="py-2 font-sans font-medium">SJC 9999</td><td>130,000,000</td><td>134,500,000</td><td class="text-rose-500">-800,000</td></tr>
+                    <tr><td class="py-2 font-sans font-medium">Nhẫn SJC 9999</td><td>129,800,000</td><td>134,300,000</td><td class="text-rose-500">-800,000</td></tr>
+                    <tr><td class="py-2 font-sans font-medium">DOJI HCM / HN</td><td>130,000,000</td><td>134,500,000</td><td class="text-rose-500">-800,000</td></tr>
+                    <tr><td class="py-2 font-sans font-medium">PNJ 24K</td><td>129,000,000</td><td>133,000,000</td><td class="text-rose-500">-500,000</td></tr>
+                    <tr><td class="py-2 font-sans font-medium">Bảo Tín SJC</td><td>129,500,000</td><td>135,300,000</td><td>0</td></tr>
+                    <tr><td class="py-2 font-sans font-medium">Thế giới (XAU/USD)</td><td>$3,582.30</td><td>$3,582.93</td><td class="text-rose-500">-$5.90</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="${cardCls()} p-4 text-xs">
+                <div class="mb-2 font-semibold">Tài sản số (CoinGecko Public API)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono">
+                  <div class="${subBoxCls()}"><strong>BTC:</strong> $59,700 · 1.548 tỷ VND</div>
+                  <div class="${subBoxCls()}"><strong>ETH:</strong> $1,659.73 · 43.03 tr VND</div>
+                  <div class="${subBoxCls()}"><strong>SOL:</strong> $142.10 · 3.68 tr VND</div>
+                </div>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="mx-auto max-w-4xl px-4 py-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div><h1 class="text-2xl font-bold">Tỷ giá ngoại tệ</h1><p class="text-xs opacity-75">Nguồn: Vietcombank (Redis 30p, 0 DB) · Frankfurter (ECB)</p></div>
+              ${badge}
+            </div>
+            <div class="${cardCls()} p-4 text-xs space-y-2">
+              <div class="font-semibold">Quy đổi nhanh</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input value="100" readonly class="h-10 w-28 rounded-xl border border-current/20 bg-white/80 px-3 font-mono text-slate-900" />
+                <span class="font-semibold">USD</span><span>=</span>
+                <div class="rounded-xl border border-current/20 bg-white/80 px-3 py-2 font-mono font-bold text-slate-900">2,624,000 VND (Bán VCB)</div>
+              </div>
+            </div>
+            <div class="${cardCls()} p-4 text-xs">
+              <div class="mb-2 font-semibold">Bảng tỷ giá Vietcombank (20 ngoại tệ)</div>
+              <table class="w-full text-left font-mono">
+                <thead class="border-b border-current/10 font-sans opacity-70"><tr><th class="py-1.5">Mã</th><th>Tiền mặt</th><th>Chuyển khoản</th><th>Bán ra</th></tr></thead>
+                <tbody class="divide-y divide-current/10">
+                  <tr><td class="py-1.5 font-bold">USD</td><td>25,830</td><td>25,860</td><td>26,240</td></tr>
+                  <tr><td class="py-1.5 font-bold">EUR</td><td>27,545</td><td>27,824</td><td>28,998</td></tr>
+                  <tr><td class="py-1.5 font-bold">GBP</td><td>33,026</td><td>33,359</td><td>34,428</td></tr>
+                  <tr><td class="py-1.5 font-bold">JPY</td><td>155.96</td><td>157.54</td><td>166.70</td></tr>
+                  <tr><td class="py-1.5 font-bold">SGD</td><td>19,607</td><td>19,805</td><td>20,480</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      function render() {
+        syncUrl();
+        const vp = document.getElementById("viewport");
+        vp.style.maxWidth = state.kho === "mobile" ? "375px" : "1152px";
+        const bg =
+          state.theme === "night"
+            ? "bg-gradient-to-b from-[#060913] via-[#0c1224] to-[#050811] text-slate-100"
+            : "bg-gradient-to-b from-[#e9f4fc] via-[#f3f7fa] to-[#f9fbfb] text-slate-800";
+        vp.className = `w-full overflow-hidden rounded-2xl border border-slate-300 shadow-xl transition-all duration-300 ${bg}`;
+        vp.innerHTML = renderHeader() + (state.screen === "home" ? renderHome() : renderSubScreen());
+        document.getElementById("rationale").innerHTML = RATIONALE[state.v];
+
+        document.querySelectorAll(".tb-btn").forEach((btn) => {
+          const active = state[btn.dataset.opt] === btn.dataset.val;
+          btn.className = `tb-btn rounded-lg border px-2.5 py-1.5 transition ${
+            active
+              ? "border-emerald-700 bg-emerald-700 text-white"
+              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          }`;
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      window.setScreen = (s) => {
+        state.screen = s;
+        render();
+      };
+      window.setTabB = (t) => {
+        state.tabB = t;
+        render();
+      };
+
+      document.querySelectorAll(".tb-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state[btn.dataset.opt] = btn.dataset.val;
+          render();
+        });
+      });
+
+      render();
+    </script>
+  </body>
+</html>

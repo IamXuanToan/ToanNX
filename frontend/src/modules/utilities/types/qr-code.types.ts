@@ -1,9 +1,18 @@
 import type { ListParams } from "@/shares/types/api.types";
 import type { AttachmentSummary } from "@/shares/types/attachment.types";
 
+/**
+ * Các mã mã QR được phép sử dụng: `BANK_TRANSFER`, `URL`, `TEXT`.
+ */
 export const QR_TYPES = ["BANK_TRANSFER", "URL", "TEXT"] as const;
+/**
+ * Các mức sửa lỗi mã QR được thư viện dựng ảnh hỗ trợ.
+ */
 export const ERROR_CORRECTION_LEVELS = ["L", "M", "Q", "H"] as const;
 
+/**
+ * Cấu trúc dữ liệu `QrType` dùng cho mã QR theo các trường được khai báo.
+ */
 export type QrType = (typeof QR_TYPES)[number];
 
 /** Nội dung theo loại (BE `content`). */
@@ -61,5 +70,11 @@ export type QrCodeInput = {
   design: QrDesign;
   logoId: string | null;
 };
+/**
+ * Dữ liệu đầu vào dùng khi gửi thao tác mã QR tới API.
+ */
 export type QrPreviewInput = Omit<QrCodeInput, "name">;
+/**
+ * Dữ liệu gồm `payload`, `svg`, dùng trong phần xử lý tương ứng của module.
+ */
 export type QrPreview = { payload: string; svg: string };

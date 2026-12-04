@@ -21,6 +21,8 @@ class PageDetailResponseSerializer(PageListResponseSerializer):
     content = serializers.SerializerMethodField(help_text="Tài liệu Tiptap JSON cho editor.")
 
     class Meta(PageListResponseSerializer.Meta):
+        """Thêm field editor vào contract danh sách, toàn bộ response chỉ đọc."""
+
         fields = (
             *PageListResponseSerializer.Meta.fields,
             "description",
@@ -42,5 +44,12 @@ class PageDetailResponseSerializer(PageListResponseSerializer):
         read_only_fields = fields
 
     def get_content(self, obj: Any) -> dict[str, Any]:
-        """Nội dung đã dựng sẵn ở service (serializer không truy vấn DB)."""
+        """Lấy nội dung service đã dựng sẵn mà không truy vấn DB.
+
+        Args:
+            obj: Page có editor_content được service gắn khi dựng URL ảnh/link.
+
+        Returns:
+            Bản sao dict nội dung editor, rỗng khi chưa có tài liệu.
+        """
         return dict(getattr(obj, "editor_content", None) or obj.content or {})

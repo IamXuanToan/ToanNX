@@ -1,4 +1,4 @@
-"""POST /finance/rules/test: thử nội dung với một regex hoặc mọi quy tắc của mình."""
+"""POST /finance/rules/test: thử nội dung với một regex hoặc bộ quy tắc dùng chung."""
 
 from typing import Any
 
@@ -19,7 +19,11 @@ class RuleTestView(CoreApiView):
     """Chạy ở BE (thư viện `regex`, có timeout)."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service nhận diện dùng lại cho request.
+
+        Args:
+            **kwargs: Các tùy chọn của CoreApiView/DRF.
+        """
         super().__init__(**kwargs)
         self.classification_rule_service = ClassificationRuleService()
 
@@ -27,7 +31,18 @@ class RuleTestView(CoreApiView):
     @require_permission(RulePermission.READ)
     @validate_request(RuleTestValidateSerializer)
     def post(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Kết quả thử."""
+        """Thử nội dung với regex đang soạn hoặc danh mục quy tắc chung đang bật.
+
+        Args:
+            request: Request đã xác thực và có quyền đọc quy tắc.
+            validated_data: Nội dung và pattern tùy chọn đã qua serializer.
+
+        Returns:
+            Response nội dung chuẩn hóa, quy tắc khớp và đoạn khớp, không ghi giao dịch.
+
+        Raises:
+            BusinessRuleError: Regex riêng không hợp lệ.
+        """
         result = self.classification_rule_service.test(
             self.get_actor(request), validated_data["content"], validated_data.get("pattern") or None
         )

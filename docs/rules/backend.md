@@ -2,6 +2,31 @@
 
 Đọc trước: [common.md](common.md).
 
+## Docstring Python (Google-style)
+
+- Mọi class, hàm và method có tên, kể cả `_helper`, phải có mô tả tiếng Việt có dấu. Docstring không được chỉ nhắc lại tên hàm.
+- Hàm có tham số: `Args:` liệt kê đúng tên và ý nghĩa từng tham số, gồm keyword-only/`*args`/`**kwargs`, trừ `self`/`cls`; nêu mặc định hoặc điều kiện nhận dữ liệu nếu ảnh hưởng caller.
+- Hàm trả dữ liệu: `Returns:` nêu kiểu/định dạng/ý nghĩa; generator dùng `Yields:`. Hàm chỉ trả `None` không cần `Returns:` giả. `Raises:` mô tả lỗi chủ động phát sinh có ý nghĩa với caller, nhất là validator và service; không liệt kê mọi lỗi có thể xảy ra trong dependency.
+- Mô tả side effect (ghi DB/cache/file, transaction, gọi ngoài) và bất biến/ràng buộc quan trọng. Class nêu trách nhiệm; constructor có tham số cần `Args:` tại constructor hoặc docstring class, không chép lặp hai nơi.
+- Callback ngắn ẩn danh, test đã có tên ca kiểm thử rõ và file sinh tự động không cần nhồi mẫu docstring; named helper trong code ứng dụng vẫn bắt buộc. Comment quyết định nghiệp vụ khó theo rule chung §4, không comment lại từng phép gán.
+- Đổi docstring view/method HTTP vẫn sinh lại API types theo §6; bổ sung docstring helper validator thuần không làm đổi schema OpenAPI.
+
+```python
+def _validate_color(key: str, raw: object) -> str:
+    """Kiểm tra mã màu và chuẩn hóa trước khi lưu cấu hình.
+
+    Args:
+        key: Tên token để gắn lỗi đúng trường cấu hình.
+        raw: Giá trị JSON chưa được kiểm tra kiểu hoặc định dạng.
+
+    Returns:
+        Mã màu #rrggbb đã bỏ khoảng trắng hai đầu.
+
+    Raises:
+        ValidationError: Giá trị không phải chuỗi HEX sáu chữ số hợp lệ.
+    """
+```
+
 ## 1. Luồng xử lý (bắt buộc)
 
 ```
@@ -452,10 +477,12 @@ class UserRoleView(CoreApiView):
 - Xoá mặc định là **xoá mềm**: `CoreRepository.delete` / `delete_where`, `CoreCrudService.delete`, action
   `destroy` và `bulk-delete`. Có quyền `<module>.<resource>.delete` riêng. `get_queryset` gốc của repository tự ẩn
   bản đã xoá (lớp con gọi `super().get_queryset()`), nên bản ghi đã xoá biến mất khỏi API, đăng nhập và kiểm quyền.
-- Xoá mềm **giải phóng giá trị unique**: `CoreModel.mark_deleted` thêm hậu tố `_deleted_<timestamp ms>` cho field
+- Xoá mềm **giải phóng giá trị unique**: `CoreModel.mark_deleted` thêm hậu tố `_deleted_<UUID mã hóa URL-safe>` cho field
   text unique (`unique=True` hoặc trong `UniqueConstraint` không điều kiện, kể cả `Lower("slug")`), nên tạo lại cùng
-  email/mã/slug được. Ràng buộc chỉ áp cho bản còn sống thì khai `condition=Q(deleted_at__isnull=True)`.
-- **Field text unique ngắn** (mã ISO 3 ký tự…) không chứa nổi hậu tố `_deleted_<ms>`: `mark_deleted` bỏ qua field đó
+  email/mã/slug được. Hậu tố dài 31 ký tự, riêng từng bản ghi để tránh trùng khi xóa hàng loạt cùng mili giây;
+  không lấy chuỗi `_deleted_` có sẵn trong dữ liệu làm bằng chứng bản ghi đã xóa.
+  Ràng buộc chỉ áp cho bản còn sống thì khai `condition=Q(deleted_at__isnull=True)`.
+- **Field text unique ngắn** (mã ISO 3 ký tự…) không chứa nổi hậu tố: `mark_deleted` bỏ qua field đó
   (giữ nguyên giá trị) nên mã đã xoá không tạo lại được tới khi dọn hẳn. Model mới có field kiểu này thì khai
   `UniqueConstraint(..., condition=Q(deleted_at__isnull=True))` thay cho `unique=True`.
 - Model **không có `deleted_at`** (nhật ký, bảng ghi lịch sử) mà cần API xoá: service ghi đè `delete` gọi
@@ -513,7 +540,7 @@ class UserRoleView(CoreApiView):
 - Dữ liệu test phải thoả mọi ràng buộc unique của model (ví dụ `Notification(recipient, event_code, dedup_key)`):
   helper tạo nhiều bản ghi thì sinh giá trị riêng (`dedup_key=f"test-{uuid4()}"`, `code=f"X{n}"`).
 - pytest + pytest-django trên PostgreSQL (`test_toannx`). Fixture chung ở `backend/conftest.py`.
-  - **Bắt buộc dùng PostgreSQL local**: `DATABASE_URL` khi chạy test bắt buộc trỏ về local `postgresql://postgress:123456@localhost:5432/toannx?sslmode=prefer` (user `postgress`, pass `123456`), tuyệt đối không dùng DB cloud/server (Neon) để tránh chậm mạng và timeout.
+  - **Bắt buộc dùng PostgreSQL local**: `DATABASE_URL` khi chạy test bắt buộc trỏ về local `postgresql://postgres:123456@localhost:5432/toannx?sslmode=prefer` (user `postgres`, pass `123456`), tuyệt đối không dùng DB cloud/server (Neon) để tránh chậm mạng và timeout.
   - **Luôn truyền `--reuse-db`**: `uv run pytest --reuse-db app/<m>/tests/test_<x>.py` để tái sử dụng DB test local và đạt tốc độ tối đa.
 - Base assertion: `app/core/tests/base/base_api_test_case.py`. Factory/helper IAM: `app/system/tests/`.
 - **Nguyên tắc tổ chức test: Mỗi endpoint một file test riêng biệt** (`test_<resource>_<action>_api.py`).
@@ -551,3 +578,7 @@ uv run python manage.py spectacular --validate --fail-on-warn --file schema.yaml
 ```
 
 Khi làm việc chỉ chạy phần liên quan tới chỗ sửa ([common.md](common.md) mục 7).
+
+- **Danh mục shortcode dùng chung theo RBAC**: WorkspaceOption, SubscriptionProvider, InvoiceType, ReminderTopic, Platform, ClassificationRule và PagePath không giới hạn người tạo khi đọc/sửa/xóa. Chỉ cần quyền CRUD tương ứng, kể cả mục mặc định đã seed; không thêm SYSTEM/PERSONAL. Field owner legacy chỉ ghi nhận nguồn tạo, không dùng làm ranh giới truy cập danh mục. Không mở phạm vi dữ liệu nghiệp vụ tham chiếu: thay thế danh mục vẫn kiểm quyền và owner của từng tài sản/dịch vụ/hóa đơn, transaction rollback nếu không được phép.
+
+- **Cài đặt nội bộ (`Setting`) không được xóa**, kể cả Admin: bảng chỉ Xem/Sửa, không nút Xóa/chọn nhiều/xóa lô; API từ chối DELETE và không đăng ký bulk-delete. Telegram AI phải xác minh liên kết riêng một-một và dùng quyền/dữ liệu cá nhân của người gửi; nhóm không kế thừa dữ liệu chủ phòng. Tin AI tự nhiên phản hồi ngay trạng thái đang xử lý rồi sửa chính tin đó thành kết quả; kiểm quyền gửi/đọc nhóm thực tế trước khi bật nhận mọi tin.

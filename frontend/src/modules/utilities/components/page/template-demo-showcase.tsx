@@ -33,6 +33,12 @@ import { PublicPage } from "./public-page";
 
 const DEFAULT_CONTENT = { type: "doc" as const, content: [{ type: "paragraph" as const }] };
 
+/**
+ * Tạo dữ liệu trang mẫu để hiển thị trước khi có nội dung thật.
+ *
+ * @param data - Dữ liệu đã được caller hoặc request cung cấp.
+ * @returns PublicPageDetail mẫu từ cấu hình demo, dùng để xem trước template mà không tạo bản ghi API.
+ */
 function createDemoPage(
   data: Partial<PublicPageType> & { title: string; pageType: PublicPageType["pageType"] },
 ): PublicPageType {
@@ -62,6 +68,8 @@ function createDemoPage(
 /**
  * Trình diễn trực tiếp các mẫu template (Affiliate, Bio, Donation).
  *
+ * @param props - Dữ liệu và callback của component, gồm `type` = DEMO_TEMPLATE_TYPE.AFFILIATE.
+ * @param props.type - Loại phần tử hoặc thao tác cần xử lý. Mặc định `DEMO_TEMPLATE_TYPE.AFFILIATE`.
  * @returns Component showcase.
  */
 export function TemplateDemoShowcase({

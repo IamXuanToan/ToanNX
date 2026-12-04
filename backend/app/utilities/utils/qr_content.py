@@ -26,7 +26,19 @@ DATA_SERIALIZERS: dict[str, type[CoreValidateSerializer]] = {
 
 
 def _validate(serializer_class: type[CoreValidateSerializer], value: Any, field: str) -> dict[str, Any]:
-    """Validate một khối JSON; lỗi gắn dưới tên khối (`content.account_number`...)."""
+    """Validate một khối JSON; lỗi gắn dưới tên khối (`content.account_number`...).
+
+    Args:
+        serializer_class: Lớp serializer dùng để kiểm một khối dữ liệu.
+        value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+        field: Tên trường hoặc metadata trường dùng để kiểm tra dữ liệu.
+
+    Returns:
+        Dict dữ liệu đã được serializer kiểm tra; lỗi được lồng dưới tên khối dữ liệu.
+
+    Raises:
+        serializers.ValidationError: Giá trị trường không đáp ứng contract serializer.
+    """
     try:
         return serializer_class.validate_data(value if isinstance(value, dict) else {})
     except serializers.ValidationError as exc:

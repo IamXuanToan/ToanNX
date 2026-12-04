@@ -15,10 +15,50 @@ from app.workspace.permissions.subscription_permission import SubscriptionPermis
 pytestmark = pytest.mark.django_db
 
 
+@pytest.mark.parametrize("payment_amount", ["999999999999.99", "1.00"])
+def test_renew_overflow_rolls_back_payment_and_due_date(
+    user: Any, login: Any, usd: Any, payment_amount: str
+) -> None:
+    """Cả tiền thanh toán lẫn dự phóng gói vượt cột đều rollback payment và ngày gia hạn.
+
+    Args:
+        user: Chủ gói có quyền gia hạn.
+        login: Helper client xác thực.
+        usd: Tiền tệ ngoại tệ đã seed.
+        payment_amount: Giá thanh toán vượt biên, hoặc nhỏ để riêng dự phóng gói vượt biên.
+    """
+    from app.workspace.models.subscription_payment import SubscriptionPayment
+
+    sub = Subscription.objects.create(
+        owner=user,
+        name="QA renewal",
+        currency=usd,
+        amount=Decimal("999999999999.99"),
+        renew_date=date(2026, 12, 2),
+    )
+    grant(user, P.UPDATE)
+    response = login(user).post(
+        f"/api/v1/workspace/subscriptions/{sub.pk}/renew",
+        {"amount": payment_amount, "exchange_rate": "1000001", "paid_on": "2026-12-02"},
+        format="json",
+    )
+    assert response.status_code == 400 and "amount" in response.json()["error"]["details"]
+    sub.refresh_from_db()
+    assert sub.renew_date == date(2026, 12, 2)
+    assert not SubscriptionPayment.objects.filter(subscription=sub).exists()
+
+
 class TestSubscriptionRenewApi(BaseApiTestCase):
     """Kiểm thử `anchor_day` ngày 31 qua tháng 2 và tra tỷ giá `<= paid_on` (không dùng rate cũ)."""
 
     def test_renew_clamped_anchor_day_across_february(self, user: Any, login: Any, vnd: Any) -> None:
+        """Gia hạn qua tháng 2 vẫn phục hồi ngày gốc 31 trong tháng sau.
+
+        Args:
+            user: Người dùng test được cấp riêng quyền của luồng đang kiểm.
+            login: Helper tạo client đã đăng nhập bằng endpoint thật trong test.
+            vnd: Tiền tệ VNĐ đã seed trong PostgreSQL test local.
+        """
         sub = Subscription.objects.create(
             owner=user,
             name="SaaS Anchor 31",
@@ -59,6 +99,13 @@ class TestSubscriptionRenewApi(BaseApiTestCase):
     def test_renew_foreign_currency_uses_rate_at_paid_on_not_stale_subscription_rate(
         self, user: Any, login: Any, usd: Any
     ) -> None:
+        """Gia hạn dùng tỷ giá tại ngày thanh toán, không dùng lại tỷ giá cũ của gói.
+
+        Args:
+            user: Người dùng test được cấp riêng quyền của luồng đang kiểm.
+            login: Helper tạo client đã đăng nhập bằng endpoint thật trong test.
+            usd: Tiền tệ USD đã seed trong PostgreSQL test local.
+        """
         sub = Subscription.objects.create(
             owner=user,
             name="USD VPS",

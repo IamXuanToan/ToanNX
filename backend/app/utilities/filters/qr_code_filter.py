@@ -14,5 +14,7 @@ class QrCodeFilter(django_filters.FilterSet):
     owner = CoreUUIDInFilter(field_name="owner_id", help_text="Id chủ sở hữu, nhiều giá trị.")
 
     class Meta:
+        """Khai báo model QrCode và các trường được phép lọc."""
+
         model = QrCode
         fields = ("qr_type", "owner")

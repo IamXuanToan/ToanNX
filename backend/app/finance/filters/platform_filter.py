@@ -14,5 +14,7 @@ class PlatformFilter(django_filters.FilterSet):
     is_active = CoreBooleanInFilter(help_text="Đang dùng.")
 
     class Meta:
+        """Khai báo model Platform và các trường được phép lọc."""
+
         model = Platform
         fields = ("owner", "is_active")

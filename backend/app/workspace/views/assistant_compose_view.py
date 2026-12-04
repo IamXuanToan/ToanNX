@@ -25,7 +25,11 @@ class AssistantComposeView(CoreApiView):
     """Sinh HTML chuẩn Tiptap từ prompt người dùng và ngữ cảnh RAG cá nhân."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service sinh nội dung Tiptap."""
+        """Khởi tạo service sinh nội dung Tiptap.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.compose_service = AssistantComposeService()
 
@@ -37,7 +41,15 @@ class AssistantComposeView(CoreApiView):
     @rate_limit(WorkspaceRateLimitKey.ASSISTANT_CHAT)
     @validate_request(AssistantComposeValidateSerializer)
     def post(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Nhận yêu cầu viết/sửa nội dung Tiptap, trả HTML sạch + model + nguồn RAG."""
+        """Nhận yêu cầu viết/sửa nội dung Tiptap, trả HTML sạch + model + nguồn RAG.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua AssistantComposeResponseSerializer.
+        """
         actor = self.get_actor(request)
         data = self.compose_service.compose(actor, validated_data)
         return CoreResponse(AssistantComposeResponseSerializer(data).data)

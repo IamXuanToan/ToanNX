@@ -3,7 +3,8 @@
 1. Whitelist protocol (chỉ http và https).
 2. Phân giải DNS và chặn dải IP nội bộ, loopback, link-local, cloud metadata.
 3. Chống DNS Rebinding bằng cách kiểm tra IP trước khi kết nối qua `PinnedHttpAdapter`.
-4. Giới hạn timeout (tối đa 5 giây cho cả `fetch_html` lẫn `probe`).
+4. Timeout socket kết nối/đọc 3/5 giây; probe chia ngân sách còn lại giữa các bước redirect.
+   DNS hệ điều hành và tổng thời gian đọc stream không có deadline wall-clock cứng.
 5. Kiểm tra re-validation trên từng bước chuyển hướng (`allow_redirects=False`, max 5 hop).
 6. Giới hạn dung lượng phản hồi (stream tối đa 1 MB) và luôn đóng response trong `finally`.
 7. Kiểm tra Content-Type header cho HTML khi dùng `fetch_html`.
@@ -54,7 +55,14 @@ DEFAULT_USER_AGENT = (
 
 
 def is_ip_allowed(ip_str: str) -> bool:
-    """Kiểm tra địa chỉ IP có an toàn hay thuộc dải private/internal/cloud metadata."""
+    """Kiểm tra IP công cộng, loại địa chỉ nội bộ và các dạng IPv6 bọc địa chỉ không an toàn.
+
+    Args:
+        ip_str: Chuỗi IPv4/IPv6; zone ID được bỏ trước khi kiểm địa chỉ.
+
+    Returns:
+        True khi địa chỉ hợp lệ, toàn cục và không thuộc dải bị chặn.
+    """
     try:
         ip = ipaddress.ip_address(ip_str.split("%", 1)[0])
         if isinstance(ip, ipaddress.IPv6Address):
@@ -82,12 +90,37 @@ def is_ip_allowed(ip_str: str) -> bool:
 
 
 def resolve_safe_ips(url: str) -> tuple[str, list[str]]:
-    """Kiểm tra URL và phân giải ra danh sách IP công cộng an toàn để ghim kết nối."""
-    parts = urlsplit(url)
+    """Kiểm tra URL và phân giải ra danh sách IP công cộng an toàn để ghim kết nối.
+
+    Args:
+        url: URL HTTP(S), gồm hostname và cổng hợp lệ nếu có.
+
+    Returns:
+        Hostname chuẩn hóa bằng requests (gồm IDNA) và các IP công cộng không trùng để ghim kết nối.
+
+    Raises:
+        ValidationError: URL/cổng sai cú pháp, DNS lỗi hoặc bất kỳ IP nào không an toàn.
+    """
+    try:
+        parts = urlsplit(url)
+        hostname = parts.hostname
+        port = parts.port  # Đọc trước DNS để phát hiện cổng sai/ngoài giới hạn của urllib.parse.
+    except ValueError as exc:
+        raise ValidationError(details={"url": ["URL hoặc cổng đích không hợp lệ."]}) from exc
     if parts.scheme not in ("http", "https"):
         raise ValidationError(details={"url": ["Chỉ hỗ trợ giao thức http hoặc https."]})
 
-    hostname = parts.hostname
+    if not hostname or port == 0:
+        raise ValidationError(details={"url": ["URL không có hostname hoặc cổng đích hợp lệ."]})
+
+    try:
+        # requests dùng IDNA UTS46 khác bộ mã hóa DNS mặc định của Python ở một số tên miền.
+        # Chuẩn hóa bằng chính transport để DNS kiểm tra và adapter luôn dùng cùng khóa ghim IP.
+        prepared = requests.PreparedRequest()
+        prepared.prepare_url(url, None)
+        hostname = urlsplit(prepared.url or "").hostname
+    except (requests.RequestException, ValueError, UnicodeError) as exc:
+        raise ValidationError(details={"url": ["URL hoặc tên miền đích không hợp lệ."]}) from exc
     if not hostname:
         raise ValidationError(details={"url": ["URL không có hostname hợp lệ."]})
 
@@ -107,6 +140,27 @@ def resolve_safe_ips(url: str) -> tuple[str, list[str]]:
         raise ValidationError(details={"url": ["Không thể phân giải tên miền."]})
 
     return hostname.lower(), ips
+
+
+def _join_redirect_url(current_url: str, location: str) -> str:
+    """Ghép Location tương đối, chuẩn hóa lỗi cú pháp trước bước kiểm SSRF kế tiếp.
+
+    Args:
+        current_url: URL của response đang được xử lý.
+        location: Header Location chưa tin cậy do website nguồn trả về.
+
+    Returns:
+        URL đích; hostname/IP sẽ tiếp tục được kiểm tra ở vòng request kế tiếp.
+
+    Raises:
+        ValidationError: Location có cú pháp khiến urllib.parse không thể ghép URL.
+    """
+    try:
+        return urljoin(current_url, location)
+    except ValueError as exc:
+        raise ValidationError(
+            details={"url": ["Website nguồn trả về URL chuyển hướng không hợp lệ."]}
+        ) from exc
 
 
 def validate_url_safety(url: str) -> str:
@@ -180,7 +234,7 @@ class SafeHttpClient:
                     location = response.headers.get("Location")
                     if not location:
                         break
-                    current_url = urljoin(current_url, location)
+                    current_url = _join_redirect_url(current_url, location)
                     hops += 1
                     if hops > MAX_REDIRECTS:
                         raise ValidationError(details={"url": ["Vượt quá số lần chuyển hướng cho phép."]})
@@ -211,18 +265,24 @@ class SafeHttpClient:
                     html_text = raw_bytes.decode(DEFAULT_HTTP_ENCODING, errors="replace")
 
                 return html_text, current_url
+            except requests.RequestException as exc:
+                # Headers có thể nhận được nhưng stream body lỗi sau đó; vẫn trả lỗi dữ liệu có kiểm soát.
+                raise ValidationError(details={"url": ["Không thể đọc nội dung website nguồn."]}) from exc
             finally:
                 response.close()
 
         raise ValidationError(details={"url": ["Quá nhiều bước chuyển hướng."]})
 
     def probe(self, initial_url: str, *, method: str = "GET", timeout: float = 4.0) -> dict[str, Any]:
-        """Kiểm tra trạng thái URL với tổng deadline cả chuỗi redirect `<= timeout` (tối đa 5 giây).
+        """Kiểm trạng thái URL, chia ngân sách còn lại khi bắt đầu mỗi bước chuyển hướng.
+
+        Ngân sách không ngắt được DNS hệ điều hành; timeout kết nối và đọc là các timeout socket,
+        nên không cam kết tổng thời gian wall-clock bằng timeout của caller.
 
         Args:
             initial_url: URL cần kiểm tra.
             method: Phương thức HTTP (`GET` hoặc `HEAD`).
-            timeout: Tổng thời gian tối đa tính bằng giây (kẹp trong [0.5, 5.0]).
+            timeout: Ngân sách giữa các bước, tính bằng giây và kẹp trong [0.5, 5.0].
 
         Returns:
             Dict gồm `ok`, `status_code`, `latency_ms`, `final_url`, `error_message`.
@@ -265,7 +325,10 @@ class SafeHttpClient:
                 if response.is_redirect or response.status_code in REDIRECT_STATUS_CODES:
                     location = response.headers.get("Location")
                     if location:
-                        current_url = urljoin(current_url, location)
+                        try:
+                            current_url = _join_redirect_url(current_url, location)
+                        except ValidationError as exc:
+                            return self._probe_error(current_url, started, self._extract_error_message(exc))
                         hops += 1
                         if hops > MAX_REDIRECTS:
                             return self._probe_error(current_url, started, "Vượt quá số lần chuyển hướng.")
@@ -285,6 +348,16 @@ class SafeHttpClient:
 
     @staticmethod
     def _probe_error(url: str, started: float, message: str) -> dict[str, Any]:
+        """Dựng kết quả probe thất bại mà không phát sinh lỗi cho tác vụ giám sát.
+
+        Args:
+            url: URL cuối được kiểm tra trước khi thất bại.
+            started: Thời điểm bắt đầu đo bằng monotonic, tính bằng giây.
+            message: Lý do thất bại đã chuẩn hóa cho caller.
+
+        Returns:
+            Kết quả ok=False, status_code=None, latency_ms dương và thông báo lỗi.
+        """
         return {
             "ok": False,
             "status_code": None,
@@ -295,6 +368,14 @@ class SafeHttpClient:
 
     @staticmethod
     def _extract_error_message(exc: ValidationError) -> str:
+        """Lấy lỗi trường URL hoặc thông báo an toàn khi validator không có chi tiết tương ứng.
+
+        Args:
+            exc: Lỗi từ kiểm tra URL/DNS/IP hoặc redirect.
+
+        Returns:
+            Thông báo đầu tiên của trường url, hoặc thông báo URL không an toàn.
+        """
         details = getattr(exc, "details", None) or {}
         url_errors = details.get("url") if isinstance(details, dict) else None
         if isinstance(url_errors, list) and url_errors:

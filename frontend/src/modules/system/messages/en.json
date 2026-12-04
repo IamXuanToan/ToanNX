@@ -416,7 +416,8 @@
     "session": {
       "expired": "Your session has expired, please sign in again.",
       "logoutSuccess": "Signed out successfully.",
-      "logoutAllSuccess": "Signed out of all devices."
+      "logoutAllSuccess": "Signed out of all devices.",
+      "logoutFailed": "Could not sign out on the server. Reconnect and try signing out again."
     },
     "verifyEmail": {
       "pageTitle": "Verify email",
@@ -531,7 +532,7 @@
       "firstName": "First name",
       "firstNamePlaceholder": "John",
       "connectedAccounts": "Connected Social Accounts",
-      "connectedAccountsDesc": "Connect your Google or GitHub account for easier and secure sign-in.",
+      "connectedAccountsDesc": "Manage your Google, GitHub and Telegram connections.",
       "connect": "Connect",
       "connecting": "Redirecting...",
       "disconnect": "Disconnect",
@@ -569,7 +570,8 @@
         "lastSeen": "Last active",
         "dateJoined": "Date joined",
         "never": "Never logged in"
-      }
+      },
+      "socialProviderHint": "Link {provider} to sign in."
     }
   },
   "iam": {
@@ -761,8 +763,24 @@
       "editValueDesc": "Update value for setting key {key}. JSON/string/number/boolean supported.",
       "valueLabel": "Value (JSON)",
       "saveValue": "Save Setting",
-      "jsonInvalid": "Value must be valid JSON."
-    }
+      "jsonInvalid": "Value must be valid JSON.",
+      "categoryFilter": "Category",
+      "allCategories": "All categories",
+      "categories": {
+        "auth": "Authentication",
+        "assistant": "AI assistant",
+        "general": "General",
+        "notification": "Notifications",
+        "system": "System",
+        "workspace": "Personal",
+        "public_pages": "Public pages"
+      }
+    },
+    "tabs": {
+      "parameters": "Parameters",
+      "auth": "Sign-in"
+    },
+    "internalHint": "Internal parameters can be viewed and edited. Individual and bulk deletion are unavailable."
   },
   "fileAccess": {
     "title": "Can't open this file",
@@ -786,16 +804,20 @@
       "pushEnable": "Enable"
     },
     "settings": {
-      "hint": "Choose where and which events to receive. Error alerts always show in the app."
+      "hint": "Choose where and which events to receive. Error alerts always show in the app.",
+      "channelsTitle": "Notification channels"
     },
     "push": {
       "title": "Browser notifications",
       "enable": "Enable on this browser",
-      "hint": "Shows a popup even when the tab is closed.",
+      "hint": "Receive alerts on this device, even when this page is closed.",
       "granted": "Enabled on this browser.",
-      "denied": "The browser blocks notifications; allow them in site settings.",
+      "denied": "Blocked. Allow notifications in your browser’s site settings.",
       "unsupported": "Not supported by this browser or Firebase is not configured.",
-      "browserFallback": "Browser"
+      "browserFallback": "Browser",
+      "enabledBadge": "Enabled",
+      "blockedBadge": "Blocked",
+      "disabledBadge": "Not enabled"
     },
     "telegramBot": {
       "title": "System Telegram bot",
@@ -819,7 +841,7 @@
       "title": "Telegram destinations",
       "empty": "No destinations yet.",
       "addGroup": "Add group",
-      "addPrivate": "Private chat with bot",
+      "addPrivate": "Link personal Telegram",
       "pendingHint": "Open Telegram with the button below (code {code}, valid 10 minutes), then press Verify.",
       "openTelegram": "Open Telegram",
       "verify": "Verify",
@@ -827,7 +849,7 @@
       "groupReplyModeLabel": "Group AI reply mode",
       "groupReplyModes": {
         "mention_only": "Reply only on @mention / command",
-        "all_messages": "Read all messages (2-member group)"
+        "all_messages": "Reply to every message"
       },
       "status": {
         "pending": "Pending",
@@ -835,7 +857,29 @@
         "unreachable": "Unreachable",
         "removed": "Bot removed"
       },
-      "remove": "Delete"
+      "remove": "Delete",
+      "queued": "Test queued",
+      "sent": "Telegram accepted the test message",
+      "failed": "Test delivery failed",
+      "waiting": "Result pending. Refresh later.",
+      "refresh": "Refresh status",
+      "expired": "Code expired. Create a new link.",
+      "loading": "Loading destinations…",
+      "accountTitle": "Telegram account",
+      "accountHint": "Link a private chat to verify your identity. In groups, the assistant uses this linked account's personal data and permissions.",
+      "groupHint": "Send alerts to your connected Telegram groups.",
+      "checkPermissions": "Check bot permissions",
+      "permissionsUnknown": "Bot permissions not checked",
+      "canSend": "Can send messages",
+      "cannotSend": "Bot cannot send messages",
+      "canReadAll": "Can receive all group messages",
+      "privacyHint": "To receive every message, disable Privacy Mode in BotFather or grant appropriate administrator access.",
+      "identityHint": "Link your identity to chat with the assistant.",
+      "verifyAccountHint": "Open Telegram, press Start, then return to verify.",
+      "unlinkAccountDescription": "Unlink Telegram from this account? Link again to use the assistant and receive private bot messages.",
+      "emptyGroupHint": "No groups connected. Add a group to receive alerts here.",
+      "removeGroupTitle": "Remove Telegram destination?",
+      "removeGroupDescription": "The group {name} will stop receiving alerts from this account."
     },
     "preferences": {
       "event": "Event",
@@ -843,7 +887,27 @@
       "push": "Browser",
       "email": "Email",
       "telegram": "Telegram",
-      "save": "Save preferences"
+      "save": "Save preferences",
+      "searchEvents": "Search notification events…",
+      "eventKind": "Event type",
+      "businessEvents": "Business events",
+      "technicalEvents": "Technical events",
+      "allEvents": "All events",
+      "moduleFilter": "Module",
+      "allModules": "All modules",
+      "emptyEvents": "No events match your filters.",
+      "modules": {
+        "system": "System",
+        "workspace": "Workspace",
+        "finance": "Finance",
+        "utilities": "Utilities",
+        "novel": "Novels"
+      },
+      "scrollChannels": "Scroll the table sideways to select Browser, Email or Telegram channels.",
+      "groupsTitle": "Notifications by feature",
+      "groupsHint": "Expand a group to choose its channels. Error alerts stay enabled in the app.",
+      "eventCount": "{count} events",
+      "technicalLabel": "Technical"
     },
     "deliveries": {
       "title": "Notification log",
@@ -1001,6 +1065,10 @@
     "title": "Email templates",
     "description": "Manage system and personal email templates with Tiptap rich editor and merge fields.",
     "createTitle": "Create email template",
+    "sections": {
+      "general": "General information",
+      "email": "Email content"
+    },
     "createDescription": "Design a new email template with dynamic merge variables.",
     "detailTitle": "Email template detail",
     "searchPlaceholder": "Search by code, name or subject...",
@@ -1047,7 +1115,7 @@
     "placeholders": {
       "name": "e.g. Broken link thank-you email",
       "description": "Short note about this template...",
-      "subject": "e.g. Thank you '{{sender_name}}' for your feedback on '{{page_title}}'"
+      "subject": "Thanks, '{{sender_name}}'"
     },
     "hints": {
       "code": "Lowercase letters, numbers, and underscores (_) only."
@@ -1122,6 +1190,56 @@
       "isDefault": "Default",
       "isActive": "Active",
       "updatedAt": "Updated"
+    }
+  },
+  "notificationEvents": {
+    "telegram_chat": {
+      "linked": {
+        "name": "Telegram connected",
+        "description": "Confirmation sent to the chat you just linked."
+      },
+      "test_requested": {
+        "name": "Telegram test",
+        "description": "A test message sent to the selected destination."
+      }
+    },
+    "auth": {
+      "login": {
+        "name": "Account sign-in",
+        "description": "A successful sign-in with a password, Google or GitHub."
+      },
+      "new_device": {
+        "name": "Sign-in from a new device",
+        "description": "A sign-in from a browser or IP address not seen in the last 30 days."
+      },
+      "password_changed": {
+        "name": "Password changed",
+        "description": "Your password was changed or reset."
+      }
+    },
+    "announcement": {
+      "published": {
+        "name": "System announcement",
+        "description": "An administrator sends an announcement to everyone or selected roles."
+      }
+    },
+    "notification": {
+      "delivery_failed": {
+        "name": "Notification delivery failed",
+        "description": "A notification delivery permanently failed; alerts are grouped by hour."
+      }
+    },
+    "database": {
+      "quota_warning": {
+        "name": "Database storage almost full",
+        "description": "Database usage exceeds the DATABASE_MAX_BYTES warning threshold (1 GB on the Neon free plan)."
+      }
+    },
+    "storage": {
+      "quota_warning": {
+        "name": "File storage almost full",
+        "description": "R2 storage usage exceeds the warning threshold."
+      }
     }
   }
 }

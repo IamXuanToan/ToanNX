@@ -90,10 +90,31 @@ class PageContentRefs:
 
 
 def _fail(path: str, message: str) -> NoReturn:
+    """Dừng kiểm tra và gắn lỗi vào vị trí của nội dung trang.
+
+    Args:
+        path: Đường dẫn node hoặc thuộc tính sai trong tài liệu.
+        message: Mô tả lỗi để người dùng sửa nội dung.
+
+    Raises:
+        ValidationError: Luôn phát sinh, với chi tiết lỗi thuộc trường content.
+    """
     raise ValidationError(details={"content": [f"{path}: {message}"]})
 
 
 def _uuid(value: Any, path: str) -> str:
+    """Chuẩn hóa định danh tham chiếu thành chuỗi UUID.
+
+    Args:
+        value: Giá trị định danh ảnh hoặc link rút gọn từ client.
+        path: Vị trí dùng để gắn lỗi khi định danh không hợp lệ.
+
+    Returns:
+        Chuỗi UUID dạng chuẩn có dấu gạch ngang.
+
+    Raises:
+        ValidationError: Giá trị không chuyển được thành UUID.
+    """
     try:
         return str(UUID(str(value)))
     except (TypeError, ValueError):
@@ -101,6 +122,20 @@ def _uuid(value: Any, path: str) -> str:
 
 
 def _url(value: Any, path: str, schemes: frozenset[str]) -> str:
+    """Kiểm định dạng URL và giao thức cho từng loại nội dung.
+
+    Args:
+        value: URL từ client, tối đa 2048 ký tự và không chứa ký tự điều khiển.
+        path: Vị trí dùng để gắn lỗi trong tài liệu.
+        schemes: Tập giao thức cho phép; HTTP và HTTPS còn bắt buộc có hostname.
+
+    Returns:
+        URL gốc đạt kiểm tra, không chuẩn hóa đích hoặc kiểm quyền truy cập đích.
+
+    Raises:
+        ValidationError: Sai kiểu, độ dài, ký tự, giao thức hoặc thiếu hostname.
+        ValueError: Bộ phân tích URL gặp cú pháp không thể phân tích.
+    """
     if not isinstance(value, str) or len(value) > 2048 or any(ord(char) < 32 for char in value):
         _fail(path, "URL không hợp lệ.")
     parts = urlsplit(value)
@@ -110,13 +145,37 @@ def _url(value: Any, path: str, schemes: frozenset[str]) -> str:
 
 
 def _color(value: Any, path: str) -> str:
+    """Kiểm màu HEX sáu chữ số và chuẩn hóa chữ thường.
+
+    Args:
+        value: Giá trị màu từ thuộc tính mark.
+        path: Vị trí dùng để gắn lỗi màu trong tài liệu.
+
+    Returns:
+        Mã màu dạng #rrggbb.
+
+    Raises:
+        ValidationError: Giá trị không phải chuỗi màu dạng #RRGGBB.
+    """
     if not (isinstance(value, str) and len(value) == 7 and value[0] == "#" and set(value[1:]) <= _HEX):
         _fail(path, "Màu phải dạng #RRGGBB.")
     return str(value).lower()
 
 
 def _image_size(value: Any, key: str, path: str) -> int | str:
-    """Chuẩn hóa kích thước ảnh: số nguyên dương (px) hoặc chuỗi phần trăm/px an toàn."""
+    """Chuẩn hóa kích thước ảnh theo giới hạn pixel hoặc phần trăm.
+
+    Args:
+        value: Số pixel hoặc chuỗi có hậu tố px hay %, không nhận boolean.
+        key: Tên thuộc tính width hoặc height để mô tả lỗi.
+        path: Vị trí ảnh dùng để gắn lỗi trong tài liệu.
+
+    Returns:
+        Số pixel đã làm tròn từ 1–4000, chuỗi 1–4000px hoặc chuỗi 10–100%.
+
+    Raises:
+        ValidationError: Giá trị sai định dạng hoặc ngoài khoảng cho phép.
+    """
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         rounded = round(value)
         if not 1 <= rounded <= 4000:
@@ -136,7 +195,23 @@ def _image_size(value: Any, key: str, path: str) -> int | str:
 
 
 def _check_attrs(node_type: str, attrs: dict[str, Any], path: str, refs: PageContentRefs) -> dict[str, Any]:
-    """Kiểm giá trị attr theo node; trả attr đã chuẩn hóa (bỏ attr null)."""
+    """Kiểm và chuẩn hóa các thuộc tính đã được cho phép của node.
+
+    Cập nhật bộ đếm và tập tham chiếu trong refs tại chỗ; caller chỉ dùng chúng
+    khi toàn bộ tài liệu đạt kiểm tra. Quyền sở hữu được kiểm ở service sau đó.
+
+    Args:
+        node_type: Loại node đã nằm trong danh sách cho phép.
+        attrs: Thuộc tính có tên hợp lệ của node, có thể chứa giá trị None.
+        path: Vị trí node dùng để gắn lỗi trong tài liệu.
+        refs: Bộ tích lũy ảnh, video và định danh cần kiểm quyền ở tầng service.
+
+    Returns:
+        Dict thuộc tính mới đã bỏ None và chuẩn hóa giá trị theo loại node.
+
+    Raises:
+        ValidationError: Giá trị thuộc tính không đáp ứng giới hạn của loại node.
+    """
     attrs = {key: value for key, value in attrs.items() if value is not None}
     if "textAlign" in attrs and attrs["textAlign"] not in _ALIGN:
         _fail(path, "textAlign không hợp lệ.")
@@ -197,6 +272,18 @@ def _check_attrs(node_type: str, attrs: dict[str, Any], path: str, refs: PageCon
 
 
 def _check_marks(marks: Any, path: str) -> list[dict[str, Any]]:
+    """Kiểm định dạng chữ và chuẩn hóa thuộc tính của từng mark.
+
+    Args:
+        marks: Danh sách mark của node văn bản từ client.
+        path: Vị trí node văn bản; chỉ số mark được nối vào khi báo lỗi.
+
+    Returns:
+        Danh sách mark mới, bỏ thuộc tính None, chuẩn hóa màu và rel của liên kết.
+
+    Raises:
+        ValidationError: Sai danh sách, loại mark, tên thuộc tính, URL hoặc màu.
+    """
     if not isinstance(marks, list):
         _fail(path, "marks phải là mảng.")
     result = []
@@ -218,6 +305,22 @@ def _check_marks(marks: Any, path: str) -> list[dict[str, Any]]:
 
 
 def _check_node(node: Any, path: str, depth: int, refs: PageContentRefs) -> dict[str, Any]:
+    """Kiểm đệ quy một node Tiptap và dựng bản nội dung đã chuẩn hóa.
+
+    Tích lũy tham chiếu và bộ đếm vào refs, không tự kiểm quyền sở hữu hoặc ghi DB.
+
+    Args:
+        node: Node JSON chưa kiểm tra, có thể chứa nội dung con.
+        path: Vị trí node dùng để gắn lỗi, bắt đầu từ content ở node gốc.
+        depth: Độ sâu hiện tại, tính từ 0; vượt MAX_DEPTH thì từ chối.
+        refs: Bộ tích lũy dùng chung cho toàn cây nội dung.
+
+    Returns:
+        Dict node mới với thuộc tính, văn bản, mark và các node con hợp lệ.
+
+    Raises:
+        ValidationError: Sai node, khóa, thuộc tính, nội dung con hoặc vượt giới hạn.
+    """
     if depth > MAX_DEPTH:
         _fail(path, "Lồng quá sâu.")
     node_type = node.get("type") if isinstance(node, dict) else None

@@ -14,7 +14,11 @@ import { SYSTEM_ROUTES } from "../../constants/routes";
 import { usePermission } from "../../hooks/use-permission";
 import { EXCHANGE_RATE_PERMISSIONS } from "../../permissions/exchange-rate-permission";
 
-/** Trang Hệ thống → Tỷ giá (API Vietcombank + nhập tay). */
+/**
+ * Trang Hệ thống → Tỷ giá (API Vietcombank + nhập tay).
+ *
+ * @returns Cây React hiển thị tỷ giá theo dữ liệu và trạng thái hiện tại.
+ */
 export function ExchangeRateListView() {
   const t = useTranslations("system.exchangeRates");
   const canRead = usePermission(EXCHANGE_RATE_PERMISSIONS.read);

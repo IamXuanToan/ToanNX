@@ -13,7 +13,11 @@ import { ReminderTable } from "../../components/reminder/reminder-table";
 import { WORKSPACE_ROUTES } from "../../constants/routes";
 import { REMINDER_PERMISSIONS } from "../../permissions/reminder-permission";
 
-/** @returns Trang danh sách Nhắc việc cá nhân. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang nhắc việc.
+ *
+ * @returns Trang danh sách Nhắc việc cá nhân.
+ */
 export function ReminderListView() {
   const t = useTranslations("workspace.reminders");
   const canRead = usePermission(REMINDER_PERMISSIONS.read);

@@ -222,6 +222,7 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "ENUM_NAME_OVERRIDES": {
+        "TelegramChatStatusEnum": "app.system.models.telegram_chat.TelegramChat.Status",
         "CustomPageStatusEnum": [
             ("DRAFT", "Bản nháp"),
             ("PUBLISHED", "Công khai"),
@@ -246,6 +247,8 @@ SPECTACULAR_SETTINGS = {
         "WorkspaceVaultCategoryEnum": "app.workspace.models.vault_item.VaultItem.Category",
         "WorkspaceReminderPriorityEnum": "app.workspace.models.reminder.Reminder.Priority",
         "WorkspaceReminderRecurrenceEnum": "app.workspace.models.reminder.Reminder.Recurrence",
+        "WorkspaceOptionKindEnum": "app.workspace.models.workspace_option.WorkspaceOption.Kind",
+        "FinanceInvoiceDocTypeEnum": "app.finance.models.invoice.Invoice.DocType",
         "WorkspaceGroupToolPolicyEnum": "app.workspace.constants.group_tool_policy.GroupToolPolicy",
         "WorkspaceAssistantChannelEnum": (
             "app.workspace.models.assistant_conversation.AssistantConversation.Channel"
@@ -364,6 +367,7 @@ RATE_LIMITS: dict[StrEnum, tuple[int, int, str]] = {
     UtilitiesRateLimitKey.FEEDBACK_SUBMIT: (env.int("RL_FEEDBACK_SUBMIT", default=5), 60, "ip"),
     SystemRateLimitKey.CLIENT_ERROR_CREATE: (env.int("RL_CLIENT_ERROR", default=30), 60, "ip"),
     SystemRateLimitKey.ATTACHMENT_CONTENT: (env.int("RL_ATTACHMENT_CONTENT", default=120), 60, "user"),
+    FinanceRateLimitKey.REPORT_EXPORT: (3, 60, "user"),
     FinanceRateLimitKey.SEPAY_CALL: (env.int("RL_SEPAY_CALL", default=10), 60, "user"),
     FinanceRateLimitKey.SEPAY_WEBHOOK: (env.int("RL_SEPAY_WEBHOOK", default=120), 60, "ip"),
     SystemRateLimitKey.TELEGRAM_CALL: (env.int("RL_TELEGRAM_CALL", default=20), 60, "user"),
@@ -404,7 +408,7 @@ XKIRO_MODEL = env.str("XKIRO_MODEL", default="").strip()
 XKIRO_FALLBACK_MODELS: list[str] = [
     item.strip() for item in env.list("XKIRO_FALLBACK_MODELS", default=[]) if str(item).strip()
 ]
-XKIRO_TIMEOUT_SECONDS = env.float("XKIRO_TIMEOUT_SECONDS", default=10.0)
+XKIRO_TIMEOUT_SECONDS = env.float("XKIRO_TIMEOUT_SECONDS", default=60.0)
 if not (1.0 <= XKIRO_TIMEOUT_SECONDS <= 60.0):
     raise ValueError("XKIRO_TIMEOUT_SECONDS phải nằm trong khoảng [1, 60] giây.")
 XKIRO_COMPOSE_TIMEOUT_SECONDS = env.float("XKIRO_COMPOSE_TIMEOUT_SECONDS", default=35.0)
@@ -451,6 +455,8 @@ PUBLIC_RESERVED_SEGMENTS = frozenset(
         "static",
         "favicon",
         "demo",
+        "novels",
+        "truyen",
         "portal",
         "ca-nhan",
     }

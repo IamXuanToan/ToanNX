@@ -9,7 +9,11 @@ import { WebhookList } from "../../components/webhook/webhook-list";
 import { usePermission } from "../../hooks/use-permission";
 import { WEBHOOK_PERMISSIONS } from "../../permissions/webhook-permission";
 
-/** Trang Hệ thống → Webhook. */
+/**
+ * Trang Hệ thống → Webhook.
+ *
+ * @returns Cây React hiển thị webhook theo dữ liệu và trạng thái hiện tại.
+ */
 export function WebhookListView() {
   const t = useTranslations("system.webhooks");
   if (!usePermission(WEBHOOK_PERMISSIONS.read)) return <ForbiddenView />;

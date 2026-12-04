@@ -22,6 +22,8 @@ import { useSessionTable } from "./hooks/use-session-table";
  * Thu hồi (hỏi xác nhận), thu hồi hàng loạt các phiên đã chọn.
  *
  * @param props - Quyền thu hồi do view kiểm tra.
+ * @param props.canRevoke - Cờ quyền `canRevoke` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.canDelete - Cờ quyền `canDelete` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
  * @returns Bảng quản trị phiên.
  */
 export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; canDelete: boolean }) {
@@ -33,6 +35,12 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
       id: "id",
       header: t("columns.id"),
       mobile: "hidden",
+      /**
+       * Hiển thị ô `id` của bảng phiên đăng nhập.
+       *
+       * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng phiên đăng nhập đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (session) => (
         <AppTooltip content={session.id}>
           <span className="text-muted-foreground font-mono text-xs">{session.id.slice(0, 8)}</span>
@@ -44,6 +52,12 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
       header: t("columns.user"),
       sortKey: "user__email",
       mobile: "title",
+      /**
+       * Hiển thị ô `user` của bảng phiên đăng nhập.
+       *
+       * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng phiên đăng nhập đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (session) => {
         const userInfo = {
           fullName: session.userName,
@@ -71,6 +85,12 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
     {
       id: "device",
       header: t("columns.device"),
+      /**
+       * Hiển thị ô `device` của bảng phiên đăng nhập.
+       *
+       * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng phiên đăng nhập đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (session) => (
         <AppTooltip content={session.userAgent}>
           <span className="block max-w-40 truncate">{session.userAgent || "—"}</span>
@@ -80,6 +100,12 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
     {
       id: "status",
       header: t("columns.status"),
+      /**
+       * Hiển thị ô `status` của bảng phiên đăng nhập.
+       *
+       * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng phiên đăng nhập đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (session) => (
         <StatusBadge tone={session.status === "ACTIVE" ? "success" : "neutral"}>
           {t(`statuses.${session.status}`)}
@@ -90,12 +116,24 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
       id: "ipAddress",
       header: t("columns.ipAddress"),
       hideBelow: "xl",
+      /**
+       * Hiển thị ô `ipAddress` của bảng phiên đăng nhập.
+       *
+       * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng phiên đăng nhập đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (session) => <span className="font-mono text-xs">{session.ipAddress || "—"}</span>,
     },
     {
       id: "lastUsedAt",
       header: t("columns.lastUsedAt"),
       sortKey: "last_used_at",
+      /**
+       * Hiển thị phần giao diện phiên đăng nhập và kết nối các tương tác của component.
+       *
+       * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng phiên đăng nhập đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (session) => <TimestampText value={session.lastUsedAt ?? session.createdAt} />,
     },
     {
@@ -103,6 +141,12 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
       header: t("columns.expiresAt"),
       sortKey: "expires_at",
       hideBelow: "lg",
+      /**
+       * Hiển thị phần giao diện phiên đăng nhập và kết nối các tương tác của component.
+       *
+       * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+       * @returns Nội dung ô bảng phiên đăng nhập đã áp dụng định dạng và quyền thao tác khi có.
+       */
       cell: (session) => <TimestampText value={session.expiresAt} />,
     },
   ];
@@ -158,7 +202,18 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
         onOrderingChange={table.onOrderingChange}
         isLoading={query.isPending}
         isFetching={query.isFetching && !query.isPending}
-        error={query.isError ? { onRetry: () => query.refetch() } : null}
+        error={
+          query.isError
+            ? {
+                /**
+                 * Thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+                 *
+                 * @returns Promise kết quả React Query của lần tải lại danh sách, gồm dữ liệu và trạng thái lỗi/tải sau request.
+                 */
+                onRetry: () => query.refetch(),
+              }
+            : null
+        }
         empty={{ title: t("empty") }}
         onReload={state.reload}
         pagination={
@@ -178,6 +233,12 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
                   label: t("revoke"),
                   icon: LogOut,
                   destructive: true,
+                  /**
+                   * Quyết định thao tác có được hiển thị cho bản ghi và quyền hiện tại.
+                   *
+                   * @param session - Phiên đăng nhập đang được hiển thị hoặc thao tác.
+                   * @returns `true` khi cần ẩn thao tác thu hồi vì phiên không thỏa canRevokeSession.
+                   */
                   hidden: (session) => !state.canRevokeSession(session),
                   onClick: state.requestRevoke,
                 },
@@ -198,6 +259,12 @@ export function SessionTable({ canRevoke, canDelete }: { canRevoke: boolean; can
                   icon: LogOut,
                   destructive: true,
                   onClick: state.bulkRevoke,
+                  /**
+                   * Dựng hoặc chốt nội dung xác nhận cho thao tác đang được chọn.
+                   *
+                   * @param sessions - Các phiên đăng nhập được chọn để xử lý hàng loạt.
+                   * @returns Nội dung hộp thoại xác nhận gồm tiêu đề, mô tả và nhãn nút cho các phiên được chọn.
+                   */
                   confirm: (sessions) => ({
                     title: t("bulkRevokeTitle", { count: sessions.length }),
                     description: t("bulkRevokeDescription", { count: sessions.length }),

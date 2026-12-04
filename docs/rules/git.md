@@ -2,15 +2,14 @@
 
 > **AI agent:** không tự tạo nhánh, commit, push, merge hay xóa nhánh **và không tự gợi ý nội dung commit** ở cuối
 > task (kể cả khi lên/review plan, review code, rà bảo mật hay làm task thường) khi chưa được người dùng yêu
-> cầu rõ; làm trên nhánh hiện tại. Các quy tắc dưới đây áp dụng khi người dùng yêu cầu gợi ý commit (skill
-> `commit-demo`), yêu cầu commit và push (skill `commit-push`), hoặc khi tự thao tác Git.
+> cầu rõ; làm trên nhánh hiện tại. Các quy tắc dưới đây áp dụng khi người dùng yêu cầu gợi ý nội dung commit, yêu cầu commit và push (skill `tnx-commit-push`), hoặc khi tự thao tác Git.
 
-- **Chỉ gợi ý commit khi được yêu cầu (`commit-demo`)**: khi người dùng yêu cầu soạn nội dung commit, agent đọc
+- **Chỉ gợi ý commit khi được yêu cầu**: khi người dùng yêu cầu soạn nội dung commit, agent đọc
   trạng thái và diff Git ở chế độ chỉ đọc (xem cả file chưa được theo dõi), rồi gợi ý **nội dung commit đầy đủ
   gồm tiêu đề và phần mô tả** cho thay đổi liên quan (hoặc toàn bộ thay đổi chưa commit trong project nếu không
   giới hạn). Nêu rõ thay đổi có sẵn trước task ở ngoài khối văn bản, tách nhiều commit nếu khác mục đích, và
   tuyệt đối không tự stage, commit hoặc push.
-- **Chỉ commit và push khi người dùng gọi (`commit-push`)**: chạy tái lập và bảo đảm các cổng GitHub CI đều pass,
+- **Chỉ commit và push khi người dùng gọi (`tnx-commit-push`)**: chạy tái lập và bảo đảm các cổng GitHub CI đều pass,
   kiểm tra an toàn (secret, `.gitignore`, `.githooks/`), stage đúng file, commit không bỏ qua hook và push nhánh hiện tại
   (nếu đang ở `main` phải xác nhận rõ trước khi commit/push trực tiếp).
 
@@ -44,7 +43,7 @@ Viết tiêu đề bằng tiếng Anh, ở dạng mệnh lệnh, không viết h
 migration/API/test nếu liên quan. Body viết tiếng Anh, ngắn gọn, chỉ dựa trên diff đã xem; không liệt kê file
 thay cho mô tả, không bịa kết quả kiểm tra. Ưu tiên dòng body không quá 72 ký tự.
 
-- **Tuyệt đối không chèn nguồn hoặc chữ ký AI bên ngoài** vào thông điệp commit (dù là `commit-demo` hay `commit-push`):
+- **Tuyệt đối không chèn nguồn hoặc chữ ký AI bên ngoài** vào thông điệp commit (dù chỉ soạn nội dung hay thực hiện `tnx-commit-push`):
   cấm các dòng/footer như `Co-Authored-By: Claude ...`, `Co-Authored-By: ... <noreply@anthropic.com>`, `Generated with ...`
   hoặc nhãn công cụ AI. Commit chỉ chứa tiêu đề, body kỹ thuật và trailer tiêu chuẩn của dự án (như `BREAKING CHANGE:`).
 

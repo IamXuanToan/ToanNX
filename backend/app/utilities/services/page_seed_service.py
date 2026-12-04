@@ -10,13 +10,13 @@ Tạo 5 trang đại diện cho 5 thể loại chính với đầy đủ thông 
 Gán chủ sở hữu (owner) cho user chỉ định theo email.
 """
 
+from django.db import transaction
 from django.utils import timezone
 
 from app.core.constants.defaults import DEFAULT_CURRENCY_CODE
-from app.system.repositories.user_repository import UserRepository
+from app.system.services.user_service import UserService
 from app.system.utils.frontend_url import get_frontend_origin
 from app.utilities.models.page import Page
-from app.utilities.models.page_path import PagePath
 from app.utilities.repositories.page_path_repository import PagePathRepository
 from app.utilities.repositories.page_repository import PageRepository
 
@@ -26,15 +26,22 @@ class PageSeedService:
 
     def __init__(
         self,
-        user_repository: UserRepository | None = None,
+        user_service: UserService | None = None,
         page_repository: PageRepository | None = None,
         page_path_repository: PagePathRepository | None = None,
     ) -> None:
-        """Khởi tạo service với các repository cần dùng."""
-        self.user_repository = user_repository or UserRepository()
+        """Khởi tạo service tài khoản và repository thuộc module utilities.
+
+        Args:
+            user_service: Service tra tài khoản sở hữu, mặc định service hệ thống.
+            page_repository: Repository trang mẫu, mặc định tạo mới.
+            page_path_repository: Repository đường dẫn mẫu, mặc định tạo mới.
+        """
+        self.user_service = user_service or UserService()
         self.page_repository = page_repository or PageRepository()
         self.page_path_repository = page_path_repository or PagePathRepository()
 
+    @transaction.atomic
     def seed_sample_pages(self, email: str) -> list[str]:
         """Tạo hoặc cập nhật các trang mẫu với dữ liệu trọn vẹn nhất.
 
@@ -47,11 +54,12 @@ class PageSeedService:
         Raises:
             ValueError: Không tìm thấy người dùng sở hữu.
         """
-        user = self.user_repository.find_by_email(email.strip().lower())
+        user = self.user_service.find_by_identifier(email.strip().lower())
         if not user:
             raise ValueError(f"Không tìm thấy người dùng có email: {email}. Hãy chạy `seed_local` trước.")
 
-        path, _ = PagePath.objects.get_or_create(
+        path, _ = self.page_path_repository.get_or_create(
+            actor=user,
             segment="p",
             defaults={
                 "name": "Trang",
@@ -424,11 +432,12 @@ class PageSeedService:
             ],
         }
 
-        page_affiliate, _ = Page.objects.update_or_create(
+        page_affiliate, _ = self.page_repository.update_or_create(
+            actor=user,
+            owner=user,
             path=path,
             slug="tech-setup",
             defaults={
-                "owner": user,
                 "title": "Góc Setup Công Nghệ & Phụ Kiện Decor Tuyển Chọn",
                 "description": (
                     "Tổng hợp góc setup làm việc, bàn phím cơ custom, chuột công thái học và "
@@ -686,11 +695,12 @@ class PageSeedService:
             ],
         }
 
-        page_bio, _ = Page.objects.update_or_create(
+        page_bio, _ = self.page_repository.update_or_create(
+            actor=user,
+            owner=user,
             path=path,
             slug="toannx-bio",
             defaults={
-                "owner": user,
                 "title": "Toàn NX | Software Engineer & Tech Creator",
                 "description": (
                     "Kênh liên kết mạng xã hội, dự án cá nhân và thông tin liên hệ chính thức của Toàn NX."
@@ -823,11 +833,12 @@ class PageSeedService:
             ],
         }
 
-        page_portfolio, _ = Page.objects.update_or_create(
+        page_portfolio, _ = self.page_repository.update_or_create(
+            actor=user,
+            owner=user,
             path=path,
             slug="portfolio",
             defaults={
-                "owner": user,
                 "title": "ToanNX Portfolio - Software & Web Architecture",
                 "description": (
                     "Hồ sơ năng lực cá nhân, các dự án tiêu biểu đã triển khai và kỹ năng chuyên môn."
@@ -935,11 +946,12 @@ class PageSeedService:
             },
         }
 
-        page_donation, _ = Page.objects.update_or_create(
+        page_donation, _ = self.page_repository.update_or_create(
+            actor=user,
+            owner=user,
             path=path,
             slug="donate",
             defaults={
-                "owner": user,
                 "title": "Mời Toàn NX Một Ly Cà Phê ☕",
                 "description": (
                     "Ủng hộ tác giả phát triển công cụ mở, duy trì máy chủ và chia sẻ nội dung công nghệ "
@@ -1091,11 +1103,12 @@ class PageSeedService:
             ],
         }
 
-        page_legacy, _ = Page.objects.update_or_create(
+        page_legacy, _ = self.page_repository.update_or_create(
+            actor=user,
+            owner=user,
             path=path,
             slug="gioi-thieu",
             defaults={
-                "owner": user,
                 "title": "Về ToanNX Studio & Tôn Chỉ Hoạt Động",
                 "description": (
                     "Thông tin chi tiết về hệ thống ToanNX Studio, sứ mệnh phát triển, công nghệ cốt lõi "

@@ -3,23 +3,28 @@
 import type { ProfileTab } from "../../../types/profile-tab.types";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import { getUserDisplayName, getUserInitials } from "@/shares/components/common/user-avatar";
 import { useApiErrorMessage } from "@/shares/hooks/use-api-error-message";
+import { useTabState } from "@/shares/hooks/use-tab-state";
+import { isCancelledError } from "@/shares/lib/api/api-error";
 import { toSafeHttpUrl } from "@/shares/lib/safe-url";
-import { toast } from "sonner";
 
 import {
   OAUTH_MODE,
   OAUTH_STORAGE_KEYS,
   PROFILE_DIALOG_QUERY,
 } from "../../../constants/auth-storage";
-import { authKeys } from "../../../constants/query-keys";
+import { PROFILE_TABS, PROFILE_VERIFICATION_RESEND_SECONDS } from "../../../constants/profile-tabs";
+import { useRequestVerificationEmail } from "../../../hooks/use-request-verification-email";
+import { useSocialAccounts } from "../../../hooks/use-social-accounts";
+import { useSocialAuthUrl } from "../../../hooks/use-social-auth-url";
+import { useUnlinkSocialAccount } from "../../../hooks/use-unlink-social-account";
 import { useUpdateProfile } from "../../../hooks/use-update-profile";
 import {
   createProfileInfoSchema,
@@ -27,7 +32,6 @@ import {
   type ProfileInfoFormValues,
   type ProfilePasswordFormValues,
 } from "../../../schemas/profile.schema";
-import { authService } from "../../../services/auth.service";
 import type { AuthRole, AuthUser } from "../../../types/auth.types";
 
 /**
@@ -37,7 +41,12 @@ import type { AuthRole, AuthUser } from "../../../types/auth.types";
  * - Chọn ảnh đại diện từ Thư viện hoặc gỡ ảnh
  * - Hiển thị vai trò và hoạt động đăng nhập
  *
- * @param params - Thông tin người dùng, roles và trạng thái mở dialog.
+ * @param params - Danh tính, vai trò, trạng thái mở, dạng URL và quyền xem thông báo (mặc định có).
+ * @param params.user - Thông tin người dùng cần hiển thị hoặc thao tác.
+ * @param params.roles - Các vai trò được chọn để xử lý hàng loạt. Mặc định `[]`.
+ * @param params.open - Trạng thái mở hiện tại của hộp thoại hoặc menu.
+ * @param params.urlMode - Chế độ đồng bộ hoặc biểu diễn URL khi mở dạng trang hay dialog. Mặc định `"dialog"`.
+ * @param params.canNotifications - Cờ quyền `canNotifications` đã được caller phân giải để bật hoặc khóa thao tác tương ứng. Mặc định `true`.
  * @returns Toàn bộ state và handler cho dialog.
  */
 export function useProfileDialog({
@@ -45,11 +54,13 @@ export function useProfileDialog({
   roles = [],
   open,
   urlMode = "dialog",
+  canNotifications = true,
 }: {
   user: AuthUser | undefined;
   roles?: AuthRole[];
   open: boolean;
   urlMode?: "dialog" | "page";
+  canNotifications?: boolean;
 }) {
   const t = useTranslations("system.auth.profile");
   const searchParams = useSearchParams();
@@ -57,102 +68,115 @@ export function useProfileDialog({
     urlMode === "page" ||
     searchParams?.get(PROFILE_DIALOG_QUERY.openParam) === PROFILE_DIALOG_QUERY.openValue;
   const rawTabParam = isProfileOpenInUrl
-    ? (searchParams?.get(PROFILE_DIALOG_QUERY.tabParam) ??
-      (urlMode === "page" ? searchParams?.get("tab") : null))
+    ? urlMode === "page"
+      ? (searchParams?.get("tab") ?? searchParams?.get(PROFILE_DIALOG_QUERY.tabParam))
+      : searchParams?.get(PROFILE_DIALOG_QUERY.tabParam)
     : null;
   const tabParam = rawTabParam === "password" ? "security" : rawTabParam;
+  const validTabs: readonly ProfileTab[] = canNotifications
+    ? PROFILE_TABS
+    : PROFILE_TABS.filter((tab) => tab !== "notifications");
   const validTab =
-    tabParam === "security" ||
-    tabParam === "social" ||
-    tabParam === "info" ||
-    tabParam === "notifications"
-      ? tabParam
-      : "info";
-  const [prevParam, setPrevParam] = useState(validTab);
-  const [selectedTab, setSelectedTab] = useState<ProfileTab>(validTab);
+    tabParam && validTabs.includes(tabParam as ProfileTab) ? (tabParam as ProfileTab) : "info";
+  const [activeTab, setTab] = useTabState<ProfileTab>({
+    validTabs,
+    defaultTab: validTab,
+    paramName: urlMode === "page" ? "tab" : PROFILE_DIALOG_QUERY.tabParam,
+  });
 
-  if (prevParam !== validTab) {
-    setPrevParam(validTab);
-    setSelectedTab(validTab);
-  }
-
-  const activeTab = selectedTab;
-
+  /**
+   * Chọn tab và giữ query riêng của dialog, không ghi đè tab trang bên dưới.
+   *
+   * @param tab - Tab hồ sơ cần hiển thị.
+   */
   const setActiveTab = (tab: ProfileTab) => {
-    setSelectedTab(tab);
+    setTab(tab);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       if (urlMode === "dialog") {
         url.searchParams.set(PROFILE_DIALOG_QUERY.openParam, PROFILE_DIALOG_QUERY.openValue);
       }
-      url.searchParams.set(PROFILE_DIALOG_QUERY.tabParam, tab);
+      if (urlMode === "page") url.searchParams.delete(PROFILE_DIALOG_QUERY.tabParam);
       window.history.replaceState(null, "", `${url.pathname}${url.search}`);
     }
   };
   const [libraryOpen, setLibraryOpen] = useState(false);
 
-  const queryClient = useQueryClient();
   const updateProfile = useUpdateProfile();
+  const unlinkSocialAccount = useUnlinkSocialAccount();
+  const requestVerificationEmail = useRequestVerificationEmail();
+  const socialAuthUrl = useSocialAuthUrl();
   const errorMessage = useApiErrorMessage();
 
   const [verificationCooldown, setVerificationCooldown] = useState(0);
-  const [isSendingVerification, setIsSendingVerification] = useState(false);
 
   const [unlinkProvider, setUnlinkProvider] = useState<string | null>(null);
-  const [isUnlinking, setIsUnlinking] = useState(false);
   const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
 
   const {
     data: socialAccounts = [],
     isLoading: isLoadingSocials,
-    refetch: refetchSocials,
-  } = useQuery({
-    queryKey: authKeys.socialAccounts(),
-    queryFn: ({ signal }) => authService.listSocialAccounts(signal),
-    enabled: open,
-  });
+    error: socialAccountsError,
+    refetch: refetchSocialAccounts,
+  } = useSocialAccounts(open);
 
+  /**
+   * Mở bước xác nhận trước khi gỡ liên kết.
+   *
+   * @param provider - Nhà cung cấp cần gỡ.
+   */
   const handleRequestUnlink = (provider: string) => {
     setUnlinkProvider(provider);
   };
 
+  /** Đóng xác nhận gỡ liên kết khi chưa gửi request. */
   const handleCancelUnlink = () => {
     setUnlinkProvider(null);
   };
 
+  /** Gỡ liên kết đã xác nhận; hook module chịu trách nhiệm toast và làm mới cache. */
   const handleConfirmUnlink = async () => {
-    if (!unlinkProvider) return;
-    setIsUnlinking(true);
+    if (!unlinkProvider || unlinkSocialAccount.isPending) return;
     try {
-      await authService.unlinkSocialAccount(unlinkProvider);
-      toast.success(t("socialUnlinkSuccess"));
-      void refetchSocials();
-      void queryClient.invalidateQueries({ queryKey: authKeys.me() });
-    } catch (error) {
-      toast.error(errorMessage(error));
+      await unlinkSocialAccount.mutateAsync(unlinkProvider);
+    } catch {
+      // Mutation chung đã báo lỗi; callback của UI phải nhận rejection để không rò promise.
     } finally {
-      setIsUnlinking(false);
       setUnlinkProvider(null);
     }
   };
 
+  /**
+   * Tạo nonce cho lần liên kết và chỉ điều hướng tới URL HTTP(S) hợp lệ.
+   *
+   * @param provider - Mã nhà cung cấp được chọn trên hồ sơ.
+   */
   const handleLink = async (provider: string) => {
     if (connectingProvider) return;
     setConnectingProvider(provider);
+    let state: string;
+    let redirectUri: string;
     try {
-      const state = crypto.randomUUID();
+      state = crypto.randomUUID();
       sessionStorage.setItem(OAUTH_STORAGE_KEYS.state, state);
       sessionStorage.setItem(OAUTH_STORAGE_KEYS.mode, OAUTH_MODE.link);
-      const redirectUri = `${window.location.origin}/auth/callback/${provider}`;
-      const res = await authService.getSocialAuthUrl(provider, state, redirectUri);
+      redirectUri = `${window.location.origin}/auth/callback/${provider}`;
+    } catch (error) {
+      // Lỗi storage/crypto xảy ra trước mutation nên cần thông báo ở lớp giao diện.
+      toast.error(errorMessage(error));
+      setConnectingProvider(null);
+      return;
+    }
+    try {
+      const res = await socialAuthUrl.mutateAsync({ provider, state, redirectUri });
       const safeAuthUrl = toSafeHttpUrl(res.authorizationUrl, { allowRelative: false });
       if (!safeAuthUrl) {
         setConnectingProvider(null);
         return;
       }
       window.location.href = safeAuthUrl;
-    } catch (error) {
-      toast.error(errorMessage(error));
+    } catch {
+      // Lỗi API được mutation chung dịch và thông báo đúng một lần.
       setConnectingProvider(null);
     }
   };
@@ -165,17 +189,14 @@ export function useProfileDialog({
     return () => clearInterval(timer);
   }, [verificationCooldown]);
 
+  /** Gửi xác minh; chỉ bắt đầu thời gian chờ sau khi backend tiếp nhận thành công. */
   const handleSendVerificationEmail = async () => {
-    if (isSendingVerification || verificationCooldown > 0) return;
-    setIsSendingVerification(true);
+    if (requestVerificationEmail.isPending || verificationCooldown > 0) return;
     try {
-      await authService.sendVerificationEmail();
-      setVerificationCooldown(60);
-      toast.success(t("verificationSentSuccess"));
-    } catch (error) {
-      toast.error(errorMessage(error));
-    } finally {
-      setIsSendingVerification(false);
+      await requestVerificationEmail.mutateAsync();
+      setVerificationCooldown(PROFILE_VERIFICATION_RESEND_SECONDS);
+    } catch {
+      // Giữ cooldown bằng 0 khi gửi lỗi để người dùng có thể thử lại.
     }
   };
 
@@ -232,6 +253,7 @@ export function useProfileDialog({
   const displayName = useMemo(() => getUserDisplayName(user), [user]);
   const initials = useMemo(() => getUserInitials(user), [user]);
 
+  /** Gửi thông tin đã kiểm tra; lỗi hủy thuộc phiên cũ không gắn vào form mới. */
   const onSaveInfo = infoForm.handleSubmit(async (values) => {
     try {
       await updateProfile.mutateAsync({
@@ -240,10 +262,12 @@ export function useProfileDialog({
         fullName: values.fullName.trim(),
       });
     } catch (error) {
+      if (isCancelledError(error)) return;
       infoForm.setError("root", { message: errorMessage(error) });
     }
   });
 
+  /** Đổi mật khẩu và xóa nháp mật khẩu sau khi lưu thành công. */
   const onSavePassword = passwordForm.handleSubmit(async (values) => {
     try {
       await updateProfile.mutateAsync({
@@ -251,22 +275,31 @@ export function useProfileDialog({
       });
       passwordForm.reset({ password: "", confirmPassword: "" });
     } catch (error) {
+      if (isCancelledError(error)) return;
       passwordForm.setError("root", { message: errorMessage(error) });
     }
   });
 
+  /**
+   * Lưu ảnh đại diện bằng ID thư viện, không gửi URL storage làm nguồn tin cậy.
+   *
+   * @param file - Tệp được chọn; mutation chỉ dùng ID của tệp.
+   */
   const handleSelectAvatar = async (file: { id: string; url: string }) => {
     try {
       await updateProfile.mutateAsync({ avatarId: file.id });
     } catch (error) {
+      if (isCancelledError(error)) return;
       infoForm.setError("root", { message: errorMessage(error) });
     }
   };
 
+  /** Gỡ ảnh đại diện và giữ form nếu API từ chối. */
   const handleRemoveAvatar = async () => {
     try {
       await updateProfile.mutateAsync({ avatarId: null });
     } catch (error) {
+      if (isCancelledError(error)) return;
       infoForm.setError("root", { message: errorMessage(error) });
     }
   };
@@ -291,12 +324,14 @@ export function useProfileDialog({
     handleRemoveAvatar,
     isSaving,
     verificationCooldown,
-    isSendingVerification,
+    isSendingVerification: requestVerificationEmail.isPending,
     handleSendVerificationEmail,
     socialAccounts,
     isLoadingSocials,
+    socialAccountsError,
+    refetchSocialAccounts,
     unlinkProvider,
-    isUnlinking,
+    isUnlinking: unlinkSocialAccount.isPending,
     connectingProvider,
     handleRequestUnlink,
     handleConfirmUnlink,

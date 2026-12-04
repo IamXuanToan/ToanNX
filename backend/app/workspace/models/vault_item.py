@@ -24,6 +24,17 @@ class VaultItem(JournalTracker, CoreModel):
         ENV_CONFIG = "ENV_CONFIG", "Cấu hình ENV"
         OTHER = "OTHER", "Khác"
 
+    category_ref = models.ForeignKey(
+        "workspace.WorkspaceOption",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name="Danh mục phân loại",
+        help_text="Danh mục cá nhân, giữ field cũ để tương thích.",
+        db_comment="Tham chiếu danh mục phân loại",
+    )
+
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -108,6 +119,8 @@ class VaultItem(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model VaultItem."""
+
         db_table = "workspace_vault_item"
         indexes = (
             models.Index(
@@ -120,5 +133,9 @@ class VaultItem(JournalTracker, CoreModel):
         verbose_name_plural = "Mục két sắt"
 
     def __str__(self) -> str:
-        """Tiêu đề mục két sắt."""
+        """Tiêu đề mục két sắt.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.title

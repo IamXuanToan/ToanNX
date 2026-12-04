@@ -4,7 +4,15 @@ import { useTranslations } from "next-intl";
 
 import { SelectField } from "@/shares/components/common/select-field";
 
-/** @param props - Năm đang chọn, các năm, đổi năm. @returns Ô chọn năm. */
+/**
+ * Hiển thị lựa chọn tổng quan số liệu từ dữ liệu và callback được cung cấp.
+ *
+ * @param props - Năm đang chọn, các năm, đổi năm.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.years - Các năm được phép chọn trong control.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @returns Ô chọn năm.
+ */
 export function YearSelect({
   value,
   years,

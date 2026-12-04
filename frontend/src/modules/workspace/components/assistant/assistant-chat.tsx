@@ -34,6 +34,12 @@ import { useAssistantChatPanel } from "./hooks/use-assistant-chat-panel";
  * chuẩn hóa lệnh nhanh tiếng Việt/Anh và hiện popup gợi ý ngay khi gõ `/`.
  *
  * @param props - Kiểu hiển thị (`popup` hoặc `page`) và quyền trò chuyện.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"popup"`.
+ * @param props.canChat - Cờ quyền `canChat` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.enabled - Cờ cho phép kích hoạt truy vấn hoặc thao tác. Mặc định `true`.
+ * @param props.isCustomSize - Cờ popup đang dùng kích thước người dùng đã tự điều chỉnh. Mặc định `false`.
+ * @param props.onResetSize - Callback cho tương tác `onResetSize`, do component cha cung cấp.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
  * @returns Khung chat Trợ lý AI.
  */
 export function AssistantChat({

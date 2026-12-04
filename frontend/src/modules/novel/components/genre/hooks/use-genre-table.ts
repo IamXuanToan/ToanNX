@@ -27,9 +27,30 @@ export function useGenreTable() {
   return {
     table,
     query,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param genre - Thể loại được chọn để hiển thị hoặc thao tác.
+     */
     view: (genre: Genre) => router.push(NOVEL_ROUTES.adminGenreDetail(genre.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param genre - Thể loại được chọn để hiển thị hoặc thao tác.
+     */
     edit: (genre: Genre) => router.push(withEditMode(NOVEL_ROUTES.adminGenreDetail(genre.id))),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param genre - Thể loại được chọn để hiển thị hoặc thao tác.
+     */
     remove: (genre: Genre) => remove.mutateAsync(genre.id),
+    /**
+     * Yêu cầu xóa các bản ghi được chọn qua thao tác hàng loạt.
+     *
+     * @param genres - Các thể loại được chọn để xử lý hàng loạt.
+     * @returns Số bản ghi đã được xóa thành công.
+     */
     bulkDelete: (genres: Genre[]) => bulkDelete.mutateAsync(genres.map((g) => g.id)),
   };
 }

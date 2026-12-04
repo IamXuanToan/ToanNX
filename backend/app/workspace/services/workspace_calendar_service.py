@@ -35,7 +35,17 @@ class WorkspaceCalendarService:
         asset_repository: AssetRepository | None = None,
         claim_repository: AssetWarrantyClaimRepository | None = None,
     ) -> None:
-        """Khởi tạo các repository/service nguồn sự kiện."""
+        """Khai phụ thuộc để gom lịch từ các nguồn trong cùng owner.
+
+        Args:
+            user_service: Tra người dùng mục tiêu khi actor có manage_all.
+            income_service: Nguồn sự kiện tiền vào.
+            donation_service: Nguồn sự kiện ủng hộ.
+            subscription_repository: Nguồn gia hạn dịch vụ.
+            reminder_repository: Nguồn nhắc việc.
+            asset_repository: Nguồn hết bảo hành tài sản.
+            claim_repository: Nguồn hẹn trả và bảo hành linh kiện.
+        """
         self.user_service = user_service or UserService()
         self.income_service = income_service or IncomeService()
         self.donation_service = donation_service or DonationTransactionService()
@@ -53,7 +63,22 @@ class WorkspaceCalendarService:
         types: list[str] | None = None,
         target_owner_id: Any | None = None,
     ) -> dict[str, Any]:
-        """Trả danh sách sự kiện hợp nhất trong khoảng ngày `<= 93` ngày."""
+        """Gom sự kiện trong khoảng ngày của owner được phép xem.
+
+        Args:
+            actor: Người dùng đã được kiểm quyền đọc lịch ở điểm vào.
+            from_date: Ngày bắt đầu, bao gồm cả ngày này.
+            to_date: Ngày cuối, không cách ngày đầu quá MAX_CALENDAR_RANGE_DAYS.
+            types: Loại sự kiện cần lấy; bỏ trống để lấy mọi loại được hỗ trợ.
+            target_owner_id: Owner khác chỉ được dùng khi actor có manage_all.
+
+        Returns:
+            Múi giờ, khoảng ngày và sự kiện sắp theo ngày/giờ/loại/tiêu đề.
+
+        Raises:
+            ValidationError: Khoảng ngày hoặc loại sự kiện không hợp lệ.
+            NotFoundError: Có quyền xem owner mục tiêu nhưng không tìm thấy người đó.
+        """
         if to_date < from_date:
             raise ValidationError(
                 "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.",
@@ -193,6 +218,17 @@ class WorkspaceCalendarService:
         }
 
     def _resolve_types(self, raw_types: list[str] | None) -> set[str]:
+        """Chuẩn hóa loại sự kiện từ danh sách hoặc các mục phân tách dấu phẩy.
+
+        Args:
+            raw_types: Giá trị query do serializer chuyển thành danh sách.
+
+        Returns:
+            Tập loại hợp lệ; tập rỗng được thay bằng toàn bộ loại được hỗ trợ.
+
+        Raises:
+            ValidationError: Có tên loại ngoài ALLOWED_CALENDAR_TYPES.
+        """
         if not raw_types:
             return set(ALLOWED_CALENDAR_TYPES)
         cleaned: set[str] = set()

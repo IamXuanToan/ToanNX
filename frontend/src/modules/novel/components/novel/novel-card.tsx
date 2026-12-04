@@ -32,6 +32,8 @@ export type NovelCardProps = {
  * tên tác giả, số lượt xem, số lượt yêu thích và huy hiệu đọc tiếp nếu người dùng đã từng đọc.
  *
  * @param props - Thuộc tính `NovelCardProps`.
+ * @param props.novel - Dữ liệu tóm tắt của tiểu thuyết
+ * @param props.latestReadChapterNumber - Số chương người dùng đọc gần đây nhất nếu có
  * @returns Khối Card tiểu thuyết.
  */
 export function NovelCard({ novel, latestReadChapterNumber }: NovelCardProps) {
@@ -97,7 +99,7 @@ export function NovelCard({ novel, latestReadChapterNumber }: NovelCardProps) {
             {novel.author?.name || t("card.unknownAuthor")}
           </p>
 
-          <div className="border-border/40 text-muted-foreground mt-3 flex items-center justify-between border-t pt-2 text-[11px]">
+          <div className="border-border/40 text-muted-foreground mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t pt-2 text-[11px]">
             <span className="flex items-center gap-1">
               <Eye className="h-3 w-3" />
               {novel.viewsCount ?? 0}

@@ -27,6 +27,10 @@ export function useVerifyEmail() {
   const [errorText, setErrorText] = useState<string | null>(null);
   const executedRef = useRef(false);
 
+  /**
+   * Xác minh email bằng token, cập nhật trạng thái chờ/thành công/lỗi cho giao diện.
+   * @returns Promise hoàn tất sau khi xử lý xác minh; thiếu token hoặc lỗi API được chuyển thành errorText.
+   */
   const handleVerify = useCallback(async () => {
     if (!token) {
       setIsLoading(false);

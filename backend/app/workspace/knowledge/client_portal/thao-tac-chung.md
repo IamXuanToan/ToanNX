@@ -1,5 +1,12 @@
 # Cách thao tác chung với Trợ lý (tạo, sửa, xem lại, xóa)
 
+## Biểu mẫu email cá nhân
+Trang Mẫu email trong Không gian cá nhân gồm hai khối Thông tin chung và Nội dung email. Nút Tạo/Lưu nằm trên
+thanh tiêu đề dính cùng nút Quay lại; khi xem mẫu đã lưu có nút Xem trước trộn biến. Chọn tab ngôn ngữ để nhập
+tên, tiêu đề và nội dung riêng; ngôn ngữ đang chọn được giữ trong `?language=...` sau F5, còn nháp chưa lưu
+chỉ được giữ khi đổi tab trong cùng lần mở form. Các nút trường trộn chèn biến vào nội dung, nút S bên cạnh
+thêm biến vào tiêu đề email. Portal chỉ dùng mẫu cá nhân và nhóm Cảm ơn góp ý hoặc Tùy chỉnh.
+
 ## Sửa bản ghi vừa tạo, "đổi tên cái đó", "sửa lại cái vừa rồi"
 Mỗi lần tạo/sửa, hệ thống ghi nhớ bản ghi đó trong hội thoại (khối "BẢN GHI VỪA THAO TÁC" có loại, tên, ID và tool sửa).
 Khi người dùng nói "cái đó", "cái vừa tạo", "đổi tên thành…", "dời giờ", "sửa giá", "đổi slug" thì dùng đúng ID đó với tool
@@ -51,3 +58,7 @@ người dùng đồng ý ở lượt sau mới xóa. Người dùng muốn "đ�
 | Hồ sơ | không | `get_my_profile` | `update_my_profile` | không |
 | Đường dẫn giữa | qua `update_page`/`create_page` khi có quyền | `list_my_records` | không | không |
 Việc "trên giao diện" thì trợ lý hướng dẫn mở đúng trang Portal, không giả vờ đã làm.
+
+## Sửa danh mục trong shortcut
+
+Nút `+` cạnh ô chọn mở danh sách quản lý. Bấm bút ở dòng nào thì nhập ngay tại dòng đó, nền/viền nhận diện dòng đang sửa; bút/thùng rác đổi thành ✓ Lưu và × Hủy. Enter gửi form, Escape hủy nháp tại dòng; lỗi giữ nháp và báo ngay trong dòng. Lưu hoặc hủy vẫn giữ popup mở, trả focus về nút Sửa. Chỉ một dòng sửa mỗi lần; thêm mới dùng form phía trên danh sách. Quyền CRUD danh mục và phạm vi dữ liệu nghiệp vụ không thay đổi.

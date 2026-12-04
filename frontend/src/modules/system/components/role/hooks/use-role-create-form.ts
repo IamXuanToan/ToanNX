@@ -37,6 +37,11 @@ export function useRoleCreateForm(copyFrom?: string) {
     source,
     errorMessage,
     isLoadingSource: Boolean(copyFrom) && source.isLoading,
+    /**
+     * Đồng bộ dữ liệu và đóng trạng thái chỉnh sửa sau khi lưu thành công.
+     *
+     * @param role - Vai trò được chọn để hiển thị hoặc thao tác.
+     */
     onSaved: (role: RoleDetail) => router.push(SYSTEM_ROUTES.roleDetail(role.id)),
   };
 }

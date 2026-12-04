@@ -1,4 +1,4 @@
-"""API GET /health/ready (readiness: database)."""
+"""Endpoint HTTP GET /health/ready (readiness: database)."""
 
 from typing import Any
 

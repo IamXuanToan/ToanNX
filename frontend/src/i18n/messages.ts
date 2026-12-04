@@ -32,4 +32,7 @@ export async function loadMessages(locale: AppLocale) {
   };
 }
 
+/**
+ * Cấu trúc dữ liệu `AppMessages` dùng cho `messages` theo các trường được khai báo.
+ */
 export type AppMessages = Awaited<ReturnType<typeof loadMessages>>;

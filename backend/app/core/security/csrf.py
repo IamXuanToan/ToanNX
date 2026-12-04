@@ -16,10 +16,27 @@ class _CsrfCheck(CsrfViewMiddleware):
     """Trả lý do thất bại thay vì render trang lỗi HTML (chỉ dùng nội bộ file này)."""
 
     def _reject(self, request: HttpRequest, reason: str) -> str:
+        """Trả nguyên nhân để tầng API chuyển thành lỗi envelope.
+
+        Args:
+            request: Request bị từ chối bởi CSRF middleware.
+            reason: Nguyên nhân không vượt qua kiểm tra.
+
+        Returns:
+            Chuỗi nguyên nhân, không tạo response HTML.
+        """
         return reason
 
 
 def _empty_response(request: HttpRequest) -> HttpResponse:
+    """Cung cấp callback không có tác dụng phụ cho CSRF middleware.
+
+    Args:
+        request: Request middleware đang kiểm tra.
+
+    Returns:
+        Response rỗng; callback không xử lý nghiệp vụ.
+    """
     return HttpResponse()
 
 

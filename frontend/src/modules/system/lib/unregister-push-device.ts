@@ -7,12 +7,17 @@ import { pushDeviceService } from "../services/push-device.service";
  * của người đã đăng xuất). Lỗi bỏ qua vì không được chặn đăng xuất.
  */
 export async function unregisterPushDevice(): Promise<void> {
-  if (!isPushSupported() || Notification.permission !== "granted") return;
   try {
-    const token = await getPushToken();
-    if (token) await pushDeviceService.unregister(token);
+    if (isPushSupported() && Notification.permission === "granted") {
+      const token = await getPushToken();
+      if (token) await pushDeviceService.unregister(token);
+    }
+  } catch {
+    // API hoặc đọc token lỗi không được bỏ bước hủy đăng ký trên trình duyệt dùng chung.
+  }
+  try {
     await deletePushToken();
   } catch {
-    // Mạng/Firebase lỗi khi đăng xuất: token cũ sẽ hết hạn và BE tự tắt thiết bị khi FCM báo lỗi.
+    // Firebase lỗi vẫn phải cho request thu hồi phiên chạy; backend tự tắt token khi FCM báo hết hạn.
   }
 }

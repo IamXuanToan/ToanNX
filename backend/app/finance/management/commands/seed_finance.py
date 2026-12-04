@@ -20,7 +20,12 @@ class Command(BaseCommand):
     help = "Seed dữ liệu thu nhập và nền tảng tài chính mẫu (Finance incomes & platforms)."
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """Khởi tạo command và inject FinanceSeedService."""
+        """Khởi tạo command và inject FinanceSeedService.
+
+        Args:
+            *args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(*args, **kwargs)
         self.finance_seed_service = FinanceSeedService()
 

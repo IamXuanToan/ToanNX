@@ -19,6 +19,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^7.0.6",
+    "@nghiavuive/lunar_date_vi": "^2.0.1",
     "@sindresorhus/slugify": "3.0.1",
     "@tanstack/react-query": "^5.107.1",
     "@tanstack/react-table": "8.20.6",

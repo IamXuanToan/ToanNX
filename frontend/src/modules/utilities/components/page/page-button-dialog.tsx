@@ -20,6 +20,8 @@ import { usePageButtonDialog } from "./hooks/use-page-button-dialog";
  * Dialog chèn nút liên kết thường vào trang (nhãn + URL). Nút link rút gọn do `ShortLinkTiptapPlugin` cung cấp.
  *
  * @param props - Editor cần chèn (null = đóng) và callback đóng.
+ * @param props.editor - Đối tượng editor Tiptap hiện tại.
+ * @param props.onClose - Callback đóng giao diện hiện tại.
  * @returns Dialog.
  */
 export function PageButtonDialog({

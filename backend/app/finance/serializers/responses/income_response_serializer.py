@@ -34,17 +34,33 @@ class IncomeResponseSerializer(serializers.ModelSerializer[Income]):
     needs_review = serializers.SerializerMethodField(help_text="Cần xử lý.")
 
     def get_invoice_ids(self, obj: Income) -> list[str]:
-        """Id chứng từ chưa xóa (đã prefetch)."""
+        """Id chứng từ chưa xóa (đã prefetch).
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Chuỗi UUID của các hóa đơn liên kết chưa bị xóa mềm, giữ thứ tự của quan hệ invoices.
+        """
         return [str(invoice.pk) for invoice in obj.invoices.all() if invoice.deleted_at is None]
 
     def get_needs_review(self, obj: Income) -> bool:
-        """Không rõ số tiền, chưa nhận diện hoặc nền tảng chưa có mốc thuế."""
+        """Không rõ số tiền, chưa nhận diện hoặc nền tảng chưa có mốc thuế.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            True khi số tiền chưa rõ hoặc thu nhập chưa phân loại/chưa có mốc thuế, ngược lại False.
+        """
         return obj.amount_status == Income.AmountStatus.UNKNOWN or obj.tax_status in (
             Income.TaxStatus.UNCLASSIFIED,
             Income.TaxStatus.NO_RATE,
         )
 
     class Meta:
+        """Khai báo model Income và các trường biểu diễn dữ liệu."""
+
         model = Income
         fields = (
             "id",

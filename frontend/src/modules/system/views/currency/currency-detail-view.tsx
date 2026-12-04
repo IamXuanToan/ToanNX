@@ -10,7 +10,14 @@ import { CurrencyProfile } from "../../components/currency/currency-profile";
 import { usePermission } from "../../hooks/use-permission";
 import { CURRENCY_PERMISSIONS } from "../../permissions/currency-permission";
 
-/** @param props - Id và slot lịch sử. @returns Trang chi tiết tiền tệ. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang tiền tệ.
+ *
+ * @param props - Id và slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
+ * @returns Trang chi tiết tiền tệ.
+ */
 export function CurrencyDetailView({ id, history }: { id: string; history?: ReactNode }) {
   const canRead = usePermission(CURRENCY_PERMISSIONS.read);
   const canUpdate = usePermission(CURRENCY_PERMISSIONS.update);

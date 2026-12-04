@@ -29,7 +29,25 @@ import { UrlPopover } from "./url-popover";
  * với thanh định dạng nhẹ ở đáy (Đậm, Nghiêng, Gạch ngang, Code, Liên kết, Trích dẫn, Danh sách),
  * nhãn đang trả lời (`replyingTo`), nút Hủy/Gửi và phím tắt `Ctrl + Enter` gửi nhanh.
  *
+ * Thuộc tính `props["aria-invalid"]`: Trạng thái giá trị không hợp lệ để công cụ hỗ trợ nhận diện lỗi.
+ *
+ * Thuộc tính `props["aria-describedby"]`: ID các phần tử mô tả hoặc lỗi liên quan tới control.
+ *
  * @param props - Giá trị, callback gửi/hủy và cấu hình bình luận.
+ * @param props.value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @param props.onChange - Callback nhận giá trị mới do người dùng chọn hoặc nhập.
+ * @param props.onSubmit - Callback nhận dữ liệu đã kiểm tra khi người dùng gửi biểu mẫu.
+ * @param props.onCancel - Callback: hủy thao tác hiện tại và khôi phục trạng thái giao diện liên quan.
+ * @param props.disabled - Cờ khóa tương tác của control.
+ * @param props.isSubmitting - Cờ biểu mẫu đang gửi dữ liệu.
+ * @param props.label - Nhãn hiển thị của trường hoặc thao tác.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.placeholder - Nội dung gợi ý khi control chưa có giá trị.
+ * @param props.maxLength - Số ký tự tối đa control cho phép nhập.
+ * @param props.clearOnSubmit - Tự xóa trắng sau khi gửi thành công (mặc định true khi dùng làm ô bình luận mới).
+ * @param props.contentClassName - Các class bổ sung cho phần `content` của giao diện.
+ * @param props.submitLabel - Nhãn nút gửi hoặc lưu biểu mẫu.
+ * @param props.replyingTo - Định danh nội dung cha đang được chọn để trả lời.
  * @returns Khung soạn thảo bình luận.
  */
 export function TiptapCommentEditor(props: TiptapCommentEditorProps) {
@@ -37,6 +55,11 @@ export function TiptapCommentEditor(props: TiptapCommentEditorProps) {
   const state = useTiptapCommentEditor(props);
   const off = !state.editor || props.disabled || props.isSubmitting;
   const invalid = Boolean(props["aria-invalid"]) || state.overLimit;
+  /**
+   * Tạo chuỗi lệnh editor để ghép các thay đổi trong một thao tác.
+   *
+   * @returns Chuỗi lệnh Tiptap đã focus để caller ghép thao tác và gọi run.
+   */
   const chain = () => state.editor?.chain().focus();
 
   return (

@@ -26,6 +26,20 @@ export type { ActivityChange, ActivityItem, ActivityTimelineFilterOption, Activi
  * hỗ trợ đủ 5 trạng thái (`isLoading`, `isError`, `empty`, lọc theo hành động, tải thêm dữ liệu cũ hơn).
  *
  * @param props - Danh sách mốc sự kiện (mới nhất trước), bộ lọc tùy chọn và callback tải thêm.
+ * @param props.items - Danh sách phần tử nguồn cần hiển thị hoặc xử lý.
+ * @param props.emptyTitle - Tiêu đề của trạng thái không có dữ liệu.
+ * @param props.emptyDescription - Mô tả của trạng thái không có dữ liệu.
+ * @param props.isLoading - Cờ truy vấn dữ liệu đang tải. Mặc định `false`.
+ * @param props.isError - Cờ nguồn dữ liệu hiện tại đang ở trạng thái lỗi. Mặc định `false`.
+ * @param props.errorMessage - Nội dung lỗi đã chuẩn bị để hiển thị.
+ * @param props.onRetry - Callback: thực hiện lại thao tác tải dữ liệu khi người dùng yêu cầu thử lại.
+ * @param props.filterOptions - Các lựa chọn lọc nội dung hoặc loại thao tác.
+ * @param props.activeFilter - Giá trị bộ lọc đang được áp dụng.
+ * @param props.onFilterChange - Callback cho tương tác `onFilterChange`, do component cha cung cấp.
+ * @param props.totalCount - Tổng số bản ghi phù hợp điều kiện của nguồn dữ liệu.
+ * @param props.hasMore - Cờ còn dữ liệu để tải thêm. Mặc định `false`.
+ * @param props.onLoadMore - Callback cho tương tác `onLoadMore`, do component cha cung cấp.
+ * @param props.isLoadingMore - Cờ trang dữ liệu tiếp theo đang được tải. Mặc định `false`.
  * @returns Khối dòng thời gian chuẩn UI/UX.
  */
 export function ActivityTimeline({

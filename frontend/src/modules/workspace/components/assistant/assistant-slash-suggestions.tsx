@@ -12,6 +12,10 @@ import { AssistantCommandBadge } from "./assistant-command-badge";
  * cho phép chọn bằng chuột hoặc bàn phím (`↑↓`, `Tab`, `Enter`, `Esc`).
  *
  * @param props - Danh sách lệnh khớp, chỉ số đang chọn, handler hover và handler chọn lệnh.
+ * @param props.suggestions - Các lệnh hoặc nội dung gợi ý theo trạng thái ô nhập hiện tại.
+ * @param props.activeIndex - Chỉ số lựa chọn đang được focus hoặc bôi sáng, tính từ 0.
+ * @param props.onHoverIndex - Callback cho tương tác `onHoverIndex`, do component cha cung cấp.
+ * @param props.onSelect - Callback nhận phần tử người dùng chọn.
  * @returns Menu gợi ý câu lệnh hoặc `null` nếu không mở.
  */
 export function AssistantSlashSuggestions({

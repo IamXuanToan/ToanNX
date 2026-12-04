@@ -2,6 +2,9 @@ import { z } from "zod";
 
 import type { QrCodeDetail, QrCodeInput, QrContent } from "../types/qr-code.types";
 
+/**
+ * Các giá trị hợp lệ của mã QR: `required`, `url`, `accountNumber`, `message`, `color`.
+ */
 type Translate = (key: "required" | "url" | "accountNumber" | "message" | "color") => string;
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -42,6 +45,12 @@ export function qrCodeSchema(t: Translate) {
         .nullable(),
     })
     .superRefine((values, context) => {
+      /**
+       * Gắn lỗi kiểm tra vào đúng trường hoặc đường dẫn dữ liệu.
+       *
+       * @param path - Đường dẫn hoặc khóa truy cập tới dữ liệu cần xử lý.
+       * @param message - Nội dung thông báo hoặc văn bản cần hiển thị.
+       */
       const issue = (path: string, message: string) =>
         context.addIssue({ code: "custom", path: [path], message });
       if (values.qrType === "BANK_TRANSFER") {
@@ -59,8 +68,14 @@ export function qrCodeSchema(t: Translate) {
     });
 }
 
+/**
+ * Cấu trúc dữ liệu `QrCodeFormValues` dùng cho mã QR theo các trường được khai báo.
+ */
 export type QrCodeFormValues = z.infer<ReturnType<typeof qrCodeSchema>>;
 
+/**
+ * Giá trị mặc định của mã QR khi người dùng chưa cấu hình riêng.
+ */
 export const QR_FORM_DEFAULTS: QrCodeFormValues = {
   name: "",
   qrType: "BANK_TRANSFER",
@@ -79,7 +94,12 @@ export const QR_FORM_DEFAULTS: QrCodeFormValues = {
   logo: null,
 };
 
-/** @param values - Giá trị form. @returns Nội dung theo loại gửi BE. */
+/**
+ * Chuyển dữ liệu form thành cấu trúc nội dung mã QR theo loại được chọn.
+ *
+ * @param values - Giá trị form.
+ * @returns Nội dung theo loại gửi BE.
+ */
 export function toQrContent(values: QrCodeFormValues): QrContent {
   if (values.qrType === "BANK_TRANSFER") {
     return {
@@ -93,7 +113,12 @@ export function toQrContent(values: QrCodeFormValues): QrContent {
   return values.qrType === "URL" ? { url: values.url } : { text: values.text };
 }
 
-/** @param values - Giá trị form. @returns Body tạo/sửa. */
+/**
+ * Chuyển dữ liệu form mã QR thành payload tạo hoặc cập nhật API.
+ *
+ * @param values - Giá trị form.
+ * @returns Body tạo/sửa.
+ */
 export function toQrInput(values: QrCodeFormValues): QrCodeInput {
   return {
     name: values.name,
@@ -110,7 +135,12 @@ export function toQrInput(values: QrCodeFormValues): QrCodeInput {
   };
 }
 
-/** @param code - Mã QR có sẵn. @returns Giá trị form. */
+/**
+ * Chuyển bản ghi mã QR hiện có thành dữ liệu khởi tạo form.
+ *
+ * @param code - Mã QR có sẵn.
+ * @returns Giá trị form.
+ */
 export function fromQrCode(code: QrCodeDetail): QrCodeFormValues {
   const content = code.content as Partial<Record<string, unknown>>;
   return {

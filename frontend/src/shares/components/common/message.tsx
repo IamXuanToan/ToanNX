@@ -4,12 +4,20 @@ import type { ReactNode } from "react";
 
 import { cn } from "cn";
 
+/**
+ * Các giá trị hợp lệ của `message`: `user`, `assistant`, `system`.
+ */
 export type MessageRole = "user" | "assistant" | "system";
 
 /**
  * Khung một lượt tin nhắn chuẩn shadcn cho luồng hội thoại Chatbot AI.
  *
  * @param props - Vai trò người gửi, avatar, siêu dữ liệu và nội dung bong bóng tin nhắn.
+ * @param props.role - Vai trò được chọn để hiển thị hoặc thao tác.
+ * @param props.avatar - Giá trị ảnh đại diện của phần giao diện hiện tại.
+ * @param props.meta - Nội dung metadata bổ sung hiển thị cùng phần tử.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
  * @returns Dòng tin nhắn căn trái (Trợ lý) hoặc căn phải (Người dùng).
  */
 export function Message({

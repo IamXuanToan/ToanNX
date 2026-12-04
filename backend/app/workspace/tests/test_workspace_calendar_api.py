@@ -116,6 +116,11 @@ class TestWorkspaceCalendarApi(BaseApiTestCase):
             "donation",
         }
         assert all("Việc người khác" not in ev["title"] for ev in data["events"])
+        income_event = next(ev for ev in data["events"] if ev["type"] == "income")
+        donation_event = next(ev for ev in data["events"] if ev["type"] == "donation")
+        assert income_event["date"] == "2026-11-23"
+        assert income_event["time"] == "17:00"
+        assert donation_event["time"] == "21:00"
 
         # Có MANAGE_ALL thì xem được ?owner=other
         grant(user, P.MANAGE_ALL)

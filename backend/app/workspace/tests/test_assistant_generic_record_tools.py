@@ -35,8 +35,25 @@ pytestmark = pytest.mark.django_db
 OWN = "CuaToi"
 OTHER = "CuaNguoiKhac"
 # Tài nguyên có bản ghi mẫu (đường dẫn giữa là danh mục chung, kiểm riêng).
-OWNED_RESOURCES = ("invoice", "platform", "file", "subscription_payment", "donation")
-NEW_DELETABLE = ("invoice", "platform", "file", "subscription_payment")
+OWNED_RESOURCES = (
+    "invoice",
+    "platform",
+    "file",
+    "subscription_payment",
+    "donation",
+    "workspace_option",
+    "subscription_provider",
+    "invoice_type",
+)
+NEW_DELETABLE = (
+    "invoice",
+    "platform",
+    "file",
+    "subscription_payment",
+    "workspace_option",
+    "subscription_provider",
+    "invoice_type",
+)
 
 
 def _page(owner: Any, slug: str, *, segment: str = "p") -> Page:
@@ -91,6 +108,9 @@ class TestUpdateMyRecord:
     @pytest.mark.parametrize(
         ("resource", "fields", "attr", "expected"),
         [
+            ("workspace_option", {"name": "Hãng riêng"}, "name", "Hãng riêng"),
+            ("subscription_provider", {"name": "Nhà cung cấp riêng"}, "name", "Nhà cung cấp riêng"),
+            ("invoice_type", {"name": "Chứng từ riêng"}, "name", "Chứng từ riêng"),
             ("invoice", {"number": "0012345"}, "number", "0012345"),
             ("platform", {"name": "Shopee Affiliate"}, "name", "Shopee Affiliate"),
             ("file", {"original_name": "hop-dong-2026.pdf"}, "original_name", "hop-dong-2026.pdf"),

@@ -1,4 +1,4 @@
-"""Validate body POST /auth/password-reset/request."""
+"""Serializer kiểm dữ liệu body POST /auth/password-reset/request."""
 
 from rest_framework import serializers
 

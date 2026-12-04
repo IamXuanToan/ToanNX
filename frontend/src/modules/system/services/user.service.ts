@@ -11,12 +11,25 @@ const crud = createCrudService<User, UserFilters, CreateUserInput, UpdateUserInp
 export const userService = {
   ...crud,
 
-  /** @param input - Dữ liệu form. @returns Người dùng mới (email đã chuẩn hóa). */
+  /**
+   * Tạo bản ghi mới qua API nghiệp vụ.
+   *
+   * @param input - Dữ liệu form.
+   * @returns Người dùng mới (email đã chuẩn hóa).
+   */
+
   create(input: CreateUserInput): Promise<User> {
     return crud.create({ ...input, email: input.email.trim().toLowerCase() });
   },
 
-  /** @param id - Id. @param input - Dữ liệu form; mật khẩu rỗng = giữ nguyên. @returns Người dùng. */
+  /**
+   * Cập nhật dữ liệu bản ghi theo định danh.
+   *
+   * @param id - Id.
+   * @param input - Dữ liệu form; mật khẩu rỗng = giữ nguyên.
+   * @returns Người dùng.
+   */
+
   update(id: string, input: UpdateUserInput): Promise<User> {
     const { password, ...rest } = input;
     const sanitized = { ...rest };
@@ -24,7 +37,14 @@ export const userService = {
     return crud.update(id, password ? { ...sanitized, password } : sanitized);
   },
 
-  /** @param ids - Id. @param isActive - Khóa/mở. @returns Số bản ghi (tất cả hoặc không gì cả). */
+  /**
+   * Cập nhật trạng thái kích hoạt của các bản ghi được chọn.
+   *
+   * @param ids - Id.
+   * @param isActive - Khóa/mở.
+   * @returns Số bản ghi (tất cả hoặc không gì cả).
+   */
+
   bulkSetActive(ids: string[], isActive: boolean): Promise<number> {
     return crud.bulkUpdate(ids, { isActive });
   },

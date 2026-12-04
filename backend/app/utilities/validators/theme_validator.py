@@ -9,7 +9,17 @@ _HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def validate_theme(value: Any) -> dict[str, str]:
-    """Chỉ lưu token theme được hỗ trợ và bảo đảm tương phản chữ/nền."""
+    """Chỉ lưu token theme được hỗ trợ và bảo đảm tương phản chữ/nền.
+
+    Args:
+        value: Giá trị trường hoặc biểu thức cần kiểm tra và chuyển đổi.
+
+    Returns:
+        Dict token theme được hỗ trợ đã kiểm kiểu, giá trị và độ tương phản.
+
+    Raises:
+        ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
+    """
     if not isinstance(value, dict) or not set(value) <= {
         "mode",
         "primary_color",
@@ -42,9 +52,25 @@ def validate_theme(value: Any) -> dict[str, str]:
 
 
 def _contrast(first: str, second: str) -> float:
-    """Tính độ tương phản WCAG từ hai màu hex."""
+    """Tính độ tương phản WCAG từ hai màu hex.
+
+    Args:
+        first: Màu HEX thứ nhất dùng tính độ tương phản.
+        second: Màu HEX thứ hai dùng tính độ tương phản.
+
+    Returns:
+        Tỷ lệ tương phản giữa màu sáng và tối theo WCAG, tính từ độ sáng tương đối.
+    """
 
     def luminance(color: str) -> float:
+        """Chuyển màu sRGB sang độ sáng tương đối theo công thức WCAG.
+
+        Args:
+            color: Mã màu HEX cần chuyển sang độ sáng tương đối.
+
+        Returns:
+            Độ sáng tương đối từ 0 đến 1 theo các kênh sRGB đã tuyến tính hóa.
+        """
         channels = [int(color[index : index + 2], 16) / 255 for index in (1, 3, 5)]
         linear = [
             channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4

@@ -13,7 +13,11 @@ import { WarrantyClaimTable } from "../../components/asset-warranty-claim/warran
 import { WORKSPACE_ROUTES } from "../../constants/routes";
 import { ASSET_WARRANTY_CLAIM_PERMISSIONS } from "../../permissions/asset-warranty-claim-permission";
 
-/** @returns Trang danh sách Phiếu bảo hành / sửa chữa thiết bị. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang yêu cầu bảo hành.
+ *
+ * @returns Trang danh sách Phiếu bảo hành / sửa chữa thiết bị.
+ */
 export function WarrantyClaimListView() {
   const t = useTranslations("workspace.warrantyClaims");
   const canRead = usePermission(ASSET_WARRANTY_CLAIM_PERMISSIONS.read);

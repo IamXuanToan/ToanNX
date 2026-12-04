@@ -31,11 +31,21 @@ class QstashClient:
     """Thiếu `QSTASH_TOKEN` thì coi như chưa cấu hình: `publish` không làm gì."""
 
     def __init__(self, session: requests.Session | None = None) -> None:
-        """Khởi tạo client."""
+        """Khởi tạo client.
+
+        Args:
+            session: HTTP session hoặc phiên đăng nhập được caller cung cấp. None để khởi tạo
+                `requests.Session`
+                mặc định.
+        """
         self.session = session or requests.Session()
 
     def is_configured(self) -> bool:
-        """Đã có token để đăng tin."""
+        """Đã có token để đăng tin.
+
+        Returns:
+            True khi các biến cấu hình bắt buộc cho dịch vụ hiện tại có đủ giá trị.
+        """
         return bool(settings.QSTASH_TOKEN)
 
     def publish(

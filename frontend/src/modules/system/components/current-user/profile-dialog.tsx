@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import Image from "next/image";
 import { AppTooltip } from "@/shares/components/common/app-tooltip";
 import { ConfirmDialog } from "@/shares/components/common/confirm-dialog";
 import { EmailInput } from "@/shares/components/common/email-input";
@@ -27,7 +26,6 @@ import { FormField } from "@/shares/components/common/form-field";
 import { PasswordInput } from "@/shares/components/common/password-input";
 import { TimestampText } from "@/shares/components/common/timestamp-text";
 import { UserAvatar } from "@/shares/components/common/user-avatar";
-import { ICON_PATHS } from "@/shares/lib/asset-paths";
 import { Badge } from "@/shares/components/ui/badge";
 import { Button } from "@/shares/components/ui/button";
 import {
@@ -55,8 +53,11 @@ import type { AuthRole, AuthUser } from "../../types/auth.types";
 import type { ProfileTab } from "../../types/profile-tab.types";
 import { AttachmentPicker } from "../attachment/attachment-picker";
 import { NotificationSettingsTab } from "../notification-preference/notification-settings-tab";
+import { TelegramAccountCard } from "../telegram-chat/telegram-account-card";
 import { useProfileDialog } from "./hooks/use-profile-dialog";
+import { ProfileSocialAccounts } from "./profile-social-accounts";
 
+/** Dữ liệu danh tính và callback vòng đời của dialog hồ sơ. */
 type ProfileDialogProps = {
   /** Người dùng đang đăng nhập. */
   user: AuthUser | undefined;
@@ -75,11 +76,16 @@ type ProfileDialogProps = {
 
 /**
  * Dialog hồ sơ cá nhân chuẩn hóa:
- * - Không thanh cuộn bên trong, trải rộng theo thiết kế 2 cột cân đối.
+ * - Header/footer cố định, thân cuộn và chia hai cột từ desktop.
  * - Cột trái: Thẻ định danh người dùng (avatar lớn có nút đổi/gỡ ảnh, tên, email, vai trò hệ thống, trạng thái online & lần login cuối).
  * - Cột phải: Các tab thao tác riêng biệt (Thông tin cá nhân & Đổi mật khẩu) giúp tách biệt rõ ràng việc đổi mật khẩu.
  *
  * @param props - Thông tin người dùng, vai trò và trạng thái mở dialog.
+ * @param props.user - Người dùng đang đăng nhập.
+ * @param props.roles - Danh sách vai trò của người dùng. Mặc định `[]`.
+ * @param props.open - Trạng thái mở modal dialog.
+ * @param props.onOpenChange - Callback thay đổi trạng thái mở modal dialog.
+ * @param props.renderAttachmentPicker - Render prop mở thư viện ảnh Attachment (nếu caller hỗ trợ).
  * @returns Dialog hồ sơ cá nhân.
  */
 export function ProfileDialog({
@@ -115,6 +121,9 @@ export function ProfileDialog({
     isSendingVerification,
     handleSendVerificationEmail,
     socialAccounts,
+    isLoadingSocials,
+    socialAccountsError,
+    refetchSocialAccounts,
     unlinkProvider,
     isUnlinking,
     connectingProvider,
@@ -126,6 +135,7 @@ export function ProfileDialog({
     user,
     roles,
     open,
+    canNotifications,
   });
 
   const fallbackRenderAttachmentPicker = canReadAttachments
@@ -193,7 +203,10 @@ export function ProfileDialog({
                   />
                   {isSaving ? (
                     <div className="bg-background/70 absolute inset-0 flex items-center justify-center rounded-full backdrop-blur-xs">
-                      <Loader2 className="text-primary size-6 animate-spin" aria-hidden />
+                      <Loader2
+                        className="text-primary size-6 animate-spin motion-reduce:animate-none"
+                        aria-hidden
+                      />
                     </div>
                   ) : null}
                 </div>
@@ -204,7 +217,7 @@ export function ProfileDialog({
                       type="button"
                       variant="outline"
                       size="xs"
-                      className="h-8 gap-1.5 rounded-lg text-xs font-medium"
+                      className="h-10 gap-1.5 rounded-lg text-xs font-medium"
                       onClick={() => setLibraryOpen(true)}
                       disabled={isSaving}
                       data-testid="profile-open-library-button"
@@ -221,7 +234,7 @@ export function ProfileDialog({
                           type="button"
                           variant="ghost"
                           size="xs"
-                          className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 rounded-lg px-2 text-xs"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive h-10 rounded-lg px-2 text-xs"
                           onClick={() => void handleRemoveAvatar()}
                           disabled={isSaving}
                           data-testid="profile-remove-avatar-button"
@@ -263,12 +276,12 @@ export function ProfileDialog({
                           type="button"
                           variant="outline"
                           size="xs"
-                          className="h-7 text-[11px] font-medium"
+                          className="h-10 text-[11px] font-medium"
                           onClick={() => void handleSendVerificationEmail()}
                           disabled={isSendingVerification || verificationCooldown > 0}
                         >
                           {isSendingVerification ? (
-                            <Loader2 className="mr-1 size-3 animate-spin" />
+                            <Loader2 className="mr-1 size-3 animate-spin motion-reduce:animate-none" />
                           ) : null}
                           {verificationCooldown > 0
                             ? `${t("resendVerification")} (${verificationCooldown}s)`
@@ -318,11 +331,7 @@ export function ProfileDialog({
                   <span>{t("activity.lastLogin")}</span>
                 </span>
                 <span className="text-foreground pl-[18px] font-medium">
-                  {user?.lastLogin ? (
-                    <TimestampText value={user.lastLogin} className="whitespace-nowrap" />
-                  ) : (
-                    t("activity.never")
-                  )}
+                  {user?.lastLogin ? <TimestampText value={user.lastLogin} /> : t("activity.never")}
                 </span>
               </div>
 
@@ -332,11 +341,7 @@ export function ProfileDialog({
                   <span>{t("activity.dateJoined")}</span>
                 </span>
                 <span className="text-foreground pl-[18px] font-medium">
-                  {user?.dateJoined ? (
-                    <TimestampText value={user.dateJoined} className="whitespace-nowrap" />
-                  ) : (
-                    "—"
-                  )}
+                  {user?.dateJoined ? <TimestampText value={user.dateJoined} /> : "—"}
                 </span>
               </div>
             </div>
@@ -506,197 +511,17 @@ export function ProfileDialog({
                   </div>
 
                   <div className="space-y-3">
-                    {/* Google */}
-                    {(() => {
-                      const account = socialAccounts.find((item) => item.provider === "google");
-                      const isConnected = account?.isConnected ?? false;
-                      const isConfigured = account?.isConfigured ?? false;
-                      const isEnabled = (account as { isEnabled?: boolean })?.isEnabled ?? true;
-                      const isConnecting = connectingProvider === "google";
-
-                      return (
-                        <div className="border-border/60 bg-background flex items-center justify-between gap-3 rounded-xl border p-3.5">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <div className="bg-muted/40 border-border/50 flex size-9 shrink-0 items-center justify-center rounded-lg border">
-                              <Image src={ICON_PATHS.google} alt="Google" width={20} height={20} />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="text-foreground text-sm font-semibold">
-                                  Google
-                                </span>
-                                {isConnected ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="border-emerald-500/30 bg-emerald-500/10 text-[10px] font-medium text-emerald-700 dark:text-emerald-400"
-                                  >
-                                    {t("connected")}
-                                  </Badge>
-                                ) : !isEnabled ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="border-amber-500/30 bg-amber-500/10 text-[10px] font-medium text-amber-700 dark:text-amber-400"
-                                  >
-                                    {t("temporarilyDisabled")}
-                                  </Badge>
-                                ) : isConfigured ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="text-muted-foreground text-[10px]"
-                                  >
-                                    {t("notConnected")}
-                                  </Badge>
-                                ) : (
-                                  <Badge
-                                    variant="secondary"
-                                    className="text-muted-foreground text-[10px]"
-                                  >
-                                    {t("notConfigured")}
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-muted-foreground truncate text-xs">
-                                {isConnected
-                                  ? account?.email || account?.displayName || t("connected")
-                                  : !isEnabled
-                                    ? t("disabledByAdminDesc")
-                                    : isConfigured
-                                      ? "Accounts Google (OAuth 2.0)"
-                                      : t("notConfigured")}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="shrink-0">
-                            {isConnected ? (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 h-8 text-xs"
-                                onClick={() => handleRequestUnlink("google")}
-                                disabled={isUnlinking}
-                              >
-                                {t("disconnect")}
-                              </Button>
-                            ) : (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                className="h-8 text-xs font-medium"
-                                onClick={() => void handleLink("google")}
-                                disabled={!isConfigured || isConnecting || !isEnabled}
-                              >
-                                {isConnecting ? (
-                                  <Loader2 className="mr-1 size-3 animate-spin" />
-                                ) : null}
-                                {isConnecting ? t("connecting") : t("connect")}
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })()}
-
-                    {/* GitHub */}
-                    {(() => {
-                      const account = socialAccounts.find((item) => item.provider === "github");
-                      const isConnected = account?.isConnected ?? false;
-                      const isConfigured = account?.isConfigured ?? false;
-                      const isEnabled = (account as { isEnabled?: boolean })?.isEnabled ?? true;
-                      const isConnecting = connectingProvider === "github";
-
-                      return (
-                        <div className="border-border/60 bg-background flex items-center justify-between gap-3 rounded-xl border p-3.5">
-                          <div className="flex min-w-0 items-center gap-3">
-                            <div className="bg-muted/40 border-border/50 flex size-9 shrink-0 items-center justify-center rounded-lg border">
-                              <Image
-                                src={ICON_PATHS.github}
-                                alt="GitHub"
-                                width={20}
-                                height={20}
-                                className="dark:invert"
-                              />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="text-foreground text-sm font-semibold">
-                                  GitHub
-                                </span>
-                                {isConnected ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="border-emerald-500/30 bg-emerald-500/10 text-[10px] font-medium text-emerald-700 dark:text-emerald-400"
-                                  >
-                                    {t("connected")}
-                                  </Badge>
-                                ) : !isEnabled ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="border-amber-500/30 bg-amber-500/10 text-[10px] font-medium text-amber-700 dark:text-amber-400"
-                                  >
-                                    {t("temporarilyDisabled")}
-                                  </Badge>
-                                ) : isConfigured ? (
-                                  <Badge
-                                    variant="outline"
-                                    className="text-muted-foreground text-[10px]"
-                                  >
-                                    {t("notConnected")}
-                                  </Badge>
-                                ) : (
-                                  <Badge
-                                    variant="secondary"
-                                    className="text-muted-foreground text-[10px]"
-                                  >
-                                    {t("notConfigured")}
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-muted-foreground truncate text-xs">
-                                {isConnected
-                                  ? account?.email || account?.displayName || t("connected")
-                                  : !isEnabled
-                                    ? t("disabledByAdminDesc")
-                                    : isConfigured
-                                      ? "GitHub OAuth App"
-                                      : t("notConfigured")}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="shrink-0">
-                            {isConnected ? (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 h-8 text-xs"
-                                onClick={() => handleRequestUnlink("github")}
-                                disabled={isUnlinking}
-                              >
-                                {t("disconnect")}
-                              </Button>
-                            ) : (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="xs"
-                                className="h-8 text-xs font-medium"
-                                onClick={() => void handleLink("github")}
-                                disabled={!isConfigured || isConnecting || !isEnabled}
-                              >
-                                {isConnecting ? (
-                                  <Loader2 className="mr-1 size-3 animate-spin" />
-                                ) : null}
-                                {isConnecting ? t("connecting") : t("connect")}
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })()}
+                    <ProfileSocialAccounts
+                      accounts={socialAccounts}
+                      isLoading={isLoadingSocials}
+                      error={socialAccountsError}
+                      onRetry={() => void refetchSocialAccounts()}
+                      isUnlinking={isUnlinking}
+                      connectingProvider={connectingProvider}
+                      onRequestUnlink={handleRequestUnlink}
+                      onLink={handleLink}
+                    />
+                    <TelegramAccountCard />
                   </div>
                 </div>
               </TabsContent>
@@ -732,7 +557,7 @@ export function ProfileDialog({
             >
               {isSaving ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
                   <span>{t("saving")}</span>
                 </>
               ) : (
@@ -749,7 +574,7 @@ export function ProfileDialog({
             >
               {isSaving ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" aria-hidden />
+                  <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />
                   <span>{t("saving")}</span>
                 </>
               ) : (
@@ -790,10 +615,16 @@ export function ProfileDialog({
 
       {libraryOpen && effectiveRenderAttachmentPicker
         ? effectiveRenderAttachmentPicker({
+            /**
+             * Lưu ID ảnh được chọn và đóng bộ chọn, giữ dialog hồ sơ mở.
+             *
+             * @param file - Tệp công khai được chọn từ thư viện.
+             */
             onSelect: (file) => {
               void handleSelectAvatar(file);
               setLibraryOpen(false);
             },
+            /** Đóng bộ chọn ảnh mà không thay đổi ảnh đại diện. */
             onClose: () => setLibraryOpen(false),
           })
         : null}

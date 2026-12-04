@@ -98,6 +98,8 @@ class Notification(CoreModel):
     )
 
     class Meta:
+        """Khai bảng, thứ tự, khóa chống trùng và index cho hộp thông báo."""
+
         db_table = "system_notification"
         verbose_name = "Thông báo"
         verbose_name_plural = "Thông báo"
@@ -115,5 +117,9 @@ class Notification(CoreModel):
         )
 
     def __str__(self) -> str:
-        """Tiêu đề."""
+        """Tạo nhãn hiển thị của thông báo.
+
+        Returns:
+            Tiêu đề hiện tại của thông báo.
+        """
         return self.title

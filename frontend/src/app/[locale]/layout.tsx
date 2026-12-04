@@ -1,3 +1,4 @@
+import { getSyncedNow } from "@/shares/lib/server-time";
 import "../globals.css";
 
 import type { Metadata } from "next";
@@ -48,18 +49,28 @@ const FONT_VARIABLES = [
   jetbrainsMono.variable,
 ].join(" ");
 
-/** Sinh sẵn route cho mọi ngôn ngữ. */
+/**
+ * Sinh sẵn route cho mọi ngôn ngữ.
+ *
+ * @returns Danh sách object `{ locale }` cho mọi ngôn ngữ trong routing.locales để Next.js sinh route tĩnh.
+ */
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-/** Metadata mặc định theo ngôn ngữ. */
+/**
+ * Metadata mặc định theo ngôn ngữ.
+ *
+ * @param options - Các tham số của thao tác, gồm `params`.
+ * @param options.params - Tham số route Next.js, được phân giải trước khi dựng View.
+ * @returns Metadata SEO theo locale của route, gồm tiêu đề, mô tả và thông tin chia sẻ trang.
+ */
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale: locale as AppLocale, namespace: "common.seo" });
   return {
     metadataBase: new URL(env.siteUrl),
-    title: { default: t("title"), template: `%s · ToanNX` },
+    title: { default: t("title"), template: `%s - ToanNX` },
     description: t("description"),
     applicationName: "ToanNX",
     openGraph: { siteName: "ToanNX", locale, type: "website" },
@@ -70,6 +81,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
  * Layout gốc theo ngôn ngữ.
  *
  * @param props - Nội dung con và tham số locale.
+ * @param props.children - Nội dung con cần đặt trong khung hiển thị.
+ * @param props.params - Tham số route Next.js, được phân giải trước khi dựng View.
  * @returns HTML gốc.
  */
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
@@ -80,9 +93,11 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html lang={locale} suppressHydrationWarning className={FONT_VARIABLES}>
       <body className="min-h-svh font-sans antialiased">
         <NextIntlClientProvider>
-          <AppProviders>{children}</AppProviders>
+          <AppProviders serverNowMs={getSyncedNow().getTime()}>
+            {children}
+            <AppAnalytics />
+          </AppProviders>
         </NextIntlClientProvider>
-        <AppAnalytics />
       </body>
     </html>
   );

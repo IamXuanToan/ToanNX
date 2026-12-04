@@ -23,7 +23,11 @@ class ReportMonthlyView(CoreApiView):
     """Phạm vi theo quyền xem thu nhập (của mình, hoặc mọi người với `manage_all`)."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.finance_report_service = FinanceReportService()
 
@@ -31,11 +35,22 @@ class ReportMonthlyView(CoreApiView):
     @require_permission(ReportPermission.READ)
     @validate_request(ReportMonthlyValidateSerializer)
     def get(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Số liệu VNĐ."""
+        """Số liệu VNĐ.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua ReportMonthlyResponseSerializer.
+        """
         return CoreResponse(
             ReportMonthlyResponseSerializer(
                 self.finance_report_service.monthly(
-                    self.get_actor(request), validated_data["year"], validated_data.get("owner")
+                    self.get_actor(request),
+                    validated_data["year"],
+                    validated_data.get("owner"),
+                    filters=validated_data,
                 )
             ).data
         )

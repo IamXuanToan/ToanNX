@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { TimestampText } from "@/shares/components/common/timestamp-text";
+import { initializeServerTime } from "@/shares/lib/server-time";
 import {
   formatDateTimeWithRelative,
   formatExplicitDate,
@@ -46,6 +47,7 @@ describe("date-time-format và TimestampText", () => {
   it("TimestampText render thẻ time theo mẫu dd/MM/yyyy HH:mm:ss (thời gian đếm)", () => {
     const sample = new Date("2026-11-27T06:24:05Z");
     const fixedNow = new Date("2026-11-27T06:24:11Z");
+    initializeServerTime(fixedNow.getTime());
 
     render(
       <NextIntlClientProvider locale="vi" timeZone="Asia/Ho_Chi_Minh" now={fixedNow} messages={{}}>

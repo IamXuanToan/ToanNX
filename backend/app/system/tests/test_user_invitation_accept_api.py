@@ -1,6 +1,10 @@
 """Kiểm thử endpoint POST /api/v1/system/auth/accept-invitation."""
 
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
+from django.core.validators import validate_email
+from django.test import RequestFactory
 from rest_framework.test import APIClient
 
 from app.core.tests.base.base_api_test_case import BaseApiTestCase
@@ -13,6 +17,32 @@ URL = "/api/v1/system/auth/accept-invitation"
 
 class TestUserInvitationAcceptApi(BaseApiTestCase):
     """Kiểm thử API chấp nhận lời mời và kích hoạt tài khoản."""
+
+    @pytest.mark.parametrize("email", ["review+tag@toannx.test", '"review:tag"@toannx.test'])
+    def test_invitation_link_roundtrips_special_email(self, client: APIClient, email: str) -> None:
+        """Email hợp lệ có ký tự đặc biệt vẫn mở được lời mời và kích hoạt đúng tài khoản."""
+        validate_email(email)
+        user = UserFactory(email=email, is_verified=False)
+        user.set_unusable_password()
+        user.save(update_fields=["password"])
+        service = UserInvitationService()
+        token = service.generate_token(user)
+        url = service.build_invitation_url(RequestFactory().get("/"), token)
+        received = parse_qs(urlsplit(url).query)["token"][0]
+        assert received == token
+        res = client.post(
+            URL,
+            {
+                "token": received,
+                "full_name": "Người được mời",
+                "username": user.username,
+                "password": "Special-Link-Password-2026!",
+            },
+            format="json",
+        )
+        self.assert_success(res, 200)
+        user.refresh_from_db()
+        assert user.is_verified and user.has_usable_password()
 
     def test_accept_invitation_success(self, client: APIClient) -> None:
         """Kích hoạt tài khoản thành công, đặt mật khẩu và tạo phiên đăng nhập."""

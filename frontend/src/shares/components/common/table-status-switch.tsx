@@ -10,7 +10,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/shares/components/ui/
  * `aria-label`), không kèm chữ bên cạnh. Không có quyền (`onCheckedChange` trống): chỉ badge.
  * Thao tác đổi trạng thái đặt ở cột riêng này, không ghép vào cột Thao tác.
  *
+ * Thuộc tính `props["aria-label"]`: Nhãn trợ năng của phần tử khi nội dung trực quan chưa đủ mô tả.
+ *
  * @param props - Trạng thái, nhãn hai trạng thái, callback và trạng thái khoá.
+ * @param props.checked - Trạng thái chọn hoặc bật mới của control.
+ * @param props.onLabel - Callback cho tương tác `onLabel`, do component cha cung cấp.
+ * @param props.offLabel - Nhãn hiển thị cho trạng thái tắt.
+ * @param props.onCheckedChange - Callback cho tương tác `onCheckedChange`, do component cha cung cấp.
+ * @param props.disabled - Cờ khóa tương tác của control.
  * @returns Ô trạng thái.
  */
 export function TableStatusSwitch({

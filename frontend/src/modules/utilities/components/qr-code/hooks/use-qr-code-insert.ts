@@ -19,6 +19,11 @@ export function useQrCodeInsert() {
 
   useTiptapInsertItem({ key: "qr-code", label: t("insert"), icon: QrCode, run: setEditor });
 
+  /**
+   * Áp dụng cấu hình hoặc mục gợi ý người dùng vừa chọn.
+   *
+   * @param code - Mã định danh cần tra cứu hoặc đối chiếu.
+   */
   const handlePick = (code: QrCodeModel) => {
     editor
       ?.chain()
@@ -33,6 +38,9 @@ export function useQrCodeInsert() {
 
   return {
     isOpen: editor !== null,
+    /**
+     * Đóng giao diện hiện tại và cập nhật trạng thái đi kèm.
+     */
     close: () => setEditor(null),
     handlePick,
   };

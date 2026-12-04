@@ -41,6 +41,8 @@ class NotificationPreference(CoreModel):
     is_enabled = models.BooleanField(default=True, verbose_name="Bật", help_text="Bật/tắt.", db_comment="Bật")
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model NotificationPreference."""
+
         db_table = "system_notification_preference"
         verbose_name = "Tùy chọn thông báo"
         verbose_name_plural = "Tùy chọn thông báo"
@@ -53,5 +55,9 @@ class NotificationPreference(CoreModel):
         )
 
     def __str__(self) -> str:
-        """Sự kiện + kênh."""
+        """Sự kiện + kênh.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return f"{self.event_code}:{self.channel}"

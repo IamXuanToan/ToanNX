@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { toast } from "sonner";
 
 import { useRouter } from "@/i18n/navigation";
 import { useCreateQrCode } from "@/modules/utilities/hooks/use-create-qr-code";
@@ -43,6 +42,8 @@ const BACKEND_FIELDS: Record<string, keyof QrCodeFormValues> = {
  * Xem trước trực tiếp theo thời gian thực (debounce 300ms) và chuyển hướng về danh sách QR cá nhân khi thành công.
  *
  * @param params - Chi tiết mã QR (khi sửa) và cờ khóa form.
+ * @param params.code - Mã định danh cần tra cứu hoặc đối chiếu.
+ * @param params.disabled - Cờ khóa tương tác của control. Mặc định `false`.
  * @returns State form, ngân hàng, xem trước trực tiếp và hàm submit.
  */
 export function usePortalQrCodeForm({
@@ -53,7 +54,6 @@ export function usePortalQrCodeForm({
   disabled?: boolean;
 }) {
   const t = useTranslations("utilities.qrCodes.validation");
-  const tQr = useTranslations("utilities.qrCodes");
   const router = useRouter();
   const create = useCreateQrCode();
   const update = useUpdateQrCode(code?.id ?? "");
@@ -88,10 +88,8 @@ export function usePortalQrCodeForm({
     try {
       if (code) {
         await update.mutateAsync(toQrInput(values));
-        toast.success(tQr("messages.updateSuccess"));
       } else {
         await create.mutateAsync(toQrInput(values));
-        toast.success(tQr("messages.createSuccess"));
       }
       router.push(PORTAL_ROUTES.qrCodes);
     } catch (error) {

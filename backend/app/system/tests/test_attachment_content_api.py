@@ -1,6 +1,7 @@
 """Kiểm thử GET /api/v1/system/attachments/{id}/content (mở nội dung file sau khi kiểm quyền)."""
 
 from typing import Any
+from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
@@ -33,6 +34,40 @@ def owner(db: Any) -> Any:
 
 class TestAttachmentContentApi(BaseApiTestCase):
     """Chỉ người upload, superuser và người có quyền xem riêng tư mở được file riêng tư."""
+
+    @pytest.mark.parametrize("visibility", ["private", "public"])
+    def test_access_probe_does_not_touch_storage(self, owner: Any, login: Any, visibility: str) -> None:
+        """Dò quyền chỉ trả 204, không mở bytes hoặc sinh URL storage."""
+        api = login(owner)
+        data = _upload(api, "probe.png", PNG_BYTES, visibility)
+        with (
+            patch("app.system.services.attachment_storage_service.AttachmentStorageService.open") as opened,
+            patch(
+                "app.system.services.attachment_storage_service.AttachmentStorageService.signed_url"
+            ) as signed,
+            patch(
+                "app.system.services.attachment_storage_service.AttachmentStorageService.public_url"
+            ) as public,
+        ):
+            response = api.get(_url(data["id"]), {"check_access": "true"})
+        assert response.status_code == 204
+        assert response.content == b""
+        assert response["Cache-Control"] == "private, no-store"
+        opened.assert_not_called()
+        signed.assert_not_called()
+        public.assert_not_called()
+
+    def test_access_probe_preserves_private_boundary(self, owner: Any, login: Any, client: Any) -> None:
+        """Dò quyền vẫn yêu cầu đăng nhập và che file riêng tư của người khác bằng 404."""
+        data = _upload(login(owner), "probe.png", PNG_BYTES, "private")
+        self.assert_unauthorized(client.get(_url(data["id"]), {"check_access": "true"}))
+        self.assert_error(login(UserFactory()).get(_url(data["id"]), {"check_access": "true"}), 404)
+
+    def test_access_probe_rejects_invalid_flag(self, owner: Any, login: Any) -> None:
+        """Cờ dò quyền sai không được âm thầm rơi vào nhánh tải nội dung."""
+        api = login(owner)
+        data = _upload(api, "probe.png", PNG_BYTES, "private")
+        self.assert_error(api.get(_url(data["id"]), {"check_access": "invalid"}), 400)
 
     def test_owner_streams_private_file(self, owner: Any, login: Any) -> None:
         """Kho riêng tư trên filesystem: stream nội dung, không cache, không đoán kiểu."""

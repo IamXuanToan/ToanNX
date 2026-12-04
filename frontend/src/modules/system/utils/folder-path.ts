@@ -1,6 +1,12 @@
 import type { AttachmentFolder } from "../types/attachment-folder.types";
 
-/** @param folder - Thư mục cần hiển thị. @param folders - Danh mục đã giới hạn quyền. @returns Đường dẫn logic có chặn dữ liệu vòng lặp. */
+/**
+ * Ghép đường dẫn tên theo cha, dừng ở cha thiếu hoặc chu trình dữ liệu.
+ *
+ * @param folder - Thư mục cần hiển thị.
+ * @param folders - Cây đã giới hạn quyền.
+ * @returns Đường dẫn logic từ gốc tới thư mục.
+ */
 export function folderPath(folder: AttachmentFolder, folders: readonly AttachmentFolder[]): string {
   const names = [folder.name];
   const visited = new Set([folder.id]);
@@ -15,7 +21,14 @@ export function folderPath(folder: AttachmentFolder, folders: readonly Attachmen
   return names.join(" / ");
 }
 
-/** @param candidate - Cha dự kiến. @param folderId - Nhánh đang sửa. @param folders - Cây đầy đủ. @returns Có thể đặt nhánh dưới cha này mà không tạo vòng lặp. */
+/**
+ * Kiểm cha dự kiến không thuộc chính nhánh và không có chu trình sẵn.
+ *
+ * @param candidate - Cha dự kiến.
+ * @param folderId - Nhánh đang sửa.
+ * @param folders - Cây đầy đủ trong phạm vi truy cập.
+ * @returns True khi có thể chọn cha mà không tạo chu trình.
+ */
 export function canParentFolder(
   candidate: AttachmentFolder,
   folderId: string,

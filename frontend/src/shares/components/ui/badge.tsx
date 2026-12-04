@@ -24,6 +24,16 @@ const badgeVariants = cva(
   },
 );
 
+/**
+ * Hiển thị phần giao diện `badge` và kết nối các tương tác của component.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `className`, `variant` = "default", `asChild` =
+ * false, `props`.
+ * @param props.className - Các class giao diện bổ sung từ nơi sử dụng.
+ * @param props.variant - Biến thể giao diện trong tập giá trị mà primitive hoặc component hỗ trợ. Mặc định `"default"`.
+ * @param props.asChild - Cờ chuyển props tới phần tử con qua Slot thay vì tạo phần tử bọc của primitive. Mặc định `false`.
+ * @returns Cây React hiển thị `badge` theo dữ liệu và trạng thái hiện tại.
+ */
 function Badge({
   className,
   variant = "default",

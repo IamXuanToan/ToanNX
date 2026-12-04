@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { PagePath, PagePathInput } from "../types/page-path.types";
 
+/** Bộ dịch các lỗi bắt buộc và định dạng segment của form đường dẫn. */
 type Translate = (key: "required" | "segment") => string;
 
 /** Segment: 1–32 ký tự a-z, 0-9, dấu gạch ngang giữa các nhóm (khớp BE `normalize_segment`). */
@@ -29,8 +30,10 @@ export function pagePathSchema(t: Translate) {
   });
 }
 
+/** Giá trị editor, suy ra từ schema dùng chung cho trang và popup. */
 export type PagePathFormValues = z.infer<ReturnType<typeof pagePathSchema>>;
 
+/** Nháp thêm mới, không tạo bản ghi hoặc lựa chọn DB khi form mở. */
 export const PAGE_PATH_DEFAULTS: PagePathFormValues = {
   segment: "",
   name: "",
@@ -39,9 +42,15 @@ export const PAGE_PATH_DEFAULTS: PagePathFormValues = {
   position: 0,
 };
 
+/** Các field hiển thị nhận lỗi validate từ API. */
 export const PAGE_PATH_FORM_FIELDS = ["segment", "name", "description", "position"] as const;
 
-/** @param path - Đường dẫn có sẵn. @returns Giá trị form. */
+/**
+ * Nạp bản ghi API vào editor, không thay đổi tài nguyên gốc.
+ *
+ * @param path - Đường dẫn đã lưu.
+ * @returns Giá trị form tương ứng, gồm trạng thái và thứ tự.
+ */
 export function fromPagePath(path: PagePath): PagePathFormValues {
   return {
     segment: path.segment,
@@ -52,7 +61,12 @@ export function fromPagePath(path: PagePath): PagePathFormValues {
   };
 }
 
-/** @param values - Giá trị form. @returns Body gửi BE. */
+/**
+ * Dựng payload từ form đã được schema kiểm tra.
+ *
+ * @param values - Giá trị editor hợp lệ.
+ * @returns Bản sao field để service gửi lên API.
+ */
 export function toPagePathInput(values: PagePathFormValues): PagePathInput {
   return { ...values };
 }

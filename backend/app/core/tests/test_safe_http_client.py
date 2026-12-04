@@ -1,8 +1,10 @@
 """Kiểm thử bộ lọc SSRF và SafeHttpClient trong app.core.utils."""
 
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 import pytest
+import requests
 
 from app.core.exceptions.validation_error import ValidationError
 from app.core.utils.pinned_http_adapter import PinnedHttpAdapter
@@ -11,6 +13,134 @@ from app.core.utils.safe_http_client import SafeHttpClient, is_ip_allowed, valid
 
 class TestSafeHttpClient:
     """Kiểm thử phòng vệ SSRF, fetch_html và probe."""
+
+    @pytest.mark.parametrize("url", ["https://bücher.example/page", "https://faß.example/page"])
+    @pytest.mark.parametrize("operation", ["fetch_html", "probe"])
+    def test_idn_dns_and_connection_use_same_normalized_host(self, url: str, operation: str) -> None:
+        """Hostname Unicode phải ghim đúng tên IDNA mà requests thực sự kết nối, không DNS lại."""
+        client = SafeHttpClient()
+        prepared = requests.Request("GET", url).prepare()
+        hostname = urlsplit(prepared.url).hostname
+        with (
+            patch(
+                "app.core.utils.safe_http_client.socket.getaddrinfo",
+                return_value=[(2, 1, 6, "", ("93.184.216.34", 0))],
+            ) as dns,
+            patch.object(client.session, "get") as get,
+            patch.object(client.session, "request") as request,
+        ):
+            response = (get if operation == "fetch_html" else request).return_value
+            response.is_redirect = False
+            response.status_code = 200
+            response.headers = {"Content-Type": "text/html"}
+            response.encoding = "utf-8"
+            response.iter_content.return_value = [b"<title>safe</title>"]
+            getattr(client, operation)(url)
+        adapter = client.session.get_adapter(url)
+        with patch.object(adapter.poolmanager, "connection_from_host") as connection:
+            adapter.get_connection_with_tls_context(prepared, verify=True)
+        assert connection.call_args.kwargs["host"] == "93.184.216.34"
+        assert dns.call_args.args[0] == hostname
+
+    @pytest.mark.parametrize("operation", ["fetch_html", "probe"])
+    def test_redirect_to_idn_private_address_is_blocked_before_connect(self, operation: str) -> None:
+        """Redirect Unicode vẫn kiểm IP của đúng hostname IDNA trước khi gửi request tiếp theo."""
+        client = SafeHttpClient()
+
+        def resolve(host: str, *args: object, **kwargs: object) -> list[tuple[object, ...]]:
+            """Mô phỏng DNS đích Unicode trỏ mạng riêng.
+
+            Args:
+                host: Tên miền đã chuẩn hóa do client kiểm tra.
+                *args: Tham số getaddrinfo không ảnh hưởng kịch bản.
+                **kwargs: Tùy chọn getaddrinfo không ảnh hưởng kịch bản.
+
+            Returns:
+                Một địa chỉ public cho nguồn, private cho đích IDNA.
+            """
+            ip = "127.0.0.1" if host == "xn--bcher-kva.example" else "93.184.216.34"
+            return [(2, 1, 6, "", (ip, 0))]
+
+        with (
+            patch("app.core.utils.safe_http_client.socket.getaddrinfo", side_effect=resolve) as dns,
+            patch.object(client.session, "get") as get,
+            patch.object(client.session, "request") as request,
+        ):
+            network = get if operation == "fetch_html" else request
+            response = network.return_value
+            response.is_redirect = True
+            response.status_code = 302
+            response.headers = {"Location": "https://bücher.example/secret"}
+            if operation == "fetch_html":
+                with pytest.raises(ValidationError):
+                    client.fetch_html("https://example.com")
+            else:
+                assert client.probe("https://example.com")["ok"] is False
+            network.assert_called_once()
+            response.close.assert_called_once()
+            assert dns.call_args.args[0] == "xn--bcher-kva.example"
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://[broken",
+            "https://example.com:invalid",
+            "https://example.com:65536",
+            "https://*.example.com",
+        ],
+    )
+    def test_malformed_authority_is_validation_error_before_dns(self, url: str) -> None:
+        """URL sai cú pháp phải thành lỗi dữ liệu, không rò ValueError hoặc thực hiện DNS thừa."""
+        with (
+            patch("app.core.utils.safe_http_client.socket.getaddrinfo") as dns,
+            pytest.raises(ValidationError),
+        ):
+            validate_url_safety(url)
+        dns.assert_not_called()
+
+    @pytest.mark.parametrize("operation", ["fetch_html", "probe"])
+    def test_invalid_redirect_is_handled_and_response_closed(self, operation: str) -> None:
+        """Website trả Location hỏng không được làm sập endpoint lấy metadata/giám sát."""
+        client = SafeHttpClient()
+        with (
+            patch(
+                "app.core.utils.safe_http_client.resolve_safe_ips",
+                return_value=("example.com", ["93.184.216.34"]),
+            ),
+            patch.object(client.session, "get") as get,
+            patch.object(client.session, "request") as request,
+        ):
+            response = (get if operation == "fetch_html" else request).return_value
+            response.is_redirect = True
+            response.status_code = 302
+            response.headers = {"Location": "http://[broken"}
+            if operation == "fetch_html":
+                with pytest.raises(ValidationError):
+                    client.fetch_html("https://example.com")
+            else:
+                result = client.probe("https://example.com")
+                assert result["ok"] is False
+                assert result["status_code"] is None
+            response.close.assert_called_once()
+
+    def test_body_connection_failure_is_validation_error_and_closes_response(self) -> None:
+        """Lỗi mạng sau headers vẫn được chuẩn hóa và đóng response thay vì trả 500 ngoài ý muốn."""
+        client = SafeHttpClient()
+        with (
+            patch(
+                "app.core.utils.safe_http_client.resolve_safe_ips",
+                return_value=("example.com", ["93.184.216.34"]),
+            ),
+            patch.object(client.session, "get") as get,
+        ):
+            response = get.return_value
+            response.is_redirect = False
+            response.status_code = 200
+            response.headers = {"Content-Type": "text/html"}
+            response.iter_content.side_effect = requests.exceptions.ChunkedEncodingError("Broken stream")
+            with pytest.raises(ValidationError):
+                client.fetch_html("https://example.com")
+            response.close.assert_called_once()
 
     def test_is_ip_allowed_blocks_private_and_loopback(self) -> None:
         """Chặn loopback, private IP LAN và cloud metadata."""
@@ -86,8 +216,6 @@ class TestSafeHttpClient:
 
     def test_pinned_http_adapter_connects_to_pinned_ip_and_preserves_tls_sni(self) -> None:
         """PinnedHttpAdapter ép urllib3 nối thẳng IP đã xác thực và giữ SNI/assert_hostname cho HTTPS."""
-        import requests
-
         adapter = PinnedHttpAdapter({"example.com": "93.184.216.34"})
         prepared = requests.Request("GET", "https://example.com/hello").prepare()
         with patch.object(adapter.poolmanager, "connection_from_host") as mock_conn_from_host:
@@ -100,7 +228,7 @@ class TestSafeHttpClient:
         assert kwargs["port"] == 443
 
     def test_probe_follows_safe_redirects_blocks_ssrf_hop_and_closes_response(self) -> None:
-        """probe() chặn redirect tới IP nội bộ, giữ deadline <= 5s và luôn đóng response."""
+        """probe() chặn redirect tới IP nội bộ và luôn đóng response của bước trước."""
         client = SafeHttpClient()
 
         def fake_getaddrinfo(host: str, *args: object, **kwargs: object) -> list[tuple[object, ...]]:

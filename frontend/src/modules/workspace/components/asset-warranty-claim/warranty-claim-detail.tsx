@@ -17,6 +17,9 @@ import { WarrantyClaimForm } from "./warranty-claim-form";
  * Nút Quay lại trên `FormPage` tự trỏ về đúng tab Bảo hành của thiết bị chứa phiếu ở mọi tab.
  *
  * @param props - ID phiếu, quyền sửa, slot lịch sử.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.canUpdate - Cờ quyền `canUpdate` đã được caller phân giải để bật hoặc khóa thao tác tương ứng.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Chi tiết Phiếu bảo hành.
  */
 export function WarrantyClaimDetail({

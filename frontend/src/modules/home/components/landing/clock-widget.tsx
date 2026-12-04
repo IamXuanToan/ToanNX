@@ -10,12 +10,21 @@ import { useStoredPreference } from "@/shares/hooks/use-stored-preference";
 
 import { useClock } from "./hooks/use-clock";
 
+/**
+ * Hợp đồng dữ liệu và callback cấu hình cho `clock-widget`.
+ */
 interface ClockWidgetProps {
   isDay?: boolean;
 }
 
 const FORMAT_STORAGE_KEY = "clock_format";
 
+/**
+ * Kiểm điều kiện `isClockFormat` trước khi dùng giá trị hoặc cho phép thao tác `clock-widget`.
+ *
+ * @param value - Giá trị đang được kiểm tra, chuyển đổi hoặc chọn.
+ * @returns `true` chỉ với chuỗi `12h` hoặc `24h`; ngược lại `false`.
+ */
 const isClockFormat = (value: unknown): value is "12h" | "24h" =>
   value === "12h" || value === "24h";
 
@@ -24,6 +33,10 @@ const isClockFormat = (value: unknown): value is "12h" | "24h" =>
  * - Hiển thị giờ phút giây nổi bật, ngày dương lịch và âm lịch Việt Nam liền mạch.
  * - Tích hợp nút chuyển đổi định dạng 12H / 24H ngay trên thanh header gọn gàng.
  * - Loại bỏ các bảng thống kê phức tạp, mang lại cảm giác thoáng đãng, tự nhiên, dễ nhìn.
+ *
+ * @param props - Dữ liệu và callback của component, gồm `isDay` = true.
+ * @param props.isDay - Cờ điều kiện ban ngày của hiệu ứng thời tiết. Mặc định `true`.
+ * @returns Cây React hiển thị `clock-widget` theo dữ liệu và trạng thái hiện tại.
  */
 export function ClockWidget({ isDay = true }: ClockWidgetProps) {
   const t = useTranslations("common.home");
@@ -35,6 +48,9 @@ export function ClockWidget({ isDay = true }: ClockWidgetProps) {
     isClockFormat,
   );
 
+  /**
+   * Đảo trạng thái định dạng hiển thị cho `clock-widget`.
+   */
   const toggleFormat = () => {
     setTimeFormat(timeFormat === "12h" ? "24h" : "12h");
   };

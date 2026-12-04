@@ -1,5 +1,9 @@
 "use client";
 
+import { getSystemCalendarDate } from "@/shares/lib/system-date";
+
+import { formatIsoDate } from "@/shares/lib/date-time-input";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
@@ -16,7 +20,11 @@ import {
   type ExchangeRateFormValues,
 } from "../../../schemas/exchange-rate.schema";
 
-/** @returns Form nhập tay tỷ giá (ngoại tệ). */
+/**
+ * Quản lý dữ liệu, kiểm tra và thao tác lưu biểu mẫu tỷ giá.
+ *
+ * @returns Form nhập tay tỷ giá (ngoại tệ).
+ */
 export function useExchangeRateForm() {
   const t = useTranslations("system.exchangeRates.validation");
   const router = useRouter();
@@ -28,7 +36,7 @@ export function useExchangeRateForm() {
     resolver: zodResolver(schema),
     defaultValues: {
       currencyId: "",
-      rateDate: new Date().toISOString().slice(0, 10),
+      rateDate: formatIsoDate(getSystemCalendarDate()),
       rate: "",
       note: "",
     },

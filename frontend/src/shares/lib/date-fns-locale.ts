@@ -10,7 +10,14 @@ const DATE_DISPLAY_FORMAT_BY_LOCALE: Record<AppLocale, string> = {
   en: "MMM d, yyyy",
 };
 
-const isAppLocale = (locale: string): locale is AppLocale => locale in DATE_FNS_LOCALE_MAP;
+/**
+ * Kiểm mã ngôn ngữ có được khai báo trực tiếp trong bảng locale của ứng dụng.
+ *
+ * @param locale - Mã ngôn ngữ cần đối chiếu; tên thuộc tính kế thừa không phải locale.
+ * @returns `true` khi mã thuộc các ngôn ngữ được hỗ trợ.
+ */
+const isAppLocale = (locale: string): locale is AppLocale =>
+  Object.hasOwn(DATE_FNS_LOCALE_MAP, locale);
 
 /**
  * Locale `date-fns` theo ngôn ngữ app (không hỗ trợ thì dùng tiếng Anh).

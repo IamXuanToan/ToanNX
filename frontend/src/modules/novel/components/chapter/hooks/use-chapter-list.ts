@@ -18,6 +18,8 @@ export interface UseChapterListProps {
  * Hook quản lý tìm kiếm, sắp xếp và đánh dấu chương đã đọc cho ChapterList.
  *
  * @param props - Thuộc tính `UseChapterListProps`.
+ * @param props.chapters - Danh sách các chương của truyện
+ * @param props.readChapterNumbers - Danh sách các số chương người dùng đã đọc qua Mặc định `[]`.
  * @returns State tìm kiếm, chiều sắp xếp, tập hợp chương đã đọc, danh sách chương đã lọc và hàm chuyển đổi sắp xếp.
  */
 export function useChapterList({ chapters, readChapterNumbers = [] }: UseChapterListProps) {
@@ -43,6 +45,9 @@ export function useChapterList({ chapters, readChapterNumbers = [] }: UseChapter
     return result;
   }, [chapters, searchTerm, isAscending]);
 
+  /**
+   * Đảo trạng thái thứ tự sắp xếp cho chương truyện.
+   */
   const toggleSort = () => setIsAscending((prev) => !prev);
 
   return {

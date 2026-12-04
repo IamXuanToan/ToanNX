@@ -12,7 +12,11 @@ class PageFeedbackRepository(CoreRepository[PageFeedback]):
     model = PageFeedback
 
     def get_queryset(self) -> QuerySet[PageFeedback]:
-        """Nạp sẵn owner, page và short_link cho danh sách & chi tiết."""
+        """Nạp sẵn owner, page và short_link cho danh sách & chi tiết.
+
+        Returns:
+            QuerySet PageFeedback theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         return (
             super()
             .get_queryset()

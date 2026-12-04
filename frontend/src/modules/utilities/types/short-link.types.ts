@@ -1,9 +1,16 @@
 import type { ListParams } from "@/shares/types/api.types";
+import type { ApiModel } from "@/shares/types/api-schema";
 
+/** Trạng thái có thể ghi vào link. */
 export const SHORT_LINK_STATUSES = ["ACTIVE", "INACTIVE"] as const;
+/** Trạng thái bộ lọc, bao gồm trạng thái hết hạn do server suy ra. */
 export const SHORT_LINK_FILTER_STATUSES = ["ACTIVE", "INACTIVE", "EXPIRED"] as const;
 
+/** Trạng thái cấu hình của link. */
 export type ShortLinkStatus = (typeof SHORT_LINK_STATUSES)[number];
+
+/** Tổng link/click và top link cá nhân, không bị giới hạn theo trang gần đây. */
+export type ShortLinkStats = ApiModel<"ShortLinkStatsResponse">;
 
 /** Owner rút gọn (hiện khi có `manage_all`). */
 export type ShortLinkOwner = {

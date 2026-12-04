@@ -58,13 +58,25 @@ class VaultItemViewSet(CoreModelViewSet[VaultItem]):
     }
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service Két sắt cho action giải mã."""
+        """Khởi tạo service Két sắt cho action giải mã.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.vault_service = VaultItemService()
 
     @extend_schema(request=None, responses=VaultItemRevealResponseSerializer)
     @action(detail=True, methods=["post"])
     def reveal(self, request: Request, pk: Any = None) -> CoreResponse:
-        """Giải mã bí mật một lần kèm ghi nhận dấu vết mở xem."""
+        """Giải mã bí mật một lần kèm ghi nhận dấu vết mở xem.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            pk: Khóa chính bản ghi cần xử lý. Mặc định None.
+
+        Returns:
+            Phản hồi HTTP chứa giá trị bí mật đã giải mã cho người dùng được phép đọc.
+        """
         data = self.vault_service.reveal(self.get_actor(request), pk)
         return CoreResponse(VaultItemRevealResponseSerializer(data).data)

@@ -23,7 +23,11 @@ class IncomeReclassifyView(CoreApiView):
     """Chỉ trên giao dịch người gọi được thấy."""
 
     def __init__(self, **kwargs: Any) -> None:
-        """Khởi tạo service."""
+        """Khởi tạo service.
+
+        Args:
+            **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+        """
         super().__init__(**kwargs)
         self.income_service = IncomeService()
 
@@ -31,6 +35,14 @@ class IncomeReclassifyView(CoreApiView):
     @require_permission(IncomePermission.UPDATE)
     @validate_request(IncomeReclassifyValidateSerializer)
     def post(self, request: Request, validated_data: dict[str, Any]) -> CoreResponse:
-        """Số giao dịch đổi nền tảng."""
+        """Số giao dịch đổi nền tảng.
+
+        Args:
+            request: Request HTTP hiện tại, gồm người dùng, dữ liệu và metadata của yêu cầu.
+            validated_data: Dữ liệu đã qua serializer kiểm tra và chuẩn hóa.
+
+        Returns:
+            Phản hồi HTTP theo envelope của hệ thống, dữ liệu qua IncomeBulkResultResponseSerializer.
+        """
         changed = self.income_service.reclassify(self.get_actor(request), validated_data["ids"] or None)
         return CoreResponse(IncomeBulkResultResponseSerializer({"changed": changed}).data)

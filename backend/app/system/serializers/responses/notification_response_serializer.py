@@ -9,6 +9,8 @@ class NotificationResponseSerializer(serializers.ModelSerializer[Notification]):
     """Một thông báo; FE dịch `message_key` + `params`, thiếu khóa thì dùng `title`/`body`."""
 
     class Meta:
+        """Khai báo model Notification và các trường biểu diễn dữ liệu."""
+
         model = Notification
         fields = (
             "id",

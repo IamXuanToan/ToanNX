@@ -24,14 +24,26 @@ const crud = createCrudService<
 export const qrCodeService = {
   ...crud,
 
-  /** @param input - Loại, nội dung, kiểu dáng. @param signal - Tín hiệu hủy. @returns Payload và SVG (data URL). */
+  /**
+   * Thực hiện thao tác `preview` trên API mã QR, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param input - Loại, nội dung, kiểu dáng.
+   * @param signal - Tín hiệu hủy.
+   * @returns Payload và SVG (data
+   * URL).
+   */
   async preview(input: QrPreviewInput, signal?: AbortSignal): Promise<QrPreview> {
     return (
       await apiClient.post<QrPreview>(UTILITIES_API_ENDPOINTS.qrCodePreview, input, { signal })
     ).data;
   },
 
-  /** @param signal - Tín hiệu hủy. @returns Danh mục ngân hàng VietQR (tĩnh). */
+  /**
+   * Thực hiện thao tác `banks` trên API mã QR, chuyển tiếp dữ liệu và signal của caller.
+   *
+   * @param signal - Tín hiệu hủy.
+   * @returns Danh mục ngân hàng VietQR (tĩnh).
+   */
   async banks(signal?: AbortSignal): Promise<QrBank[]> {
     return (await apiClient.get<QrBank[]>(UTILITIES_API_ENDPOINTS.qrCodeBanks, { signal })).data;
   },

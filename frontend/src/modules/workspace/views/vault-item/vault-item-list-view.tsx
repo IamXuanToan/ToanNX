@@ -13,7 +13,11 @@ import { VaultItemTable } from "../../components/vault-item/vault-item-table";
 import { WORKSPACE_ROUTES } from "../../constants/routes";
 import { VAULT_ITEM_PERMISSIONS } from "../../permissions/vault-item-permission";
 
-/** @returns Trang danh sách Két sắt bí mật. */
+/**
+ * Ghép các phần giao diện và kiểm quyền trang mục két sắt.
+ *
+ * @returns Trang danh sách Két sắt bí mật.
+ */
 export function VaultItemListView() {
   const t = useTranslations("workspace.vault");
   const canRead = usePermission(VAULT_ITEM_PERMISSIONS.read);

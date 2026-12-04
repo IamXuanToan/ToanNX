@@ -11,6 +11,8 @@ class ExchangeRateResponseSerializer(serializers.ModelSerializer[ExchangeRate]):
     currency_code = serializers.CharField(source="currency.code", read_only=True, help_text="Mã tiền tệ.")
 
     class Meta:
+        """Khai báo model ExchangeRate và các trường biểu diễn dữ liệu."""
+
         model = ExchangeRate
         fields = (
             "id",

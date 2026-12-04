@@ -77,7 +77,16 @@ class NovelService(CoreCrudService[Novel, NovelRepository]):
         return novel
 
     def list_stale_for(self, actor: Any, cutoff: Any, *, limit: int = 15) -> list[Novel]:
-        """Danh sách truyện do chính `actor` sở hữu bị bỏ quên trước `cutoff` (cho AI tool cá nhân)."""
+        """Danh sách truyện do chính `actor` sở hữu bị bỏ quên trước `cutoff` (cho AI tool cá nhân).
+
+        Args:
+            actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            cutoff: Mốc thời gian cận trên để chọn bản ghi cũ hơn.
+            limit: Số phần tử tối đa cần lấy hoặc xử lý. Mặc định 15.
+
+        Returns:
+            Tối đa limit truyện của actor cập nhật trước cutoff, theo updated_at cũ nhất trước.
+        """
         return self.novel_repository.list_stale_for_owner(actor.pk, cutoff, limit=limit)
 
     @transaction.atomic

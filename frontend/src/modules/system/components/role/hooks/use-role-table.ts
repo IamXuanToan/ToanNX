@@ -40,15 +40,54 @@ export function useRoleTable() {
   return {
     query,
     table,
+    /**
+     * Mở trang xem bản ghi được chọn.
+     *
+     * @param role - Vai trò được chọn để hiển thị hoặc thao tác.
+     */
     view: (role: Role) => router.push(SYSTEM_ROUTES.roleDetail(role.id)),
+    /**
+     * Mở trang chi tiết ở chế độ chỉnh sửa bản ghi được chọn.
+     *
+     * @param role - Vai trò được chọn để hiển thị hoặc thao tác.
+     */
     edit: (role: Role) => router.push(withEditMode(SYSTEM_ROUTES.roleDetail(role.id))),
+    /**
+     * Sao chép nội dung đã chọn vào clipboard.
+     *
+     * @param role - Vai trò được chọn để hiển thị hoặc thao tác.
+     */
     copy: (role: Role) =>
       router.push({ pathname: SYSTEM_ROUTES.roleCreate, query: { copyFrom: role.id } }),
+    /**
+     * Cập nhật trạng thái kích hoạt của bản ghi.
+     *
+     * @param role - Vai trò được chọn để hiển thị hoặc thao tác.
+     * @param isActive - Trạng thái kích hoạt mới cần áp dụng.
+     */
     setActive: (role: Role, isActive: boolean) =>
       bulkSetActive.mutate({ ids: [role.id], isActive }),
+    /**
+     * Yêu cầu xóa bản ghi được chọn qua luồng xác nhận của giao diện.
+     *
+     * @param role - Vai trò được chọn để hiển thị hoặc thao tác.
+     */
     remove: (role: Role) => remove.mutateAsync(role.id),
+    /**
+     * Cập nhật trạng thái kích hoạt của các bản ghi được chọn.
+     *
+     * @param roles - Các vai trò được chọn để xử lý hàng loạt.
+     * @param isActive - Trạng thái kích hoạt mới cần áp dụng.
+     * @returns Số bản ghi được cập nhật thành công trong thao tác hàng loạt.
+     */
     bulkSetActive: (roles: Role[], isActive: boolean) =>
       bulkSetActive.mutateAsync({ ids: roles.map((role) => role.id), isActive }),
+    /**
+     * Yêu cầu xóa các bản ghi được chọn qua thao tác hàng loạt.
+     *
+     * @param roles - Các vai trò được chọn để xử lý hàng loạt.
+     * @returns Số bản ghi đã được xóa thành công.
+     */
     bulkDelete: (roles: Role[]) => bulkDelete.mutateAsync(roles.map((role) => role.id)),
   };
 }

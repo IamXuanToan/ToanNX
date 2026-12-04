@@ -4,12 +4,24 @@ export const FINANCE_ROUTES = {
   reports: "/admin/finance/reports",
   incomes: "/admin/finance/incomes",
   incomeCreate: "/admin/finance/incomes/new",
+  /**
+   * Dựng đường dẫn `incomeDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/admin/finance/incomes/[id]` và params chứa định danh được truyền vào.
+   */
   incomeDetail: (id: string) => ({
     pathname: "/admin/finance/incomes/[id]" as const,
     params: { id },
   }),
   invoices: "/admin/finance/invoices",
   invoiceCreate: "/admin/finance/invoices/new",
+  /**
+   * Dựng đường dẫn `invoiceDetail` dùng trong điều hướng của module.
+   *
+   * @param id - Khóa chính bản ghi cần thao tác.
+   * @returns Object điều hướng có pathname `/admin/finance/invoices/[id]` và params chứa định danh được truyền vào.
+   */
   invoiceDetail: (id: string) => ({
     pathname: "/admin/finance/invoices/[id]" as const,
     params: { id },

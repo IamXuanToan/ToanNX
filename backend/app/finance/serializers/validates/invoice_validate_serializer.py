@@ -17,7 +17,7 @@ MANUAL_SOURCES = (
 class InvoiceValidateSerializer(CoreValidateSerializer):
     """File bắt buộc; giao dịch gắn tùy chọn."""
 
-    doc_type = serializers.ChoiceField(choices=Invoice.DocType.choices, help_text="Loại.")
+    doc_type = serializers.ChoiceField(required=False, choices=Invoice.DocType.choices, help_text="Loại.")
     number = serializers.CharField(
         max_length=100, required=False, allow_blank=True, default="", help_text="Số."
     )
@@ -60,3 +60,7 @@ class InvoiceValidateSerializer(CoreValidateSerializer):
         child=serializers.UUIDField(), required=False, default=list, help_text="Giao dịch gắn."
     )
     note = serializers.CharField(required=False, allow_blank=True, default="", help_text="Ghi chú.")
+
+    doc_type_ref_id = serializers.UUIDField(
+        required=False, allow_null=True, help_text="ID loại hóa đơn trong danh mục dùng chung."
+    )

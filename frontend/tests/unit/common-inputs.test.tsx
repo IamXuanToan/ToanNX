@@ -31,6 +31,17 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
 });
+
+it("NumberInput giữ nguyên chuỗi tiền lớn qua nhập và blur", () => {
+  const changed = vi.fn();
+  render(<NumberInput aria-label="Phí chính xác" onStringChange={changed} />, {
+    wrapper: provider,
+  });
+  const input = screen.getByRole("textbox", { name: "Phí chính xác" });
+  fireEvent.change(input, { target: { value: "9.999.999.999.999.999,99" } });
+  fireEvent.blur(input);
+  expect(changed).toHaveBeenLastCalledWith("9999999999999999.99");
+});
 function SlugHarness({ changed }: { changed: (value: string) => void }) {
   const [value, setValue] = useState("");
   return (
@@ -213,7 +224,7 @@ describe("common input contracts", () => {
     expect(onTimeChange).toHaveBeenCalledWith("");
 
     expect(screen.getByRole("button", { name: "Hướng dẫn mốc ngày" })).toBeDefined();
-    const chipInput = screen.getByPlaceholderText("Nhập ngày");
+    const chipInput = screen.getByRole("textbox", { name: "Nhập ngày" });
     await user.type(chipInput, "abc{Enter}");
     expect(screen.getByRole("alert").textContent).toBe("Chỉ nhập số");
     await user.clear(chipInput);

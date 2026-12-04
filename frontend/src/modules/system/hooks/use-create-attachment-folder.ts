@@ -17,6 +17,11 @@ export function useCreateAttachmentFolder() {
   return useResourceMutation({
     mutationFn: attachmentFolderService.create,
     invalidate: [attachmentKeys.all],
+    /**
+     * Tạo thông báo khi thư mục đã lưu.
+     *
+     * @returns Nội dung toast đã dịch.
+     */
     success: () => t("folderSaved"),
     toastError: false,
   });

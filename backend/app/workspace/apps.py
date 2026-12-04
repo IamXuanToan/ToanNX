@@ -11,7 +11,13 @@ from app.core.registry.module_registry import module_registry
 
 
 def _sync_knowledge_after_migrate(sender: AppConfig, using: str = DEFAULT_DB_ALIAS, **kwargs: Any) -> None:
-    """Sau mỗi `migrate` (local, môi trường mới, deploy) nạp lại tri thức RAG của Trợ lý từ nguồn."""
+    """Sau mỗi `migrate` (local, môi trường mới, deploy) nạp lại tri thức RAG của Trợ lý từ nguồn.
+
+    Args:
+        sender: Đối tượng gửi sự kiện hoặc tín hiệu hiện tại.
+        using: Bí danh kết nối cơ sở dữ liệu dùng trong signal. Mặc định DEFAULT_DB_ALIAS.
+        **kwargs: Tham số theo tên chuyển tiếp cho hàm được bọc hoặc lớp cha.
+    """
     from app.workspace.services.assistant_knowledge_service import (  # noqa: PLC0415
         AssistantKnowledgeService,
     )

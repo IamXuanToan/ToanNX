@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/**
+ * Các giá trị hợp lệ của gói định kỳ: `positive`.
+ */
 type Translate = (key: "positive") => string;
 
 const POSITIVE_AMOUNT = /^(?!0+(\.0+)?$)\d+(\.\d+)?$/;
@@ -42,4 +45,7 @@ export function subscriptionRenewSchema(t: Translate) {
     });
 }
 
+/**
+ * Cấu trúc dữ liệu `SubscriptionRenewFormValues` dùng cho gói định kỳ theo các trường được khai báo.
+ */
 export type SubscriptionRenewFormValues = z.infer<ReturnType<typeof subscriptionRenewSchema>>;

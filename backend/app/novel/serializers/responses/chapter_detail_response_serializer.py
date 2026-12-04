@@ -21,6 +21,8 @@ class ChapterDetailResponseSerializer(ChapterListResponseSerializer):
     novel_slug = serializers.CharField(source="novel.slug", read_only=True, help_text="Slug bộ truyện.")
 
     class Meta(ChapterListResponseSerializer.Meta):
+        """Khai báo các trường và ghi đè metadata kế thừa của ChapterDetailResponseSerializer."""
+
         fields: tuple[str, ...] = (
             *ChapterListResponseSerializer.Meta.fields,
             "content",

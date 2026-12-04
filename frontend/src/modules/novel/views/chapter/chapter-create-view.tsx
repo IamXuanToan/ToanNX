@@ -17,6 +17,7 @@ import { CHAPTER_PERMISSIONS } from "../../permissions/chapter-permission";
  * Giao diện tạo chương mới.
  *
  * @param props - novelId (tùy chọn) nếu tạo cho một bộ truyện cụ thể.
+ * @param props.novelId - Khóa chính truyện liên quan tới danh sách chương hoặc lịch sử.
  * @returns Khối giao diện form tạo chương.
  */
 export function ChapterCreateView({ novelId }: { novelId?: string } = {}) {

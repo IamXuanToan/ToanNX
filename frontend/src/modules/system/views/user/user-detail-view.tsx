@@ -19,6 +19,9 @@ import { USER_PERMISSIONS } from "../../permissions/user-permission";
  * để Account không phụ thuộc IAM.
  *
  * @param props - Id người dùng, slot mở rộng và slot lịch sử thay đổi.
+ * @param props.id - Khóa chính bản ghi cần thao tác.
+ * @param props.extensions - Nội dung mở rộng do nơi sử dụng cung cấp cho form hoặc khung giao diện.
+ * @param props.history - Nội dung lịch sử thay đổi của bản ghi, thường hiển thị trong tab riêng.
  * @returns Giao diện chi tiết.
  */
 export function UserDetailView({

@@ -12,5 +12,9 @@ class SystemAnnouncementRepository(CoreRepository[SystemAnnouncement]):
     model = SystemAnnouncement
 
     def get_queryset(self) -> QuerySet[SystemAnnouncement]:
-        """Kèm vai trò nhận."""
+        """Kèm vai trò nhận.
+
+        Returns:
+            QuerySet SystemAnnouncement theo điều kiện đã chọn; chưa đánh giá cho đến khi caller đọc kết quả.
+        """
         return super().get_queryset().prefetch_related("roles")

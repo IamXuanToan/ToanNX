@@ -2,6 +2,7 @@ import type { DataTableBulkStatus } from "@/shares/components/common/data-table.
 
 /** Giá trị lựa chọn bật/tắt trong thanh thao tác hàng loạt. */
 const ON = "on";
+/** Giá trị lựa chọn tắt trong thanh thao tác hàng loạt. */
 const OFF = "off";
 
 /**
@@ -11,6 +12,8 @@ const OFF = "off";
  *
  * @param labels - Nhãn đã dịch của trạng thái bật và tắt.
  * @param apply - Hàm cập nhật hàng loạt (thường là `bulk.bulkUpdate(rows, { isActive: value })`).
+ * @param labels.on - Giá trị hoặc nhãn của trạng thái bật.
+ * @param labels.off - Giá trị hoặc nhãn của trạng thái tắt.
  * @returns Cấu hình `bulkStatus`.
  */
 export function createBooleanBulkStatus<T>(
@@ -22,6 +25,13 @@ export function createBooleanBulkStatus<T>(
       { value: ON, label: labels.on },
       { value: OFF, label: labels.off },
     ],
+    /**
+     * Chuyển lựa chọn trạng thái thành boolean rồi gọi hàm cập nhật của bảng.
+     *
+     * @param rows - Các bản ghi được chọn để cập nhật hàng loạt.
+     * @param value - Giá trị lựa chọn; chỉ ON được chuyển thành true.
+     * @returns Kết quả của apply, gồm Promise nếu caller cập nhật bất đồng bộ.
+     */
     onChange: (rows, value) => apply(rows, value === ON),
   };
 }

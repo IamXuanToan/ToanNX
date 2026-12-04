@@ -53,6 +53,8 @@ class Platform(JournalTracker, CoreModel):
     )
 
     class Meta:
+        """Khai báo bảng, thứ tự và ràng buộc lưu trữ của model Platform."""
+
         db_table = "finance_platform"
         verbose_name = "Nền tảng"
         verbose_name_plural = "Nền tảng"
@@ -62,5 +64,9 @@ class Platform(JournalTracker, CoreModel):
         )
 
     def __str__(self) -> str:
-        """Tên nền tảng."""
+        """Tên nền tảng.
+
+        Returns:
+            Nhãn văn bản dùng để nhận diện bản ghi trong log và giao diện quản trị.
+        """
         return self.name

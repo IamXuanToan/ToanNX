@@ -18,6 +18,8 @@ const TONES: Record<TaxStatus, "success" | "neutral" | "warning" | "info"> = {
  * Nhãn trạng thái khấu trừ của giao dịch, kèm % khi đã khấu trừ.
  *
  * @param props - Trạng thái và %.
+ * @param props.status - Trạng thái dùng để lọc hoặc cập nhật bản ghi.
+ * @param props.rate - Tỷ lệ khấu trừ hoặc tỷ giá áp dụng trong phép tính hiện tại.
  * @returns Badge.
  */
 export function TaxStatusBadge({ status, rate }: { status: TaxStatus; rate?: string }) {

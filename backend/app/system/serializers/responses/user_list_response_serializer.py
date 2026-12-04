@@ -24,14 +24,29 @@ class UserListResponseSerializer(serializers.ModelSerializer[User]):
 
     @extend_schema_field(AttachmentSummaryResponseSerializer(allow_null=True))
     def get_avatar(self, obj: User) -> dict[str, object] | None:
-        """Ẩn ảnh đã xóa mềm; repository đã nạp avatar để tránh N+1."""
+        """Ẩn ảnh đã xóa mềm; repository đã nạp avatar để tránh N+1.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Dữ liệu file qua AttachmentSummaryResponseSerializer, hoặc None khi ảnh thiếu hay đã xóa mềm.
+        """
         if obj.avatar is None or obj.avatar.deleted_at is not None:
             return None
         return dict(AttachmentSummaryResponseSerializer(obj.avatar, context=self.context).data)
 
     @extend_schema_field(UserConnectedSocialSummaryResponseSerializer(many=True))
     def get_social_accounts(self, obj: User) -> list[dict[str, Any]]:
-        """Danh sách tài khoản mạng xã hội đang liên kết (đã prefetch)."""
+        """Danh sách tài khoản mạng xã hội đang liên kết (đã prefetch).
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Các tài khoản mạng xã hội chưa xóa mềm với id, provider, uid, email, display_name, avatar_url và
+                created_at; rỗng khi không có quan hệ.
+        """
         accounts = getattr(obj, "social_accounts", None)
         if accounts is None:
             return []
@@ -51,6 +66,8 @@ class UserListResponseSerializer(serializers.ModelSerializer[User]):
         ]
 
     class Meta:
+        """Khai báo model User và các trường biểu diễn dữ liệu."""
+
         model = User
         fields: tuple[str, ...] = (
             "id",

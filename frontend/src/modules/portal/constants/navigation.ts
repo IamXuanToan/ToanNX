@@ -40,6 +40,9 @@ import { isLocalizedRouteExact, startsWithLocalizedRoute } from "@/shares/lib/lo
 import type portalMessages from "../messages/vi.json";
 import { PORTAL_PATHNAMES, PORTAL_ROUTES } from "./routes";
 
+/**
+ * Cấu trúc dữ liệu `PortalNavNamespace` dùng cho điều hướng ứng dụng theo các trường được khai báo.
+ */
 type PortalNavNamespace = typeof portalMessages.navigation;
 
 /** Khóa dịch hợp lệ cho nhãn một mục menu trong namespace `portal.navigation`. */

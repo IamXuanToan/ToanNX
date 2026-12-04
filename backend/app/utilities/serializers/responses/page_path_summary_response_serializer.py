@@ -9,6 +9,8 @@ class PagePathSummaryResponseSerializer(serializers.ModelSerializer[PagePath]):
     """Id, segment, tên."""
 
     class Meta:
+        """Khai báo model PagePath và các trường biểu diễn dữ liệu."""
+
         model = PagePath
         fields = ("id", "segment", "name")
         read_only_fields = fields

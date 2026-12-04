@@ -23,11 +23,21 @@ class FavoriteResponseSerializer(serializers.ModelSerializer[Favorite]):
 
     @extend_schema_field(AttachmentSummaryResponseSerializer(allow_null=True))
     def get_novel_thumbnail(self, obj: Favorite) -> dict[str, object] | None:
+        """Biểu diễn ảnh bìa truyện của bản ghi đọc hoặc yêu thích.
+
+        Args:
+            obj: Bản ghi cần chuyển sang biểu diễn phản hồi.
+
+        Returns:
+            Dữ liệu file qua AttachmentSummaryResponseSerializer, hoặc None khi ảnh thiếu hay đã xóa mềm.
+        """
         if obj.novel.thumbnail is None or obj.novel.thumbnail.deleted_at is not None:
             return None
         return dict(AttachmentSummaryResponseSerializer(obj.novel.thumbnail, context=self.context).data)
 
     class Meta:
+        """Khai báo model Favorite và các trường biểu diễn dữ liệu."""
+
         model = Favorite
         fields: tuple[str, ...] = (
             "id",
