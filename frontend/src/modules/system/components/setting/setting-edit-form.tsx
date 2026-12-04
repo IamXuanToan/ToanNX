@@ -7,6 +7,11 @@ import { Button } from "@/shares/components/ui/button";
 import { DialogFooter } from "@/shares/components/ui/dialog";
 import { Label } from "@/shares/components/ui/label";
 import { Textarea } from "@/shares/components/ui/textarea";
+import { SelectField } from "@/shares/components/common/select-field";
+import {
+  FLOATING_LAUNCHER_SIZES,
+  FLOATING_LAUNCHER_SIZE_OPTIONS,
+} from "@/shares/constants/floating-widget";
 
 import { AttachmentImageUploadView } from "../../views/attachment/attachment-image-upload-view";
 import { useSettingEditForm } from "./hooks/use-setting-edit-form";
@@ -47,6 +52,8 @@ export function SettingEditForm({
     errorText,
     setErrorText,
     avatar,
+    launcherSize,
+    handleLauncherSizeChange,
     handleAvatarChange,
     handleSubmit,
     isPending,
@@ -61,13 +68,32 @@ export function SettingEditForm({
         ) : null}
 
         <div className="space-y-2">
-          <Label htmlFor="setting-json-value">{t("valueLabel")}</Label>
+          {isFeedbackConfig ? null : <Label htmlFor="setting-json-value">{t("valueLabel")}</Label>}
           {isFeedbackConfig ? (
-            <AttachmentImageUploadView
-              value={avatar}
-              onChange={handleAvatarChange}
-              disabled={readOnly}
-            />
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <Label>{t("feedbackAvatarLabel")}</Label>
+                <AttachmentImageUploadView
+                  value={avatar}
+                  onChange={handleAvatarChange}
+                  disabled={readOnly}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="feedback-launcher-size">{t("feedbackSizeLabel")}</Label>
+                <SelectField
+                  id="feedback-launcher-size"
+                  value={launcherSize}
+                  onValueChange={handleLauncherSizeChange}
+                  disabled={readOnly}
+                  options={FLOATING_LAUNCHER_SIZE_OPTIONS.map((value) => ({
+                    value,
+                    label: `${t(`feedbackSizes.${value}`)} (${FLOATING_LAUNCHER_SIZES[value]}px)`,
+                  }))}
+                />
+                <p className="text-muted-foreground text-xs">{t("feedbackSizeHint")}</p>
+              </div>
+            </div>
           ) : (
             <Textarea
               id="setting-json-value"

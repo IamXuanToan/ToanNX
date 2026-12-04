@@ -17,6 +17,35 @@ URL = "/api/v1/system/settings"
 class TestSettingUpdateApi(BaseApiTestCase):
     """Kiểm thử PATCH /api/v1/system/settings/{id}."""
 
+    @pytest.mark.parametrize("size", ["sm", "md", "lg"])
+    def test_feedback_launcher_size_is_public_but_raw_config_stays_private(
+        self, superuser: User, login: Any, client: Any, size: str
+    ) -> None:
+        """Cỡ nút được công khai riêng, không công khai cấu hình hoặc ID ảnh nội bộ."""
+        setting = Setting.objects.get(key=SettingKey.PUBLIC_FEEDBACK_CONFIG)
+        api = login(superuser)
+        self.assert_success(
+            api.patch(
+                f"{URL}/{setting.pk}", {"value": {"avatar_id": None, "launcher_size": size}}, format="json"
+            )
+        )
+        public = self.assert_success(client.get("/api/v1/system/settings/public"))["settings"]
+        assert public[SettingKey.PUBLIC_FEEDBACK_LAUNCHER_SIZE] == size
+        assert SettingKey.PUBLIC_FEEDBACK_CONFIG not in public
+        setting.refresh_from_db()
+        assert setting.is_public is False
+
+    @pytest.mark.parametrize("size", [None, "xl", "", 48, True, {}, []])
+    def test_feedback_launcher_size_rejects_invalid_values(
+        self, superuser: User, login: Any, size: Any
+    ) -> None:
+        """Chỉ nhận mã kích thước đã khai, không nhận pixel hay cấu trúc khác."""
+        setting = Setting.objects.get(key=SettingKey.PUBLIC_FEEDBACK_CONFIG)
+        self.assert_error(
+            login(superuser).patch(f"{URL}/{setting.pk}", {"value": {"launcher_size": size}}, format="json"),
+            400,
+        )
+
     def test_update_setting_value_success(self, superuser: User, login: Any) -> None:
         """Cập nhật giá trị cấu hình thành công."""
         setting = Setting.objects.get(key="auth_google_enabled")
@@ -53,11 +82,14 @@ class TestSettingUpdateApi(BaseApiTestCase):
         )
         api = login(superuser)
         response = api.patch(
-            f"{URL}/{setting.pk}", {"value": {"avatar_id": str(image.pk)}, "is_public": True}, format="json"
+            f"{URL}/{setting.pk}",
+            {"value": {"avatar_id": str(image.pk), "launcher_size": "lg"}, "is_public": True},
+            format="json",
         )
         self.assert_success(response)
         setting.refresh_from_db()
         assert setting.is_public is False
+        assert setting.value["launcher_size"] == "lg"
         public = client.get("/api/v1/system/settings/public").json()["data"]["settings"]
         assert SettingKey.PUBLIC_FEEDBACK_CONFIG not in public
         assert public[SettingKey.PUBLIC_FEEDBACK_AVATAR_URL].endswith("/attachments/avatar.png")

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 
 import type { UploadedFile } from "@/shares/components/common/image-upload.types";
+import { resolveFloatingLauncherSize } from "@/shares/constants/floating-widget";
 
 import { SETTING_KEY } from "../../../constants/setting-key";
 import { usePublicSettings } from "../../../hooks/use-public-settings";
@@ -16,7 +17,7 @@ import type { SystemSetting } from "../../../types/setting.types";
  * @param setting - Bản ghi cấu hình đang được xử lý.
  * @param onSuccess - Callback sau khi thao tác hoàn tất thành công.
  * @returns Trạng thái và các thao tác cấu hình hệ thống, gồm `valueText`, `setValueText`, `errorText`,
- * `setErrorText`, `avatar`, `handleAvatarChange`, `handleSubmit`, `isPending`, `isFeedbackConfig`.
+ * `setErrorText`, ảnh/cỡ nút cùng handler thay đổi, gửi form và trạng thái mutation.
  */
 export function useSettingEditForm(setting: SystemSetting, onSuccess: () => void) {
   const t = useTranslations("system.settings.table");
@@ -25,7 +26,15 @@ export function useSettingEditForm(setting: SystemSetting, onSuccess: () => void
   const [valueText, setValueText] = useState(() => JSON.stringify(setting.value, null, 2));
   const [errorText, setErrorText] = useState<string | null>(null);
   const [selectedAvatar, setSelectedAvatar] = useState<UploadedFile | null | undefined>(undefined);
-  const config = setting.value as { avatarId?: string | null; avatar_id?: string | null } | null;
+  const config = setting.value as {
+    avatarId?: string | null;
+    avatar_id?: string | null;
+    launcherSize?: unknown;
+    launcher_size?: unknown;
+  } | null;
+  const [launcherSize, setLauncherSize] = useState(() =>
+    resolveFloatingLauncherSize(config?.launcherSize ?? config?.launcher_size),
+  );
   const avatarId = config?.avatarId ?? config?.avatar_id;
   const avatarUrl = publicSettings.data?.settings?.[SETTING_KEY.publicFeedbackAvatarUrl];
   const avatar =
@@ -45,7 +54,6 @@ export function useSettingEditForm(setting: SystemSetting, onSuccess: () => void
    */
   const handleAvatarChange = (file: UploadedFile | null) => {
     setSelectedAvatar(file);
-    setValueText(JSON.stringify({ avatar_id: file?.id ?? null }));
     setErrorText(null);
   };
   /**
@@ -57,7 +65,10 @@ export function useSettingEditForm(setting: SystemSetting, onSuccess: () => void
     event.preventDefault();
     let value: unknown;
     try {
-      value = JSON.parse(valueText);
+      value =
+        setting.key === SETTING_KEY.publicFeedbackConfig
+          ? { avatar_id: avatar?.id ?? null, launcher_size: launcherSize }
+          : JSON.parse(valueText);
     } catch {
       setErrorText(t("jsonInvalid"));
       return;
@@ -76,6 +87,14 @@ export function useSettingEditForm(setting: SystemSetting, onSuccess: () => void
     errorText,
     setErrorText,
     avatar,
+    launcherSize,
+    /**
+     * Đổi cỡ nút trong danh sách cấu hình đã chuẩn hóa.
+     *
+     * @param value - Mã kích thước được chọn từ SelectField.
+     */
+    handleLauncherSizeChange: (value: string) =>
+      setLauncherSize(resolveFloatingLauncherSize(value)),
     handleAvatarChange,
     handleSubmit,
     isPending: updateSetting.isPending,

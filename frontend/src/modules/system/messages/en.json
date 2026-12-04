@@ -774,6 +774,14 @@
         "system": "System",
         "workspace": "Personal",
         "public_pages": "Public pages"
+      },
+      "feedbackAvatarLabel": "Feedback button image",
+      "feedbackSizeLabel": "Floating button size",
+      "feedbackSizeHint": "Applies to the feedback button on public pages and short links.",
+      "feedbackSizes": {
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large"
       }
     },
     "tabs": {

@@ -9,6 +9,10 @@ from app.core.exceptions.app_exception import AppException
 from app.core.exceptions.validation_error import ValidationError
 from app.core.services.core_crud_service import CoreCrudService
 from app.core.utils.url import build_absolute_url
+from app.system.constants.public_feedback_defaults import (
+    PUBLIC_FEEDBACK_DEFAULT_LAUNCHER_SIZE,
+    PUBLIC_FEEDBACK_LAUNCHER_SIZES,
+)
 from app.system.constants.setting_cache import (
     PUBLIC_SETTING_CACHE_NAMESPACE,
     PUBLIC_SETTING_CACHE_TTL_SECONDS,
@@ -79,12 +83,15 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
         Raises:
             ValidationError: Đầu vào không đáp ứng các quy tắc kiểm tra của thao tác.
         """
+        if key in (SettingKey.WORKSPACE_ASSISTANT_CONFIG, SettingKey.WORKSPACE_AI_MODELS):
+            fields["is_public"] = False
+            return
         if key == SettingKey.WORKSPACE_AI_TIMEOUT_SECONDS:
             value = fields.get("value")
             if "value" in fields and (
-                isinstance(value, bool) or not isinstance(value, (int, float)) or not 1 <= value <= 60
+                isinstance(value, bool) or not isinstance(value, (int, float)) or not 1 <= value <= 90
             ):
-                raise ValidationError(details={"value": ["Thời gian chờ AI phải từ 1 đến 60 giây."]})
+                raise ValidationError(details={"value": ["Thời gian chờ AI phải từ 1 đến 90 giây."]})
             fields["is_public"] = False
             return
         if key != SettingKey.PUBLIC_FEEDBACK_CONFIG:
@@ -93,8 +100,10 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
         if "value" not in fields:
             return
         value = fields["value"]
-        if not isinstance(value, dict) or set(value) - {"avatar_id"}:
-            raise ValidationError(details={"value": ["Cấu hình chỉ nhận avatar_id."]})
+        if not isinstance(value, dict) or set(value) - {"avatar_id", "launcher_size"}:
+            raise ValidationError(details={"value": ["Cấu hình chỉ nhận avatar_id và launcher_size."]})
+        if "launcher_size" in value and value["launcher_size"] not in PUBLIC_FEEDBACK_LAUNCHER_SIZES:
+            raise ValidationError(details={"value": ["Kích thước nút phải là sm, md hoặc lg."]})
         avatar_id = value.get("avatar_id")
         if avatar_id:
             try:
@@ -102,7 +111,7 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
             except (ValueError, TypeError) as exc:
                 raise ValidationError(details={"value": ["avatar_id phải là UUID hợp lệ."]}) from exc
             image = self.attachment_service.get_image(avatar_id, actor=actor)
-            fields["value"] = {"avatar_id": str(image.pk)}
+            fields["value"] = {**value, "avatar_id": str(image.pk)}
 
     def get_setting_value(self, key: str, default: Any = None) -> Any:
         """Lấy giá trị của một khóa cấu hình.
@@ -182,6 +191,12 @@ class SettingService(CoreCrudService[Setting, SettingRepository]):
             if record.key != SettingKey.PUBLIC_FEEDBACK_CONFIG:
                 result[record.key] = record.value
         config = self.repository.get_value(SettingKey.PUBLIC_FEEDBACK_CONFIG, {})
+        launcher_size = config.get("launcher_size") if isinstance(config, dict) else None
+        result[SettingKey.PUBLIC_FEEDBACK_LAUNCHER_SIZE] = (
+            launcher_size
+            if launcher_size in PUBLIC_FEEDBACK_LAUNCHER_SIZES
+            else PUBLIC_FEEDBACK_DEFAULT_LAUNCHER_SIZE
+        )
         avatar_url = None
         if isinstance(config, dict) and config.get("avatar_id"):
             try:

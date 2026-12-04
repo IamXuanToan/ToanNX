@@ -774,6 +774,14 @@
         "system": "Hệ thống",
         "workspace": "Cá nhân",
         "public_pages": "Trang công khai"
+      },
+      "feedbackAvatarLabel": "Ảnh nút góp ý",
+      "feedbackSizeLabel": "Kích thước nút nổi",
+      "feedbackSizeHint": "Áp dụng cho nút Góp ý/Báo lỗi trên trang công khai và link rút gọn.",
+      "feedbackSizes": {
+        "sm": "Nhỏ",
+        "md": "Vừa",
+        "lg": "Lớn"
       }
     },
     "tabs": {

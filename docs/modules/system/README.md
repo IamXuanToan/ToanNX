@@ -121,7 +121,7 @@ mật khẩu, kể cả mật khẩu tùy chỉnh từ `--password`.
 
 ## Avatar nút góp ý công khai (29/11/2026)
 
-Cấu hình `public_feedback_config` trong Hệ thống → Cấu hình có bộ chọn ảnh riêng cho FAB góp ý, tách avatar Trợ lý AI. Setting lưu avatar_id nội bộ; chỉ nhận ảnh công khai người sửa có quyền dùng, cấu hình luôn không công khai. API cấu hình công khai chỉ xuất URL đã kiểm tra dưới key `public_feedback_avatar_url`, không xuất ID cấu hình. Ảnh xóa/riêng tư dùng biểu tượng dự phòng. Launcher giữ DOM/tooltip trigger ổn định khi kéo; hỗ trợ click bàn phím, cancel pointer và giữ vị trí trong viewport.
+Cấu hình `public_feedback_config` trong Hệ thống → Cấu hình có bộ chọn ảnh riêng cho FAB góp ý, tách avatar Trợ lý AI. Setting lưu avatar_id và launcher_size (sm/md/lg) nội bộ; chỉ nhận ảnh công khai người sửa có quyền dùng, cấu hình luôn không công khai. API cấu hình công khai chỉ xuất URL đã kiểm tra dưới key `public_feedback_avatar_url` và cỡ nút `public_feedback_launcher_size` (mặc định md), không xuất ID cấu hình. Chọn cỡ nút trong cùng form chọn ảnh; đổi cỡ giữ ảnh và ngược lại. Ảnh xóa/riêng tư dùng biểu tượng dự phòng. Launcher giữ DOM/tooltip trigger ổn định khi kéo; hỗ trợ click bàn phím, cancel pointer và giữ vị trí trong viewport.
 
 ### Telegram qua outbox và avatar công khai
 
