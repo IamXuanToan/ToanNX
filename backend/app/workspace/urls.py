@@ -9,6 +9,7 @@ from app.workspace.views.assistant_bot_profile_view import AssistantBotProfileVi
 from app.workspace.views.assistant_chat_view import AssistantChatView
 from app.workspace.views.assistant_compose_view import AssistantComposeView
 from app.workspace.views.assistant_config_view import AssistantConfigView
+from app.workspace.views.assistant_model_config_view import AssistantModelConfigView
 from app.workspace.views.assistant_thread_view import AssistantThreadView
 from app.workspace.views.calendar_convert_date_view import CalendarConvertDateView
 from app.workspace.views.reminder_topic_view_set import ReminderTopicViewSet
@@ -48,6 +49,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     ),
     path("calendar", WorkspaceCalendarView.as_view(), name="workspace-calendar"),
     path("assistant/config", AssistantConfigView.as_view(), name="assistant-config"),
+    path("assistant/models", AssistantModelConfigView.as_view(), name="assistant-models"),
     path("assistant/bot-profile", AssistantBotProfileView.as_view(), name="assistant-bot-profile"),
     path("assistant/thread", AssistantThreadView.as_view(), name="assistant-thread"),
     path("assistant/chat", AssistantChatView.as_view(), name="assistant-chat"),

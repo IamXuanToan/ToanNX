@@ -97,8 +97,18 @@ class AssistantDraftService:
         normalized = self.spec_builder.normalize(user_text)
         padded = f" {normalized} "
         tokens = normalized.split()
-        chosen: dict[str, Any] = {}
+        slot_names = {slot.name for slot in spec.ask_slots}
+        chosen: dict[str, Any] = {
+            key: value
+            for key, value in self.datetime_parser.find_lunar_fields(user_text).items()
+            if key in slot_names
+        }
         for slot in spec.ask_slots:
+            if slot.name in chosen:
+                # Không lấy "17 tháng" trong "ngày 17 tháng 1" để ghi đè cặp ngày/tháng đã đọc đúng.
+                continue
+            if slot.only_if is not None and {**args, **chosen}.get(slot.only_if[0]) != slot.only_if[1]:
+                continue
             if slot.value_kind == "time":
                 found_time = self.datetime_parser.find_time(user_text)
                 if found_time is not None:
@@ -147,7 +157,7 @@ class AssistantDraftService:
             args: Tham số vị trí chuyển tiếp cho hàm được bọc hoặc lệnh quản lý.
         """
         has_time = any(slot.value_kind == "time" and slot.name in chosen for slot in spec.ask_slots)
-        if not has_time:
+        if not has_time or {**args, **chosen}.get("calendar_type") == "LUNAR":
             return
         for slot in spec.ask_slots:
             if slot.value_kind == "date" and slot.name not in chosen:
@@ -214,6 +224,9 @@ class AssistantDraftService:
                 if slot.value_kind == "date" and isinstance(value, str):
                     value = self.datetime_parser.resolve_date(value)
                 merged[slot.name] = value
+        if merged.get("calendar_type") == "LUNAR":
+            # Ngày dương do service lịch tính; không giữ ngày model đoán từ chuỗi ngày âm.
+            merged.pop("due_date", None)
         return merged
 
     def start(
@@ -284,7 +297,7 @@ class AssistantDraftService:
     def answer(self, conversation: Any, text: str) -> dict[str, Any] | None:
         """Ghép câu trả lời vào nháp đang chờ.
 
-        Trả `None` nếu không có nháp hoặc câu không khớp lựa chọn (nháp bị bỏ để chat bình thường); trả
+        Trả `None` nếu không có nháp hoặc người dùng hủy; câu không hợp lệ giữ nháp và hỏi lại; trả
         `{"done": False, "question": ...}` khi còn ô thiếu; `{"done": True, "tool", "args", "chosen"}` khi đủ.
         Khóa `secret` cho biết tin vừa gửi phải được che.
 
@@ -308,8 +321,19 @@ class AssistantDraftService:
         slot = self._slot(spec, pending[0])
         matched, value = self._match(slot, text)
         if not matched:
-            self.confirmation_service.clear(str(conversation.pk))
-            return None
+            normalized = self.spec_builder.normalize(text)
+            if normalized in ("huy", "huy bo", "thoi", "toi da tu sua roi", "toi tu sua roi"):
+                self.confirmation_service.clear(str(conversation.pk))
+                return None
+            if len(normalized.split()) >= 4 and not any(char.isdigit() for char in text):
+                # Cho hỏi xen ngang nhưng giữ nháp để câu trả lời tiếp theo vẫn tiếp tục đúng việc.
+                return None
+            # Câu trả lời sai không được làm mất những trường đã chốt từ các lượt trước.
+            return {
+                "done": False,
+                "secret": slot.secret,
+                "question": self.question_payload(spec, slot.name, str(draft.get("token") or "")),
+            }
         args = dict(draft.get("args") or {})
         chosen = dict(draft.get("chosen") or {})
         chosen[slot.name] = value
@@ -336,7 +360,7 @@ class AssistantDraftService:
             text: Nội dung văn bản cần xử lý.
 
         Returns:
-            Tuple theo thứ tự (False, None).
+            Cặp có khớp và giá trị đã kiểm kiểu/giới hạn; không khớp trả (False, None).
         """
         cleaned = (text or "").strip()
         if not cleaned:
@@ -345,6 +369,13 @@ class AssistantDraftService:
             return self._match_datetime(slot, cleaned)
         if slot.free_text:
             return True, cleaned
+        if slot.value_kind == "number" and cleaned.isdigit():
+            value = int(cleaned)
+            if slot.min_value is not None and value < slot.min_value:
+                return False, None
+            if slot.max_value is not None and value > slot.max_value:
+                return False, None
+            return True, value
         if cleaned.isdigit():
             index = int(cleaned) - 1
             if 0 <= index < len(slot.options):
@@ -381,7 +412,7 @@ class AssistantDraftService:
         if cleaned.isdigit() and 1 <= int(cleaned) <= len(slot.options) and slot.value_kind == "date":
             return True, slot.options[int(cleaned) - 1].value
         if slot.value_kind == "time":
-            if cleaned.isdigit() and int(cleaned) <= len(slot.options) and int(cleaned) < 7:
+            if cleaned.isdigit() and 1 <= int(cleaned) <= len(slot.options) and int(cleaned) < 7:
                 return True, slot.options[int(cleaned) - 1].value
             parsed = self.datetime_parser.parse_time_answer(cleaned)
         else:
@@ -437,10 +468,10 @@ class AssistantDraftService:
         if picked is None:
             return None
         value = picked[1]
-        if slot.min_value is not None:
-            value = max(slot.min_value, value)
-        if slot.max_value is not None:
-            value = min(slot.max_value, value)
+        if slot.min_value is not None and value < slot.min_value:
+            return None
+        if slot.max_value is not None and value > slot.max_value:
+            return None
         return value
 
     def _slot(self, spec: AssistantToolSpec, name: str) -> AssistantAskSlot:

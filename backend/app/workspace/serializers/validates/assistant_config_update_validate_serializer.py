@@ -10,6 +10,9 @@ from app.workspace.constants.group_tool_policy import GroupToolPolicy
 class AssistantConfigUpdateValidateSerializer(CoreValidateSerializer):
     """Đầu vào PUT/PATCH `/workspace/assistant/config` (chỉ Admin)."""
 
+    chatbot_enabled = serializers.BooleanField(
+        required=False, help_text="Công tắc chung chatbot Web/Telegram; không tắt thông báo hoặc bản tin."
+    )
     assistant_name = serializers.CharField(
         max_length=80,
         required=False,
@@ -36,7 +39,7 @@ class AssistantConfigUpdateValidateSerializer(CoreValidateSerializer):
         max_length=120,
         required=False,
         allow_blank=True,
-        help_text="Model AI ưu tiên (để trống = tự động fallback theo ENV).",
+        help_text="Model chính được chọn tại màn hình Model Trợ lý AI trong DB; không dùng fallback ENV.",
     )
     ai_daily_token_limit = serializers.IntegerField(
         min_value=100,

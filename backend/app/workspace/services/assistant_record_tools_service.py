@@ -16,7 +16,9 @@ from app.finance.services.invoice_service import InvoiceService
 from app.finance.services.invoice_type_service import InvoiceTypeService
 from app.finance.services.platform_service import PlatformService
 from app.system.services.attachment_service import AttachmentService
+from app.system.services.email_template_service import EmailTemplateService
 from app.utilities.services.donation_transaction_service import DonationTransactionService
+from app.utilities.services.page_feedback_service import PageFeedbackService
 from app.utilities.services.page_path_service import PagePathService
 from app.workspace.constants.assistant_record_resources import ASSISTANT_RECORD_RESOURCES
 from app.workspace.constants.workspace_defaults import AI_TOOL_ITEM_LIMIT
@@ -63,6 +65,8 @@ class AssistantRecordToolsService:
         self.attachment_service = attachment_service or AttachmentService()
         self.subscription_payment_service = subscription_payment_service or SubscriptionPaymentService()
         self.page_path_service = page_path_service or PagePathService()
+        self.email_template_service = EmailTemplateService()
+        self.page_feedback_service = PageFeedbackService()
 
     def readable_resources(self, actor: Any) -> list[str]:
         """Tài nguyên người dùng có quyền đọc (để mô tả tool).
@@ -138,12 +142,27 @@ class AssistantRecordToolsService:
         if not record_id or not isinstance(fields, dict) or not fields:
             return {"ok": False, "error": "Cần `record_id` và `fields` (các trường muốn sửa)."}
         serializer = resource.update_serializer(data=fields, partial=True)
+        writable = {name for name, field in serializer.fields.items() if not field.read_only}
+        unsupported = set(fields) - writable
+        if unsupported:
+            return {
+                "ok": False,
+                "error": "Có trường không hỗ trợ cập nhật.",
+                "details": {name: ["Trường không được phép sửa."] for name in sorted(unsupported)},
+            }
         if not serializer.is_valid():
             return {"ok": False, "error": "Dữ liệu không hợp lệ.", "details": serializer.errors}
+        if not serializer.validated_data:
+            return {"ok": False, "error": "Không có trường hợp lệ để cập nhật."}
         service = getattr(self, resource.service_attr)
         record = service.get_for_write(actor, record_id)
         if resource.owner_field and getattr(record, f"{resource.owner_field}_id", None) != actor.pk:
             return {"ok": False, "error": f"Chỉ được sửa {resource.label} của chính bạn."}
+        if (
+            resource.base_filter
+            and not service.get_queryset_for(actor).filter(pk=record.pk, **resource.base_filter).exists()
+        ):
+            return {"ok": False, "error": "Bản ghi không nằm trong phạm vi được phép sửa qua Trợ lý."}
         updated = service.update(actor, record.pk, dict(serializer.validated_data))
         return {"ok": True, "updated": {"resource": resource.key, **self._serialize(resource, updated)}}
 

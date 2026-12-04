@@ -50,6 +50,7 @@ export const WORKSPACE_API_ENDPOINTS = {
   calendarConvertDate: "/workspace/calendar/convert-date",
   assistantChat: "/workspace/assistant/chat",
   assistantConfig: "/workspace/assistant/config",
+  assistantModels: "/workspace/assistant/models",
   assistantBotProfile: "/workspace/assistant/bot-profile",
   assistantThread: "/workspace/assistant/thread",
 } as const;

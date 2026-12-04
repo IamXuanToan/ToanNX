@@ -227,7 +227,12 @@ class AssistantToolSpecBuilder:
                 question=question,
                 options=tuple(options),
                 free_text=decl.value_kind == "text",
-                value_kind=decl.value_kind,
+                value_kind=decl.value_kind
+                or (
+                    "number"
+                    if isinstance(field, models.IntegerField) and not field.choices and not units
+                    else ""
+                ),
                 generic_values=decl.generic_values,
                 placeholder=decl.placeholder,
                 only_if=decl.only_if,

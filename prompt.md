@@ -157,7 +157,7 @@ Chi tiết: `docs/features/permission-scope.md`, `docs/features/permission-ui.md
   chốt an toàn hệ thống) và `<MODULE>_MANAGER` / `_VIEWER` / `_MEMBER` cho mỗi module, không tự đặt thêm role.
 - Toàn hệ thống chỉ dùng **một Bot Telegram chung** cấu hình qua ENV (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`),
   hiển thị `@username` cho người dùng; nhóm/kênh/`chat_id` nhận tin do từng user tự cấu hình. Tích hợp AI dùng
-  **danh sách model fallback tuần tự** trong ngân sách serverless. Màn hình công khai/custom page chuẩn Light/Dark
+  **danh sách model fallback tuần tự** từ Setting private `workspace_ai_models`, không lấy tên model từ ENV; chỉ endpoint/key ở ENV, kiểm khả dụng/tool/gói trước khi gọi trong ngân sách serverless. Màn hình công khai/custom page chuẩn Light/Dark
   theo token hệ thống.
 - **Tool Trợ lý AI hiểu model, luật ép bằng code**: mô tả/enum tham số tool sinh từ metadata model
   (`AssistantToolSpecBuilder`); tùy chọn người dùng phải tự quyết khi tạo mới chỉ khai tên field trong

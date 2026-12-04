@@ -196,6 +196,31 @@ def _filter_schemas_for_actor(schemas: list[dict[str, Any]], actor: Any) -> list
         required_perm = TOOL_PERMISSION_MAP.get(name)
         if required_perm and not actor.has_perm(required_perm):
             continue
+        if name in ("list_my_records", "update_my_record"):
+            allowed_resources = [
+                key
+                for key, resource in ASSISTANT_RECORD_RESOURCES.items()
+                if (
+                    actor.has_perm(resource.read_permission)
+                    if name == "list_my_records"
+                    else resource.update_serializer is not None
+                    and bool(resource.update_permission)
+                    and actor.has_perm(resource.update_permission)
+                )
+            ]
+            if not allowed_resources:
+                continue
+            fn = {
+                **fn,
+                "parameters": {
+                    **fn["parameters"],
+                    "properties": {
+                        **fn["parameters"]["properties"],
+                        "resource": {"type": "string", "enum": allowed_resources},
+                    },
+                },
+            }
+            schema = {**schema, "function": fn}
         if name == "delete_personal_record":
             allowed_types = [
                 res_type
@@ -653,12 +678,12 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
         _schema(
             "list_my_records",
             (
-                "Liệt kê dữ liệu cá nhân khác trong Client Portal: hóa đơn/chứng từ (`invoice`), nền "
-                "tảng thu nhập "
-                "(`platform`), giao dịch ủng hộ (`donation`), file thư viện (`file`), lịch sử thanh toán "
-                "dịch vụ "
-                "(`subscription_payment`), đường dẫn giữa của trang (`page_path`). Lọc bằng `query` "
-                "(không dấu)."
+                "Liệt kê/tìm dữ liệu Client Portal theo resource: "
+                + "; ".join(
+                    f"{key} ({resource.label})" for key, resource in ASSISTANT_RECORD_RESOURCES.items()
+                )
+                + ". Lọc bằng query không dấu. Chỉ dữ liệu của chính người đang chat; "
+                "danh mục đường dẫn giữa chỉ đọc theo quyền."
             ),
             {
                 "resource": {"type": "string", "enum": list(ASSISTANT_RECORD_RESOURCES)},
@@ -669,16 +694,25 @@ def _owner_only_schemas() -> list[dict[str, Any]]:
         _schema(
             "update_my_record",
             (
-                "Sửa một bản ghi cá nhân thuộc các loại của `list_my_records`: hóa đơn (number, issuer, "
-                "issued_on, "
-                "doc_type, note...), nền tảng (name, code, is_active, note), giao dịch ủng hộ "
-                "(is_hidden), file "
-                "(original_name, alt_text). `fields` chỉ gồm trường người dùng muốn đổi; dùng ID trong "
-                "BẢN GHI VỪA "
-                "THAO TÁC hoặc từ `list_my_records`."
+                "Sửa bản ghi cá nhân theo resource: "
+                + "; ".join(
+                    f"{key} ({resource.label})"
+                    for key, resource in ASSISTANT_RECORD_RESOURCES.items()
+                    if resource.update_serializer is not None
+                )
+                + ". fields chỉ gồm trường người dùng muốn đổi và serializer API cho phép. "
+                "Tra hướng dẫn tài nguyên để biết tên/kiểu trường; dùng ID từ BẢN GHI VỪA THAO TÁC "
+                "hoặc list_my_records, không tự bịa ID."
             ),
             {
-                "resource": {"type": "string", "enum": list(ASSISTANT_RECORD_RESOURCES)},
+                "resource": {
+                    "type": "string",
+                    "enum": [
+                        key
+                        for key, resource in ASSISTANT_RECORD_RESOURCES.items()
+                        if resource.update_serializer is not None
+                    ],
+                },
                 "record_id": {"type": "string"},
                 "fields": {"type": "object", "description": "Các trường cần đổi (tên trường như API)."},
             },

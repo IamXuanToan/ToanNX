@@ -10,6 +10,7 @@ from app.system.permissions.attachment_permission import AttachmentPermission
 from app.system.tests.factories.user_factory import UserFactory
 from app.system.tests.helpers.permission_helper import grant
 from app.workspace.permissions.assistant_config_permission import AssistantConfigPermission as P
+from app.workspace.tests.helpers.assistant_models import configure_assistant_models
 
 pytestmark = pytest.mark.django_db
 URL = "/api/v1/workspace/assistant/config"
@@ -18,11 +19,38 @@ URL = "/api/v1/workspace/assistant/config"
 class TestAssistantConfigApi(BaseApiTestCase):
     """Kiểm thử 401/403 cho member thường và GET/PATCH avatar công khai, Policy, Model bởi Admin."""
 
+    def test_global_chatbot_switch_preserves_channel_and_notification_settings(
+        self, user: Any, superuser: Any, login: Any
+    ) -> None:
+        """Lưu công tắc chung có kiểm quyền và không ghi đè lựa chọn Telegram/bản tin.
+
+        Args:
+            user: Thành viên chỉ được cấp quyền xem cấu hình.
+            superuser: Quản trị được phép lưu cấu hình.
+            login: Fixture tạo API client đã đăng nhập.
+        """
+        grant(user, P.READ)
+        self.assert_forbidden(
+            login(user).patch(URL, {"chatbot_enabled": False}, format="json"), "PERMISSION_DENIED"
+        )
+        api = login(superuser)
+        initial = self.assert_success(api.get(URL))
+        assert initial["chatbot_enabled"] is True
+        saved = self.assert_success(api.patch(URL, {"chatbot_enabled": False}, format="json"))
+        assert saved["chatbot_enabled"] is False
+        assert saved["telegram_ai_enabled"] == initial["telegram_ai_enabled"]
+        assert saved["digest_time_slots"] == initial["digest_time_slots"]
+        assert saved["digest_sections"] == initial["digest_sections"]
+        enabled = self.assert_success(api.patch(URL, {"chatbot_enabled": True}, format="json"))
+        assert enabled["chatbot_enabled"] is True
+        self.assert_error(
+            api.patch(URL, {"chatbot_enabled": "wrong"}, format="json"), 400, "VALIDATION_ERROR"
+        )
+
     def test_admin_config_crud_and_avatar_policy_validation(
         self, user: Any, superuser: Any, login: Any, client: Any, settings: Any
     ) -> None:
-        settings.XKIRO_MODEL = "gpt-4o-mini"
-        settings.XKIRO_FALLBACK_MODELS = ["gemini-2.5-flash"]
+        configure_assistant_models("gpt-4o-mini", "gemini-2.5-flash")
 
         self.assert_unauthorized(client.get(URL))
         self.assert_forbidden(login(user).get(URL), "PERMISSION_DENIED")
@@ -89,6 +117,7 @@ class TestAssistantConfigApi(BaseApiTestCase):
         )
 
         # Admin cập nhật đầy đủ + kiểm tra model ngoài danh sách bị chặn.
+        configure_assistant_models("gemini-2.5-flash", "gpt-4o-mini")
         admin_api = login(superuser)
         self.assert_error(
             admin_api.patch(URL, {"preferred_ai_model": "unknown-model"}, format="json"),

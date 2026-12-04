@@ -33,6 +33,7 @@ const SAMPLE_COMMANDS = vi.hoisted(() => [
 ]);
 
 const mockUpdateConfig = vi.fn().mockResolvedValue({
+  chatbotEnabled: false,
   assistantName: "Admin Bot",
   assistantAvatar: null,
   launcherSize: "lg",
@@ -84,6 +85,7 @@ vi.mock("@/modules/system/hooks/use-current-user", () => ({
 vi.mock("@/modules/workspace/services/assistant-config.service", () => ({
   assistantConfigService: {
     get: vi.fn().mockResolvedValue({
+      chatbotEnabled: true,
       assistantName: "ToanNX AI",
       assistantAvatar: null,
       launcherSize: "md",
@@ -159,6 +161,7 @@ describe("AssistantAdminPanel (FormPage chuẩn Admin & Lệnh BotFather Telegra
     const nameInput = await screen.findByPlaceholderText(/ToanNX Assistant/);
     expect(screen.getByRole("link", { name: "Quay lại" })).toBeTruthy();
     fireEvent.change(nameInput, { target: { value: "Admin Bot" } });
+    fireEvent.click(screen.getByRole("switch", { name: "Bật chatbot trên Web và Telegram" }));
     fireEvent.click(screen.getByLabelText(/Lớn \(60px\)/i));
     fireEvent.click(screen.getByRole("button", { name: "Chuẩn an toàn hệ thống" }));
     fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
@@ -168,6 +171,7 @@ describe("AssistantAdminPanel (FormPage chuẩn Admin & Lệnh BotFather Telegra
     });
     expect(mockUpdateConfig.mock.calls[0]?.[0]).toMatchObject({
       assistantName: "Admin Bot",
+      chatbotEnabled: false,
       launcherSize: "lg",
     });
     expect(mockUpdateConfig.mock.calls[0]?.[0].assistantSystemPrompt).toContain("khủng bố");

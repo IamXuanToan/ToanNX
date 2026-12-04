@@ -55,6 +55,7 @@ function sortTimeAsc(items: string[]): string[] {
  * Chuyển cấu hình hoặc bản ghi API thành giá trị form.
  *
  * @param config - Cấu hình của biểu đồ hoặc phần giao diện hiện tại.
+ * @param config.chatbotEnabled - Công tắc chung chatbot Web và Telegram, mặc định bật cho dữ liệu cũ.
  * @param config.assistantName - Giá trị tên hiển thị Chatbot AI của phần giao diện hiện tại.
  * @param config.launcherSize - Giá trị kích thước nút tròn Chatbot AI của phần giao diện hiện tại.
  * @param config.assistantSystemPrompt - Giá trị policy / Chỉ dẫn trả lời của Chatbot AI của phần giao diện hiện tại.
@@ -80,6 +81,7 @@ function sortTimeAsc(items: string[]): string[] {
  */
 function toFormValues(config: AssistantConfig): AssistantConfigFormValues {
   return {
+    chatbotEnabled: config.chatbotEnabled ?? true,
     assistantName: config.assistantName || "",
     assistantAvatarId: config.assistantAvatar?.id ?? null,
     launcherSize:
@@ -121,6 +123,7 @@ export function useAssistantAdminPanel(canReadConfig: boolean) {
 
   const schema = useMemo(() => assistantConfigSchema(tValidation), [tValidation]);
   const defaults: AssistantConfigFormValues = {
+    chatbotEnabled: true,
     assistantName: "",
     assistantAvatarId: null,
     launcherSize: "md",
@@ -172,6 +175,7 @@ export function useAssistantAdminPanel(canReadConfig: boolean) {
         assistantSystemPrompt: values.assistantSystemPrompt,
         preferredAiModel: values.preferredAiModel,
         aiDailyTokenLimit: values.aiDailyTokenLimit ? Number(values.aiDailyTokenLimit) : null,
+        chatbotEnabled: values.chatbotEnabled,
         telegramAiEnabled: values.telegramAiEnabled,
         telegramGroupRequireMention: values.telegramGroupRequireMention,
         telegramGroupToolPolicy: values.telegramGroupToolPolicy,

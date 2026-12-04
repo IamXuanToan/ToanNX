@@ -34,6 +34,9 @@ _DONATION = AssistantRecordLink(
 )
 _FILE = AssistantRecordLink("file", "file", "/ca-nhan/thu-vien", "update_my_record", "record_id")
 _PROFILE = AssistantRecordLink("profile", "hồ sơ", "/ca-nhan/ho-so")
+_PAGE_FEEDBACK = AssistantRecordLink(
+    "page_feedback", "góp ý", "/ca-nhan/gop-y/{id}", "update_my_record", "record_id"
+)
 
 ASSISTANT_RECORD_LINKS: dict[str, AssistantRecordLink] = {
     "create_quick_reminder": _REMINDER,
@@ -72,6 +75,7 @@ _INVOICE_TYPE = AssistantRecordLink(
 GENERIC_RECORD_LINKS: dict[str, AssistantRecordLink] = {
     link.card_type: link
     for link in (
+        _PAGE_FEEDBACK,
         _INVOICE,
         _PLATFORM,
         _DONATION,

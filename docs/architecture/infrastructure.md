@@ -148,7 +148,7 @@ Quy tắc:
 | `FIREBASE_*`, `NEXT_PUBLIC_FIREBASE_*` | BE / FE | FCM |
 | `CLOUDFLARE_*` | BE | R2 và tên miền media |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` | BE | Bot Telegram chung toàn hệ thống (thông báo + trợ lý 2 chiều); trống thì tắt Telegram |
-| `XKIRO_API_BASE`, `XKIRO_API_KEY`, `XKIRO_MODEL`, `XKIRO_FALLBACK_MODELS` | BE | API AI OpenAI-compatible + chuỗi fallback multi-model; trống thì chỉ chạy slash command 0 token |
+| `XKIRO_API_BASE`, `XKIRO_API_KEY` | BE | API AI OpenAI-compatible; model chính/dự phòng chọn từ catalog DB tại Admin. Thiếu key/endpoint hoặc chưa chọn model thì chỉ dùng các luồng không cần LLM. |
 
 > Workspace Cron (W4 `/api/v1/workspace/cron/tick` kiểm mốc Redis `workspace:cron:alerts_next_due` 0 SQL khi chưa đến hạn; `/api/v1/workspace/cron/dispatch-due` chạy qua QStash theo sự kiện để kiểm Digest/Nhắc việc/Bảo hành/Gia hạn — đặt mốc `+7 ngày` khi rảnh và đồng bộ lại lúc `03:00 UTC`) tuân thủ ngân sách Neon tối ưu Scale-to-Zero.
 

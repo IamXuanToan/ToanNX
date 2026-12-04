@@ -8,6 +8,7 @@ export const workspaceKeys = {
   subscriptionProviders: createResourceKeys(WORKSPACE_SCOPE, "subscription-providers"),
   workspaceOptions: createResourceKeys(WORKSPACE_SCOPE, "workspace-options"),
   all: [WORKSPACE_SCOPE] as const,
+  assistantModels: createResourceKeys(WORKSPACE_SCOPE, "assistant-models"),
   assets: createResourceKeys(WORKSPACE_SCOPE, "assets"),
   warrantyClaims: createResourceKeys(WORKSPACE_SCOPE, "warranty-claims"),
   subscriptions: createResourceKeys(WORKSPACE_SCOPE, "subscriptions"),

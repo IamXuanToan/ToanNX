@@ -404,13 +404,9 @@ TELEGRAM_BOT_USERNAME = env.str("TELEGRAM_BOT_USERNAME", default="").lstrip("@")
 # Trợ lý AI OpenAI-compatible (xKiro Multi-Model Fallback).
 XKIRO_API_BASE = env.str("XKIRO_API_BASE", default="").strip()
 XKIRO_API_KEY = env.str("XKIRO_API_KEY", default="").strip()
-XKIRO_MODEL = env.str("XKIRO_MODEL", default="").strip()
-XKIRO_FALLBACK_MODELS: list[str] = [
-    item.strip() for item in env.list("XKIRO_FALLBACK_MODELS", default=[]) if str(item).strip()
-]
-XKIRO_TIMEOUT_SECONDS = env.float("XKIRO_TIMEOUT_SECONDS", default=60.0)
-if not (1.0 <= XKIRO_TIMEOUT_SECONDS <= 60.0):
-    raise ValueError("XKIRO_TIMEOUT_SECONDS phải nằm trong khoảng [1, 60] giây.")
+XKIRO_TIMEOUT_SECONDS = env.float("XKIRO_TIMEOUT_SECONDS", default=90.0)
+if not (1.0 <= XKIRO_TIMEOUT_SECONDS <= 90.0):
+    raise ValueError("XKIRO_TIMEOUT_SECONDS phải nằm trong khoảng [1, 90] giây.")
 XKIRO_COMPOSE_TIMEOUT_SECONDS = env.float("XKIRO_COMPOSE_TIMEOUT_SECONDS", default=35.0)
 if not (5.0 <= XKIRO_COMPOSE_TIMEOUT_SECONDS <= 120.0):
     raise ValueError("XKIRO_COMPOSE_TIMEOUT_SECONDS phải nằm trong khoảng [5, 120] giây.")

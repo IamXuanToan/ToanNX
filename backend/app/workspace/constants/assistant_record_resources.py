@@ -23,16 +23,23 @@ from app.finance.serializers.validates.platform_update_validate_serializer impor
     PlatformUpdateValidateSerializer,
 )
 from app.system.models.attachment import Attachment
+from app.system.models.email_template import EmailTemplate
 from app.system.permissions.attachment_permission import AttachmentPermission
+from app.system.permissions.email_template_permission import EmailTemplatePermission
 from app.system.serializers.validates.attachment_update_validate_serializer import (
     AttachmentUpdateValidateSerializer,
 )
 from app.utilities.models.donation_transaction import DonationTransaction
+from app.utilities.models.page_feedback import PageFeedback
 from app.utilities.models.page_path import PagePath
 from app.utilities.permissions.donation_permission import DonationPermission
+from app.utilities.permissions.page_feedback_permission import PageFeedbackPermission
 from app.utilities.permissions.page_path_permission import PagePathPermission
 from app.utilities.serializers.validates.donation_toggle_validate_serializer import (
     DonationToggleValidateSerializer,
+)
+from app.utilities.serializers.validates.page_feedback_update_validate_serializer import (
+    PageFeedbackUpdateValidateSerializer,
 )
 from app.workspace.models.subscription_payment import SubscriptionPayment
 from app.workspace.models.subscription_provider import SubscriptionProvider
@@ -51,6 +58,37 @@ from app.workspace.types.assistant_record_resource import AssistantRecordResourc
 ASSISTANT_RECORD_RESOURCES: dict[str, AssistantRecordResource] = {
     resource.key: resource
     for resource in (
+        AssistantRecordResource(
+            key="page_feedback",
+            label="góp ý nhận được",
+            model=PageFeedback,
+            service_attr="page_feedback_service",
+            read_permission=PageFeedbackPermission.READ.code,
+            update_permission=PageFeedbackPermission.UPDATE.code,
+            update_serializer=PageFeedbackUpdateValidateSerializer,
+            owner_field="target_owner",
+            title_fields=("target_title",),
+            list_fields=("target_title", "feedback_type", "message", "status", "resolution_note"),
+            search_fields=("target_title", "message"),
+            detail_path="/ca-nhan/gop-y/{id}",
+            note="Chỉ cập nhật trạng thái/ghi chú xử lý; gửi email cảm ơn thực hiện trên giao diện.",
+        ),
+        AssistantRecordResource(
+            key="email_template",
+            label="mẫu email cá nhân",
+            model=EmailTemplate,
+            service_attr="email_template_service",
+            read_permission=EmailTemplatePermission.READ.code,
+            title_fields=("name",),
+            list_fields=("name", "code", "locale", "category", "subject", "status"),
+            search_fields=("name", "code", "subject"),
+            detail_path="/ca-nhan/mau-email/{id}",
+            base_filter={
+                "scope": EmailTemplate.Scope.PERSONAL,
+                "category__in": (EmailTemplate.Category.FEEDBACK_THANKS, EmailTemplate.Category.CUSTOM),
+            },
+            note="Qua chat chỉ tra cứu mẫu cá nhân; tạo/sửa nội dung, xem trước trộn biến trên giao diện.",
+        ),
         AssistantRecordResource(
             key="invoice_type",
             label="loại hóa đơn",

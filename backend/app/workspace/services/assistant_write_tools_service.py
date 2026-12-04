@@ -335,7 +335,8 @@ class AssistantWriteToolsService:
             if matched_topic is not None:
                 payload["topic_id"] = str(matched_topic.pk)
         payload.update({name: args[name] for name in _REMINDER_CALENDAR_FIELDS if name in args})
-        if payload.get("calendar_type") == Reminder.CalendarType.LUNAR and "due_date" not in args:
+        if payload.get("calendar_type") == Reminder.CalendarType.LUNAR:
+            # Tool chat không có thẩm quyền tự đoán ngày dương từ ngày âm.
             payload.pop("due_date", None)
         created = self.reminder_service.create(actor, ReminderCreateValidateSerializer.validate_data(payload))
         return {

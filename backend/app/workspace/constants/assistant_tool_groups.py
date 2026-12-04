@@ -10,6 +10,18 @@ CORE_TOOL_NAMES: tuple[str, ...] = (
     "update_my_record",
 )
 
+TOOL_GROUP_LABELS: dict[str, str] = {
+    "short_link": "Link rút gọn",
+    "qr": "Mã QR",
+    "page": "Trang cá nhân",
+    "finance": "Tài chính cá nhân",
+    "reminder": "Nhắc việc cá nhân",
+    "asset": "Thiết bị & Bảo hành",
+    "subscription": "Dịch vụ định kỳ",
+    "vault": "Két sắt bí mật",
+    "profile": "Hồ sơ cá nhân",
+}
+
 # (cụm từ khóa không dấu, tên tool) — khớp bất kỳ cụm nào thì thêm cả nhóm.
 TOOL_GROUPS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "short_link": (
@@ -33,11 +45,36 @@ TOOL_GROUPS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ),
     ),
     "reminder": (
-        ("nhac", "viec", "hom nay", "sap toi", "reminder", "deadline", "lich"),
+        (
+            "nhac",
+            "viec",
+            "hom nay",
+            "sap toi",
+            "reminder",
+            "deadline",
+            "lich",
+            "cung",
+            "ngay gio",
+            "sinh nhat",
+            "ky niem",
+        ),
         ("create_quick_reminder", "update_reminder", "get_pending_reminders"),
     ),
     "asset": (
-        ("thiet bi", "bao hanh", "sua chua", "laptop", "dien thoai", "may tinh", "asset"),
+        (
+            "thiet bi",
+            "bao hanh",
+            "sua chua",
+            "laptop",
+            "dien thoai",
+            "may tinh",
+            "asset",
+            "iphone",
+            "ipad",
+            "tai nghe",
+            "may in",
+            "tivi",
+        ),
         (
             "create_asset",
             "update_asset",
@@ -48,7 +85,19 @@ TOOL_GROUPS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         ),
     ),
     "subscription": (
-        ("dich vu", "gia han", "subscription", "ten mien", "domain", "hosting", "vps", "goi cuoc"),
+        (
+            "dich vu",
+            "gia han",
+            "subscription",
+            "ten mien",
+            "domain",
+            "hosting",
+            "vps",
+            "goi cuoc",
+            "netflix",
+            "spotify",
+            "saas",
+        ),
         ("create_subscription", "update_subscription", "renew_subscription", "get_upcoming_subscriptions"),
     ),
     "vault": (

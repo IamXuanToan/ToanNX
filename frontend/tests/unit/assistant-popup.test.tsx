@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -14,6 +14,8 @@ import {
   ASSISTANT_WIDGET_POSITION_KEY,
 } from "@/modules/workspace/constants/defaults";
 import workspaceVi from "@/modules/workspace/messages/vi.json";
+import { workspaceKeys } from "@/modules/workspace/constants/query-keys";
+import type { AssistantBotProfile } from "@/modules/workspace/types/assistant.types";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
@@ -82,6 +84,7 @@ vi.mock("@/modules/workspace/services/assistant.service", () => ({
 vi.mock("@/modules/workspace/services/assistant-config.service", () => ({
   assistantConfigService: {
     getBotProfile: vi.fn().mockResolvedValue({
+      chatbotEnabled: true,
       name: "ToanNX Bot",
       avatar: null,
       launcherSize: "lg",
@@ -113,8 +116,10 @@ vi.mock("@/modules/workspace/services/assistant-config.service", () => ({
   },
 }));
 
-function wrap(node: ReactNode) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+function wrap(
+  node: ReactNode,
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   return render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider
@@ -145,6 +150,33 @@ afterEach(() => {
 });
 
 describe("AssistantFloatingWidget (Nút tròn kéo-thả & Popup bung thông minh)", () => {
+  it("ẩn cả nút và popup khi tắt chatbot, hiện lại sau khi cấu hình bật được tải lại", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    wrap(<AssistantFloatingWidget />, client);
+    const trigger = await screen.findByTestId("assistant-floating-trigger");
+    fireEvent.click(trigger);
+    await screen.findByTestId("assistant-popup-panel");
+    const profile = client.getQueryData<AssistantBotProfile>(workspaceKeys.assistantBotProfile())!;
+    act(() =>
+      client.setQueryData(workspaceKeys.assistantBotProfile(), {
+        ...profile,
+        chatbotEnabled: false,
+      }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByTestId("assistant-floating-trigger")).toBeNull();
+      expect(screen.queryByTestId("assistant-popup-panel")).toBeNull();
+    });
+    expect(mockChat).not.toHaveBeenCalled();
+    act(() =>
+      client.setQueryData(workspaceKeys.assistantBotProfile(), {
+        ...profile,
+        chatbotEnabled: true,
+      }),
+    );
+    await screen.findByTestId("assistant-floating-trigger");
+    expect(screen.queryByTestId("assistant-popup-panel")).toBeNull();
+  });
   it("render nút tròn Avatar/Bot, không có nút cấu hình user, mở popup hướng lên trên trái ở góc phải dưới", async () => {
     wrap(<AssistantFloatingWidget />);
 

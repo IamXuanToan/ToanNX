@@ -9,6 +9,7 @@ import commonVi from "@/messages/vi.json";
 import systemVi from "@/modules/system/messages/vi.json";
 import { AssistantChat } from "@/modules/workspace/components/assistant/assistant-chat";
 import workspaceVi from "@/modules/workspace/messages/vi.json";
+import { assistantConfigService } from "@/modules/workspace/services/assistant-config.service";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
@@ -131,6 +132,7 @@ vi.mock("@/modules/workspace/services/assistant.service", () => ({
 vi.mock("@/modules/workspace/services/assistant-config.service", () => ({
   assistantConfigService: {
     getBotProfile: vi.fn().mockResolvedValue({
+      chatbotEnabled: true,
       name: "ToanNX Bot",
       avatar: null,
       activeModel: "cohere/command-a-plus",
@@ -155,6 +157,34 @@ afterEach(() => {
 });
 
 describe("AssistantChat (1 luồng chat shadcn + badge trường trộn + thinking indicator)", () => {
+  it("trang chat giữ lịch sử nhưng khóa gửi và báo trạng thái khi chatbot bị tắt", async () => {
+    vi.mocked(assistantConfigService.getBotProfile).mockResolvedValueOnce({
+      chatbotEnabled: false,
+      name: "Trợ lý",
+      avatar: null,
+      launcherSize: "md",
+      activeModel: "",
+      hasCustomPolicy: false,
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider
+          locale="vi"
+          timeZone="Asia/Ho_Chi_Minh"
+          messages={{ ...commonVi, system: systemVi, workspace: workspaceVi }}
+        >
+          <AssistantChat variant="page" canChat />
+        </NextIntlClientProvider>
+      </QueryClientProvider>,
+    );
+    await screen.findByText(workspaceVi.assistant.disabledMessage);
+    const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+    expect(input.disabled).toBe(true);
+    fireEvent.change(input, { target: { value: "Tạo nhắc việc" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(mockChat).not.toHaveBeenCalled();
+  });
   it("hiển thị badge lệnh nhanh thân thiện, ẩn meta kỹ thuật, gợi ý / và trạng thái đang suy nghĩ", async () => {
     let resolveDelayedChat: ((value: unknown) => void) | undefined;
     mockChat.mockImplementationOnce(
@@ -392,6 +422,7 @@ describe("AssistantChat (1 luồng chat shadcn + badge trường trộn + thinki
 
     const textbox = screen.getByRole("textbox") as HTMLTextAreaElement;
     expect(textbox.tagName).toBe("TEXTAREA");
+    await waitFor(() => expect(textbox.disabled).toBe(false));
     fireEvent.change(textbox, { target: { value: "Dòng 1\nDòng 2" } });
     fireEvent.keyDown(textbox, { key: "Enter", shiftKey: true });
     expect(mockChat).not.toHaveBeenCalled();

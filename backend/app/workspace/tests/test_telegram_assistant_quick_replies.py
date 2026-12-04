@@ -15,6 +15,7 @@ from app.workspace.permissions.assistant_permission import AssistantPermission
 from app.workspace.services.assistant_config_service import AssistantConfigService
 from app.workspace.services.telegram_assistant_reply_service import TelegramAssistantReplyService
 from app.workspace.services.telegram_assistant_router_service import TelegramAssistantRouterService
+from app.workspace.tests.helpers.assistant_models import configure_assistant_models
 
 pytestmark = pytest.mark.django_db
 DM_ID = "111001"
@@ -126,7 +127,7 @@ def owner(user: Any, settings: Any) -> Any:
     settings.TELEGRAM_BOT_USERNAME = "helper_bot"
     settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
     settings.XKIRO_API_KEY = "k"
-    settings.XKIRO_MODEL = "m"
+    configure_assistant_models("m")
     settings.FRONTEND_URL = "https://toannx.com"
     grant(user, AssistantPermission.CHAT, ShortLinkPermission.CREATE, ShortLinkPermission.READ)
     AssistantConfigService().update_config(

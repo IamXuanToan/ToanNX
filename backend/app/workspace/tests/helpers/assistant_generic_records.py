@@ -11,8 +11,10 @@ from app.finance.models.invoice_type import InvoiceType
 from app.finance.models.platform import Platform
 from app.system.models.attachment import Attachment
 from app.system.models.currency import Currency
+from app.system.models.email_template import EmailTemplate
 from app.utilities.models.donation_transaction import DonationTransaction
 from app.utilities.models.page import Page
+from app.utilities.models.page_feedback import PageFeedback
 from app.workspace.models.subscription import Subscription
 from app.workspace.models.subscription_payment import SubscriptionPayment
 from app.workspace.models.subscription_provider import SubscriptionProvider
@@ -40,6 +42,23 @@ def make_generic_records(owner: Any, tag: str, vnd: Currency, *, suffix: str, pa
         owner=owner, name=f"GoiThanhToan {tag}", currency=vnd, renew_date=today + timedelta(days=30)
     )
     return {
+        "email_template": EmailTemplate.objects.create(
+            owner=owner,
+            scope="PERSONAL",
+            category="CUSTOM",
+            code=f"test-{suffix}",
+            name=f"Email {tag}",
+            subject=f"ChuDe {tag}",
+        ),
+        "page_feedback": PageFeedback.objects.create(
+            target_owner=owner,
+            target_type="PAGE",
+            page=page,
+            target_url=f"https://example.test/p/{suffix}",
+            target_title=f"GopY {tag}",
+            message=f"NoiDung {tag}",
+            feedback_type="SUGGESTION",
+        ),
         "workspace_option": WorkspaceOption.objects.create(
             owner=owner, name=f"DanhMuc {tag}", kind="ASSET_BRAND"
         ),

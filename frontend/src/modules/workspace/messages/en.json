@@ -469,6 +469,7 @@
     "title": "AI Assistant",
     "subtitle": "Single-thread chat supporting personal data lookups and quick slash commands.",
     "defaultName": "AI Assistant",
+    "disabledMessage": "The chatbot is temporarily disabled. You can still use features directly in the interface.",
     "openPopup": "Open floating assistant",
     "closePopup": "Minimize assistant",
     "resetPopupSize": "Reset to default size",
@@ -526,11 +527,13 @@
     "title": "AI Chatbot Configuration",
     "saved": "AI Chatbot configuration saved.",
     "sections": {
+      "availability": "Availability",
       "identity": "AI Chatbot Avatar & Identity",
       "policy": "Response Policy & AI Model",
       "telegram": "Two-way Telegram Bot Rules",
       "digest": "Daily Digest & Default Alert Schedule"
     },
+    "chatbotEnabledHint": "Disable to hide Web chat and stop processing Web/Telegram conversations. Reminders, notifications, digests and AI content editing follow their own settings. Save to apply.",
     "avatarHint": "Pick a public image from Library or keep the default Bot icon.",
     "avatarMissingPerm": "Library read permission is required to change avatar.",
     "selectAvatar": "Choose image",
@@ -571,6 +574,7 @@
     },
     "policySecurityNote": "Core safety guardrails (anti-terrorism, anti-military, anti-regional discrimination, and Vault secrecy) are always enforced by the backend.",
     "modelAutoDefault": "System default (auto fallback)",
+    "modelManagedHint": "Configure primary and fallback models using the AI model button at the top.",
     "telegramBotLinked": "System bot: @{username}",
     "telegramBotMissing": "TELEGRAM_BOT_TOKEN is not configured on the server.",
     "openTelegramBot": "Open Telegram Bot",
@@ -593,6 +597,7 @@
       "preferredAiModel": "Preferred AI Model",
       "aiDailyTokenLimit": "Daily AI Token Limit",
       "aiDailyTokenLimitHint": "Leave blank for unlimited tokens per user/day.",
+      "chatbotEnabled": "Enable chatbot on Web and Telegram",
       "telegramAiEnabled": "Enable AI Chatbot via Telegram",
       "telegramGroupRequireMention": "Require @mention or reply in Telegram groups",
       "telegramGroupToolPolicy": "Group Personal Data Access Policy",
@@ -693,5 +698,26 @@
         "description": "A reminder to pay or review a recurring service before its renewal date."
       }
     }
+  },
+  "assistantModels": {
+    "remove": "Remove fallback",
+    "timeout": "Timeout per model (seconds, up to 90)",
+    "title": "AI assistant models",
+    "routing": "Primary and fallback models",
+    "hint": "Choose one primary model. Fallbacks run in order after errors or quota limits. Only accessible models with tool support can be selected.",
+    "freeOnly": "Use free models only",
+    "primary": "Primary model",
+    "fallbacks": "Fallback models in order",
+    "addFallback": "Add fallback model",
+    "up": "Move up",
+    "down": "Move down",
+    "catalog": "Model catalog ({count})",
+    "sync": "Sync models",
+    "syncing": "Syncing…",
+    "notSynced": "Not synced yet. Sync models to retrieve the provider catalog.",
+    "available": "Available",
+    "unavailable": "Access unavailable",
+    "tools": "Tools supported",
+    "noTools": "Tools unsupported"
   }
 }

@@ -16,6 +16,7 @@ from app.workspace.models.assistant_message import AssistantMessage
 from app.workspace.permissions.assistant_permission import AssistantPermission
 from app.workspace.permissions.workspace_dashboard_permission import WorkspaceDashboardPermission
 from app.workspace.services.assistant_config_service import AssistantConfigService
+from app.workspace.tests.helpers.assistant_models import configure_assistant_models
 
 pytestmark = pytest.mark.django_db
 URL = "/api/v1/workspace/assistant/telegram-process"
@@ -32,7 +33,7 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
         settings.TELEGRAM_BOT_USERNAME = "helper_bot"
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-key"
-        settings.XKIRO_MODEL = "gpt-4o-mini"
+        configure_assistant_models("gpt-4o-mini")
 
         assert client.post(URL, {}, format="json").status_code == 404
 
@@ -195,7 +196,7 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
         settings.CRON_SECRET = "cron-tg-secret"  # noqa: S105 - giá trị test
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-key"
-        settings.XKIRO_MODEL = "gpt-4o-mini"
+        configure_assistant_models("gpt-4o-mini")
         TelegramChat.objects.create(
             owner=user,
             chat_id="444111",
@@ -308,7 +309,7 @@ class TestTelegramAssistantAsyncApi(BaseApiTestCase):
         settings.TELEGRAM_BOT_USERNAME = "helper_bot"
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-key"
-        settings.XKIRO_MODEL = "gpt-4o-mini"
+        configure_assistant_models("gpt-4o-mini")
 
         AssistantConfigService().update_config(
             user,

@@ -469,6 +469,7 @@
     "title": "Trợ lý AI",
     "subtitle": "Luồng chat một cửa hỗ trợ hỏi đáp dữ liệu cá nhân và lệnh nhanh.",
     "defaultName": "Trợ lý AI",
+    "disabledMessage": "Chatbot đang tạm tắt. Bạn vẫn có thể sử dụng các chức năng trực tiếp trên giao diện.",
     "openPopup": "Mở trợ lý nổi",
     "closePopup": "Thu gọn trợ lý",
     "resetPopupSize": "Khôi phục kích thước mặc định",
@@ -526,11 +527,13 @@
     "title": "Cấu hình Chatbot AI",
     "saved": "Đã lưu cấu hình Chatbot AI.",
     "sections": {
+      "availability": "Trạng thái hoạt động",
       "identity": "Avatar & Nhận diện Chatbot AI",
       "policy": "Policy trả lời & Trí tuệ nhân tạo",
       "telegram": "Quy tắc Bot Telegram hai chiều",
       "digest": "Lịch bản tin & Mốc cảnh báo mặc định"
     },
+    "chatbotEnabledHint": "Tắt để ẩn nút chat trên Web và ngừng xử lý chat trên Web/Telegram. Nhắc việc, thông báo, bản tin và AI biên tập nội dung vẫn hoạt động theo cấu hình riêng. Bấm Lưu để áp dụng.",
     "avatarHint": "Chọn ảnh công khai từ Thư viện hoặc dùng icon Bot mặc định.",
     "avatarMissingPerm": "Cần quyền Thư viện để đổi ảnh đại diện.",
     "selectAvatar": "Chọn ảnh",
@@ -571,6 +574,7 @@
     },
     "policySecurityNote": "Chốt an toàn lõi (cấm khủng bố, quân sự, phân biệt vùng miền & bảo mật Két sắt) luôn được backend áp dụng tự động ở tầng hệ thống.",
     "modelAutoDefault": "Mặc định hệ thống (tự động fallback)",
+    "modelManagedHint": "Đổi model chính và dự phòng tại nút Model AI ở đầu trang.",
     "telegramBotLinked": "Bot Telegram hệ thống: @{username}",
     "telegramBotMissing": "Máy chủ chưa cấu hình TELEGRAM_BOT_TOKEN.",
     "openTelegramBot": "Mở chat với Bot",
@@ -593,6 +597,7 @@
       "preferredAiModel": "Model AI ưu tiên",
       "aiDailyTokenLimit": "Giới hạn token AI / ngày",
       "aiDailyTokenLimitHint": "Để trống nếu không giới hạn mỗi ngày/user.",
+      "chatbotEnabled": "Bật chatbot trên Web và Telegram",
       "telegramAiEnabled": "Cho phép Chatbot AI hoạt động trên Telegram",
       "telegramGroupRequireMention": "Trong nhóm phải @tag bot hoặc reply tin nhắn bot",
       "telegramGroupToolPolicy": "Quyền đọc dữ liệu cá nhân trong nhóm",
@@ -693,5 +698,26 @@
         "description": "Nhắc thanh toán hoặc rà soát dịch vụ định kỳ trước ngày gia hạn."
       }
     }
+  },
+  "assistantModels": {
+    "remove": "Bỏ khỏi dự phòng",
+    "timeout": "Thời gian chờ mỗi model (giây, tối đa 90)",
+    "title": "Model Trợ lý AI",
+    "routing": "Model chính và dự phòng",
+    "hint": "Chọn một model chính. Model dự phòng được thử lần lượt theo thứ tự khi gặp lỗi hoặc hết hạn mức. Chỉ chọn model tài khoản dùng được và có hỗ trợ công cụ.",
+    "freeOnly": "Chỉ dùng model miễn phí",
+    "primary": "Model chính",
+    "fallbacks": "Model dự phòng theo thứ tự",
+    "addFallback": "Thêm model dự phòng",
+    "up": "Lên",
+    "down": "Xuống",
+    "catalog": "Danh mục model ({count})",
+    "sync": "Đồng bộ model",
+    "syncing": "Đang đồng bộ…",
+    "notSynced": "Chưa đồng bộ. Bấm Đồng bộ model để tải danh mục từ nhà cung cấp.",
+    "available": "Khả dụng",
+    "unavailable": "Chưa được cấp quyền",
+    "tools": "Hỗ trợ công cụ",
+    "noTools": "Không hỗ trợ công cụ"
   }
 }

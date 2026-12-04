@@ -8,6 +8,7 @@ from typing import Any
 
 from app.core.constants.defaults import DEFAULT_TIMEZONE
 from app.core.context.user_context import get_current_request
+from app.core.exceptions.validation_error import ValidationError
 from app.system.utils.frontend_url import get_frontend_origin
 from app.workspace.constants.assistant_record_links import ASSISTANT_RECORD_LINKS_BY_TYPE
 from app.workspace.constants.assistant_training_prompt import ASSISTANT_CORE_SYSTEM_PROMPT
@@ -144,7 +145,16 @@ class AssistantService:
 
         Returns:
             Phản hồi chat gồm tin nhắn đã lưu, nội dung trả lời, thông tin công cụ và các thẻ kết quả server.
+
+        Raises:
+            ValidationError: Chatbot đã bị quản trị tắt, chưa tạo hội thoại hoặc thực thi lệnh/tool.
         """
+        bot_cfg = self.config_service.get_config()
+        if not bot_cfg.get("chatbot_enabled", True):
+            raise ValidationError(
+                "Chatbot đang tạm tắt. Vui lòng sử dụng các chức năng trực tiếp trên giao diện.",
+                code=WorkspaceErrorCode.CHATBOT_DISABLED,
+            )
         cleaned = (message_text or "").strip()
         cmd, _ = self.slash_service.parse_command(cleaned)
         canonical = SLASH_COMMAND_ALIASES.get(cmd, "")
@@ -232,7 +242,6 @@ class AssistantService:
             )
             return self._build_response(conversation, assistant_msg, is_fallback=False, fallback_attempts=0)
 
-        bot_cfg = self.config_service.get_config()
         daily_limit = bot_cfg.get("ai_daily_token_limit")
         preferred_model = str(bot_cfg.get("preferred_ai_model") or "")
         custom_policy = str(bot_cfg.get("assistant_system_prompt") or "")
@@ -260,6 +269,7 @@ class AssistantService:
             limit=AI_HISTORY_CONTEXT_LIMIT,
             exclude_private=exclude_private_history,
         )
+        draft_context = self._draft_user_context(history, cleaned)
         llm_messages = self._assemble_llm_context(
             conversation.pk,
             tz_name=DEFAULT_TIMEZONE,
@@ -267,7 +277,7 @@ class AssistantService:
             hide_amounts=hide_amounts,
             allow_tools=allow_personal_tools,
             custom_policy=custom_policy,
-            query_text=cleaned,
+            query_text=draft_context,
             history=history,
         )
         # Tool sửa của bản ghi vừa thao tác luôn có mặt để "đổi tên cái vừa tạo" không bị router lọc mất.
@@ -278,7 +288,7 @@ class AssistantService:
         )
         tools = self.tool_router.select(
             self.tools_service.tool_schemas(is_owner=is_owner, actor=owner) if allow_personal_tools else None,
-            cleaned,
+            draft_context,
             keep_tools=recent_tools,
         )
 
@@ -302,6 +312,14 @@ class AssistantService:
             if not result.get("ok"):
                 if executed_tools:
                     break
+                if result.get("error_type") == "no_models":
+                    return self._save_fallback(
+                        conversation,
+                        "Trợ lý chưa có model AI khả dụng. Vui lòng nhờ quản trị viên đồng bộ danh mục "
+                        "và chọn model chính/dự phòng tại cấu hình Model Trợ lý AI.",
+                        code=WorkspaceErrorCode.AI_UNAVAILABLE,
+                        attempts=fallback_attempts,
+                    )
                 return self._save_fallback(
                     conversation,
                     "Hệ thống AI tạm thời quá tải hoặc đang giới hạn tốc độ.",
@@ -374,7 +392,7 @@ class AssistantService:
                     hide_amounts=hide_amounts,
                     conversation_id=str(conversation.pk),
                     turn_id=str(user_msg.pk),
-                    user_text=cleaned,
+                    user_text=draft_context,
                 )
                 if tool_out.get("requires_confirmation") or tool_out.get("needs_clarification"):
                     confirmation_requested = True
@@ -596,6 +614,8 @@ class AssistantService:
             Dict kết quả gồm các khóa `kind`, `unit`, `placeholder`.
         """
         custom_placeholder = str(question.get("placeholder") or "")
+        if question.get("input_kind") == "number" and not question.get("unit"):
+            return {"kind": "number", "unit": "", "placeholder": custom_placeholder or "Nhập số…"}
         if question.get("free_text") or question.get("input_kind") in ("time", "date"):
             kind = "secret" if question.get("secret") else "text"
             placeholder = custom_placeholder or ("Nhập mật khẩu…" if kind == "secret" else "Nhập nội dung…")
@@ -604,6 +624,28 @@ class AssistantService:
             unit = str(question["unit"])
             return {"kind": "number", "unit": unit, "placeholder": f"Số {unit} khác"}
         return None
+
+    def _draft_user_context(self, history: list[AssistantMessage], current: str) -> str:
+        """Giữ câu yêu cầu gốc khi model hỏi thêm, dừng ở thao tác đã hoàn tất.
+
+        Args:
+            history: Tin nhắn gần đây theo thứ tự thời gian, đã lọc phạm vi.
+            current: Nội dung người dùng của lượt hiện tại.
+
+        Returns:
+            Các câu người dùng từ sau bản ghi hoàn tất gần nhất; không tái dùng lựa chọn của bản cũ.
+        """
+        parts: list[str] = []
+        for message in reversed(history):
+            metadata = message.metadata if isinstance(message.metadata, dict) else {}
+            if metadata.get("cards"):
+                break
+            if message.role == AssistantMessage.Role.USER and message.content:
+                parts.append(message.content)
+        parts.reverse()
+        if not parts or parts[-1] != current:
+            parts.append(current)
+        return "\n".join(parts)
 
     def _quick_replies(self, question: dict[str, Any]) -> list[dict[str, str]]:
         """Nút trả lời nhanh: bấm là gửi đúng nhãn lựa chọn.

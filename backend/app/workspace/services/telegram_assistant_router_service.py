@@ -150,6 +150,14 @@ class TelegramAssistantRouterService:
             return {"handled": False, "reason": "unregistered_chat"}
 
         admin_cfg = self.config_service.get_config()
+        if not admin_cfg.get("chatbot_enabled", True):
+            if pending_id is not None:
+                self.reply_service.send_reply(
+                    chat_id,
+                    "Chatbot hiện đã tắt. Yêu cầu chưa được xử lý.",
+                    processing_message_id=pending_id,
+                )
+            return {"handled": False, "reason": "chatbot_globally_disabled"}
         if not admin_cfg.get("telegram_ai_enabled", True):
             if pending_id is not None:
                 self.reply_service.send_reply(

@@ -415,9 +415,12 @@ class UserRoleView(CoreApiView):
   cấu hình qua `TELEGRAM_BOT_TOKEN` và `TELEGRAM_BOT_USERNAME` trong ENV (không cho phép user hay admin nhập token bot
   riêng vào DB/`Setting`). Mọi UI cần kết nối Telegram hiển thị `@username` từ `TelegramBotService`; còn nhóm/kênh/`chat_id`
   nhận tin thì từng người tự cấu hình theo phạm vi owner.
-- **Tích hợp AI theo danh sách Fallback**: API key AI (`XKIRO_API_KEY`...) chỉ đặt trong ENV; cấu hình chọn model hỗ trợ
-  **fallback tuần tự qua nhiều model** khi một model chạm quota/rate limit/lỗi tạm, giữ timeout từng lượt gọi `≤ 5s`
-  trong giới hạn serverless Vercel.
+- **Tích hợp AI theo danh sách Fallback**: endpoint và API key AI (`XKIRO_API_KEY`...) đặt trong ENV;
+  danh mục, model chính, model dự phòng có thứ tự và giới hạn free lưu riêng tư ở DB `workspace_ai_models`,
+  quản lý tại màn Model Trợ lý AI. Không dùng `XKIRO_MODEL`/`XKIRO_FALLBACK_MODELS` hoặc model caller tự chọn
+  làm dự phòng. Chỉ gọi model còn khả dụng, hỗ trợ tool, đúng gói. Chat có timeout tối đa 90 giây/model,
+  tổng deadline 240 giây; đồng bộ danh mục giữ timeout 5 giây. Chưa có lựa chọn hợp lệ thì báo chưa sẵn sàng,
+  không tự chọn model trả phí; giới hạn runtime hosting vẫn được áp dụng.
 - **Tool Trợ lý AI lấy hiểu biết từ model, luật ép bằng code**: mô tả/enum/giới hạn tham số tool sinh từ metadata
   model (`verbose_name`, `help_text`, `choices`, validator) qua `AssistantToolSpecBuilder` + `ASSISTANT_TOOL_MODELS`;
   không gõ tay enum/mô tả lệch model (`test_assistant_tool_specs.py`). Tùy chọn người dùng phải tự quyết khi tạo mới

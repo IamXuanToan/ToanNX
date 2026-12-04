@@ -3,8 +3,6 @@
 from datetime import time
 from typing import Any
 
-from django.conf import settings
-
 from app.core.exceptions.validation_error import ValidationError
 from app.system.constants.setting_key import SettingKey
 from app.system.services.attachment_service import AttachmentService
@@ -50,12 +48,15 @@ class AssistantConfigService:
         self.telegram_bot_service = telegram_bot_service or TelegramBotService()
 
     def available_ai_models(self) -> list[str]:
-        """Danh sách model AI hợp lệ từ ENV (`XKIRO_MODEL` + `XKIRO_FALLBACK_MODELS`).
+        """Danh sách model chính và dự phòng đã được quản trị chọn trong DB.
 
         Returns:
             Tên model chính rồi các model dự phòng theo cấu hình, bỏ khoảng trắng, tên rỗng và tên trùng.
         """
-        candidates = [settings.XKIRO_MODEL, *settings.XKIRO_FALLBACK_MODELS]
+        candidates: list[str] = []
+        routing = self.setting_service.get_setting_value(SettingKey.WORKSPACE_AI_MODELS, default={})
+        if isinstance(routing, dict) and routing.get("primary_model"):
+            candidates = [routing["primary_model"], *(routing.get("fallback_models") or [])]
         seen: list[str] = []
         for item in candidates:
             cleaned = str(item or "").strip()
@@ -67,7 +68,7 @@ class AssistantConfigService:
         """Đọc cấu hình Trợ lý đã lưu và hợp nhất giá trị mặc định.
 
         Returns:
-            Dict kết quả gồm các khóa `assistant_name`, `assistant_avatar_id`, `launcher_size`,
+            Dict gồm `chatbot_enabled`, `assistant_name`, `assistant_avatar_id`, `launcher_size`,
             `assistant_system_prompt`, `preferred_ai_model`, `ai_daily_token_limit`, `telegram_ai_enabled`,
             `telegram_group_require_mention`, `telegram_group_tool_policy`, `telegram_group_hide_amounts`,
             `telegram_group_reply_in_dm`, `digest_time_slots`, `digest_sections`, `warranty_alert_days`,
@@ -77,6 +78,7 @@ class AssistantConfigService:
         raw = stored if isinstance(stored, dict) else {}
         prompt_raw = raw.get("assistant_system_prompt", DEFAULT_ASSISTANT_SYSTEM_PROMPT)
         return {
+            "chatbot_enabled": bool(raw.get("chatbot_enabled", True)),
             "assistant_name": str(raw.get("assistant_name") or "").strip()[:80],
             "assistant_avatar_id": (
                 str(raw["assistant_avatar_id"]).strip() if raw.get("assistant_avatar_id") else None
@@ -127,7 +129,7 @@ class AssistantConfigService:
         """Đọc trọn bộ cấu hình Chatbot AI cho màn Admin.
 
         Returns:
-            Dict kết quả gồm các khóa `assistant_name`, `assistant_avatar`, `launcher_size`,
+            Dict gồm `chatbot_enabled`, `assistant_name`, `assistant_avatar`, `launcher_size`,
             `assistant_system_prompt`, `preferred_ai_model`, `ai_daily_token_limit`, `telegram_ai_enabled`,
             `telegram_group_require_mention`, `telegram_group_tool_policy`, `telegram_group_hide_amounts`,
             `telegram_group_reply_in_dm`, `available_ai_models`, `telegram_bot_configured`,
@@ -136,6 +138,10 @@ class AssistantConfigService:
             `subscription_default_alert_days`.
         """
         raw = self._raw_config()
+        routing = self.setting_service.get_setting_value(SettingKey.WORKSPACE_AI_MODELS, default={})
+        raw["preferred_ai_model"] = (
+            str(routing.get("primary_model") or "") if isinstance(routing, dict) else ""
+        )
         avatar = None
         if raw["assistant_avatar_id"]:
             avatar = self.attachment_service.find_alive_images([raw["assistant_avatar_id"]]).get(
@@ -143,6 +149,7 @@ class AssistantConfigService:
             )
         bot_info = self.telegram_bot_service.bot_info()
         return {
+            "chatbot_enabled": raw["chatbot_enabled"],
             "assistant_name": raw["assistant_name"],
             "assistant_avatar": avatar,
             "launcher_size": raw["launcher_size"],
@@ -170,12 +177,14 @@ class AssistantConfigService:
         """Thông tin tối giản chỉ đọc cho người dùng Portal hiển thị trên nút & popup chat.
 
         Returns:
-            Dict kết quả gồm các khóa `name`, `avatar`, `launcher_size`, `active_model`, `has_custom_policy`.
+            Dict gồm cờ `chatbot_enabled`, `name`, `avatar`, `launcher_size`, `active_model`
+            và `has_custom_policy`.
         """
         cfg = self.get_config()
         models = cfg["available_ai_models"]
         active_model = cfg["preferred_ai_model"] or (models[0] if models else "")
         return {
+            "chatbot_enabled": cfg["chatbot_enabled"],
             "name": cfg["assistant_name"],
             "avatar": cfg["assistant_avatar"],
             "launcher_size": cfg["launcher_size"],
@@ -202,12 +211,14 @@ class AssistantConfigService:
         if "preferred_ai_model" in payload:
             model_name = str(payload["preferred_ai_model"] or "").strip()
             allowed_models = self.available_ai_models()
-            if model_name and allowed_models and model_name not in allowed_models:
+            primary = allowed_models[0] if allowed_models else ""
+            if model_name != primary:
                 raise ValidationError(
-                    "Model AI ưu tiên không nằm trong danh sách hỗ trợ.",
-                    details={"preferred_ai_model": ["Model AI không thuộc danh sách cho phép."]},
+                    "Chọn model chính tại màn hình Model Trợ lý AI.",
+                    details={"preferred_ai_model": ["Model chính được quản lý tại cấu hình danh mục model."]},
                 )
-            current["preferred_ai_model"] = model_name[:120]
+        # Khóa cũ không còn là nguồn routing, tránh lưu lựa chọn khác với trang model.
+        current.pop("preferred_ai_model", None)
 
         if "assistant_name" in payload:
             current["assistant_name"] = str(payload["assistant_name"] or "").strip()[:80]
@@ -236,6 +247,7 @@ class AssistantConfigService:
             current["ai_daily_token_limit"] = int(limit_val) if limit_val is not None else None
 
         for bool_field in (
+            "chatbot_enabled",
             "telegram_ai_enabled",
             "telegram_group_require_mention",
             "telegram_group_hide_amounts",

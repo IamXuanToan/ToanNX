@@ -16,7 +16,9 @@ from app.system.tests.helpers.permission_helper import grant
 from app.workspace.models.reminder import Reminder
 from app.workspace.permissions.assistant_permission import AssistantPermission
 from app.workspace.permissions.reminder_permission import ReminderPermission
+from app.workspace.services.assistant_config_service import AssistantConfigService
 from app.workspace.services.workspace_timezone_service import WorkspaceTimezoneService
+from app.workspace.tests.helpers.assistant_models import configure_assistant_models
 
 pytestmark = pytest.mark.django_db
 URL = "/api/v1/workspace/assistant/compose"
@@ -36,6 +38,8 @@ class TestAssistantComposeApi(BaseApiTestCase):
 
         # Chỉ cấp quyền CHAT + Reminder.READ (KHÔNG cấp Income.READ)
         grant(user, AssistantPermission.CHAT, ReminderPermission.READ)
+        # Công tắc hội thoại không tắt tính năng AI biên tập Tiptap có quyền và cấu hình riêng.
+        AssistantConfigService().update_config(user, {"chatbot_enabled": False})
         today = WorkspaceTimezoneService().local_today("Asia/Ho_Chi_Minh")
         Reminder.objects.create(owner=user, title="Họp tổng kết tuần", due_date=today)
         plat = Platform.objects.create(owner=user, name="YouTube", code="YT", default_currency=vnd)
@@ -52,7 +56,7 @@ class TestAssistantComposeApi(BaseApiTestCase):
 
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-secret"
-        settings.XKIRO_MODEL = "model-a"
+        configure_assistant_models("model-a")
 
         captured_user_msg: list[str] = []
 
@@ -126,7 +130,7 @@ class TestAssistantComposeApi(BaseApiTestCase):
         grant(user, AssistantPermission.CHAT)
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-secret"
-        settings.XKIRO_MODEL = "model-a"
+        configure_assistant_models("model-a")
 
         sse_lines = [
             (

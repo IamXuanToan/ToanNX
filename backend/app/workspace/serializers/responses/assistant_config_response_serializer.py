@@ -16,6 +16,7 @@ from app.workspace.serializers.responses.assistant_command_response_serializer i
 class AssistantConfigResponseSerializer(serializers.Serializer[Any]):
     """Trọn bộ cấu hình Avatar, Tên, Kích thước nút tròn, Policy, Model, Token Limit và Telegram AI."""
 
+    chatbot_enabled = serializers.BooleanField(help_text="Bật chatbot trên cả Web và Telegram.")
     assistant_name = serializers.CharField(allow_blank=True, help_text="Tên Chatbot AI.")
     assistant_avatar = AttachmentSummaryResponseSerializer(
         allow_null=True, help_text="Ảnh đại diện Chatbot AI (null nếu dùng icon mặc định)."
@@ -39,7 +40,7 @@ class AssistantConfigResponseSerializer(serializers.Serializer[Any]):
     telegram_group_hide_amounts = serializers.BooleanField(help_text="Ẩn số tiền trong nhóm Telegram.")
     telegram_group_reply_in_dm = serializers.BooleanField(help_text="Gửi chi tiết riêng tư qua DM.")
     available_ai_models = serializers.ListField(
-        child=serializers.CharField(), help_text="Danh sách model AI khả dụng từ ENV."
+        child=serializers.CharField(), help_text="Model chính và dự phòng do Admin chọn trong DB."
     )
     telegram_bot_configured = serializers.BooleanField(help_text="Bot Telegram đã cấu hình ENV chưa.")
     telegram_bot_username = serializers.CharField(allow_blank=True, help_text="Username bot Telegram.")

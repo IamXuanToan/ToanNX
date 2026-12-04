@@ -90,11 +90,12 @@ class TestReminderDraft:
                 "Ngày mai",
                 "14:30",
                 "15 phút",
+                "Không nhắc trước",
                 "Không lặp",
             ],
             [_tool_call("create_quick_reminder", '{"title": "Nhắc lịch"}')],
         )
-        ask_title, ask_calendar, ask_date, ask_time, ask_before, ask_repeat, done = results
+        ask_title, ask_calendar, ask_date, ask_time, ask_before, ask_days, ask_repeat, done = results
 
         assert llm_calls == 1
         # Tiêu đề chung chung model tự đặt ("Nhắc lịch") không được coi là người dùng đã nêu.
@@ -106,8 +107,9 @@ class TestReminderDraft:
         assert "**Nhắc lúc mấy giờ?**" in ask_time["reply"]
         assert _captions(ask_time)[0] == "Cả ngày (không giờ)"
         assert ask_time["message"].metadata["quick_input"]["placeholder"] == "VD 14:30 hoặc 2h chiều"
-        # Đã có giờ → hỏi nhắc trước theo phút (không hỏi theo ngày).
+        # Có giờ vẫn phải hỏi cả mốc phút lẫn mốc ngày độc lập.
         assert "**Nhắc trước?**" in ask_before["reply"]
+        assert "Số ngày nhắc trước" in ask_days["reply"]
         assert _captions(ask_repeat) == [label for _, label in Reminder.Recurrence.choices]
 
         reminder = Reminder.objects.get(owner=actor, title="Họp team dự án")
@@ -125,7 +127,13 @@ class TestReminderDraft:
     def test_reminder_today_at_11h_only_asks_what_and_options(self, actor: Any) -> None:
         results, _ = _run(
             actor,
-            ["Tạo tôi 1 nhắc lịch dương lịch ngày hôm nay lúc 11h", "Gọi điện cho khách", "1", "1"],
+            [
+                "Tạo tôi 1 nhắc lịch dương lịch ngày hôm nay lúc 11h",
+                "Gọi điện cho khách",
+                "Không nhắc trước (đúng giờ)",
+                "Không nhắc trước",
+                "Không lặp",
+            ],
             [_tool_call("create_quick_reminder", '{"title": "Nhắc lịch", "due_time": "11:00"}')],
         )
         assert "**Bạn muốn nhắc việc gì?**" in results[0]["reply"]
@@ -140,7 +148,7 @@ class TestReminderDraft:
     def test_options_stated_upfront_create_directly(self, actor: Any) -> None:
         results, _ = _run(
             actor,
-            ["Nhắc tôi họp team dương lịch lúc 11h, nhắc trước 1 tiếng, lặp hàng tuần"],
+            ["Nhắc tôi họp team dương lịch lúc 11h, nhắc trước 1 tiếng, lặp hàng tuần", "Không nhắc trước"],
             [
                 _tool_call(
                     "create_quick_reminder",
@@ -155,9 +163,9 @@ class TestReminderDraft:
         assert reminder.notify_minutes_before == 60
         assert reminder.recurrence == Reminder.Recurrence.WEEKLY
         assert reminder.due_date == timezone.localdate()
-        assert results[0]["message"].metadata.get("quick_replies") in (None, [])
-        assert "/vi/ca-nhan/" not in results[0]["reply"]
-        assert results[0]["message"].metadata["cards"][0]["view_url"].endswith(f"/nhac-viec/{reminder.pk}")
+        assert results[-1]["message"].metadata.get("quick_replies") in (None, [])
+        assert "/vi/ca-nhan/" not in results[-1]["reply"]
+        assert results[-1]["message"].metadata["cards"][0]["view_url"].endswith(f"/nhac-viec/{reminder.pk}")
 
     def test_all_day_reminder_asks_days_before_instead_of_minutes(self, actor: Any) -> None:
         results, _ = _run(
@@ -199,7 +207,11 @@ class TestReminderDraft:
             patch.object(svc.xkiro_client, "is_configured", return_value=True),
             patch.object(svc.xkiro_client, "chat_completion", side_effect=first_turn),
         ):
-            svc.chat(actor, "Nhắc tôi họp team dương lịch lúc 11h hôm nay, đúng giờ, không lặp", channel=WEB)
+            svc.chat(
+                actor,
+                "Nhắc tôi họp team dương lịch lúc 11h hôm nay, đúng giờ, không nhắc trước, không lặp",
+                channel=WEB,
+            )
         reminder = Reminder.objects.get(owner=actor, title="Họp team")
 
         def rename_turn(messages: Any, **kwargs: Any) -> dict[str, Any]:

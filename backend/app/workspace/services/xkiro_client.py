@@ -48,24 +48,37 @@ class XkiroClient:
         """Kiểm cấu hình ENV trước khi gửi dữ liệu ra nhà cung cấp.
 
         Returns:
-            True khi có endpoint, API key và ít nhất một model chính hoặc dự phòng.
+            True khi có endpoint và API key; model được kiểm riêng từ danh mục DB.
         """
-        return bool(
-            settings.XKIRO_API_BASE
-            and settings.XKIRO_API_KEY
-            and (settings.XKIRO_MODEL or settings.XKIRO_FALLBACK_MODELS)
-        )
+        return bool(settings.XKIRO_API_BASE and settings.XKIRO_API_KEY)
 
     def candidate_models(self, preferred_model: str = "") -> list[str]:
         """Dựng model không trùng theo thứ tự ưu tiên và trạng thái cooldown.
 
         Args:
-            preferred_model: Model ưu tiên cho tác vụ hiện tại, có thể rỗng.
+            preferred_model: Tham số tương thích caller cũ; thứ tự luôn lấy từ cấu hình DB.
 
         Returns:
             Các model sẵn sàng; tối đa hai model đầu nếu tất cả đang cooldown.
         """
-        raw = [preferred_model, settings.XKIRO_MODEL, *settings.XKIRO_FALLBACK_MODELS]
+        routing = self.setting_service.get_setting_value(SettingKey.WORKSPACE_AI_MODELS, default={})
+        if isinstance(routing, dict) and routing.get("primary_model"):
+            configured = [routing["primary_model"], *(routing.get("fallback_models") or [])]
+            catalog = {
+                item["id"]: item
+                for item in routing.get("models", [])
+                if isinstance(item, dict) and item.get("id")
+            }
+            raw = [
+                name
+                for name in configured
+                if (item := catalog.get(name))
+                and item.get("available")
+                and item.get("supports_tools")
+                and (not routing.get("free_only", True) or item.get("access_tier") == "free")
+            ]
+        else:
+            raw = []
         ordered: list[str] = []
         for item in raw:
             name = str(item or "").strip()
@@ -102,7 +115,7 @@ class XkiroClient:
         Args:
             messages: Hội thoại theo contract OpenAI-compatible, đã giới hạn ngữ cảnh bởi caller.
             tools: Định nghĩa tool tùy chọn; model cuối có thể thử lại không tool khi HTTP 400.
-            preferred_model: Model được ưu tiên trước cấu hình ENV.
+            preferred_model: Tham số tương thích caller cũ; không ghi đè chuỗi model quản trị chọn.
             deadline_monotonic: Ngân sách tuyệt đối theo monotonic; None dùng mặc định của module.
             timeout_seconds: Timeout cho lượt gọi; None lấy từ cài đặt nội bộ rồi ENV.
             stream: Đọc phản hồi SSE thay vì chờ JSON khi nhà cung cấp hỗ trợ.
@@ -131,8 +144,12 @@ class XkiroClient:
             if timeout_seconds is None
             else timeout_seconds
         )
+        if timeout_seconds is None:
+            routing = self.setting_service.get_setting_value(SettingKey.WORKSPACE_AI_MODELS, default={})
+            if isinstance(routing, dict) and routing.get("timeout_seconds") is not None:
+                configured_timeout = routing["timeout_seconds"]
         try:
-            effective_timeout = min(60.0, max(1.0, float(configured_timeout)))
+            effective_timeout = min(90.0, max(1.0, float(configured_timeout)))
         except (TypeError, ValueError):
             effective_timeout = float(settings.XKIRO_TIMEOUT_SECONDS)
         candidates = self.candidate_models(preferred_model=preferred_model)[:AI_MAX_MODEL_ATTEMPTS]
@@ -188,6 +205,33 @@ class XkiroClient:
             self._mark_cooldown(model, str(result.get("error_type") or status_code or "error"))
 
         return {"ok": False, "error_type": "all_models_failed", "fallback_attempts": attempts}
+
+    def fetch_models(self) -> list[dict[str, Any]]:
+        """Đọc danh mục xKiro bằng API key hệ thống, không gửi dữ liệu hội thoại.
+
+        Returns:
+            Toàn bộ model do endpoint /models trả về.
+
+        Raises:
+            ValueError: API chưa cấu hình, lỗi transport/status hoặc payload sai cấu trúc.
+        """
+        if not self.is_configured():
+            raise ValueError("Chưa cấu hình API AI.")
+        endpoint = self._endpoint_url().removesuffix("/chat/completions") + "/models"
+        try:
+            with self.session.get(
+                endpoint, headers={"Authorization": f"Bearer {settings.XKIRO_API_KEY}"}, timeout=5
+            ) as response:
+                response.raise_for_status()
+                if len(response.content) > 2_000_000:
+                    raise ValueError("Danh mục model vượt giới hạn.")
+                payload = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            raise ValueError("Không đồng bộ được danh mục model. Hãy thử lại.") from exc
+        rows = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(rows, list) or not rows or len(rows) > 2000:
+            raise ValueError("Danh mục model không hợp lệ.")
+        return rows
 
     def _endpoint_url(self) -> str:
         """Lấy endpoint chat đầy đủ từ API base trong ENV.

@@ -41,6 +41,13 @@ const systemWithAssistantNavigation: AdminModuleNavigation = {
       permission: ASSISTANT_CONFIG_PERMISSIONS.read,
       section: "system.navSections.operations",
     },
+    {
+      labelKey: "workspace.assistantModels.title",
+      href: WORKSPACE_ROUTES.adminAssistantModels,
+      icon: Bot,
+      permission: ASSISTANT_CONFIG_PERMISSIONS.read,
+      section: "system.navSections.operations",
+    },
   ],
 };
 

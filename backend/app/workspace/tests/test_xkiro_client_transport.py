@@ -5,7 +5,9 @@ from unittest.mock import Mock, patch
 
 import pytest
 
+from app.system.constants.setting_key import SettingKey
 from app.workspace.services.xkiro_client import XkiroClient
+from app.workspace.tests.helpers.assistant_models import model_catalog
 
 
 @pytest.fixture
@@ -13,12 +15,12 @@ def client(settings: Any) -> XkiroClient:
     """Tạo client không gọi DB, Redis hoặc nhà cung cấp thật."""
     settings.XKIRO_API_BASE = "https://ai.example.test/v1"
     settings.XKIRO_API_KEY = "test-key"
-    settings.XKIRO_MODEL = "primary"
-    settings.XKIRO_FALLBACK_MODELS = ["backup"]
     settings.XKIRO_TIMEOUT_SECONDS = 5
     cache = Mock(enabled=False)
     config = Mock()
-    config.get_setting_value.return_value = 5
+    config.get_setting_value.side_effect = lambda key, default=None: (
+        model_catalog("primary", "backup") if key == SettingKey.WORKSPACE_AI_MODELS else 5
+    )
     return XkiroClient(session=Mock(), cache_service=cache, setting_service=config)
 
 

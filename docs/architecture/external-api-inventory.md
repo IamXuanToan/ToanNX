@@ -62,3 +62,8 @@ Logo nền tảng tải một lần ngày 01/12/2026 từ favicon chính thức:
 Renderer Donation công khai chỉ dựng URL ảnh img.vietqr.io từ tài khoản/BIN đã cấu hình hoặc legacy đã nhận diện; không tạo URL người nhận mẫu hoặc lấy số từ phương thức khác. Điểm tích hợp ảnh giữ nguyên. Kiểm UI dùng chặn mạng/fixture, không gọi VietQR/SePay thật. Hook preview trong dialog QR còn đang review riêng.
 
 Hook preview Donation chỉ dựng ảnh VietQR khi tài khoản đúng định dạng và có BIN; không dùng số tài khoản mẫu để thay đầu vào sai/trống. URL webhook sao chép dùng origin API backend từ cấu hình client; endpoint nhận giữ nguyên, không gọi SePay trong lượt audit.
+
+
+### xKiro model catalog (04/12/2026)
+
+Admin chủ động đồng bộ qua `XkiroClient.fetch_models`: GET `<XKIRO_API_BASE>/models` (bỏ hậu tố chat/completions nếu có), Authorization API key ENV hiện có, timeout 5 giây, không gửi PII/chat; lưu metadata allowlist và không log key. Danh mục truy cập tài khoản là private Setting, không Redis/public API. Không thêm nhà cung cấp ngoài.

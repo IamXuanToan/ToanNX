@@ -2,6 +2,7 @@
 
 import re
 from datetime import date, timedelta
+from typing import Any
 
 from app.core.constants.defaults import DEFAULT_TIMEZONE
 from app.core.utils.text import to_ascii
@@ -102,6 +103,8 @@ class AssistantDateTimeParser:
             Ngày đã phân giải dạng ISO yyyy-MM-dd, hoặc None nếu không nhận diện được ngày hợp lệ.
         """
         lowered = self._ascii(text)
+        if self.find_lunar_fields(text):
+            return None
         iso = _ISO_PATTERN.search(lowered)
         if iso:
             return self._safe_iso(int(iso.group(1)), int(iso.group(2)), int(iso.group(3)))
@@ -119,6 +122,27 @@ class AssistantDateTimeParser:
             if f" {phrase} " in padded:
                 return token
         return None
+
+    def find_lunar_fields(self, text: str) -> dict[str, Any]:
+        """Đọc ngày âm được nói rõ, không diễn giải ngày âm thành ngày dương.
+
+        Args:
+            text: Nội dung người dùng có thể chứa ngày/tháng âm Việt Nam.
+
+        Returns:
+            Các trường lịch âm đã nêu, không tự đoán năm hoặc ngày dương.
+        """
+        lowered = self._ascii(text)
+        if not re.search(r"\bam(?:\s+lich)?\b", lowered):
+            return {}
+        fields: dict[str, Any] = {"calendar_type": "LUNAR"}
+        match = _DAY_MONTH_WORDS.search(lowered) or _DMY_PATTERN.search(lowered)
+        if match and 1 <= int(match.group(1)) <= 30 and 1 <= int(match.group(2)) <= 12:
+            fields.update(lunar_day=int(match.group(1)), lunar_month=int(match.group(2)))
+            if match.group(3):
+                year = int(match.group(3))
+                fields["lunar_year"] = year + (2000 if year < 100 else 0)
+        return fields
 
     def resolve_date(self, value: str) -> str:
         """Đổi token tương đối thành ngày ISO theo giờ Việt Nam; ISO giữ nguyên.

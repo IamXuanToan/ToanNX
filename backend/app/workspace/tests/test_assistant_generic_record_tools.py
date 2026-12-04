@@ -11,6 +11,7 @@ from django.db import DatabaseError
 from django.db.models.signals import post_migrate
 
 from app.system.models.currency import Currency
+from app.system.models.email_template import EmailTemplate
 from app.system.tests.factories.user_factory import UserFactory
 from app.system.tests.helpers.permission_helper import grant
 from app.utilities.models.page import Page
@@ -36,6 +37,8 @@ OWN = "CuaToi"
 OTHER = "CuaNguoiKhac"
 # Tài nguyên có bản ghi mẫu (đường dẫn giữa là danh mục chung, kiểm riêng).
 OWNED_RESOURCES = (
+    "page_feedback",
+    "email_template",
     "invoice",
     "platform",
     "file",
@@ -77,6 +80,48 @@ def scene(superuser: Any, vnd: Currency) -> dict[str, Any]:
 
 
 class TestListMyRecords:
+    def test_generic_schema_and_capabilities_follow_actual_permissions(self, user: Any) -> None:
+        """Chỉ có quyền xem file thì không quảng bá quyền sửa file hay đọc mẫu email."""
+        from app.system.permissions.attachment_permission import AttachmentPermission
+
+        grant(user, AttachmentPermission.FILE_READ)
+        schemas = {
+            item["function"]["name"]: item["function"] for item in build_assistant_tool_schemas(actor=user)
+        }
+        assert schemas["list_my_records"]["parameters"]["properties"]["resource"]["enum"] == ["file"]
+        assert "update_my_record" not in schemas
+        caps = _run(user, "get_my_capabilities", {})
+        assert caps["record_resources"] == [
+            {
+                "resource": "file",
+                "label": "file trong thư viện",
+                "can_update": False,
+                "can_delete": False,
+                "note": ASSISTANT_RECORD_RESOURCES["file"].note,
+            }
+        ]
+        assert "update_my_record" not in caps["tools"]
+
+    @pytest.mark.parametrize(
+        "scope,category",
+        [("SYSTEM", "CUSTOM"), ("SYSTEM", "AUTH"), ("PERSONAL", "AUTH"), ("PERSONAL", "NOTIFICATION")],
+    )
+    def test_email_templates_never_expose_operational_categories(
+        self, superuser: Any, scope: str, category: str
+    ) -> None:
+        """Superuser cũng không đọc mẫu vận hành hoặc mẫu SYSTEM qua tool cá nhân."""
+        EmailTemplate.objects.create(
+            owner=superuser if scope == "PERSONAL" else None,
+            scope=scope,
+            category=category,
+            code="blocked-template",
+            name="KhongDuocLo",
+            subject="KhongDuocLo",
+        )
+        result = _run(superuser, "list_my_records", {"resource": "email_template"})
+        assert result["ok"] is True
+        assert "KhongDuocLo" not in json.dumps(result, ensure_ascii=False)
+
     @pytest.mark.parametrize("resource", OWNED_RESOURCES)
     def test_superuser_only_sees_own_records(self, scene: dict[str, Any], resource: str) -> None:
         result = _run(scene["actor"], "list_my_records", {"resource": resource})
@@ -99,15 +144,45 @@ class TestListMyRecords:
         result = _run(superuser, "list_my_records", {"resource": "user"})
         assert result["ok"] is False
 
-    def test_member_without_permission_is_denied(self, user: Any) -> None:
-        result = _run(user, "list_my_records", {"resource": "invoice"})
+    @pytest.mark.parametrize("resource", OWNED_RESOURCES)
+    def test_member_without_permission_is_denied(self, user: Any, resource: str) -> None:
+        result = _run(user, "list_my_records", {"resource": resource})
         assert result["ok"] is False
+
+    def test_group_capabilities_never_offer_private_or_write_tools(self, superuser: Any) -> None:
+        """Chế độ không phải owner không được quảng bá quyền giải mã hoặc ghi dù actor là Admin."""
+        result = AssistantToolsService().execute_tool(superuser, "get_my_capabilities", {}, is_owner=False)
+        assert result["record_resources"] == []
+        assert "reveal_vault_secret" not in result["tools"]
+        assert "update_my_profile" not in result["tools"]
+        assert "create_quick_reminder" not in result["tools"]
 
 
 class TestUpdateMyRecord:
+    @pytest.mark.parametrize("fields", [{"made_up_field": "x"}, {"name": "KhongDoi", "owner": "fake-owner"}])
+    def test_unknown_fields_do_not_report_false_success(
+        self, scene: dict[str, Any], fields: dict[str, Any]
+    ) -> None:
+        """Sai tên field phải từ chối toàn payload, không bỏ âm thầm rồi báo đã sửa."""
+        record = scene["own"]["platform"]
+        before = record.name
+        result = _run(
+            scene["actor"],
+            "update_my_record",
+            {
+                "resource": "platform",
+                "record_id": str(record.pk),
+                "fields": fields,
+            },
+        )
+        assert result["ok"] is False
+        record.refresh_from_db()
+        assert record.name == before
+
     @pytest.mark.parametrize(
         ("resource", "fields", "attr", "expected"),
         [
+            ("page_feedback", {"status": "RESOLVED"}, "status", "RESOLVED"),
             ("workspace_option", {"name": "Hãng riêng"}, "name", "Hãng riêng"),
             ("subscription_provider", {"name": "Nhà cung cấp riêng"}, "name", "Nhà cung cấp riêng"),
             ("invoice_type", {"name": "Chứng từ riêng"}, "name", "Chứng từ riêng"),
@@ -131,14 +206,20 @@ class TestUpdateMyRecord:
         assert len(cards) == 1
         assert "/vi/ca-nhan/" in cards[0]["view_url"]
 
-    @pytest.mark.parametrize("resource", ("invoice", "platform", "file", "donation"))
+    @pytest.mark.parametrize("resource", ("invoice", "platform", "file", "donation", "page_feedback"))
     def test_rejects_other_users_record(self, scene: dict[str, Any], resource: str) -> None:
         target = scene["other"][resource]
         before = type(target).objects.get(pk=target.pk)
-        field = {"invoice": "number", "platform": "name", "file": "original_name", "donation": "is_hidden"}[
-            resource
-        ]
+        field = {
+            "invoice": "number",
+            "platform": "name",
+            "file": "original_name",
+            "donation": "is_hidden",
+            "page_feedback": "status",
+        }[resource]
         value: Any = True if resource == "donation" else "Hack"
+        if resource == "page_feedback":
+            value = "RESOLVED"
         result = _run(
             scene["actor"],
             "update_my_record",

@@ -20,6 +20,7 @@ from app.workspace.permissions.assistant_permission import AssistantPermission a
 from app.workspace.permissions.reminder_permission import ReminderPermission
 from app.workspace.services.assistant_config_service import AssistantConfigService
 from app.workspace.services.assistant_tools_service import AssistantToolsService
+from app.workspace.tests.helpers.assistant_models import configure_assistant_models
 
 pytestmark = pytest.mark.django_db
 URL = "/api/v1/workspace/assistant/chat"
@@ -27,6 +28,49 @@ URL = "/api/v1/workspace/assistant/chat"
 
 class TestAssistantChatApi(BaseApiTestCase):
     """Kiểm thử Slash, xKiro Fallback + cooldown, `owner_ids`, limit <= 15 & Vault guardrail."""
+
+    @pytest.mark.parametrize("message", ["Tạo nhắc việc họp", "/nhac_viec", "/xoa_lich_su"])
+    def test_disabled_chatbot_rejects_before_history_draft_or_provider(
+        self, user: Any, superuser: Any, login: Any, message: str
+    ) -> None:
+        """Không chỉ ẩn nút: API từ chối cả lệnh nhanh trước mọi thay đổi dữ liệu.
+
+        Args:
+            user: Người có quyền chat để kiểm chốt tắt chung.
+            superuser: Quản trị thay đổi cấu hình chatbot.
+            login: Fixture API client đã xác thực.
+            message: Tin thường, lệnh tạo hoặc lệnh xóa lịch sử.
+        """
+        grant(user, P.CHAT, ReminderPermission.CREATE)
+        AssistantConfigService().update_config(superuser, {"chatbot_enabled": False})
+        count = AssistantConversation.objects.filter(owner=user).count()
+        with (
+            patch("app.workspace.services.xkiro_client.XkiroClient.chat_completion") as provider,
+            patch("app.workspace.services.assistant_draft_service.AssistantDraftService.answer") as draft,
+            patch("app.workspace.services.assistant_slash_service.AssistantSlashService.execute") as slash,
+        ):
+            self.assert_error(
+                login(user).post(URL, {"message": message}, format="json"), 400, "WORKSPACE_CHATBOT_DISABLED"
+            )
+        provider.assert_not_called()
+        draft.assert_not_called()
+        slash.assert_not_called()
+        assert AssistantConversation.objects.filter(owner=user).count() == count
+
+    def test_missing_model_catalog_explains_configuration_without_calling_provider(
+        self, user: Any, login: Any, settings: Any
+    ) -> None:
+        """Có API key nhưng chưa chọn model DB phải báo đúng nguyên nhân, không gọi model ENV cũ."""
+        settings.XKIRO_API_BASE = "https://ai.example.test/v1"
+        settings.XKIRO_API_KEY = "test-key"
+        configure_assistant_models()
+        grant(user, P.CHAT)
+        with patch("requests.Session.post") as post:
+            data = self.assert_success(login(user).post(URL, {"message": "Xin chào"}, format="json"))
+        assert data["is_fallback"] is True
+        assert "chưa có model AI khả dụng" in data["reply"]
+        assert "đồng bộ danh mục" in data["reply"]
+        post.assert_not_called()
 
     def test_slash_commands_zero_tokens_and_remind_shortcut(self, user: Any, login: Any, client: Any) -> None:
         self.assert_unauthorized(client.post(URL, {"message": "/help"}, format="json"))
@@ -79,8 +123,7 @@ class TestAssistantChatApi(BaseApiTestCase):
     ) -> None:
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-secret"
-        settings.XKIRO_MODEL = "model-a"
-        settings.XKIRO_FALLBACK_MODELS = ["model-b", "model-c"]
+        configure_assistant_models("model-a", "model-b", "model-c", timeout=5)
         settings.XKIRO_TIMEOUT_SECONDS = 5.0
         settings.XKIRO_COOLDOWN_SECONDS = 120
 
@@ -107,10 +150,7 @@ class TestAssistantChatApi(BaseApiTestCase):
             }
             return resp
 
-        with (
-            patch("requests.Session.post", side_effect=fake_post),
-            patch("app.workspace.services.xkiro_client.SettingService.get_setting_value", return_value=5),
-        ):
+        with patch("requests.Session.post", side_effect=fake_post):
             res = self.assert_success(api.post(URL, {"message": "Xin chào!"}, format="json"))
         assert called_models == ["model-a", "model-b", "model-c"]
         assert res["model_used"] == "model-c"
@@ -175,7 +215,7 @@ class TestAssistantChatApi(BaseApiTestCase):
         # Khi superuser (ADMIN) hỏi thu nhập qua tool → FinanceReportService vẫn chỉ tính 100k của chính mình.
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-secret"
-        settings.XKIRO_MODEL = "gpt-4o-mini"
+        configure_assistant_models("gpt-4o-mini")
 
         tool_results: list[dict[str, Any]] = []
         turn = {"idx": 0}
@@ -257,7 +297,7 @@ class TestAssistantChatApi(BaseApiTestCase):
     ) -> None:
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-secret"
-        settings.XKIRO_MODEL = "model-a"
+        configure_assistant_models("model-a")
         AssistantConfigService().update_config(
             user,
             {"assistant_system_prompt": "Xưng hô bằng Anh/Em và trả lời tối đa 3 gạch đầu dòng."},
@@ -296,7 +336,7 @@ class TestAssistantChatApi(BaseApiTestCase):
     ) -> None:
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-secret"
-        settings.XKIRO_MODEL = "model-a"
+        configure_assistant_models("model-a")
         api = login(superuser)
 
         other = UserFactory()
@@ -360,7 +400,10 @@ class TestAssistantChatApi(BaseApiTestCase):
             }
             return resp
 
-        message = "Công việc test dương lịch, 12h ưu tiên trung bình, nhắc trước 15 phút, không lặp"
+        message = (
+            "Công việc test dương lịch, 12h ưu tiên trung bình, nhắc trước 15 phút, "
+            "không nhắc trước theo ngày, không lặp"
+        )
         with patch("requests.Session.post", side_effect=fake_post):
             chat_res = self.assert_success(
                 api.post(
@@ -412,7 +455,7 @@ class TestAssistantChatApi(BaseApiTestCase):
 
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-secret"
-        settings.XKIRO_MODEL = "model-a"
+        configure_assistant_models("model-a")
         grant(user, P.CHAT, IncomePermission.CREATE, IncomePermission.READ, ReminderPermission.READ)
         api = login(user)
 

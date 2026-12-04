@@ -283,10 +283,15 @@ export function AssistantChat({
         </MessageScroller>
 
         <div className="border-border/60 relative mt-2 space-y-2 border-t pt-2.5">
+          {state.botProfile?.chatbotEnabled === false ? (
+            <p role="status" className="text-muted-foreground text-sm">
+              {t("disabledMessage")}
+            </p>
+          ) : null}
           <AssistantQuickReplies
             replies={state.quickReplies}
             input={state.quickInput}
-            disabled={!canChat || state.isSending}
+            disabled={!state.canSend || state.isSending}
             label={t("quickRepliesLabel")}
             onSelect={(text, options) => void state.sendMessage(text, options)}
           />
@@ -307,7 +312,7 @@ export function AssistantChat({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    disabled={!canChat || state.isSending}
+                    disabled={!state.canSend || state.isSending}
                     onClick={() => {
                       if (state.selectSlashCommand(cmd)) inputRef.current?.focus();
                     }}
@@ -340,7 +345,7 @@ export function AssistantChat({
                 if (state.onInputKeyDown(event)) inputRef.current?.focus();
               }}
               placeholder={t("placeholder")}
-              disabled={!canChat || state.isSending}
+              disabled={!state.canSend || state.isSending}
               aria-autocomplete="list"
               aria-expanded={state.slashSuggestions.length > 0}
               className={cn(
@@ -352,7 +357,7 @@ export function AssistantChat({
             <Button
               type="submit"
               size={isPopup ? "sm" : "default"}
-              disabled={!canChat || !state.draft.trim() || state.isSending}
+              disabled={!state.canSend || !state.draft.trim() || state.isSending}
               aria-label={t("send")}
               className={cn("shrink-0", isPopup ? "h-9 px-3" : "h-10")}
             >

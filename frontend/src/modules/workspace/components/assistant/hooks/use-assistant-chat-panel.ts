@@ -46,6 +46,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
 
   const currentUser = useCurrentUser();
   const profileQuery = useAssistantBotProfile(canChat);
+  const canSend = canChat && profileQuery.data?.chatbotEnabled === true;
   const threadQuery = useAssistantThread(canChat && enabled);
   const chatMutation = useAssistantChat();
   const clearMutation = useClearAssistantThread();
@@ -53,7 +54,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
   const commands = useMemo(() => resolveLocaleSlashCommands(locale), [locale]);
 
   const slashSuggestions = useMemo(() => {
-    if (!canChat || slashDismissed || !draft.startsWith("/") || /\s/.test(draft)) {
+    if (!canSend || slashDismissed || !draft.startsWith("/") || /\s/.test(draft)) {
       return [];
     }
     const query = draft.slice(1).toLowerCase();
@@ -66,7 +67,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
         desc.includes(query)
       );
     });
-  }, [canChat, commands, draft, slashDismissed, t]);
+  }, [canSend, commands, draft, slashDismissed, t]);
 
   const safeSuggestionIndex =
     slashSuggestions.length === 0
@@ -115,7 +116,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
    */
   async function sendMessage(rawText?: string, options: { secret?: boolean } = {}) {
     const text = (rawText ?? draft).trim();
-    if (!text || !canChat || chatMutation.isPending || clearMutation.isPending) return;
+    if (!text || !canSend || chatMutation.isPending || clearMutation.isPending) return;
     if (!rawText) {
       setDraftState("");
       setSlashDismissed(false);
@@ -266,6 +267,7 @@ export function useAssistantChatPanel(canChat: boolean, enabled = true) {
   }
 
   return {
+    canSend,
     currentUser: currentUser.data?.user ?? null,
     botProfile: profileQuery.data ?? null,
     threadQuery,

@@ -806,6 +806,7 @@
       "WORKSPACE_CALENDAR_RANGE_TOO_LONG": "Khoảng ngày xem lịch tối đa là 93 ngày.",
       "WORKSPACE_AI_NOT_CONFIGURED": "Trợ lý AI chưa được cấu hình endpoint, đang dùng chế độ lệnh Slash.",
       "WORKSPACE_AI_UNAVAILABLE": "Hệ thống AI tạm thời quá tải hoặc không phản hồi, vui lòng thử lại.",
+      "WORKSPACE_CHATBOT_DISABLED": "Chatbot đang tạm tắt. Bạn vẫn có thể sử dụng các chức năng trực tiếp trên giao diện.",
       "WORKSPACE_AI_DAILY_LIMIT_EXCEEDED": "Bạn đã dùng hết hạn mức token AI trong ngày hôm nay.",
       "WORKSPACE_REMINDER_TOPIC_SYSTEM_PROTECTED": "Chủ đề mặc định của hệ thống không thể chỉnh sửa hoặc xóa.",
       "DECIMAL_PRECISION_EXCEEDED": "Giá trị sau tính toán vượt giới hạn lưu trữ. Hãy giảm số tiền hoặc tỷ giá.",

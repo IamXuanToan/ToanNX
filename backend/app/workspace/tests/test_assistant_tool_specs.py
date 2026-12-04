@@ -21,6 +21,9 @@ NON_MODEL_ENUMS: tuple[frozenset[str], ...] = (
     frozenset(DELETE_RESOURCE_PERMISSION_MAP.keys()),
     # Loại tài nguyên của tool chung lấy từ registry (không phải choices model).
     frozenset(ASSISTANT_RECORD_RESOURCES),
+    frozenset(
+        key for key, resource in ASSISTANT_RECORD_RESOURCES.items() if resource.update_serializer is not None
+    ),
 )
 
 
@@ -73,7 +76,11 @@ class TestAssistantToolSpecs:
                     f"{tool}.{decl.name}"
                 )
             for slot in spec.ask_slots:
-                assert slot.free_text or slot.options, f"{tool}.{slot.name} thiếu lựa chọn"
+                assert slot.free_text or slot.options or slot.value_kind == "number", (
+                    f"{tool}.{slot.name} thiếu lựa chọn hoặc ô nhập số"
+                )
+                if slot.value_kind == "number":
+                    assert slot.min_value is not None and slot.max_value is not None
                 if slot.only_if is not None:
                     assert slot.only_if[0] in names
 

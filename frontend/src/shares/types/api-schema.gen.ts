@@ -7421,6 +7421,50 @@ export interface paths {
     patch: operations["workspace_assistant_config_partial_update"];
     trace?: never;
   };
+  "/api/v1/workspace/assistant/models": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * @description Đọc danh mục từ DB, không phát sinh gọi provider.
+     *
+     *     Args:
+     *         request: Request đã xác thực và kiểm quyền đọc cấu hình.
+     *
+     *     Returns:
+     *         Catalog và routing hiện tại theo envelope chuẩn.
+     */
+    get: operations["workspace_assistant_models_retrieve"];
+    put?: never;
+    /**
+     * @description Đồng bộ danh mục với API key hệ thống, không đổi model đang chọn.
+     *
+     *     Args:
+     *         request: Request đã xác thực quyền chỉnh cấu hình.
+     *
+     *     Returns:
+     *         Catalog mới sau khi ghi DB thành công.
+     */
+    post: operations["workspace_assistant_models_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * @description Lưu model chính và dự phòng sau kiểm tra khả dụng/gói/tool.
+     *
+     *     Args:
+     *         request: Request đã xác thực quyền chỉnh cấu hình.
+     *         validated_data: Chuỗi model và giới hạn gói đã kiểm kiểu.
+     *
+     *     Returns:
+     *         Cấu hình model đã lưu.
+     */
+    patch: operations["workspace_assistant_models_partial_update"];
+    trace?: never;
+  };
   "/api/v1/workspace/assistant/telegram-process": {
     parameters: {
       query?: never;
@@ -9691,6 +9735,8 @@ export interface components {
     };
     /** @description Avatar, tên hiển thị, kích thước nút tròn và model đang chạy (không lộ policy nội bộ). */
     AssistantBotProfileResponse: {
+      /** @description Chatbot được phép hoạt động trên Web và Telegram. */
+      chatbot_enabled: boolean;
       /** @description Tên hiển thị Chatbot AI. */
       name: string;
       /** @description Ảnh đại diện Chatbot AI. */
@@ -9800,6 +9846,8 @@ export interface components {
     };
     /** @description Trọn bộ cấu hình Avatar, Tên, Kích thước nút tròn, Policy, Model, Token Limit và Telegram AI. */
     AssistantConfigResponse: {
+      /** @description Bật chatbot trên cả Web và Telegram. */
+      chatbot_enabled: boolean;
       /** @description Tên Chatbot AI. */
       assistant_name: string;
       /** @description Ảnh đại diện Chatbot AI (null nếu dùng icon mặc định). */
@@ -9828,7 +9876,7 @@ export interface components {
       telegram_group_hide_amounts: boolean;
       /** @description Gửi chi tiết riêng tư qua DM. */
       telegram_group_reply_in_dm: boolean;
-      /** @description Danh sách model AI khả dụng từ ENV. */
+      /** @description Model chính và dự phòng do Admin chọn trong DB. */
       available_ai_models: string[];
       /** @description Bot Telegram đã cấu hình ENV chưa. */
       telegram_bot_configured: boolean;
@@ -9851,6 +9899,8 @@ export interface components {
     };
     /** @description Đầu vào PUT/PATCH `/workspace/assistant/config` (chỉ Admin). */
     AssistantConfigUpdateValidateRequest: {
+      /** @description Công tắc chung chatbot Web/Telegram; không tắt thông báo hoặc bản tin. */
+      chatbot_enabled?: boolean;
       /** @description Tên hiển thị của Chatbot AI (để trống dùng tên mặc định). */
       assistant_name?: string;
       /**
@@ -9868,7 +9918,7 @@ export interface components {
       launcher_size?: components["schemas"]["LauncherSizeEnum"];
       /** @description Policy / chỉ dẫn trả lời bổ sung của Chatbot AI. */
       assistant_system_prompt?: string;
-      /** @description Model AI ưu tiên (để trống = tự động fallback theo ENV). */
+      /** @description Model chính được chọn tại màn hình Model Trợ lý AI trong DB; không dùng fallback ENV. */
       preferred_ai_model?: string;
       /** @description Giới hạn token AI mỗi ngày cho mỗi người dùng (null = không đặt giới hạn). */
       ai_daily_token_limit?: number | null;
@@ -9975,6 +10025,27 @@ export interface components {
        * @description Thời điểm bản ghi được tạo (tự động).
        */
       readonly created_at: string;
+    };
+    /** @description Danh mục đủ model, quyền truy cập và thứ tự dự phòng đã lưu. */
+    AssistantModelConfigResponse: {
+      models: components["schemas"]["AssistantModelResponse"][];
+      /** Format: date-time */
+      synced_at: string | null;
+      primary_model: string;
+      fallback_models: string[];
+      free_only: boolean;
+      /** Format: double */
+      timeout_seconds: number;
+    };
+    /** @description Metadata tối thiểu, không trả API key hay payload provider nguyên bản. */
+    AssistantModelResponse: {
+      id: string;
+      display_name: string;
+      access_tier: string;
+      available: boolean;
+      unavailable_reason: string;
+      supports_tools: boolean;
+      context_length: number | null;
     };
     /** @description Kiểu ô nhập (`number` / `text` / `secret`), đơn vị hiển thị và gợi ý. */
     AssistantQuickInputResponse: {
@@ -15012,6 +15083,8 @@ export interface components {
     };
     /** @description Đầu vào PUT/PATCH `/workspace/assistant/config` (chỉ Admin). */
     PatchedAssistantConfigUpdateValidateRequest: {
+      /** @description Công tắc chung chatbot Web/Telegram; không tắt thông báo hoặc bản tin. */
+      chatbot_enabled?: boolean;
       /** @description Tên hiển thị của Chatbot AI (để trống dùng tên mặc định). */
       assistant_name?: string;
       /**
@@ -15029,7 +15102,7 @@ export interface components {
       launcher_size?: components["schemas"]["LauncherSizeEnum"];
       /** @description Policy / chỉ dẫn trả lời bổ sung của Chatbot AI. */
       assistant_system_prompt?: string;
-      /** @description Model AI ưu tiên (để trống = tự động fallback theo ENV). */
+      /** @description Model chính được chọn tại màn hình Model Trợ lý AI trong DB; không dùng fallback ENV. */
       preferred_ai_model?: string;
       /** @description Giới hạn token AI mỗi ngày cho mỗi người dùng (null = không đặt giới hạn). */
       ai_daily_token_limit?: number | null;
@@ -15057,6 +15130,17 @@ export interface components {
       warranty_alert_days?: number[];
       /** @description Số ngày nhắc trước mặc định khi dịch vụ định kỳ sắp gia hạn. */
       subscription_default_alert_days?: number[];
+    };
+    /** @description Chuỗi model chính và tối đa mười dự phòng, đúng thứ tự Admin chọn. */
+    PatchedAssistantModelConfigValidateRequest: {
+      primary_model?: string;
+      fallback_models?: string[];
+      free_only?: boolean;
+      /**
+       * Format: double
+       * @default 90
+       */
+      timeout_seconds: number;
     };
     /** @description Cho phép chỉ đổi cha hoặc chỉ đổi tên, không bỏ qua kiểm tra tên rỗng. */
     PatchedAttachmentFolderUpdateValidateRequest: {
@@ -31479,6 +31563,106 @@ export interface operations {
             /** @description Luôn true với response thành công. */
             success: boolean;
             data: components["schemas"]["AssistantConfigResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_assistant_models_retrieve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["AssistantModelConfigResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_assistant_models_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["AssistantModelConfigResponse"];
+            meta: {
+              /** @description Id request (khớp header X-Request-ID). */
+              request_id: string;
+              /**
+               * Format: date-time
+               * @description Thời điểm phản hồi.
+               */
+              timestamp: string;
+            };
+          };
+        };
+      };
+    };
+  };
+  workspace_assistant_models_partial_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["PatchedAssistantModelConfigValidateRequest"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @description Luôn true với response thành công. */
+            success: boolean;
+            data: components["schemas"]["AssistantModelConfigResponse"];
             meta: {
               /** @description Id request (khớp header X-Request-ID). */
               request_id: string;

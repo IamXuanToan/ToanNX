@@ -3,6 +3,9 @@
 Theo dõi khoản thu, hóa đơn/chứng từ, nền tảng thu tiền và thuế suất, quy tắc tự phân loại giao dịch, kết nối
 SePay nhận biến động số dư. Phụ thuộc `system` (tiền tệ, file riêng tư).
 
+Báo cáo thu nhập của chatbot theo tháng/năm lọc tên nền tảng trước khi tính tổng tiền, thuế và số lượng,
+giữ owner cá nhân kể cả superuser; không chỉ lọc các dòng tên nền tảng sau khi đã cộng tổng.
+
 - BE: `backend/app/finance/` · FE: `frontend/src/modules/finance/`
 - URL quản trị: `/quan-tri/tai-chinh/...` · nhóm `finance` (Tổng quan, Báo cáo, Thu nhập, Hóa đơn toàn sàn)
 - URL cá nhân (Portal): `/ca-nhan` (Dashboard hợp nhất cùng Workspace & Ủng hộ) và `/ca-nhan/tai-chinh/...` (Báo cáo, Thu nhập, Hóa đơn, Nền tảng kèm dialog phím tắt `+` / `Alt+R` quản lý Quy tắc phân loại, Kết nối SePay riêng của tài khoản)

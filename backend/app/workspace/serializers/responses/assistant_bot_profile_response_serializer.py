@@ -13,6 +13,7 @@ from app.workspace.constants.assistant_launcher_size import AssistantLauncherSiz
 class AssistantBotProfileResponseSerializer(serializers.Serializer[Any]):
     """Avatar, tên hiển thị, kích thước nút tròn và model đang chạy (không lộ policy nội bộ)."""
 
+    chatbot_enabled = serializers.BooleanField(help_text="Chatbot được phép hoạt động trên Web và Telegram.")
     name = serializers.CharField(allow_blank=True, help_text="Tên hiển thị Chatbot AI.")
     avatar = AttachmentSummaryResponseSerializer(allow_null=True, help_text="Ảnh đại diện Chatbot AI.")
     launcher_size = serializers.ChoiceField(

@@ -62,6 +62,7 @@ class FinanceReportService:
         owner_ids: list[Any] | None = None,
         *,
         filters: dict[str, Any] | None = None,
+        platform_filter: str = "",
     ) -> dict[str, Any]:
         """Thẻ tổng + theo nền tảng (dòng con theo %) + theo tháng + theo tiền tệ.
 
@@ -72,11 +73,14 @@ class FinanceReportService:
             owner_ids: Danh sách khóa chính chủ sở hữu dùng để lọc trong phạm vi actor được phép. Mặc định
                 None.
             filters: Các điều kiện lọc bổ sung cho tập dữ liệu nguồn. Mặc định None.
+            platform_filter: Từ khóa tên nền tảng cần lọc trước mọi phép tổng hợp. Mặc định không lọc.
 
         Returns:
             Dict kết quả gồm các khóa `year`, `month`, `totals`, `by_platform`, `by_month`, `by_currency`.
         """
         scoped = self._period(actor, year, month, owner_ids, filters)
+        if platform_filter:
+            scoped = scoped.filter(platform__name__icontains=platform_filter)
         ok = scoped.filter(amount_status=Income.AmountStatus.OK)
         totals = ok.aggregate(**_totals())
         totals["needs_review"] = scoped.filter(NEEDS_REVIEW).count()

@@ -24,7 +24,9 @@ from app.utilities.permissions.short_link_permission import ShortLinkPermission
 from app.utilities.services.page_service import PageService
 from app.utilities.services.qr_code_service import QrCodeService
 from app.utilities.services.short_link_service import ShortLinkService
+from app.workspace.constants.assistant_record_resources import ASSISTANT_RECORD_RESOURCES
 from app.workspace.constants.assistant_scope_rules import PROFILE_INTENT_PHRASES
+from app.workspace.constants.assistant_tool_groups import TOOL_GROUP_LABELS, TOOL_GROUPS
 from app.workspace.constants.assistant_tool_permissions import (
     ALL_TOOL_NAMES,
     DELETE_RESOURCE_PERMISSION_MAP,
@@ -233,7 +235,7 @@ class AssistantToolsService:
 
         try:
             read_dispatch: dict[str, Any] = {
-                "get_my_capabilities": lambda: self._run_my_capabilities(actor),
+                "get_my_capabilities": lambda: self._run_my_capabilities(actor, is_owner=is_owner),
                 "get_my_profile": lambda: self._run_my_profile(actor),
                 "get_personal_statistics": lambda: self._run_personal_statistics(
                     actor, args, hide_amounts=hide_amounts
@@ -451,85 +453,50 @@ class AssistantToolsService:
         """
         return bool(getattr(actor, "is_superuser", False) or actor.has_perm(perm))
 
-    def _run_my_capabilities(self, actor: Any) -> dict[str, Any]:
+    def _run_my_capabilities(self, actor: Any, *, is_owner: bool) -> dict[str, Any]:
         """Tổng hợp các tác vụ cá nhân mà Trợ lý có thể hỗ trợ actor.
 
         Args:
             actor: Người dùng thực hiện thao tác, dùng để kiểm quyền và phạm vi bản ghi.
+            is_owner: Cho phép các tool cá nhân nhạy cảm và ghi trong ngữ cảnh hiện tại.
 
         Returns:
-            Dict kết quả gồm các khóa `ok`, `scope`, `modules`.
+            Các nhóm chức năng, tên tool và tài nguyên thực sự được phép với quyền/ngữ cảnh hiện tại.
         """
-        modules = [
-            {
-                "module": "Hồ sơ cá nhân",
-                "enabled": True,
-                "actions": ["Xem thông tin cá nhân", "Đổi tên hiển thị"],
-            },
-            {
-                "module": "Nhắc việc cá nhân",
-                "enabled": self._has_perm(actor, ReminderPermission.READ.code),
-                "actions": ["Xem việc hôm nay/quá hạn/tuần", "Tạo mới", "Sửa/Hoàn thành", "Xóa (2 bước)"],
-            },
-            {
-                "module": "Tài chính cá nhân",
-                "enabled": self._has_perm(actor, IncomePermission.READ.code),
-                "actions": [
-                    "Xem dòng tiền theo N ngày/tháng",
-                    "Ghi thu nhập nhanh",
-                    "Tạo nền tảng",
-                    "Sửa/Xóa",
-                ],
-            },
-            {
-                "module": "Thiết bị & Bảo hành",
-                "enabled": self._has_perm(actor, AssetPermission.READ.code),
-                "actions": [
-                    "Tra cứu thiết bị & bảo hành",
-                    "Thêm/Sửa thiết bị",
-                    "Tạo/Sửa phiếu bảo hành",
-                    "Xóa",
-                ],
-            },
-            {
-                "module": "Dịch vụ định kỳ",
-                "enabled": self._has_perm(actor, SubscriptionPermission.READ.code),
-                "actions": ["Xem dịch vụ sắp gia hạn", "Thêm/Sửa dịch vụ", "Ghi nhận gia hạn", "Xóa"],
-            },
-            {
-                "module": "Két sắt bí mật",
-                "enabled": self._has_perm(actor, VaultItemPermission.READ.code),
-                "actions": [
-                    "Tìm kiếm mục Két sắt",
-                    "Giải mã xem mã số/mật khẩu"
-                    if self._has_perm(actor, VaultItemPermission.REVEAL.code)
-                    else "(Thiếu quyền giải mã)",
-                    "Thêm/Sửa/Xóa mục Két sắt",
-                ],
-            },
-            {
-                "module": "Tiện ích (Link rút gọn, Mã QR, Trang cá nhân)",
-                "enabled": (
-                    self._has_perm(actor, ShortLinkPermission.READ.code)
-                    or self._has_perm(actor, QrCodePermission.READ.code)
-                    or self._has_perm(actor, PagePermission.READ.code)
-                ),
-                "actions": [
-                    "Xem/Tạo/Sửa/Xóa link rút gọn",
-                    "Xem/Tạo/Sửa/Xóa mã QR",
-                    "Xem/Tạo/Sửa trang cá nhân",
-                ],
-            },
-            {
-                "module": "Lịch tổng hợp & Thống kê cá nhân",
-                "enabled": True,
-                "actions": ["Xem sự kiện sắp tới", "Xem tổng hợp chi tiêu & thống kê toàn bộ cá nhân"],
-            },
-        ]
+        functions = {
+            schema["function"]["name"]: schema["function"]
+            for schema in build_assistant_tool_schemas(is_owner=is_owner, actor=actor)
+        }
+        modules = []
+        for key, (_, tool_names) in TOOL_GROUPS.items():
+            actions = [functions[name]["description"] for name in tool_names if name in functions]
+            if actions:
+                modules.append({"module": TOOL_GROUP_LABELS[key], "enabled": True, "actions": actions})
+        resources = []
+        for key in self.record_tools.readable_resources(actor) if is_owner else []:
+            resource = ASSISTANT_RECORD_RESOURCES[key]
+            resources.append(
+                {
+                    "resource": key,
+                    "label": resource.label,
+                    "can_update": bool(
+                        resource.update_serializer
+                        and resource.update_permission
+                        and self._has_perm(actor, resource.update_permission)
+                    ),
+                    "can_delete": bool(
+                        key in DELETE_RESOURCE_PERMISSION_MAP
+                        and self._has_perm(actor, DELETE_RESOURCE_PERMISSION_MAP[key])
+                    ),
+                    "note": resource.note,
+                }
+            )
         return {
             "ok": True,
             "scope": "CLIENT_PORTAL_ONLY",
-            "modules": [m for m in modules if m["enabled"]],
+            "modules": modules,
+            "tools": list(functions),
+            "record_resources": resources,
         }
 
     def _run_my_profile(self, actor: Any) -> dict[str, Any]:
@@ -910,11 +877,10 @@ class AssistantToolsService:
 
         year = self._int_arg(args.get("year"), 2020, 2100) or today_local.year
         month = self._int_arg(args.get("month"), 1, 12) if args.get("month") is not None else None
-        report = self.finance_report_service.summary(actor, year, month, owner_ids=[actor.pk])
+        report = self.finance_report_service.summary(
+            actor, year, month, owner_ids=[actor.pk], platform_filter=platform_filter
+        )
         platforms = report.get("by_platform") or []
-        if platform_filter:
-            needle = platform_filter.lower()
-            platforms = [row for row in platforms if needle in str(row.get("platform") or "").lower()]
         totals = report.get("totals") or {}
         return {
             "ok": True,

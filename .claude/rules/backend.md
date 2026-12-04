@@ -64,6 +64,11 @@ Chi tiết: `docs/rules/backend.md`, `docs/architecture/`, `docs/common-catalog.
 
 ## Trợ lý AI
 
+- Endpoint/key xKiro ở ENV; danh mục và chuỗi model chính/dự phòng chỉ lấy Setting private `workspace_ai_models`.
+  Không dùng model/fallback ENV hay model caller tự chọn; kiểm available/tools/free_only trước mỗi lần gọi.
+  Chưa chọn model hợp lệ thì không gọi provider. Chat tối đa 90 giây/model và 240 giây toàn lượt;
+  đồng bộ catalog tối đa 5 giây (ngoại lệ timeout chat theo `docs/rules/backend.md`).
+
 - Tool lấy mô tả/enum/giới hạn từ metadata model (`AssistantToolSpecBuilder` + `ASSISTANT_TOOL_MODELS`), không gõ
   tay lệch model (`test_assistant_tool_specs.py`). Tùy chọn người dùng phải tự quyết khi tạo mới chỉ khai **tên field**
   (+ mốc gợi ý cho số) trong `ASSISTANT_ASK_FIELDS`; engine nháp chung tự hỏi bằng nút, không viết hàm riêng từng tool,

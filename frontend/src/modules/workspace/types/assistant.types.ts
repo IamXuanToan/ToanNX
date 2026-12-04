@@ -73,6 +73,7 @@ export type AssistantMessage = {
 
 /** Thông tin nhận diện Bot AI tối giản cho nút tròn Portal (khớp `AssistantBotProfileResponse`). */
 export type AssistantBotProfile = {
+  chatbotEnabled: boolean;
   name: string;
   avatar: AssistantAvatarSummary | null;
   launcherSize: AssistantLauncherSize;
@@ -106,6 +107,7 @@ export type AssistantCommand = {
 
 /** Trọn bộ cấu hình Chatbot AI dùng chung trên màn Admin (khớp `AssistantConfigResponse`). */
 export type AssistantConfig = {
+  chatbotEnabled: boolean;
   assistantName: string;
   assistantAvatar: AssistantAvatarSummary | null;
   launcherSize: AssistantLauncherSize;
@@ -131,6 +133,7 @@ export type AssistantConfig = {
 
 /** Đầu vào cập nhật cấu hình Chatbot AI trên màn Admin. */
 export type AssistantConfigUpdateInput = {
+  chatbotEnabled?: boolean;
   assistantName?: string;
   assistantAvatarId?: string | null;
   launcherSize?: AssistantLauncherSize;

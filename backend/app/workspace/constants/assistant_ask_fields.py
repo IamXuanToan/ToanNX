@@ -3,8 +3,6 @@
 Thêm tool mới chỉ cần khai tên field (và mốc gợi ý nếu là số); field có `choices`/boolean tự có lựa chọn.
 """
 
-from datetime import date
-
 from app.workspace.types.assistant_ask_field import AssistantAskField
 from app.workspace.types.assistant_number_unit import AssistantNumberUnit
 
@@ -63,7 +61,6 @@ ASSISTANT_ASK_FIELDS: dict[str, tuple[AssistantAskField, ...]] = {
         ),
         AssistantAskField(
             "lunar_year",
-            presets=(date.today().year, date.today().year + 1),
             only_if=("calendar_type", "LUNAR"),
         ),
         AssistantAskField(
@@ -107,7 +104,6 @@ ASSISTANT_ASK_FIELDS: dict[str, tuple[AssistantAskField, ...]] = {
             zero_label="Không nhắc trước",
             extra_hints={(): ("khong nhac truoc", "khong can nhac truoc", "khong bao truoc")},
             context_words=BEFORE_WORDS,
-            when_arg_absent="due_time",
             list_value=True,
         ),
         AssistantAskField(

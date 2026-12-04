@@ -96,6 +96,7 @@ export const WORKSPACE_ROUTES = {
     params: { id },
   }),
   adminAssistant: ADMIN_ASSISTANT.internal,
+  adminAssistantModels: `${ADMIN_ASSISTANT.internal}/models`,
 } as const;
 
 /** Pathname theo ngôn ngữ của module Workspace (gộp vào `routing.pathnames`). */
@@ -167,5 +168,9 @@ export const WORKSPACE_PATHNAMES = {
   [ADMIN_ASSISTANT.internal]: {
     vi: ADMIN_ASSISTANT.vi,
     en: ADMIN_ASSISTANT.en,
+  },
+  [WORKSPACE_ROUTES.adminAssistantModels]: {
+    vi: `${ADMIN_ASSISTANT.vi}/mo-hinh`,
+    en: `${ADMIN_ASSISTANT.en}/models`,
   },
 } as const;

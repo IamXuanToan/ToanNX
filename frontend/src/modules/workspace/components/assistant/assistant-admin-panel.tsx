@@ -7,6 +7,7 @@ import { Controller } from "react-hook-form";
 import { Link } from "@/i18n/navigation";
 import { AttachmentPicker } from "@/modules/system/components/attachment/attachment-picker";
 import { SYSTEM_ROUTES } from "@/modules/system/constants/routes";
+import { WORKSPACE_ROUTES } from "../../constants/routes";
 import { ChipListInput } from "@/shares/components/common/chip-list-input";
 import { ChoiceList } from "@/shares/components/common/choice-list";
 import { Form } from "@/shares/components/common/form";
@@ -83,7 +84,14 @@ export function AssistantAdminPanel({
   const availableModels = config.availableAiModels ?? [];
 
   return (
-    <FormPage title={t("title")}>
+    <FormPage
+      title={t("title")}
+      actions={
+        <Button asChild variant="outline">
+          <Link href={WORKSPACE_ROUTES.adminAssistantModels}>{t("fields.preferredAiModel")}</Link>
+        </Button>
+      }
+    >
       <Form onSubmit={state.onSubmit} className="space-y-6">
         {rootError ? (
           <p role="alert" className="text-destructive text-sm">
@@ -94,6 +102,23 @@ export function AssistantAdminPanel({
         <FormLayout
           aside={<AssistantTelegramCommandsCard commands={config.telegramCommands ?? []} />}
         >
+          <FormSection title={t("sections.availability")}>
+            <Controller
+              control={form.control}
+              name="chatbotEnabled"
+              render={({ field }) => (
+                <ChoiceList
+                  control="switch"
+                  items={[{ value: "enabled", label: t("fields.chatbotEnabled") }]}
+                  value={field.value ? ["enabled"] : []}
+                  onToggle={(_, checked) => field.onChange(checked)}
+                  disabled={locked}
+                  aria-label={t("fields.chatbotEnabled")}
+                />
+              )}
+            />
+            <p className="text-muted-foreground text-sm">{t("chatbotEnabledHint")}</p>
+          </FormSection>
           <FormSection title={t("sections.identity")}>
             <div className="grid items-start gap-5 sm:grid-cols-[auto_1fr]">
               <div className="flex flex-col items-start gap-2">
@@ -220,6 +245,7 @@ export function AssistantAdminPanel({
                 control={form.control}
                 name="preferredAiModel"
                 label={t("fields.preferredAiModel")}
+                description={t("modelManagedHint")}
               >
                 {(field) => (
                   <SelectField
@@ -228,7 +254,7 @@ export function AssistantAdminPanel({
                     onValueChange={(value) =>
                       field.onChange(value === AUTO_MODEL_VALUE ? "" : value)
                     }
-                    disabled={locked}
+                    disabled
                     invalid={field["aria-invalid"]}
                     options={[
                       { value: AUTO_MODEL_VALUE, label: t("modelAutoDefault") },

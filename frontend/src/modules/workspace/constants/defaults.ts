@@ -1,3 +1,5 @@
+import { FLOATING_LAUNCHER_SIZES } from "@/shares/constants/floating-widget";
+
 /** Giá trị mặc định và tập lựa chọn cố định của module Workspace. */
 export const DEFAULT_WORKSPACE_TIMEZONE = "Asia/Ho_Chi_Minh";
 
@@ -318,11 +320,7 @@ export const ASSISTANT_LAUNCHER_SIZE_OPTIONS = ["sm", "md", "lg"] as const;
 export type AssistantLauncherSize = (typeof ASSISTANT_LAUNCHER_SIZE_OPTIONS)[number];
 
 /** Kích thước (px) nút tròn Chatbot AI nổi do Admin cấu hình. */
-export const ASSISTANT_LAUNCHER_SIZES: Record<AssistantLauncherSize, number> = {
-  sm: 40,
-  md: 48,
-  lg: 60,
-};
+export const ASSISTANT_LAUNCHER_SIZES = FLOATING_LAUNCHER_SIZES;
 
 /** Kích thước chuẩn cố định của khung popup chat Chatbot AI (tự thu gọn theo viewport). */
 export const ASSISTANT_POPUP_DIMENSIONS = {
@@ -389,4 +387,4 @@ export const SHORT_LINK_CARD_TYPE = "short_link";
 /** Các mốc ngày nhắc trước để chọn nhanh trên form Nhắc việc. */
 export const REMINDER_DAY_PRESETS = ["1", "3", "7", "14", "30"] as const;
 /** Chờ đủ ngân sách backend và phần truyền mạng cho model AI miễn phí. */
-export const ASSISTANT_REQUEST_TIMEOUT_MS = 185_000;
+export const ASSISTANT_REQUEST_TIMEOUT_MS = 245_000;

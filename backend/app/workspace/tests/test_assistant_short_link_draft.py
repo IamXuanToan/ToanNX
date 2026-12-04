@@ -147,7 +147,7 @@ class TestShortLinkDraftFlow:
         assert "toanx.io" not in res["reply"]
         assert "https://toannx.com/s/fb-toan" in res["reply"]
 
-    def test_unrelated_reply_drops_draft_and_chats_normally(self, link_user: Any) -> None:
+    def test_unrelated_reply_keeps_draft_and_chats_normally(self, link_user: Any) -> None:
         svc = AssistantService()
         with (
             patch.object(svc.xkiro_client, "is_configured", return_value=True),
@@ -167,7 +167,7 @@ class TestShortLinkDraftFlow:
 
         assert second["reply"] == "Hôm nay trời đẹp."
         conv = AssistantConversation.objects.get(pk=first["conversation_id"])
-        assert conv.pending_action is None
+        assert conv.pending_action is not None
         assert not ShortLink.objects.filter(owner=link_user).exists()
 
     def test_taken_slug_is_replaced_by_available_suggestion(self, link_user: Any) -> None:

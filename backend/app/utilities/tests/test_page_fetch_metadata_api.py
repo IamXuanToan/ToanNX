@@ -8,6 +8,7 @@ import pytest
 from app.core.tests.base.base_api_test_case import BaseApiTestCase
 from app.system.tests.helpers.permission_helper import grant
 from app.utilities.permissions.page_permission import PagePermission as P
+from app.workspace.tests.helpers.assistant_models import configure_assistant_models
 
 pytestmark = pytest.mark.django_db
 URL = "/api/v1/utilities/pages/fetch-metadata"
@@ -147,7 +148,7 @@ class TestPageFetchMetadataApi(BaseApiTestCase):
 
         settings.XKIRO_API_BASE = "https://xkiro.example.com/v1"
         settings.XKIRO_API_KEY = "test-secret"
-        settings.XKIRO_MODEL = "model-a"
+        configure_assistant_models("model-a")
 
         shopee_url = (
             "https://shopee.vn/-H%C3%A0ng-s%E1%BA%B5n-M%C3%B4-H%C3%ACnh-L%E1%BA%AFp-r%C3%A1p-"

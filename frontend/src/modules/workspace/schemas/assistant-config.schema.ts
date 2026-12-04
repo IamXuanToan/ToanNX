@@ -12,6 +12,7 @@ type Translate = (key: "positiveInt" | "timeSlot" | "alertDay") => string;
 
 /** Tên trường form Cấu hình Chatbot AI dùng chung trên màn Admin. */
 export const ASSISTANT_CONFIG_FORM_FIELDS = [
+  "chatbotEnabled",
   "assistantName",
   "assistantAvatarId",
   "launcherSize",
@@ -38,6 +39,7 @@ export const ASSISTANT_CONFIG_FORM_FIELDS = [
 export function assistantConfigSchema(t: Translate) {
   return z
     .object({
+      chatbotEnabled: z.boolean(),
       assistantName: z.string().trim().max(80),
       assistantAvatarId: z.string().nullable(),
       launcherSize: z.enum(ASSISTANT_LAUNCHER_SIZE_OPTIONS),
