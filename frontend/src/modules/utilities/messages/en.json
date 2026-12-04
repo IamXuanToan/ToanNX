@@ -1476,9 +1476,9 @@
     "typeLabel": "Feedback type",
     "messageLabel": "Message",
     "messagePlaceholder": "e.g. Product link #2 returns 404 or price is outdated...",
-    "nameLabel": "Name (optional)",
+    "nameLabel": "Your name",
     "namePlaceholder": "Anonymous visitor",
-    "emailLabel": "Email for thank-you",
+    "emailLabel": "Contact email",
     "emailPlaceholder": "name@example.com",
     "submit": "Submit feedback",
     "thankTitle": "Thank you for your feedback!",
@@ -1496,7 +1496,13 @@
       "BUG": "Bug / Display issue",
       "SUGGESTION": "Suggestion",
       "OTHER": "Other"
-    }
+    },
+    "targetLabel": "Feedback for",
+    "messageHint": "Describe what happened and what you expected.",
+    "contactHint": "You can send this anonymously. Leave an email if you would like a reply from the owner.",
+    "resetSize": "Reset size",
+    "submitting": "Sending…",
+    "submitFailed": "Could not send your feedback. Your message has been kept. Please try again."
   },
   "feedbacks": {
     "title": "Feedback & Reports",

@@ -87,6 +87,8 @@ Ngoài ra, phần thống kê Quyên góp được gộp trực tiếp vào Dash
 - Endpoint công khai `POST /api/v1/utilities/public/feedbacks`: không cần đăng nhập, chống spam bằng Redis rate limit (`RL_FEEDBACK_SUBMIT`, mặc định `5/60s` theo IP) và trường bẫy honeypot `website`, tự động bắn thông báo `utilities.feedback.received` tới hồ sơ chủ trang qua `NotificationService.notify`.
 - Endpoint quản lý `/api/v1/utilities/page-feedbacks` (quyền `PageFeedbackPermission`: `read`, `update`, `delete`, `thank`, `manage_all`): Client chỉ xem/xử lý góp ý của mình; Admin (`manage_all`) xem toàn bộ và lọc theo `?owner=`. Hỗ trợ `POST /{id}/thank` chọn mẫu `EmailTemplate` (`FEEDBACK_THANKS`) để gửi email cảm ơn tới người đã góp ý.
 - Giao diện nổi `PublicFeedbackWidget` chỉ hiển thị trên `PublicPage` và `ShortLinkLandingCard`; màn quản lý tại `/quan-tri/tien-ich/gop-y` và `/ca-nhan/gop-y`.
+- Nút góp ý dùng chung engine kéo/đổi cỡ popup với chatbot; form có header/footer cố định, nội dung cuộn và giữ nháp khi gửi lỗi.
+  Cỡ nút `sm/md/lg` cùng ảnh cấu hình trong `public_feedback_config`. Chi tiết: [Nút nổi Góp ý/Báo lỗi](../../features/public-feedback-widget.md).
 
 ## Sự kiện, webhook, callback
 

@@ -1476,9 +1476,9 @@
     "typeLabel": "Loại phản hồi",
     "messageLabel": "Nội dung",
     "messagePlaceholder": "Ví dụ: Link sản phẩm số 2 bị lỗi hoặc sai giá...",
-    "nameLabel": "Tên (tùy chọn)",
+    "nameLabel": "Tên của bạn",
     "namePlaceholder": "Khách ẩn danh",
-    "emailLabel": "Email nhận cảm ơn",
+    "emailLabel": "Email liên hệ",
     "emailPlaceholder": "name@example.com",
     "submit": "Gửi góp ý",
     "thankTitle": "Cảm ơn bạn đã góp ý!",
@@ -1496,7 +1496,13 @@
       "BUG": "Lỗi hiển thị / kỹ thuật",
       "SUGGESTION": "Đề xuất cải thiện",
       "OTHER": "Khác"
-    }
+    },
+    "targetLabel": "Trang nhận góp ý",
+    "messageHint": "Mô tả điều bạn gặp và kết quả bạn mong muốn.",
+    "contactHint": "Bạn có thể gửi ẩn danh. Để lại email nếu muốn nhận phản hồi từ chủ trang.",
+    "resetSize": "Khôi phục kích thước",
+    "submitting": "Đang gửi…",
+    "submitFailed": "Chưa gửi được góp ý. Nội dung vẫn được giữ, vui lòng thử lại."
   },
   "feedbacks": {
     "title": "Góp ý & Báo lỗi",
