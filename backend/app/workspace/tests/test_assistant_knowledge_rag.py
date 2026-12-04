@@ -106,6 +106,14 @@ class TestKnowledgeSearch:
             ("dời nhắc việc sang 3h chiều mai", "nhac-viec.md"),
             ("link xem lại bản ghi vừa tạo ở đâu", "thao-tac-chung.md"),
             ("đổi slug link vừa tạo", "link-rut-gon.md"),
+            ("mẫu email cá nhân tìm theo tiêu đề", "gop-y-mau-email.md"),
+            ("góp ý nhận được đánh dấu đã xử lý", "gop-y-mau-email.md"),
+            ("đổi tên file hợp đồng trong thư viện", "hoa-don-file-ung-ho.md"),
+            ("ẩn bình luận giao dịch ủng hộ", "hoa-don-file-ung-ho.md"),
+            ("hóa đơn chứng từ đổi số hóa đơn", "hoa-don-file-ung-ho.md"),
+            ("xem hồ sơ cá nhân tên hiển thị", "ho-so-lich-thong-ke.md"),
+            ("báo cáo xuất tệp Excel Word theo kỳ", "tai-chinh-thu-nhap.md"),
+            ("nhà cung cấp dịch vụ phương thức thanh toán", "dich-vu-dinh-ky.md"),
         ],
     )
     def test_lexical_search_finds_the_right_feature(self, query: str, expected_source: str) -> None:
@@ -125,7 +133,13 @@ class TestKnowledgeSearch:
         fake = FakeEmbeddingClient({"két sắt": 5, "ket sat": 5, "bí mật": 5})
         service = AssistantKnowledgeService(embedding_client=fake)  # type: ignore[arg-type]
         stats = service.sync(embed=True)
-        assert stats["embedded"] == AssistantKnowledgeChunk.objects.count()
+        # Nguồn có thể vượt giới hạn nhúng một lượt; không tăng ngân sách production chỉ để test xanh.
+        embedded = stats["embedded"]
+        while AssistantKnowledgeChunk.objects.filter(embedding__isnull=True).exists():
+            count = service.embed_missing()
+            assert count > 0
+            embedded += count
+        assert embedded == AssistantKnowledgeChunk.objects.count()
         assert not AssistantKnowledgeChunk.objects.filter(embedding__isnull=True).exists()
         # Câu không trùng từ khóa với tài liệu nhưng vector trỏ đúng trục "két sắt".
         results = service.search("chỗ cất bí mật riêng tư")

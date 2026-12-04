@@ -1,5 +1,13 @@
 # Module Workspace (`workspace`)
 
+Phân tích và hướng dẫn bảo trì 15 nguồn tri thức RAG xem
+[Bộ tri thức Client Portal](../../features/assistant-knowledge-guide.md).
+
+Setting private `workspace_assistant_config` có `chatbot_enabled` (mặc định true): công tắc chung Web/Telegram,
+hiển thị tại đầu form quản trị, công bố cờ qua bot-profile và chặn API chat/worker trước xử lý. Không tắt thông báo,
+bản tin hoặc AI biên tập Tiptap; không xóa dữ liệu. Chi tiết và phạm vi kiểm tại
+[Trợ lý AI](../../features/assistant-ai.md).
+
 `WorkspaceOption` bổ sung nhóm `PAGE_BADGE` cho nhãn gợi ý ở trang sản phẩm: 7 mẫu DB qua migration
 `0022_page_badge_catalog`, dùng quyền CRUD danh mục hiện có, chia sẻ cho mọi người dùng có quyền.
 API create/update giới hạn riêng tên nhóm này tối đa 40 ký tự; semantic code để trống. Seed có ID ổn định
@@ -7,7 +15,7 @@ và không hồi sinh mẫu đã sửa/xóa. Nhãn trên sản phẩm lưu bản
 nên xóa mẫu không sửa nội dung trang của người khác. Metadata enum của tool/schema lấy từ model;
 hướng dẫn biên tập nằm trong tri thức `client_portal/trang-ca-nhan-duong-dan-giua.md`.
 
-Trợ lý cá nhân toàn diện trong Client Portal (`/ca-nhan` · `/en/portal`) và Quản trị Chatbot AI & Lịch bản tin dùng chung trong Admin (`/quan-tri/he-thong/tro-ly-ai`): theo dõi Thiết bị & Bảo hành/Sửa chữa, Dịch vụ định kỳ & Lịch sử thanh toán gia hạn, Két sắt bí mật mã hóa AES-256, Nhắc việc cá nhân (kèm mốc ngày nhắc trước), Lịch tổng hợp 6 nguồn (kèm Tiền vào & Donate), Bản tin Digest tự động (mọi kênh thông báo Website/Telegram/Email cấu hình tập trung tại **Hồ sơ → Thông báo**) và Chatbot AI 1 luồng Web + Telegram (OpenAI-compatible `xKiro`).
+Trợ lý cá nhân toàn diện trong Client Portal (`/ca-nhan` · `/en/portal`) và Quản trị Chatbot AI & Lịch bản tin dùng chung trong Admin (`/quan-tri/he-thong/tro-ly-ai`): theo dõi Thiết bị & Bảo hành/Sửa chữa, Dịch vụ định kỳ & Lịch sử thanh toán gia hạn, Két sắt bí mật mã hóa SecretCipher/Fernet, Nhắc việc cá nhân (kèm mốc ngày nhắc trước), Lịch tổng hợp 6 nguồn (kèm Tiền vào & Donate), Bản tin Digest tự động (mọi kênh thông báo Website/Telegram/Email cấu hình tập trung tại **Hồ sơ → Thông báo**) và Chatbot AI 1 luồng Web + Telegram (OpenAI-compatible `xKiro`).
 
 - BE: `backend/app/workspace/` · FE: `frontend/src/modules/workspace/`
 - URL Portal: `/ca-nhan/...`, `/en/portal/...`
@@ -112,7 +120,7 @@ Kiểm thử Nhắc việc: xem [báo cáo CRUD và thông báo](../../audit/rem
 
 - Người gửi phải có liên kết private DM hợp lệ, tài khoản còn hoạt động và quyền workspace.assistant.chat. Nhóm chỉ xác định nơi phản hồi/chế độ mention; không dùng owner của phòng làm danh tính người gửi. Mọi tool tiếp tục kiểm RBAC và phạm vi cá nhân của tài khoản đã liên kết.
 - Webhook gửi reply “Đang xử lý…” trước khi gọi AI/đẩy QStash, mang message_id vào worker và sửa chính tin đó thành kết quả/lỗi. Edit thất bại mới gửi tin dự phòng; câu trả lời dài có thể chia đoạn. Bàn phím nhóm gắn Telegram ID người hỏi, người khác không bấm thay được. Telegram chỉ cho sửa tin có inline keyboard; câu hỏi nhập tự do sau edit cần người dùng chủ động trả lời.
-- Cài đặt workspace_ai_timeout_seconds mặc định 60 giây/model, giới hạn 1–60; fallback dùng tổng ngân sách 180 giây, frontend chờ 185 giây. ENV XKIRO_TIMEOUT_SECONDS là dự phòng; không bảo đảm vượt giới hạn runtime của nền tảng hosting.
+- Cài đặt workspace_ai_timeout_seconds mặc định 90 giây/model, giới hạn 1–90; fallback dùng tổng deadline 240 giây, frontend chờ 245 giây. Timeout tại workspace_ai_models được ưu tiên hơn cài đặt timeout cũ. ENV XKIRO_TIMEOUT_SECONDS là dự phòng; không bảo đảm vượt giới hạn runtime của nền tảng hosting.
 
 
 ### Thiết bị — danh mục lưu DB và form (30/11/2026)
@@ -163,3 +171,18 @@ Form Thiết bị và Dịch vụ dùng useRecordForm để giữ nháp khi thay
 Nhắc việc và Két sắt dùng useRecordForm để giữ nháp khi danh mục/chủ đề làm query tải lại; field sạch nhận giá trị mới, lưu thành công nhận snapshot server và bỏ dirty. Bí mật mới của Két sắt được giữ trong nháp khi refetch và xóa khỏi ô sau lưu; list/retrieve vẫn không trả secret. Nhắc việc ánh xạ field lỗi snake_case về ô camelCase, khóa gửi trùng. Grid Nhắc việc khai một cột ở mobile để card không cắt ngang khi focus lỗi. Dialog Nhắc việc trên Lịch khóa Hủy, Escape, nút X và đóng bên ngoài trong lúc gửi, sau lưu thành công tự đóng.
 
 Asset và WarrantyClaim dùng common `useFormFiles` để metadata chứng từ theo đúng UUID bản ghi và ID đang chọn; chuyển bản ghi không giữ file của bản ghi trước. WarrantyClaim dùng `useRecordForm`, giữ nháp khi query tải lại cùng UUID và nhận snapshot sạch sau lưu.
+
+
+### Model AI và nháp nhắc việc (04/12/2026)
+
+Admin có màn `/quan-tri/he-thong/tro-ly-ai/mo-hinh`, API GET/POST/PATCH `/workspace/assistant/models` với quyền AssistantConfigPermission. Catalog xKiro và routing lưu Setting private `workspace_ai_models`: sync toàn model, lọc access_tier/access.available/capabilities.tools, chọn model chính + thứ tự dự phòng, mặc định free_only. Không thêm DB model/migration. Runtime chỉ dùng chuỗi đã lưu DB, không lấy tên model từ ENV hoặc caller; chưa có model hợp lệ thì không gọi provider. Ngày âm được đọc riêng và chuyển bởi LunarCalendarService; năm số không phải chỉ mục; trả lời sai không làm mất nháp. Có giờ vẫn hỏi thêm các mốc ngày nhắc trước.
+
+### Tri thức và phạm vi công cụ Client Portal (04/12/2026)
+
+- RAG nạp Markdown, metadata model, contract mọi tool và field ghi được từ serializer API; `AssistantKnowledgeContractBuilder`
+  không đọc bản ghi người dùng. Chia đều ngân sách prompt giữa các đoạn, giữ thứ tự token khi tính bigram.
+- Tool chung thêm `page_feedback` (owner `target_owner`, xem/sửa trạng thái và ghi chú) và `email_template`
+  (chỉ metadata PERSONAL của chính user, nhóm CUSTOM/FEEDBACK_THANKS; không sửa qua chat).
+- `get_my_capabilities` và enum resource schema phản ánh quyền thực tế; sửa chung từ chối field không hỗ trợ thay vì báo thành công giả.
+- Ma trận khả năng từng nhóm Client Portal, phần phải mở giao diện và quy trình nhúng lại ở
+  [assistant-ai.md](../../features/assistant-ai.md#hoàn-thiện-tri-thức-theo-contract-client-portal-04122026).

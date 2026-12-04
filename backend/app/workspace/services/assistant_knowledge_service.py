@@ -1,7 +1,6 @@
-"""RAG tri thức Client Portal cho Trợ lý AI: nguồn Markdown + metadata model, tìm lai BM25 + pgvector.
+"""RAG Client Portal từ Markdown, model và contract tool/API; truy hồi từ khóa + pgvector.
 
-- Nguồn: `app/workspace/knowledge/client_portal/*.md` (mỗi heading `##` là một đoạn) và đoạn "trường dữ
-  liệu" sinh từ metadata model của từng tool (không lệch khi model đổi).
+- Nguồn: Markdown theo heading, metadata model, schema tool và field ghi được từ serializer API.
 - Đồng bộ (`sync`): upsert theo mã băm, xóa đoạn không còn nguồn, nhúng vector Gemini cho đoạn mới/đổi.
 - Tìm (`search`): xếp hạng từ khóa không dấu luôn chạy; có Gemini thì thêm tìm theo nghĩa và trộn bằng RRF.
   Bảng trống (vừa deploy) thì tự đồng bộ không nhúng để vẫn trả lời được ngay.
@@ -29,6 +28,7 @@ from app.workspace.constants.workspace_defaults import (
 )
 from app.workspace.repositories.assistant_knowledge_chunk_repository import AssistantKnowledgeChunkRepository
 from app.workspace.services.assistant_embedding_client import AssistantEmbeddingClient
+from app.workspace.services.assistant_knowledge_contract_builder import AssistantKnowledgeContractBuilder
 from app.workspace.services.assistant_tool_spec_builder import AssistantToolSpecBuilder
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parent.parent / "knowledge" / "client_portal"
@@ -126,22 +126,27 @@ class AssistantKnowledgeService:
         self.repository = repository or AssistantKnowledgeChunkRepository()
         self.embedding_client = embedding_client or AssistantEmbeddingClient()
         self.spec_builder = spec_builder or AssistantToolSpecBuilder()
+        self.contract_builder = AssistantKnowledgeContractBuilder(spec_builder=self.spec_builder)
 
     # ------------------------------------------------------------------ Nguồn
     def load_sources(self) -> list[dict[str, str]]:
-        """Toàn bộ đoạn từ file Markdown + đoạn trường dữ liệu sinh từ model.
+        """Nạp tri thức tĩnh từ Markdown, model, tài nguyên và hợp đồng công cụ.
 
         Returns:
-            Các chunk từ Markdown, metadata model rồi tài nguyên Portal; mỗi chunk có source, heading và
-                content.
+            Các chunk từ bốn nguồn, mỗi chunk có source, heading và content; không đọc dữ liệu cá nhân.
         """
-        return [*self._markdown_chunks(), *self._model_chunks(), *self._resource_chunks()]
+        return [
+            *self._markdown_chunks(),
+            *self._model_chunks(),
+            *self._resource_chunks(),
+            *self.contract_builder.tool_chunks(),
+        ]
 
     def sync(self, *, embed: bool = True) -> dict[str, int]:
         """Upsert đoạn theo mã băm, xóa đoạn thừa, nhúng vector đoạn thiếu (nếu bật và có Gemini).
 
         Args:
-            embed: Hàm chuyển nội dung văn bản thành vector embedding. Mặc định True.
+            embed: Có gọi client nhúng vector cho các đoạn thiếu/lệch model hay không. Mặc định True.
 
         Returns:
             Dict kết quả gồm các khóa `created`, `updated`, `removed`, `embedded`.
@@ -262,13 +267,14 @@ class AssistantKnowledgeService:
             return ""
         parts: list[str] = []
         used = 0
-        for chunk in chunks:
-            text = f"[{chunk['heading']}]\n{chunk['content']}".strip()
-            if used + len(text) > ASSISTANT_KNOWLEDGE_PROMPT_MAX_CHARS:
-                text = text[: max(0, ASSISTANT_KNOWLEDGE_PROMPT_MAX_CHARS - used)]
+        for index, chunk in enumerate(chunks):
+            # Chia đều phần còn lại: đoạn dài không được nuốt mất các hướng dẫn liên quan phía sau.
+            remaining = ASSISTANT_KNOWLEDGE_PROMPT_MAX_CHARS - used - (2 if parts else 0)
+            budget = max(0, (remaining - 2 * (len(chunks) - index - 1)) // (len(chunks) - index))
+            text = self._prompt_excerpt(chunk, query, budget)
             if text:
                 parts.append(text)
-                used += len(text)
+                used += len(text) + (2 if index else 0)
             if used >= ASSISTANT_KNOWLEDGE_PROMPT_MAX_CHARS:
                 break
         return (
@@ -277,6 +283,66 @@ class AssistantKnowledgeService:
         )
 
     # ------------------------------------------------------------------ Nội bộ
+    def _prompt_excerpt(self, chunk: dict[str, Any], query: str, budget: int) -> str:
+        """Chọn đoạn/field liên quan trong chunk dài, giữ nguyên đơn vị giải thích và thứ tự nguồn.
+
+        Args:
+            chunk: Đoạn tri thức có heading/content và source nếu được lưu từ nguồn.
+            query: Câu hỏi đang thực hiện, dùng cùng bộ chấm từ khóa với truy hồi tài liệu.
+            budget: Giới hạn ký tự của đoạn này, gồm nhãn heading và ngữ cảnh tài liệu.
+
+        Returns:
+            Trích đoạn trong ngân sách; field cuối schema vẫn được chọn nếu khớp truy vấn.
+        """
+        header = f"[{chunk['heading']}]\n"
+        content = str(chunk["content"]).strip()
+        full = header + content
+        if len(full) <= budget:
+            return full
+        if budget <= len(header):
+            return header[:budget]
+        if str(chunk.get("source", "")).endswith(".md"):
+            title, _, content = content.partition("\n")
+            header += title + "\n"
+        available = budget - len(header)
+        if available <= 0:
+            return header[:budget]
+
+        blocks: list[str] = []
+        current: list[str] = []
+        for line in content.splitlines():
+            # Mỗi field metadata/bảng là một đơn vị; văn xuôi chỉ tách ở dòng trống để giữ điều kiện/phủ định.
+            is_item = line.lstrip().startswith(("- ", "|"))
+            if (not line.strip() or is_item) and current:
+                blocks.append("\n".join(current).strip())
+                current = []
+            if line.strip():
+                current.append(line)
+        if current:
+            blocks.append("\n".join(current).strip())
+        candidates = [
+            {
+                "id": index,
+                "heading": "",
+                "heading_tokens": set(),
+                "content": block,
+                "tokens": self._tokens(block),
+            }
+            for index, block in enumerate(blocks)
+        ]
+        ranked = self._lexical_rank(query, candidates) or list(range(len(blocks)))
+        selected: dict[int, str] = {}
+        for index in ranked:
+            block = blocks[index]
+            remaining = available - sum(len(value) for value in selected.values()) - 2 * len(selected)
+            if len(block) <= remaining:
+                selected[index] = block
+            elif not selected:
+                # Một đoạn văn quá dài vẫn có đường dự phòng; tránh cắt giữa một từ.
+                prefix = block[: max(0, remaining - 1)]
+                selected[index] = (prefix.rsplit(" ", 1)[0] or prefix) + "…"
+        return (header + "\n\n".join(selected[index] for index in sorted(selected)))[:budget]
+
     def _cached_rows(self) -> list[dict[str, Any]]:
         """Đọc các đoạn tri thức từ cache tiến trình, nạp lại khi hết hạn.
 
@@ -310,7 +376,7 @@ class AssistantKnowledgeService:
             ID chunk có điểm từ khóa dương theo điểm giảm dần; rỗng nếu truy vấn không còn token sau khi bỏ
                 stopword.
         """
-        query_tokens = [token for token in self._tokens(query) if token not in _STOPWORDS]
+        query_tokens = [token for token in self._token_list(query) if token not in _STOPWORDS]
         if not query_tokens:
             return []
         total = len(rows)
@@ -378,7 +444,7 @@ class AssistantKnowledgeService:
         return hashlib.sha256(f"{item['heading']}\n{item['content']}".encode()).hexdigest()
 
     def _markdown_chunks(self) -> list[dict[str, str]]:
-        """Tách tài liệu Markdown thành các đoạn tri thức có giới hạn.
+        """Tách tài liệu Markdown theo heading; ngân sách prompt áp dụng khi chọn trích đoạn.
 
         Returns:
             Các đoạn tri thức kèm nội dung và thông tin vị trí trong tài liệu Markdown.
@@ -427,9 +493,6 @@ class AssistantKnowledgeService:
         chunks: list[dict[str, str]] = []
         for key, resource in ASSISTANT_RECORD_RESOURCES.items():
             model = resource.model
-            fields = {
-                field.name: field for field in model._meta.get_fields() if isinstance(field, models.Field)
-            }
             verbose = str(model._meta.verbose_name)
             title = resource.label.capitalize()
             if verbose.lower() != resource.label.lower():
@@ -437,14 +500,11 @@ class AssistantKnowledgeService:
             lines = [f'{title} — `resource="{key}"`.']
             lines.append(f'- Xem/tìm: `list_my_records(resource="{key}", query=...)`.')
             if resource.update_serializer is not None:
-                editable = []
-                for name in resource.update_serializer().fields:
-                    field = fields.get(name.removesuffix("_id"))
-                    editable.append(f"{name} ({field.verbose_name})" if field is not None else name)
                 lines.append(
                     f'- Sửa: `update_my_record(resource="{key}", record_id=..., fields={{...}})`; '
-                    f"trường sửa được: {', '.join(editable)}."
+                    "chỉ gửi trường muốn đổi; không gửi toàn bộ bản ghi hay trường chỉ đọc."
                 )
+                lines.extend(self.contract_builder.serializer_fields(resource.update_serializer()))
             else:
                 lines.append("- Không sửa qua chat.")
             if key in DELETE_RESOURCE_PERMISSION_MAP:
@@ -476,15 +536,22 @@ class AssistantKnowledgeService:
         chunks: list[dict[str, str]] = []
         for model, tools in tools_by_model.items():
             title = str(model._meta.verbose_name)
-            lines = [f"Trường dữ liệu của {title} (tool: {', '.join(sorted(tools))})."]
+            lines = [
+                f"Trường dữ liệu của {title} (tool: {', '.join(sorted(tools))}).",
+                "Đây là metadata tham khảo; tham số được phép gọi phải theo schema từng tool.",
+            ]
             for field in model._meta.get_fields():
                 if not isinstance(field, models.Field) or field.auto_created or field.name in _HIDDEN_FIELDS:
                     continue
-                text = f"- {field.verbose_name}"
+                text = f"- {field.name} ({field.verbose_name}, {field.get_internal_type()})"
                 if field.help_text:
                     text += f": {field.help_text}"
                 if field.choices:
-                    text += " Lựa chọn: " + ", ".join(str(label) for _, label in field.flatchoices) + "."
+                    text += (
+                        " Lựa chọn: "
+                        + ", ".join(f"{value}={label}" for value, label in field.flatchoices)
+                        + "."
+                    )
                 lines.append(text)
             for tool in sorted(tools):
                 spec = self.spec_builder.spec_for(tool)

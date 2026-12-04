@@ -4,7 +4,17 @@ Trợ lý AI cá nhân trên ToanNX hỗ trợ đồng bộ 1 luồng chat trên
 
 ## 1. Khả năng & Thao tác được hỗ trợ
 
-Trợ lý AI được huấn luyện (`ASSISTANT_CORE_SYSTEM_PROMPT` trong `backend/app/workspace/constants/assistant_training_prompt.py`) để hiểu ngôn ngữ tự nhiên tiếng Việt (bao gồm viết tắt tiền tệ `30k`, `1tr5`, `200k`, ngày tương đối `hôm nay`, `5 ngày qua`, `tuần tới`) và thực thi trực tiếp qua bộ công cụ (`AssistantToolsService` & `AssistantWriteToolsService`):
+Công tắc chung tại **Quản trị → Hệ thống → Cấu hình Chatbot AI → Trạng thái hoạt động → Bật chatbot trên Web
+và Telegram**; bấm Lưu để áp dụng. Field `chatbot_enabled` mặc định true cho cấu hình cũ, lưu trong Setting
+private hiện có, không cần migration. Cờ Telegram riêng vẫn được giữ khi tắt/bật công tắc chung.
+
+Khi tắt, hồ sơ bot trả cờ false để ẩn nút nổi và khóa ô gửi của trang chat. API chat kiểm cờ trước khi tạo
+hội thoại, xử lý nháp/lệnh nhanh hoặc gọi model/tool; trả 400 `WORKSPACE_CHATBOT_DISABLED`. Worker Telegram
+kiểm lại trước xử lý job, kể cả job đã xếp hàng khi chatbot còn bật. Cờ áp dụng lúc bắt đầu lượt xử lý,
+không hoàn tác thao tác đã thực thi. Giao diện phiên khác nhận trạng thái sau lần tải lại/refetch hồ sơ bot;
+backend vẫn chặn theo cấu hình hiện hành. Dữ liệu/lịch sử, thông báo, bản tin và AI biên tập Tiptap giữ luồng riêng.
+
+Trợ lý AI nhận chỉ dẫn từ `ASSISTANT_CORE_SYSTEM_PROMPT` trong `backend/app/workspace/constants/assistant_training_prompt.py`, tri thức RAG và schema tool để xử lý tiếng Việt (gồm `30k`, `1tr5`, `200k`, `hôm nay`, `5 ngày qua`, `tuần tới`). Không có bước tự huấn luyện trọng số từ chat. Thao tác thực thi qua `AssistantToolsService` và `AssistantWriteToolsService`:
 
 | Nhóm nghiệp vụ | Tra cứu / Đọc | Tạo & Cập nhật | Xóa an toàn (2 bước) |
 | --- | --- | --- | --- |
@@ -14,7 +24,7 @@ Trợ lý AI được huấn luyện (`ASSISTANT_CORE_SYSTEM_PROMPT` trong `back
 | **Dịch vụ định kỳ (`Subscription`)** | Xem dịch vụ sắp gia hạn trong `N` ngày (`get_upcoming_subscriptions`), tổng chi tiêu tháng (`get_spending_summary`) | Tạo dịch vụ định kỳ mới (`create_subscription`), ghi nhận gia hạn (`renew_subscription`) | Xóa dịch vụ (`delete_personal_record` với `resource_type="subscription"`) |
 | **Tiện ích (`ShortLink`, `QrCode`)** | Xem danh sách link rút gọn (`list_short_links`), dự án/trang lâu chưa cập nhật (`get_stale_projects`) | Tạo link rút gọn (`create_short_link`), tạo mã QR (`create_qr_code`) | Xóa link rút gọn / mã QR (`delete_personal_record`) |
 | **Lịch tổng hợp** | Xem lịch 6 nguồn trong `N` ngày tới (`get_upcoming_events`) | — | — |
-| **Két sắt bí mật (`VaultItem`)** | **Tuyệt đối cấm** | **Tuyệt đối cấm** | **Tuyệt đối cấm** |
+| **Két sắt bí mật (`VaultItem`)** | Danh sách che bí mật; giải mã riêng theo quyền và ngữ cảnh cá nhân | Tạo/sửa mục của chính người dùng | Xóa có xác nhận hai bước; không lộ bí mật vào nhóm |
 
 ## 2. Bộ mẫu câu chat tự nhiên & Cách Bot phản hồi
 
@@ -34,7 +44,7 @@ Trợ lý AI được huấn luyện (`ASSISTANT_CORE_SYSTEM_PROMPT` trong `back
 - **Lượt 1**: Bạn hỏi `hôm nay có việc gì?` → Bot gọi `get_pending_reminders(scope="today")` và liệt kê rõ từng việc.
 - **Lượt 2**: Bạn nhắn `việc hôm nay không cần nữa xóa đi`.
   - Nếu có **nhiều việc**: Bot liệt kê từng việc kèm ngày/giờ và hỏi bạn muốn xóa chính xác việc nào.
-  - Nếu xác định được **1 việc cụ thể**: Bot gọi `delete_personal_record` lần 1. Backend (`AssistantConfirmationService`) lưu yêu cầu chờ xác nhận vào cache/Redis (TTL 5 phút) gắn với lượt chat hiện tại và trả về `requires_confirmation: True`. Bot **bắt buộc hỏi lại** đúng tên và ngày/giờ của việc đó (ví dụ: *"Bạn có chắc chắn muốn xóa Nhắc việc 'Mua sữa' (ngày 2026-11-28 lúc 09:00) không?"*).
+  - Nếu xác định được **1 việc cụ thể**: Bot gọi `delete_personal_record` lần 1. Backend (`AssistantConfirmationService`) lưu yêu cầu chờ xác nhận trong PostgreSQL (TTL 10 phút) gắn với lượt chat hiện tại và trả về `requires_confirmation: True`. Bot **bắt buộc hỏi lại** đúng tên và ngày/giờ của việc đó (ví dụ: *"Bạn có chắc chắn muốn xóa Nhắc việc 'Mua sữa' (ngày 2026-11-28 lúc 09:00) không?"*).
 - **Lượt 3**: Bạn trả lời `Đồng ý` / `Xóa đi` → Bot gọi `delete_personal_record(..., confirmed=True)`. Backend kiểm tra đúng người sở hữu, đúng hội thoại, đúng mục và **phải khác lượt hỏi** (chống AI free tự xác nhận trong cùng 1 lượt) rồi mới thực hiện xóa thật.
 
 ## 2A. Huấn luyện nền tảng: luật nằm trong code (không chỉ trong prompt)
@@ -55,7 +65,7 @@ Model free hay bỏ qua lời dặn trong prompt, nên các luật quan trọng 
 
   | Tool | Ô hỏi (theo thứ tự) |
   | --- | --- |
-  | `create_quick_reminder` | Nhắc trước (phút) — chỉ khi có giờ; Số ngày nhắc trước — khi chỉ có ngày; Lặp lại (`Reminder.Recurrence`) |
+  | `create_quick_reminder` | Nhắc trước (phút) — chỉ khi có giờ; Số ngày nhắc trước — hỏi cả khi có giờ; Lặp lại (`Reminder.Recurrence`) |
   | `create_short_link` | Kiểu mở (Chờ bấm nút / Chuyển ngay (1 giây) / Đếm ngược 3–5–10 giây; DB chỉ nhận `null` hoặc 1..60) → Mật khẩu (Không / Có → gõ, che khỏi lịch sử) |
   | `create_subscription` | Chu kỳ gia hạn (`Subscription.BillingCycle`) → Số ngày chu kỳ (chỉ khi `CUSTOM_DAYS`) → Số ngày nhắc trước → Tự động trừ tiền |
   | `create_asset` | Số tháng bảo hành |
@@ -65,7 +75,7 @@ Model free hay bỏ qua lời dặn trong prompt, nên các luật quan trọng 
   (`ShortLinkService.suggest_available_slugs`). Thêm tool tạo mới: khai model trong `ASSISTANT_TOOL_MODELS` và (nếu cần)
   tên field trong `ASSISTANT_ASK_FIELDS` — không viết hàm hỏi riêng.
 - **Trả lời theo số / nhãn / "N đơn vị", 0 token**: khi hội thoại có nháp, tin kế tiếp là `1`, `2`…, trùng nhãn lựa
-  chọn hoặc dạng "15 phút" được map thẳng (không gọi LLM); đủ ô thì server gọi tool luôn. Tin không khớp lựa chọn → bỏ nháp, chat bình thường. Tin chứa
+  chọn hoặc dạng "15 phút" được map thẳng (không gọi LLM); đủ ô thì server gọi tool luôn. Tin sai định dạng → giữ nháp và hỏi lại; câu hỏi xen ngang được chat bình thường nhưng giữ nháp. Chỉ hủy rõ ràng mới bỏ nháp. Tin chứa
   mật khẩu được lưu dạng `••••••` và đánh dấu `contains_private_data`.
 - **Trạng thái chờ lưu trong PostgreSQL** (`AssistantConversation.pending_action` + `pending_expires_at`, TTL 10 phút)
   cho cả nháp và xóa 2 bước — trước đây nằm trong `LocMemCache` theo process nên mất khi rơi vào instance serverless khác.
@@ -84,7 +94,7 @@ Model free hay bỏ qua lời dặn trong prompt, nên các luật quan trọng 
 - **Nhắc việc** (`create_quick_reminder`) hỏi theo thứ tự những gì người dùng chưa nói: *Bạn muốn nhắc việc gì?* (tiêu đề
   chung chung như "nhắc lịch" không tính — `GENERIC_REMINDER_TITLE_WORDS`) → *Nhắc vào ngày nào?* (Hôm nay/Ngày mai/Ngày
   kia/Tuần sau hoặc gõ ngày) → *Nhắc lúc mấy giờ?* (Cả ngày, 08:00…20:00 hoặc gõ "14:30", "2h chiều") → nhắc trước (phút
-  nếu có giờ, ngày nếu cả ngày) → lặp lại. Ngày/giờ tiếng Việt đọc bằng `AssistantDateTimeParser` (giờ Việt Nam; "trước
+  nếu có giờ, rồi hỏi thêm số ngày kể cả khi có giờ) → lặp lại. Ngày/giờ tiếng Việt đọc bằng `AssistantDateTimeParser` (giờ Việt Nam; "trước
   2h" là khoảng nhắc, không phải giờ hẹn; nói giờ không nói ngày = hôm nay). Ô kiểu `text`/`date`/`time` khai bằng
   `value_kind` trong `ASSISTANT_ASK_FIELDS`.
 - **Link xem lại**: mọi tool tạo/sửa thành công trả thẻ (`metadata.cards`: `type`, `kind_label`, `id`, `title`, `url`,
@@ -116,7 +126,7 @@ Model free hay bỏ qua lời dặn trong prompt, nên các luật quan trọng 
 ## 2C. RAG tri thức Client Portal (pgvector + Gemini, fallback full-text)
 
 - Nguồn tri thức: `backend/app/workspace/knowledge/client_portal/*.md` (mỗi heading `##` là một đoạn: chức năng, tool,
-  mẫu câu, lưu ý) + đoạn "Trường dữ liệu" sinh tự động từ metadata model của từng tool (không chứa field kỹ thuật/bí mật).
+  mẫu câu, lưu ý), đoạn metadata model có tên kỹ thuật/kiểu/mã enum, đoạn hợp đồng của từng tool từ schema đã làm giàu và trường cập nhật tài nguyên từ serializer API thật (không chứa giá trị người dùng/bí mật).
   Bảng `AssistantKnowledgeChunk` lưu nội dung + vector `halfvec(768)`.
 - Nguồn thứ ba: đoạn "Thao tác <tài nguyên>" sinh tự động từ registry tool chung `ASSISTANT_RECORD_RESOURCES` (xem/sửa
   được trường nào, xóa được không, trang Portal, lưu ý) — thêm tài nguyên mới là tri thức có ngay.
@@ -126,8 +136,8 @@ Model free hay bỏ qua lời dặn trong prompt, nên các luật quan trọng 
   Thủ công: `uv run python manage.py sync_assistant_knowledge` (`--no-embed` để không gọi Gemini) khi chỉ sửa `.md`;
   task dọn dẹp hằng ngày `sync_assistant_knowledge` là lưới an toàn (chỉ đoạn mới/đổi mới gọi Gemini). Bảng trống thì
   lượt chat đầu tự nạp (không nhúng).
-- Truy hồi mỗi lượt chat: xếp hạng từ khóa không dấu (BM25 + bigram) luôn chạy; có `GEMINI_API_KEY` thì thêm tìm theo nghĩa
-  (pgvector cosine, chỉ so vector cùng `embedding_model`) và trộn bằng RRF; top 3 đoạn (≤ 2.400 ký tự) chèn vào system
+- Truy hồi mỗi lượt chat: xếp hạng từ khóa không dấu (IDF + trọng số tiêu đề + bigram đúng thứ tự) luôn chạy; có `GEMINI_API_KEY` thì thêm tìm theo nghĩa
+  (pgvector cosine, chỉ so vector cùng `embedding_model`) và trộn bằng RRF; top 3 đoạn (≤ 2.400 ký tự, chia ngân sách cho từng đoạn để đoạn dài không che mất đoạn sau) chèn vào system
   prompt. Nhóm Telegram không gửi câu hỏi sang Gemini. Gemini lỗi/429 → cooldown, dùng từ khóa.
 - Thêm chức năng mới: viết thêm file `.md` vào thư mục tri thức rồi chạy lệnh đồng bộ.
 
@@ -200,3 +210,79 @@ Admin cũng có thể bật/tắt AI Telegram toàn hệ thống và cấu hình
 Registry bản ghi cá nhân hỗ trợ WorkspaceOption, SubscriptionProvider, InvoiceType; kiểm owner/kind và serializer của API trước tạo/sửa. Nhắc việc có calendar_type và các trường lịch âm, chính sách lặp là tùy chọn thật trên form/draft. RAG mô tả nút CRUD cạnh selector, báo cáo Excel/Word và trạng thái Telegram theo outbox. Quy tắc Trợ lý chỉ dữ liệu cá nhân vẫn giữ nguyên cả với superuser.
 
 Lịch sử chat Web giới hạn `page` từ 1 đến 10000; vượt giới hạn trả 400 `VALIDATION_ERROR` trước truy vấn để tránh phân trang quá sâu và tràn OFFSET.
+
+
+## Sửa luồng ngày âm và quản trị model (04/12/2026)
+
+- Ngày âm trong câu `24/2 âm lịch` hoặc `ngày 17 tháng 1 âm lịch` được đọc thành lunar_day/lunar_month, không phải due_date dương lịch. Ngày dương do LunarCalendarService tính; bỏ ngày dương model tự đoán. Năm nhập dạng `2027` là giá trị năm, không phải số thứ tự lựa chọn. Câu trả lời sai không xóa nháp; nhập lại đúng sẽ tiếp tục với tiêu đề/ngày/tháng đã có. Gõ Hủy để bỏ nháp.
+- Nhắc việc có giờ vẫn hỏi cả số phút và danh sách số ngày nhắc trước. Hai cấu hình độc lập; không mặc định danh sách ngày trống chỉ vì có giờ. Lựa chọn model tự điền không thay lời người dùng.
+- Khi model hỏi thêm trước khi gọi tool, server giữ các câu người dùng từ sau thao tác đã hoàn tất gần nhất để kiểm trường đã nói. Không hỏi lại tiêu đề/lịch chỉ vì câu cuối là `8h`. Ngữ cảnh gửi model giữ tối đa 30 tin; RAG tìm bằng yêu cầu đang thực hiện thay vì chỉ câu trả lời ngắn.
+- Admin → Hệ thống → Model Trợ lý AI (`/quan-tri/he-thong/tro-ly-ai/mo-hinh`) dùng quyền assistant_config.read/update, mặc định chỉ xem. GET `/workspace/assistant/models` đọc catalog DB; POST đồng bộ GET /models ở xKiro; PATCH lưu primary_model, fallback_models theo thứ tự và free_only. Mặc định free_only=true. Catalog lưu ở Setting riêng tư workspace_ai_models; không cần migration model mới.
+- Nhận diện gói từ access_tier (free/paid/premium/unknown), quyền từ access.available và khả năng tool từ capabilities.tools; không đoán theo tên. Đồng bộ toàn bộ model, kể cả model chưa được quyền dùng; chỉ routing các model hợp lệ. Khi đã cấu hình chuỗi mới, runtime dùng đúng chuỗi đó, không tự thêm model trả phí từ ENV. Không còn đọc XKIRO_MODEL/XKIRO_FALLBACK_MODELS; chưa có chuỗi hợp lệ thì trả thông báo cần quản trị đồng bộ/chọn model, không tự chọn tên model từ ENV hoặc caller.
+- Timeout mỗi model tối đa 90 giây; mặc định ENV 90, cài đặt workspace_ai_timeout_seconds đang có vẫn được tôn trọng. Tổng deadline chat 240 giây, Web chờ 245 giây; fallback tối đa 11 model nhưng vẫn bị chặn bởi deadline. Tăng timeout không thay thế xử lý mất trạng thái hoặc quyền tool.
+- pgvector là nơi lưu vector phục vụ tìm tri thức, không tự huấn luyện hoặc tự sửa model từ chat. Chưa có GEMINI_API_KEY thì vẫn dùng truy hồi từ khóa; chưa nhúng vector không có nghĩa chatbot không đọc được Markdown. Chỉ nạp tri thức Client Portal đã kiểm chứng, không biến tin nhắn người dùng thành nguồn luật.
+
+## Hoàn thiện tri thức theo contract Client Portal (04/12/2026)
+
+Bộ 15 tài liệu Markdown đã được mở rộng theo từng nghiệp vụ: ý nghĩa trường, lựa chọn tool, ví dụ tạo/sửa tiếp,
+giới hạn trên chat và trường hợp phải mở UI. Xem [phân tích nguồn và quy trình kiểm chứng RAG](assistant-knowledge-guide.md).
+Các khối dài được chia thành mục `##` riêng để truy hồi chính xác hơn trong ngân sách prompt hiện có.
+Đồng thời sửa tool báo cáo theo nền tảng để tổng tiền/thuế/số lượng theo tháng/năm dùng cùng bộ lọc với các dòng
+nền tảng, thay vì trả tổng toàn bộ rồi chỉ lọc danh sách hiển thị.
+
+`AssistantKnowledgeContractBuilder` sinh đoạn `tool:<name>` cho mọi tool thực thi từ schema đã làm giàu bởi
+`AssistantToolSpecBuilder`. Mỗi đoạn có tên tham số, kiểu, required, enum, giới hạn và mô tả model. Đoạn
+`resource:<key>` đọc serializer cập nhật của API thật, chỉ đưa field ghi được cùng mã enum/giới hạn/null/blank.
+Metadata model chỉ là tài liệu tham khảo, không có nghĩa mọi field model đều là tham số tool. Không đọc giá trị
+người dùng, bí mật hoặc default nhạy cảm để xây tri thức. Kiểm coverage tại `test_assistant_knowledge_contracts.py`.
+
+`get_my_capabilities` lấy danh sách tool sau RBAC và ngữ cảnh nhóm/DM, thay vì quảng bá toàn bộ thao tác của module
+khi user chỉ có quyền đọc. Schema tool chung cũng lọc enum resource theo quyền đọc/sửa thực tế. Engine vẫn kiểm lại
+quyền, owner, serializer khi thực thi; tri thức không cấp quyền. Tool sửa chung từ chối tên field lạ/chỉ đọc và
+payload không có trường hợp lệ, không bỏ âm thầm rồi báo thành công.
+
+| Nhóm trong Client Portal | Khả năng chat và hướng dẫn RAG |
+| --- | --- |
+| Tổng quan, lịch, thống kê | Tool thống kê/lịch theo quyền; số liệu từ server, không suy ra tổng từ 15 bản ghi mẫu |
+| Nhắc việc | Tạo/xem/sửa/hoàn thành/xóa có xác nhận; lịch âm, báo trước phút và ngày, lặp lại, giữ nháp |
+| Dịch vụ và lịch sử gia hạn | Tạo/sửa/xem hạn/gia hạn; xem/xóa lần thanh toán; danh mục qua tool chung |
+| Thiết bị và phiếu bảo hành | Tạo/xem/sửa/xóa có xác nhận; chọn thiết bị thật, trạng thái theo service |
+| Két sắt | Danh sách che bí mật; giải mã theo quyền; tạo/sửa/xóa; hạn chế dữ liệu riêng tư ở nhóm |
+| Trang cá nhân và đường dẫn giữa | Tạo/xem/sửa/xóa trang; tạo đường dẫn giữa khi được yêu cầu và có quyền; nội dung phức tạp chỉnh trên giao diện |
+| Link rút gọn | Tạo/xem/sửa/xóa; hỏi kiểu mở/mật khẩu khi thiếu; URL kết quả từ server |
+| Mã QR | Tạo/sửa URL hoặc văn bản, xem/xóa; QR chuyển khoản/logo/kiểu dáng chỉnh trên giao diện |
+| Quyên góp | Xem giao dịch và ẩn/hiện bình luận; không tạo giao dịch, sửa tiền hoặc xóa |
+| Góp ý | `page_feedback`: xem góp ý chính mình nhận, sửa status/resolution_note; gửi thư cảm ơn/xóa trên giao diện |
+| Mẫu email | `email_template`: chỉ tra metadata PERSONAL của chính user, nhóm CUSTOM/FEEDBACK_THANKS; soạn/trộn/xem trước/xóa trên giao diện |
+| Thư viện | Tìm, đổi tên/mô tả và xóa có xác nhận; upload trên giao diện |
+| Thu nhập | Tạo/sửa/xóa, tổng hợp theo ngày/kỳ/nền tảng; xử lý nền tảng chưa rõ bằng câu hỏi |
+| Hóa đơn | Xem/sửa/xóa; tạo cần file chứng từ nên mở giao diện |
+| Nền tảng | Tạo/xem/sửa/xóa theo quyền; cấu hình nhiều trường và quy tắc phân loại tại trang riêng |
+| Báo cáo | Tool tổng hợp; xuất Excel/Word và lọc chi tiết tại giao diện, không bịa tệp tải về |
+| Kết nối SePay | Hướng dẫn giao diện; chat không cấu hình token hoặc webhook |
+| Hồ sơ và thông báo | Xem/đổi tên hồ sơ; tài khoản liên kết, đổi mật khẩu, kênh nhận tin và cấu hình Telegram trên giao diện |
+
+Các query của tool chung hiện tìm theo từ khóa trong các field khai báo, không phải bộ lọc trạng thái/ngày tự do.
+Mẫu SYSTEM/AUTH/NOTIFICATION không xuất hiện trong tool cá nhân kể cả superuser. Góp ý chỉ sửa status/resolution_note;
+không gửi email qua chatbot. Bản ghi cập nhật thành công tiếp tục có thẻ/link và ID nhớ trong hội thoại.
+
+Sau thay nguồn `.md`, model, schema hoặc serializer phải chạy `sync_assistant_knowledge` ở môi trường triển khai.
+Đoạn có hash thay đổi bị xóa vector cũ; cần nhúng lại bằng đúng embedding model. Chỉ có extension vector chưa đủ:
+phải có `GEMINI_API_KEY`, model embedding hợp lệ và các chunk có embedding. Khi chưa cấu hình hoặc provider lỗi,
+truy hồi từ khóa vẫn hoạt động. Kiểm đường pgvector bằng embedding giả trong test không chứng minh chất lượng
+embedding hoặc model chat thật của production.
+
+### Bằng chứng kiểm tra local trong lần sửa này
+
+- Lượt tổng hợp các file `test_assistant*`, `test_telegram_assistant*`, `test_xkiro*`, kiểm metadata trang và ba
+  cổng endpoint/module/OpenAPI: **397 passed**. Sau bổ sung nhánh từ chối quyền và năng lực nhóm, chạy lại riêng
+  `test_assistant_generic_record_tools.py`: **76 passed** (có phần trùng lượt tổng hợp, không cộng thành số ca độc lập).
+- Ruff trên 50 file Python đã thay đổi, cấu trúc docstring 26 file nguồn, mypy 7 file RAG/tool/routing: đạt.
+  Rule AI 16 rule và parity 18 skill: đạt. Không chạy toàn bộ suite của ứng dụng.
+- Đồng bộ PostgreSQL local bằng `sync_assistant_knowledge --no-embed`: thêm 47 đoạn, cập nhật 23 đoạn, xóa 0,
+  nhúng 0. Test vector chạy trên pgvector với embedding giả, không gọi provider thật.
+- Màn quản trị model đã kiểm local ở lượt triển khai trước (sync/lưu/đổi thứ tự, desktop/mobile, Light/Dark)
+  bằng API giả lập; chưa xác minh toàn bộ màn Client Portal trên trình duyệt trong lượt hoàn thiện RAG này.
+- Chưa kết luận chất lượng trả lời end-to-end của model thật, embedding thật hoặc nguyên nhân Telegram production
+  không phản hồi. Việc đọc SQL HTTPS Neon bị duyệt tự động chặn do phải gửi chuỗi kết nối production;
+  chưa thực hiện lại khi chưa được chấp thuận, không có thay đổi dữ liệu production.

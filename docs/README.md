@@ -44,6 +44,8 @@ Kiểm tài liệu trong code: [chuẩn docstring/comment/DRY](rules/common.md#4
 - [File công khai và riêng tư](features/attachment-visibility.md)
 - [Thông báo đẩy trên trình duyệt (Web Push)](features/web-push.md)
 - [Trợ lý AI & Chatbot đa kênh (Web + Telegram)](features/assistant-ai.md)
+- [Bộ tri thức RAG Client Portal: từng nghiệp vụ, nguồn và cách kiểm chứng](features/assistant-knowledge-guide.md)
+- [Nút nổi Góp ý / Báo lỗi](features/public-feedback-widget.md)
 
 ## Quy định cập nhật
 

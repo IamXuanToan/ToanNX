@@ -512,3 +512,23 @@ Utilities dùng donation-legacy.ts để chuyển bankAccount cũ và đồng b�
 - `useServerTimeSync` (`frontend/src/shares/hooks/use-server-time-sync.ts`): bootstrap giờ server trong AppProviders và làm mới từ endpoint thời gian.
 - `useSystemNow` (`frontend/src/shares/hooks/use-system-now.ts`): Date theo giờ server cập nhật định kỳ cho thời gian đếm và trạng thái quá hạn.
 - `getSystemCalendarDate`, `parseSystemDateTime` (`frontend/src/shares/lib/system-date.ts`): chuyển mốc server/API sang tọa độ lịch DEFAULT_TIMEZONE cho ô nhập, chuyển datetime hệ thống về instant để gửi API. Không gửi toISOString từ Date dùng làm tọa độ lịch.
+
+
+### Quản lý model Trợ lý AI
+
+`workspace/services/assistant_model_service.py` (`AssistantModelService`) đồng bộ catalog xKiro, kiểm free/paid/quyền truy cập/tool và lưu chuỗi dự phòng vào Setting riêng tư. `XkiroClient.fetch_models` chỉ đọc danh mục với timeout 5 giây, không gửi dữ liệu hội thoại. Engine nháp tiếp tục dùng AssistantDraftService/AssistantDateTimeParser, không thêm engine riêng cho nhắc việc.
+
+`workspace/services/assistant_knowledge_contract_builder.py` (`AssistantKnowledgeContractBuilder`) sinh tri thức RAG
+theo schema thật của mọi tool và serializer cập nhật tài nguyên; tái sử dụng `AssistantToolSpecBuilder`, không đọc
+dữ liệu cá nhân. `AssistantRecordToolsService` dùng registry chung cho góp ý và metadata mẫu email cá nhân, kiểm
+owner/quyền/field ghi được; không dựng tool riêng cho từng model.
+
+`AssistantKnowledgeService` truy hồi các nguồn trên rồi chọn đoạn văn/field phù hợp với câu hỏi trong ngân sách
+prompt, giữ thứ tự nguồn và không tách điều kiện/phủ định thành từng câu rời. Không mặc định cắt lấy đầu schema.
+`AssistantConfigService` phân giải `chatbot_enabled` chung cho Web/Telegram, mặc định bật dữ liệu cũ;
+không dùng cờ này để tắt dịch vụ thông báo, bản tin hoặc biên tập Tiptap.
+
+`shares/hooks/use-floating-widget.ts` là engine chung cho chatbot và góp ý: pointer capture, hít bốn cạnh,
+phân biệt click/kéo, lưu vị trí/cỡ popup, kẹp viewport và khôi phục cỡ. Wrapper module chỉ nối dữ liệu/quyền/form.
+`shares/components/common/floating-widget-resize-handles.tsx` dựng vùng kéo cạnh/góc; thang cỡ nút dùng chung
+ở `shares/constants/floating-widget.ts` (40/48/60px), không dựng thêm engine theo từng widget.
